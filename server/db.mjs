@@ -20,6 +20,12 @@ const schema = `
     solved INTEGER NOT NULL DEFAULT 0, due INTEGER,
     UNIQUE (gameId, fen)
   );
+  CREATE TABLE IF NOT EXISTS course_progress (
+    course TEXT NOT NULL, lesson TEXT NOT NULL, step TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, mistakes INTEGER NOT NULL DEFAULT 0,
+    streak INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, due INTEGER NOT NULL,
+    PRIMARY KEY (course, step)
+  );
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
   CREATE INDEX IF NOT EXISTS moves_pending ON moves (id) WHERE loss IS NULL;
 `;
@@ -98,6 +104,31 @@ export function openDatabase(file) {
       const due = now + (solved ? intervals[Math.min(streak, intervals.length) - 1] * DAY : 10 * 60_000);
       run('UPDATE moves SET solved = ?, due = ? WHERE key = ? AND due IS NOT NULL', streak, due, move.key);
       return {};
+    },
+
+    courseProgress: ({ course }) =>
+      all(`SELECT * FROM course_progress ${course ? 'WHERE course = ?' : ''} ORDER BY course, at`, ...(course ? [course] : [])),
+
+    /**
+     * One more run of a step. A step once done stays done. `repeat` is how many clean runs in a row the step needs:
+     * until then it comes back at once, later after 1, 3, 7, 21 and 60 days.
+     */
+    saveCourseProgress({ course, lesson, step, done, mistakes = 0, repeat = 1 }, now = Date.now()) {
+      const old = all('SELECT done, streak, due FROM course_progress WHERE course = ? AND step = ?', course, step)[0];
+      const learnt = old ? old.streak - repeat : -1;
+      // Extra runs before the time is up are welcome but do not push the next repetition further away.
+      const early = learnt >= 0 && now < old.due;
+      const streak = mistakes ? 0 : (old?.streak ?? 0) + (early ? 0 : 1);
+      const level = streak - repeat;
+      const due = early && !mistakes ? old.due : level < 0 ? now : now + intervals[Math.min(level, intervals.length - 1)] * DAY;
+      const complete = (done ?? level >= 0) || old?.done ? 1 : 0;
+      run(
+        `INSERT INTO course_progress VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT (course, step) DO UPDATE SET
+           lesson = excluded.lesson, done = excluded.done, tries = tries + 1, mistakes = excluded.mistakes,
+           streak = excluded.streak, at = excluded.at, due = excluded.due`,
+        course, lesson, step, complete, mistakes, streak, now, due,
+      );
+      return all('SELECT * FROM course_progress WHERE course = ? AND step = ?', course, step)[0];
     },
 
     /** How the player answered in the given positions without hints: the last five times. */

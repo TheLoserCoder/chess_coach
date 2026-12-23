@@ -1,13 +1,49 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openCourses } from './courses.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
+import { openLibrary } from './library.mjs';
 import { maiaDir } from './maia.mjs';
+import { analyse } from './stockfish.mjs';
 
 const MAX_BODY = 5_000_000;
 let database;
 const db = () => (database ??= openDatabase(process.env.COACH_DB ?? path.join(maiaDir, 'coach.db')));
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const library = () => openLibrary(maiaDir);
+const courses = openCourses({
+  ready: path.join(root, 'content', 'courses'),
+  own: process.env.COACH_COURSES ? path.resolve(process.env.COACH_COURSES) : path.join(maiaDir, 'courses'),
+  puzzles: async () => {
+    const { puzzles } = await library();
+    return (id) => puzzles({ id: String(id) })[0];
+  },
+});
+const params = (query) => Object.fromEntries(query);
+
+/** A part of the path that starts with a colon is passed to the handler by name. A text answer is sent as it is. */
 const routes = {
+  'GET /api/guide': () => readFile(path.join(root, 'docs', 'agent-api.md'), 'utf8'),
+  'GET /api/library': async () => (await library()).about(),
+  'GET /api/library/position': async (_, query) => (await library()).position(params(query)),
+  'GET /api/library/openings': async (_, query) => (await library()).openings(params(query)),
+  'GET /api/library/games': async (_, query) => (await library()).games(params(query)),
+  'GET /api/library/puzzles': async (_, query) => (await library()).puzzles(params(query)),
+  'POST /api/library/traps': async (body) => (await library()).traps(body),
+  'POST /api/library/mine': async (body) => (await library()).mine(body),
+  'POST /api/engine': (body) => analyse(body),
+  'GET /api/courses': () => courses.list(),
+  'POST /api/courses/validate': (body) => courses.validate(body),
+  'GET /api/courses/:id': (_, __, { id }) => courses.get(id),
+  'PUT /api/courses/:id': (body, _, { id }) => courses.save(id, body),
+  'DELETE /api/courses/:id': (_, __, { id }) => courses.remove(id),
+  'POST /api/courses/:id/check': (body, _, { id }) => courses.check(id, body),
+  'PUT /api/courses/:id/sections/:section/lessons/:lesson': (body, _, { id, section, lesson }) => courses.saveLesson(id, section, lesson, body),
+  'GET /api/course-progress': (_, query) => db().courseProgress(params(query)),
+  'POST /api/course-progress': (body) => db().saveCourseProgress(body),
   'POST /api/games': (body) => db().addGame(body),
   'GET /api/progress': () => db().progress(),
   'GET /api/pending': () => db().pending(),
@@ -19,6 +55,27 @@ const routes = {
   'POST /api/fetch-games': (body) => fetchGames(body),
 };
 
+const table = Object.entries(routes).map(([route, handler]) => {
+  const [method, pattern] = route.split(' ');
+  return { method, parts: pattern.split('/'), handler };
+});
+
+function findRoute(method, pathname) {
+  const parts = pathname.split('/').map((part) => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return part;
+    }
+  });
+  for (const route of table) {
+    if (route.method !== method || route.parts.length !== parts.length) continue;
+    if (!route.parts.every((part, i) => part.startsWith(':') || part === parts[i])) continue;
+    return { handler: route.handler, args: Object.fromEntries(route.parts.flatMap((part, i) => (part.startsWith(':') ? [[part.slice(1), parts[i]]] : []))) };
+  }
+  return null;
+}
+
 async function readJson(req) {
   const parts = [];
   let size = 0;
@@ -27,7 +84,15 @@ async function readJson(req) {
     if (size > MAX_BODY) throw new Error('Слишком большой запрос');
     parts.push(part);
   }
-  return JSON.parse(Buffer.concat(parts).toString('utf8'));
+  if (!size) return {};
+  let body;
+  try {
+    body = JSON.parse(Buffer.concat(parts).toString('utf8'));
+  } catch (error) {
+    throw new Error(`Тело запроса не похоже на JSON: ${error.message}`);
+  }
+  if (body === null || typeof body !== 'object') throw new Error('Нужен объект JSON');
+  return body;
 }
 
 /** Other websites open in the same browser must not reach the player's data. */
@@ -42,17 +107,20 @@ function fromThisApp(req) {
 export async function handleApi(req, res) {
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (!url.pathname.startsWith('/api/')) return false;
-  const send = (status, body) =>
-    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify(body));
-  const route = routes[`${req.method} ${url.pathname}`];
-  if (!route) send(404, { error: 'Нет такого запроса' });
+  const send = (status, body) => {
+    const text = typeof body === 'string';
+    const type = text ? 'text/markdown' : 'application/json';
+    res.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store' }).end(text ? body : JSON.stringify(body));
+  };
+  const route = findRoute(req.method, url.pathname);
+  if (!route) send(404, { error: 'Нет такого запроса. Список: GET /api/guide' });
   else if (!fromThisApp(req)) send(403, { error: 'Запрос с другого сайта' });
   else {
     try {
-      const body = req.method === 'POST' ? await readJson(req) : null;
-      send(200, await route(body, url.searchParams));
+      const body = req.method === 'POST' || req.method === 'PUT' ? await readJson(req) : null;
+      send(200, await route.handler(body, url.searchParams, route.args));
     } catch (error) {
-      send(400, { error: error.message });
+      send(error.status ?? 400, { error: error.message, details: error.details });
     }
   }
   return true;
