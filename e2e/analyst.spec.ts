@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { move } from './helpers';
 
 test('finds typical mistakes in imported games and turns them into tasks', async ({ page }) => {

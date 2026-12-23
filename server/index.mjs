@@ -1,17 +1,14 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { handleApi } from './api.mjs';
+import { handleApi, networkAllowed } from './api.mjs';
+import { app, port, root } from './app.mjs';
 import { contentType, isolationHeaders, safeJoin, sharedFile } from './engine-files.mjs';
 
-const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const lan = process.argv.includes('--lan');
-const port = Number(process.env.PORT ?? 4173);
+const dist = path.join(root, 'dist');
 
-const server = http.createServer(async (req, res) => {
+async function answer(req, res) {
   if (await handleApi(req, res)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405).end();
@@ -41,7 +38,9 @@ const server = http.createServer(async (req, res) => {
   });
   if (req.method === 'HEAD') res.end();
   else createReadStream(file).on('error', () => res.destroy()).pipe(res);
-});
+}
+
+const server = http.createServer(answer);
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
@@ -52,12 +51,8 @@ server.on('error', (error) => {
   process.exit(1);
 });
 
-server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
+server.listen(port, '127.0.0.1', async () => {
   console.log(`Тренажёр: http://localhost:${port}`);
-  if (!lan) return;
-  for (const nets of Object.values(os.networkInterfaces())) {
-    for (const net of nets ?? []) {
-      if (net.family === 'IPv4' && !net.internal) console.log(`Телефон:  http://${net.address}:${port}`);
-    }
-  }
+  await app.start(answer, process.argv.includes('--lan') || networkAllowed());
+  for (const address of (await app.about()).addresses) console.log(`Телефон:  ${address}`);
 });

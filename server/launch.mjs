@@ -1,35 +1,92 @@
-// One-step launch: installs packages when they change, builds, starts the server and opens a browser.
-import { execSync, exec } from 'node:child_process';
+// One-step launch: installs packages when they change, builds when the code changes, starts the server
+// and opens the trainer. With --background the server keeps running without a window of its own.
+import { exec, execFileSync, execSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { ensureMaia } from './maia.mjs';
+import { buildStamp, port, root, sourceId } from './app.mjs';
+import { ensureMaia, maiaDir } from './maia.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const run = (command) => execSync(command, { cwd: root, stdio: 'inherit' });
+const background = process.argv.includes('--background');
+const address = `http://localhost:${port}`;
+const run = (command) => execSync(command, { cwd: root, stdio: 'inherit', windowsHide: true });
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const stamp = path.join(root, 'node_modules', '.chess-coach-lock');
-const lock = createHash('sha256').update(readFileSync(path.join(root, 'package-lock.json'))).digest('hex');
-try {
+/** The trainer that already runs on this port, if there is one. */
+async function running() {
+  try {
+    const response = await fetch(`${address}/api/app`, { signal: AbortSignal.timeout(3000) });
+    const about = await response.json();
+    return typeof about.build === 'string' ? about : null;
+  } catch {
+    return null;
+  }
+}
+
+function prepare(id) {
+  const stamp = path.join(root, 'node_modules', '.chess-coach-lock');
+  const lock = createHash('sha256').update(readFileSync(path.join(root, 'package-lock.json'))).digest('hex');
   if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== lock) {
     console.log('Ставлю зависимости. Интернет нужен только для этого шага.');
     run('npm ci --no-audit --no-fund');
     writeFileSync(stamp, lock);
   }
+  if (buildStamp.read() === id) return;
   run('npm run build --silent');
-} catch {
-  console.error('Не получилось подготовить тренажёр. Причина в сообщении выше.');
-  process.exit(1);
+  writeFileSync(buildStamp.file, id);
 }
 
-await ensureMaia().catch((error) => {
-  console.warn(`Maia-3 не скачалась: ${error.message}. Остальное работает, попробую при следующем запуске.`);
-});
-
-await import('./index.mjs');
-
-if (!process.argv.includes('--no-open')) {
-  const opener = { win32: 'start ""', darwin: 'open' }[process.platform] ?? 'xdg-open';
-  exec(`${opener} http://localhost:${process.env.PORT ?? 4173}`, () => {});
+/** Opens a window without tabs in the player's usual browser, so that the trainer looks like a program. */
+function open() {
+  if (process.platform !== 'win32') {
+    exec(`${process.platform === 'darwin' ? 'open' : 'xdg-open'} ${address}`, () => {});
+    return;
+  }
+  const key = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice';
+  let usual = '';
+  try {
+    usual = execFileSync('reg', ['query', key, '/v', 'ProgId'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    // Edge is always there.
+  }
+  const browser = [['Chrome', 'chrome'], ['Brave', 'brave'], ['Vivaldi', 'vivaldi']].find(([name]) => usual.includes(name))?.[1] ?? 'msedge';
+  exec(`start "" ${browser} --app=${address}`, { windowsHide: true }, () => {});
 }
+
+const id = sourceId();
+const old = await running();
+if (old && old.build !== id) {
+  console.log('Перезапускаю тренажёр: вышла новая версия.');
+  await fetch(`${address}/api/app/stop`, { method: 'POST' }).catch(() => {});
+  for (let i = 0; i < 50 && (await running()); i++) await pause(100);
+}
+const current = old?.build === id;
+if (!current) {
+  try {
+    prepare(id);
+  } catch {
+    console.error('Не получилось подготовить тренажёр. Причина в сообщении выше.');
+    process.exit(1);
+  }
+  await ensureMaia().catch((error) => {
+    console.warn(`Maia-3 не скачалась: ${error.message}. Остальное работает, попробую при следующем запуске.`);
+  });
+  if (background) {
+    mkdirSync(maiaDir, { recursive: true });
+    const log = openSync(path.join(maiaDir, 'server.log'), 'w');
+    const flags = process.argv.includes('--lan') ? ['--lan'] : [];
+    spawn(process.execPath, [path.join(root, 'server', 'index.mjs'), ...flags], { cwd: root, detached: true, stdio: ['ignore', log, log], windowsHide: true }).unref();
+    closeSync(log);
+    let ready = false;
+    for (let i = 0; i < 100 && !ready; i++) {
+      await pause(200);
+      ready = (await running())?.build === id;
+    }
+    if (!ready) {
+      console.error(`Тренажёр не запустился. Возможно, порт ${port} занят. Подробности в data/server.log.`);
+      process.exit(1);
+    }
+  } else await import('./index.mjs');
+}
+if (current) console.log(`Тренажёр уже работает: ${address}`);
+if (!process.argv.includes('--no-open')) open();

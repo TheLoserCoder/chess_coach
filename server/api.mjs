@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { app, fromThisComputer } from './app.mjs';
 import { openCourses } from './courses.mjs';
+import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
 import { openLibrary } from './library.mjs';
@@ -22,10 +24,27 @@ const courses = openCourses({
     return (id) => puzzles({ id: String(id) })[0];
   },
 });
+/** Whether the player let phones connect the last time. */
+export const networkAllowed = () => db().state().network?.value === true;
+
+function onlyHere(req) {
+  if (!fromThisComputer(req)) throw new RequestError('Это можно сделать только на компьютере с тренажёром', 403);
+}
+
 const params = (query) => Object.fromEntries(query);
 
 /** A part of the path that starts with a colon is passed to the handler by name. A text answer is sent as it is. */
 const routes = {
+  'GET /api/app': async (_, __, ___, req) => ({ ...(await app.about()), here: fromThisComputer(req) }),
+  'POST /api/app/network': async ({ on }, _, __, req) => {
+    onlyHere(req);
+    db().saveState('network', { value: on === true });
+    return { ...(await app.setNetwork(on === true)), here: true };
+  },
+  'POST /api/app/stop': (_, __, ___, req) => {
+    onlyHere(req);
+    return app.stop();
+  },
   'GET /api/guide': () => readFile(path.join(root, 'docs', 'agent-api.md'), 'utf8'),
   'GET /api/library': async () => (await library()).about(),
   'GET /api/library/position': async (_, query) => (await library()).position(params(query)),
@@ -46,6 +65,8 @@ const routes = {
   'POST /api/course-progress': (body) => db().saveCourseProgress(body),
   'GET /api/course-categories': () => db().categories(),
   'POST /api/course-categories': (body) => db().saveCategories(body),
+  'GET /api/state': () => db().state(),
+  'PUT /api/state/:key': (body, _, { key }) => db().saveState(key, body),
   'POST /api/games': (body) => db().addGame(body),
   'GET /api/games': () => db().games(),
   'GET /api/game': (_, query) => db().gameMoves(query.get('id')),
@@ -104,6 +125,8 @@ function fromThisApp(req) {
   const site = req.headers['sec-fetch-site'];
   if (site && site !== 'same-origin' && site !== 'none') return false;
   const { origin, host } = req.headers;
+  // A page whose own domain name was pointed at this computer would pass the checks above and below.
+  if (!/^(localhost|[\d.]+|\[[\da-f:]+\])(:\d+)?$/i.test(host ?? '')) return false;
   return !origin || new URL(origin).host === host;
 }
 
@@ -122,7 +145,7 @@ export async function handleApi(req, res) {
   else {
     try {
       const body = req.method === 'POST' || req.method === 'PUT' ? await readJson(req) : null;
-      send(200, await route.handler(body, url.searchParams, route.args));
+      send(200, await route.handler(body, url.searchParams, route.args, req));
     } catch (error) {
       send(error.status ?? 400, { error: error.message, details: error.details });
     }

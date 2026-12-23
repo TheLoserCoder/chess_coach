@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { chooseOpponent, move, square } from './helpers';
 
 async function play(page: Page, ...moves: string[]) {

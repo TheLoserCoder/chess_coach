@@ -260,6 +260,10 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .add-games { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .add-games p { flex-basis: 100%; min-height: 24px; }
 
+.phones { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.phones figure { display: grid; gap: var(--space-2); margin: 0; text-align: center; }
+.qr { width: 176px; background: #fff; border-radius: var(--space-2); }
+
 @media (max-width: 1199px) { :root { --side: 320px; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
   :root { --control: 44px; --eval: 20px; }

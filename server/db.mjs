@@ -7,6 +7,8 @@ const DAY = 86_400_000;
 /** Days until a solved position comes back. */
 const intervals = [1, 3, 7, 21, 60];
 
+const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'network'];
+
 const schema = `
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
@@ -28,6 +30,7 @@ const schema = `
     PRIMARY KEY (course, step)
   );
   CREATE TABLE IF NOT EXISTS course_categories (course TEXT PRIMARY KEY, names TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
   CREATE INDEX IF NOT EXISTS moves_pending ON moves (id) WHERE loss IS NULL;
 `;
@@ -147,6 +150,19 @@ export function openDatabase(file) {
       }
       run('INSERT INTO course_categories VALUES (?, ?) ON CONFLICT (course) DO UPDATE SET names = excluded.names', course, JSON.stringify([...new Set(names)]));
       return { names };
+    },
+
+    /** What the player left open: the same game goes on from another device. */
+    state: () => Object.fromEntries(all('SELECT * FROM state').map(({ key, value, version }) => [key, { value: JSON.parse(value), version }])),
+
+    saveState(key, { value }) {
+      if (!STATE_KEYS.includes(key)) throw new RequestError('Такое состояние не хранится');
+      if (value === undefined) throw new RequestError('Нужно поле value');
+      return all(
+        `INSERT INTO state VALUES (?, ?, 1)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value, version = version + 1 RETURNING version`,
+        key, JSON.stringify(value),
+      )[0];
     },
 
     /** How the player answered in the given positions without hints: the last five times. */

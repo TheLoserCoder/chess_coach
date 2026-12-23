@@ -2,6 +2,7 @@ import type { EngineKind } from '../lib/engine';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
 import type { SoundSet } from './sound';
+import { read, store } from './sync';
 
 export interface Assists {
   bar: boolean;
@@ -38,21 +39,7 @@ const defaults: Settings = {
   muted: false,
 };
 
-function read(key: string): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null');
-  } catch {
-    return null;
-  }
-}
-
-export function save(key: 'tree' | 'settings' | 'game' | 'nick' | 'sandbox', value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // The game still works without saving, for example in a private window.
-  }
-}
+export { store as save };
 
 export function loadTree(): GameTree {
   const tree = read('tree') as GameTree | null;
@@ -86,6 +73,6 @@ export const makeId = (): string => `maia-${Date.now().toString(36)}-${Math.rand
 
 export function newGameId(): string {
   const id = makeId();
-  save('game', id);
+  store('game', id);
   return id;
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { move, square } from './helpers';
 
 const line = ['e7e5', 'b8c6', 'g8f6', 'f8c5', 'c5f2', 'f6e4'];

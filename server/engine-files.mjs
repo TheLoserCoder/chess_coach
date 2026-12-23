@@ -20,6 +20,7 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.mp3': 'audio/mpeg',
@@ -31,7 +32,8 @@ export const contentType = (file) => types[path.extname(file)] ?? 'application/o
 /** Files served from outside the build: the engine package and the downloaded Maia weights. */
 export function sharedFile(pathname) {
   if (pathname.startsWith('/engine/')) return safeJoin(engineDir, pathname.slice('/engine/'.length));
-  if (pathname.startsWith('/maia/')) return safeJoin(maiaDir, pathname.slice('/maia/'.length));
+  // Only the weights: the player's database is in the same folder.
+  if (pathname.startsWith('/maia/')) return pathname === '/maia/maia3-5m.pt' ? path.join(maiaDir, 'maia3-5m.pt') : null;
   return undefined;
 }
 

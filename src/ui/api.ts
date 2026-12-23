@@ -29,6 +29,13 @@ export interface StoredGame {
   pending: number;
 }
 
+/** The trainer itself. `here` is true on the computer it runs on. */
+export interface AppInfo {
+  here: boolean;
+  network: boolean;
+  addresses: string[];
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
     method: 'POST',
@@ -41,6 +48,9 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
+  app: () => call<AppInfo>('app'),
+  setNetwork: (on: boolean) => call<AppInfo>('app/network', { on }),
+  stopApp: () => call('app/stop', {}),
   addGame: (game: NewGame, moves: NewMove[]) => call<{ added: number }>('games', { game, moves }),
   games: () => call<StoredGame[]>('games'),
   gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
