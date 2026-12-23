@@ -17,8 +17,78 @@ function treeOf(moves: string): GameTree {
   return goTo(tree, tree.root);
 }
 
-/** Games of other people from the offline base, found by opening. */
+interface FamousGame {
+  title?: string;
+  white: string;
+  black: string;
+  year: number | null;
+  result: string;
+  moves: string;
+}
+
+function open(moves: string) {
+  newGameId();
+  save('tree', treeOf(moves));
+  go('#/play');
+}
+
+const dot = (result: string) => <i className={`side ${result === '1-0' ? 'white' : result === '0-1' ? 'black' : ''}`} />;
+
 export function Collection() {
+  const [source, setSource] = useState<'famous' | 'lichess'>('famous');
+  return (
+    <main className="page">
+      <header className="page-header">
+        <h1>Библиотека</h1>
+        <a className="button" href="#/games">Мои партии</a>
+      </header>
+      <div className="filters">
+        <Choice label="Какие партии" value={source} options={[['famous', 'Памятные'], ['lichess', 'База Lichess']]} onChange={setSource} />
+      </div>
+      {source === 'famous' ? <Famous /> : <Lichess />}
+    </main>
+  );
+}
+
+/** Games worth knowing: attacks and sacrifices of great players. */
+function Famous() {
+  const [games, setGames] = useState<FamousGame[]>([]);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    void import('../../content/famous.json').then((file) => setGames(file.default as FamousGame[]));
+  }, []);
+  const text = query.trim().toLowerCase();
+  const shown = games.filter((game) => [game.title, game.white, game.black, game.year].join(' ').toLowerCase().includes(text));
+  return (
+    <>
+      <div className="search">
+        <Search size={20} strokeWidth={1.75} />
+        <input type="search" aria-label="Игрок" placeholder="Игрок: Таль, Нежметдинов, Морфи" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      {games.length > 0 && shown.length === 0 && <Empty text="Такой партии здесь пока нет." />}
+      <ul className="rows small wrap">
+        {shown.map((game) => (
+          <Row
+            key={game.moves}
+            onOpen={() => open(game.moves)}
+            media={dot(game.result)}
+            title={`${game.white} – ${game.black}`}
+            aside={
+              <>
+                {game.title && <span className="muted wide-only">{game.title}</span>}
+                <span className="muted num year">{game.year}</span>
+                <span className="count">{results[game.result] ?? game.result}</span>
+              </>
+            }
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Games of ordinary people from the offline base, found by opening. */
+function Lichess() {
   const [query, setQuery] = useState('');
   const [names, setNames] = useState<string[]>([]);
   const [opening, setOpening] = useState('');
@@ -63,20 +133,10 @@ export function Collection() {
     setQuery(name);
     setNames([]);
   };
-  const open = (game: LibraryGame) => {
-    newGameId();
-    save('tree', treeOf(game.moves));
-    go('#/play');
-  };
-
   return (
-    <main className="page">
-      <header className="page-header">
-        <h1>Библиотека партий</h1>
-        <a className="button" href="#/games">Мои партии</a>
-      </header>
+    <>
       {error && <p className="error" role="alert">{error}</p>}
-      <section>
+      <section className="stack">
         <form className="search" role="search" onSubmit={(event) => { event.preventDefault(); choose(names[0] ?? query.trim()); }}>
           <Search size={20} strokeWidth={1.75} />
           <input
@@ -92,7 +152,7 @@ export function Collection() {
         </form>
         {names.length > 0 && (
           <div className="filters" role="group" aria-label="Найденные дебюты">
-            {names.map((name) => <button key={name} className="chip" onClick={() => choose(name)}>{name}</button>)}
+            {names.map((name) => <button key={name} className="chip" title={name} onClick={() => choose(name)}><span className="crop">{name.split(/: |, /).slice(-2).join(', ')}</span></button>)}
           </div>
         )}
         <div className="filters">
@@ -102,16 +162,16 @@ export function Collection() {
       </section>
       {games?.length === 0 && <Empty text="Таких партий в базе нет." />}
       {games && games.length > 0 && (
-        <ul className="rows small">
+        <ul className="rows small wrap">
           {games.map((game) => (
             <Row
               key={game.id}
-              onOpen={() => open(game)}
+              onOpen={() => open(game.moves)}
               title={game.opening}
-              media={<i className={`side ${game.result === '1-0' ? 'white' : game.result === '0-1' ? 'black' : ''}`} />}
+              media={dot(game.result)}
               aside={
                 <>
-                  <span className="muted num date">{game.white} – {game.black}</span>
+                  <span className="muted num wide-only date">{game.white} – {game.black}</span>
                   <span className="muted num wide-only date">{Math.ceil(game.plies / 2)} ходов</span>
                   <span className="count">{results[game.result] ?? game.result}</span>
                 </>
@@ -122,6 +182,6 @@ export function Collection() {
       )}
       {games && more && <button onClick={() => load(games.length).then((list) => setGames([...games, ...list]), (reason) => setError(reason.message))}>Показать ещё</button>}
       <p className="muted">Партии игроков Lichess за сентябрь 2025, лицензия CC0. Имён в базе нет, только рейтинги.</p>
-    </main>
+    </>
   );
 }

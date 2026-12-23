@@ -78,11 +78,15 @@ test('sandbox sets up a position and analyses it', async ({ page }) => {
   await expect(page.locator('.panel')).toContainText('Мат, победили белые');
 });
 
-test('library finds games by opening and opens one', async ({ page }) => {
+test('library opens a famous game and finds others by opening', async ({ page }) => {
   await page.goto('/#/library');
+  await page.getByLabel('Игрок').fill('нежметдинов');
+  await expect(page.locator('.row')).toHaveCount(2);
+  await page.locator('button.row-link').first().click();
+  await expect(page.locator('.moves .move').nth(5)).toBeVisible();
+  await page.goto('/#/library');
+  await page.getByRole('button', { name: 'База Lichess' }).click();
   await page.getByLabel('Дебют').fill('Danish');
   await page.getByRole('button', { name: /^Danish Gambit$/ }).click();
   await expect(page.locator('.row strong').first()).toContainText('Danish Gambit');
-  await page.locator('button.row-link').first().click();
-  await expect(page.locator('.moves .move').nth(5)).toBeVisible();
 });

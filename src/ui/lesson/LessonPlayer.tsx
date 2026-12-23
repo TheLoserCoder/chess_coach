@@ -33,13 +33,21 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
   }
 
   const isLast = index === items.length - 1;
+  const forward = !isLast ? 'Дальше' : next ? 'Следующий урок' : 'Готово';
+  const Forward = isLast ? Check : ArrowRight;
   const footer = (action?: ReactNode) => (
     <>
       <IconButton icon={ArrowLeft} label="Предыдущий шаг" onClick={() => setIndex(index - 1)} disabled={!index} />
       <span className="gap" />
       {action}
-      <button className={!action && progress[item.step.id]?.done ? 'primary' : ''} onClick={() => (isLast ? go(next ?? home) : setIndex(index + 1))}>
-        {isLast ? <>{next ? 'Следующий урок' : 'Готово'}<Check size={18} /></> : <>Дальше<ArrowRight size={18} /></>}
+      {/* Two labelled buttons do not fit side by side on a phone, so next to the step's own button this one is an icon. */}
+      <button
+        className={action ? 'icon-button' : progress[item.step.id]?.done ? 'primary' : ''}
+        aria-label={forward}
+        title={forward}
+        onClick={() => (isLast ? go(next ?? home) : setIndex(index + 1))}
+      >
+        {!action && forward}<Forward size={18} />
       </button>
     </>
   );

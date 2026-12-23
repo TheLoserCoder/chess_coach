@@ -184,12 +184,15 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     const engine: BoardArrow[] = !assists.arrows || !analysis ? [] : analysis.lines.map((line, i) =>
       i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) },
     );
-    // What people play here, with the share in percent; a move the engine already shows is not drawn twice.
-    const people: BoardArrow[] = !assists.people || !prediction ? [] : prediction.moves
+    if (!assists.people || !prediction) return engine;
+    // With people's moves on the board the engine keeps only its best one. Labels are shares in percent.
+    const people: BoardArrow[] = prediction.moves
       .slice(0, 3)
-      .filter((move) => move.share >= 0.05 && !engine.some((arrow) => arrow.uci === move.uci))
+      .filter((move) => move.share >= 0.05)
       .map((move) => ({ uci: move.uci, tone: 'people', label: String(Math.min(99, Math.round(move.share * 100))) }));
-    return [...engine, ...people];
+    const [first] = engine;
+    const same = people.find((arrow) => arrow.uci === first?.uci);
+    return [...(first ? [{ ...first, label: same?.label }] : []), ...people.filter((arrow) => arrow !== same)];
   }, [analysis, assists.arrows, assists.people, best, end, hint, prediction]);
 
   const shownScore = useLast(score, tree.root);

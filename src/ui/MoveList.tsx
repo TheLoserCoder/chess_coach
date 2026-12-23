@@ -61,7 +61,7 @@ export function MoveList({ tree, onSelect }: Props) {
   const moves = line(tree.root, true);
   return (
     <div className="moves" aria-label="Ходы">
-      {moves.length ? <Fragment>{moves}</Fragment> : <p className="muted">Сделайте ход за любую сторону. Вернитесь назад и сыграйте иначе, и появится ветка.</p>}
+      {moves.length ? <Fragment>{moves}</Fragment> : <p className="muted">Вернитесь назад и сыграйте иначе, и появится ветка.</p>}
     </div>
   );
 }
