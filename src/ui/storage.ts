@@ -1,4 +1,5 @@
 import { createTree, type GameTree } from '../lib/tree';
+import type { SoundSet } from './sound';
 import type { EngineKind } from '../lib/engine';
 
 export interface Assists {
@@ -19,12 +20,13 @@ export interface Settings {
   opponent: 'none' | 'white' | 'black';
   /** Maia avoids what the player already answers well. */
   awkward: boolean;
+  sound: SoundSet;
 }
 
 export const allAssists: Assists = { bar: true, arrows: true, lines: true, review: true, people: true };
 export const noAssists: Assists = { bar: false, arrows: false, lines: false, review: false, people: false };
 
-const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none', awkward: false };
+const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none', awkward: false, sound: 'wood' };
 
 function read(key: string): unknown {
   try {

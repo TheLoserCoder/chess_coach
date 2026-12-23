@@ -1,5 +1,3 @@
-import type { DrawShape } from '@lichess-org/chessground/draw';
-import type { Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EngineKind } from '../lib/engine';
@@ -26,9 +24,11 @@ import {
 import { figurine, formatScore, numbered, pvToSan, winPercent } from '../lib/uci';
 import { analyst } from './analyst';
 import { api } from './api';
+import type { BoardArrow } from './Arrows';
 import { Board } from './Board';
 import { MoveList } from './MoveList';
 import { allAssists, loadGameId, loadSettings, loadTree, newGameId, noAssists, save, type Assists, type Settings } from './storage';
+import { playSound, soundOf, type SoundSet } from './sound';
 import { REVIEW_DEPTH, useEngine } from './useEngine';
 import { useMaia } from './useMaia';
 
@@ -42,12 +42,16 @@ const assistNames: [keyof Assists, string][] = [
 
 const outcomeText = { checkmate: 'Мат', stalemate: 'Пат, ничья', draw: 'Ничья' };
 
-const arrow = (uci: string, brush: string, lineWidth?: number): DrawShape => ({
-  orig: uci.slice(0, 2) as Key,
-  dest: uci.slice(2, 4) as Key,
-  brush,
-  modifiers: lineWidth ? { lineWidth } : undefined,
-});
+/** Keeps the last value while the next one is being computed, so that nothing on the page collapses. */
+function useLast<T>(value: T | undefined, scope: unknown): T | undefined {
+  const last = useRef<{ value?: T; scope: unknown }>({ scope });
+  if (last.current.scope !== scope) last.current = { scope };
+  if (value !== undefined) last.current.value = value;
+  return last.current.value;
+}
+
+const LINES = [0, 1, 2];
+const PEOPLE = [0, 1, 2, 3];
 
 export function Sandbox() {
   const [tree, setTree] = useState(loadTree);
@@ -177,19 +181,31 @@ export function Sandbox() {
   }, [reviewed, beforeAnalysis, afterAnalysis]);
 
   const best = analysis?.lines[0]?.pv[0];
-  const shapes = useMemo<DrawShape[]>(() => {
-    if (end) return [];
-    if (hint === 1 && best) return [{ orig: best.slice(0, 2) as Key, brush: 'green' }];
-    if (hint >= 2 && best) return [arrow(best, 'green')];
+  const arrows = useMemo<BoardArrow[]>(() => {
+    if (end || !best || hint === 1) return [];
+    if (hint >= 2) return [{ uci: best, tone: 'good', main: true }];
     if (!assists.arrows || !analysis) return [];
-    return analysis.lines
-      .map((line, i) => (i === 0 ? arrow(line.pv[0], 'green') : arrow(line.pv[0], 'paleBlue', 7 - i * 2)))
-      .reverse();
+    return analysis.lines.map((line, i) =>
+      i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) },
+    );
   }, [analysis, assists.arrows, best, end, hint]);
+
+  const shownScore = useLast(score, tree.root);
+  const shownAnalysis = useLast(analysis, tree.root);
+  const shownPrediction = useLast(prediction, rating);
+
+  // A sound for every step forward, whoever makes it.
+  const heard = useRef(tree.current);
+  useEffect(() => {
+    if (node.move && node.parent === heard.current) {
+      void playSound(settings.sound, soundOf(node.move.san, end, opponent !== 'none' && sideToMove !== opponent));
+    }
+    heard.current = tree.current;
+  }, [tree.current, node, end, opponent, sideToMove, settings.sound]);
 
   const setAssists = (next: Assists) => setSettings((s) => ({ ...s, assists: next }));
   const flip = () => setSettings((s) => ({ ...s, orientation: s.orientation === 'white' ? 'black' : 'white' }));
-  const whiteShare = score ? winPercent(score) : 50;
+  const whiteShare = shownScore ? winPercent(shownScore) : 50;
 
   const copyPgn = async () => {
     const pgn = toPgn(tree);
@@ -206,7 +222,7 @@ export function Sandbox() {
       <section className="table" aria-label="Доска">
         <div className={`board-row${assists.bar ? '' : ' no-bar'}`}>
           {assists.bar && (
-            <div className={`bar ${settings.orientation}`} role="img" aria-label={`Оценка ${score ? formatScore(score) : 'ещё считается'}`}>
+            <div className={`bar ${settings.orientation}`} role="img" aria-label={`Оценка ${shownScore ? formatScore(shownScore) : 'ещё считается'}`}>
               <div className="bar-white" style={{ height: `${whiteShare}%` }} />
             </div>
           )}
@@ -215,7 +231,8 @@ export function Sandbox() {
             lastMove={node.move && [node.move.from, node.move.to]}
             check={check}
             orientation={settings.orientation}
-            shapes={shapes}
+            arrows={arrows}
+            marked={hint === 1 && !end ? best?.slice(0, 2) : undefined}
             onMove={onMove}
           />
         </div>
@@ -234,16 +251,20 @@ export function Sandbox() {
           <h1>Песочница</h1>
           <p className="turn" role="status">
             {end ? outcomeText[end] : node.fen.split(' ')[1] === 'w' ? 'Ход белых' : 'Ход чёрных'}
-            {(assists.bar || assists.lines) && score && <strong className="score">{formatScore(score)}</strong>}
+            {(assists.bar || assists.lines) && shownScore && <strong className="score">{formatScore(shownScore)}</strong>}
           </p>
         </header>
 
-        {assists.review && reviewed.move && (
+        {assists.review && (
           <section className={`review ${review?.verdict ?? 'pending'}`} aria-live="polite">
-            <h2>
-              {figurine(reviewed.move.san)}
-              <span>{review ? review.title : status.state === 'ready' ? 'Проверяю ход…' : 'Жду движок…'}</span>
-            </h2>
+            {reviewed.move ? (
+              <h2>
+                {figurine(reviewed.move.san)}
+                <span>{review ? review.title : status.state === 'ready' ? 'Проверяю ход…' : 'Жду движок…'}</span>
+              </h2>
+            ) : (
+              <p className="muted">Здесь будет разбор вашего хода.</p>
+            )}
             {review && <p>{figurine(review.text)}</p>}
             {review?.better && (
               <button
@@ -259,37 +280,39 @@ export function Sandbox() {
           </section>
         )}
 
-        {assists.lines && !end && (
-          <section className="lines" aria-label="Линии движка">
-            {analysis?.lines.map((line) => (
-              <button
-                key={line.rank}
-                onClick={() => onMove(moveSquares(line.pv[0]))}
-              >
-                <strong>{formatScore(line.score)}</strong>
-                <span>{figurine(numbered(node.fen, pvToSan(node.fen, line.pv)))}</span>
-              </button>
-            ))}
+        {assists.lines && (
+          <section className={`lines${analysis ? '' : ' stale'}`} aria-label="Линии движка">
+            {LINES.map((i) => {
+              // Lines of the previous position stay visible, but cannot be played.
+              const line = end ? undefined : shownAnalysis?.lines[i];
+              return (
+                <button key={i} disabled={!line || !analysis} onClick={() => line && onMove(moveSquares(line.pv[0]))}>
+                  <strong>{line && formatScore(line.score)}</strong>
+                  <span>{line && shownAnalysis && figurine(numbered(shownAnalysis.fen, pvToSan(shownAnalysis.fen, line.pv)))}</span>
+                </button>
+              );
+            })}
           </section>
         )}
 
-        {assists.people && !end && (
-          <section className="people" aria-label="Ходы людей">
+        {assists.people && (
+          <section className={`people${prediction ? '' : ' stale'}`} aria-label="Ходы людей">
             <h2>Как сыграют люди с рейтингом {rating}</h2>
-            {prediction?.moves.slice(0, 4).map((move) => (
-              <button key={move.uci} onClick={() => onMove(moveSquares(move.uci))}>
-                <span>{figurine(move.san)}</span>
-                <span className="share"><i style={{ width: `${move.share * 100}%` }} /></span>
-                <strong>{Math.round(move.share * 100)}%</strong>
-              </button>
-            ))}
-            {prediction && (
-              <p className="muted">
-                В таких партиях белые выигрывают в {Math.round(prediction.result.white * 100)}% случаев, чёрные в{' '}
-                {Math.round(prediction.result.black * 100)}%.
-              </p>
-            )}
-            {!prediction && maia.status.state !== 'error' && <p className="muted">Загружаю Maia-3…</p>}
+            {PEOPLE.map((i) => {
+              const move = end ? undefined : shownPrediction?.moves[i];
+              return (
+                <button key={i} disabled={!move || !prediction} onClick={() => move && onMove(moveSquares(move.uci))}>
+                  <span>{move && figurine(move.san)}</span>
+                  <span className="share"><i style={{ width: `${(move?.share ?? 0) * 100}%` }} /></span>
+                  <strong>{move && `${Math.round(move.share * 100)}%`}</strong>
+                </button>
+              );
+            })}
+            <p className="muted">
+              {shownPrediction
+                ? `Белые выигрывают ${Math.round(shownPrediction.result.white * 100)}%, чёрные ${Math.round(shownPrediction.result.black * 100)}%.`
+                : 'Загружаю Maia-3…'}
+            </p>
           </section>
         )}
         {maia.status.state === 'error' && <p className="error" role="alert">Maia-3 не запустилась: {maia.status.message}.</p>}
@@ -301,12 +324,10 @@ export function Sandbox() {
         )}
 
         <MoveList tree={tree} onSelect={(id) => update((t) => goTo(t, id))} />
-        {node.move && (
-          <div className="tools">
-            <button onClick={() => update((t) => promoteLine(t, t.current))}>Сделать главной</button>
-            <button onClick={() => update((t) => removeBranch(t, t.current))}>Удалить отсюда</button>
-          </div>
-        )}
+        <div className="tools">
+          <button disabled={!node.move} onClick={() => update((t) => promoteLine(t, t.current))}>Сделать главной</button>
+          <button disabled={!node.move} onClick={() => update((t) => removeBranch(t, t.current))}>Удалить отсюда</button>
+        </div>
 
         <fieldset>
           <legend>Помощь</legend>
@@ -320,6 +341,14 @@ export function Sandbox() {
               {name}
             </label>
           ))}
+          <label>
+            Звук
+            <select value={settings.sound} onChange={(e) => setSettings((s) => ({ ...s, sound: e.target.value as SoundSet }))}>
+              <option value="wood">дерево</option>
+              <option value="piano">пианино</option>
+              <option value="off">выключен</option>
+            </select>
+          </label>
         </fieldset>
 
         <fieldset>
@@ -392,7 +421,7 @@ export function Sandbox() {
           {status.state === 'ready' && (
             <span>
               Stockfish 19, {status.kind === 'full' ? 'полный' : 'лёгкий'}, потоков: {status.threads}
-              {analysis && `, глубина ${analysis.depth}`}
+              {shownAnalysis && `, глубина ${shownAnalysis.depth}`}
             </span>
           )}
           <select

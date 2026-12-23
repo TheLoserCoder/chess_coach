@@ -9,6 +9,8 @@ const TARGET_DEPTH: Record<EngineKind, number> = { full: 22, lite: 20 };
 /** The first plies flicker and say nothing useful. */
 const SHOWN_DEPTH = 6;
 const CACHE_LIMIT = 500;
+/** Lines and arrows change at most this often, in milliseconds, or they flicker. */
+const REDRAW_EVERY = 250;
 
 export type EngineStatus = { state: 'loading' } | { state: 'ready'; kind: EngineKind; threads: number } | { state: 'error'; message: string };
 
@@ -56,19 +58,23 @@ export function useEngine(choice: EngineKind | 'auto', fen: string, reviewFens: 
   useEffect(() => {
     if (!engine) return;
     const abort = new AbortController();
-    const store = (analysis: Analysis | null) => {
+    let drawn = 0;
+    const store = (analysis: Analysis | null, final = false) => {
       if (!analysis || analysis.depth < SHOWN_DEPTH) return;
       const known = cache.current.get(analysis.fen);
       if (known && known.depth > analysis.depth) return;
       cache.current.delete(analysis.fen);
       cache.current.set(analysis.fen, analysis);
       if (cache.current.size > CACHE_LIMIT) cache.current.delete(cache.current.keys().next().value!);
+      const now = performance.now();
+      if (!final && known && now - drawn < REDRAW_EVERY) return;
+      drawn = now;
       redraw((n) => n + 1);
     };
     const ensure = async (position: string, depth: number) => {
       if (abort.signal.aborted || finalScore(position)) return;
       if ((cache.current.get(position)?.depth ?? 0) >= depth) return;
-      store(await engine.analyse(position, { depth, lines: LINES }, abort.signal, store));
+      store(await engine.analyse(position, { depth, lines: LINES }, abort.signal, (update) => store(update)), true);
     };
     (async () => {
       try {

@@ -85,7 +85,11 @@ export class Engine {
       const white = fen.split(' ')[1] === 'w';
       const lines = new Map<number, Line>();
       const snapshot = (): Analysis | null => {
-        const sorted = [...lines.values()].sort((a, b) => a.rank - b.rank);
+        // While a new depth comes in, two ranks can briefly hold the same move.
+        const seen = new Set<string>();
+        const sorted = [...lines.values()]
+          .sort((a, b) => a.rank - b.rank)
+          .filter((line) => !seen.has(line.pv[0]) && seen.add(line.pv[0]));
         return sorted.length ? { fen, depth: sorted[0].depth, lines: sorted } : null;
       };
       const stop = () => this.send('stop');

@@ -1,8 +1,9 @@
 import { Chessground } from '@lichess-org/chessground';
 import type { Api } from '@lichess-org/chessground/api';
-import type { DrawShape } from '@lichess-org/chessground/draw';
 import type { Dests, Key } from '@lichess-org/chessground/types';
+import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Arrows, type BoardArrow } from './Arrows';
 import { legalDests, needsPromotion, type MoveInput } from '../lib/tree';
 
 interface Props {
@@ -10,7 +11,9 @@ interface Props {
   lastMove?: [string, string];
   check: boolean;
   orientation: 'white' | 'black';
-  shapes: DrawShape[];
+  arrows?: BoardArrow[];
+  /** Square of the piece to move, for the first hint. */
+  marked?: string;
   onMove: (move: MoveInput) => void;
   /** Shows the position without letting anyone move. */
   locked?: boolean;
@@ -23,7 +26,7 @@ const pieces = [
   ['b', 'bishop', 'Слон'],
 ] as const;
 
-export function Board({ fen, lastMove, check, orientation, shapes, onMove, locked = false }: Props) {
+export function Board({ fen, lastMove, check, orientation, arrows = [], marked, onMove, locked = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
@@ -65,8 +68,13 @@ export function Board({ fen, lastMove, check, orientation, shapes, onMove, locke
   }, [fen, orientation, check, from, to, dests, locked]);
 
   useEffect(() => {
-    api.current?.setAutoShapes(shapes);
-  }, [shapes]);
+    api.current?.setAutoShapes(marked ? [{ orig: marked as Key, brush: 'green' }] : []);
+  }, [marked]);
+
+  const occupied = useMemo(
+    () => new Set(new Chess(fen).board().flatMap((row) => row.flatMap((piece) => (piece ? [piece.square as string] : [])))),
+    [fen],
+  );
 
   const choose = (piece?: string) => {
     const move = promotion;
@@ -78,6 +86,7 @@ export function Board({ fen, lastMove, check, orientation, shapes, onMove, locke
   return (
     <div className="board">
       <div ref={host} className="cg-host" />
+      <Arrows arrows={arrows} orientation={orientation} occupied={occupied} />
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Превращение пешки" onClick={() => choose()}>
           <div className="promotion-row">

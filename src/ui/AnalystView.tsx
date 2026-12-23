@@ -137,9 +137,9 @@ function Example({ row, times }: { row: MoveRow; times?: number }) {
         fen={row.fen}
         check={false}
         orientation={row.fen.split(' ')[1] === 'w' ? 'white' : 'black'}
-        shapes={[
-          { orig: row.uci.slice(0, 2) as never, dest: row.uci.slice(2, 4) as never, brush: 'red' },
-          { orig: row.best.slice(0, 2) as never, dest: row.best.slice(2, 4) as never, brush: 'green' },
+        arrows={[
+          { uci: row.uci, tone: 'bad' },
+          { uci: row.best, tone: 'good', main: true },
         ]}
         onMove={nothing}
         locked

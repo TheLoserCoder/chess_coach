@@ -1,0 +1,59 @@
+export interface BoardArrow {
+  uci: string;
+  /** The first line is drawn larger than the others, which are all alike. */
+  main?: boolean;
+  tone: 'good' | 'other' | 'bad';
+  label?: string;
+}
+
+interface Props {
+  arrows: BoardArrow[];
+  orientation: 'white' | 'black';
+  /** Squares with pieces, so that arrow tips stop in front of them. */
+  occupied: Set<string>;
+}
+
+const EDGE = 0.4;
+
+/** Arrows lie under the pieces and start at the edge of the moving piece. */
+export function Arrows({ arrows, orientation, occupied }: Props) {
+  const center = (square: string) => {
+    const file = square.charCodeAt(0) - 97;
+    const rank = Number(square[1]) - 1;
+    return orientation === 'white' ? [file + 0.5, 7.5 - rank] : [7.5 - file, rank + 0.5];
+  };
+  // The main arrow goes last and so stays on top.
+  const sorted = [...arrows].sort((a, b) => Number(!!a.main) - Number(!!b.main));
+  return (
+    <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
+      {sorted.map(({ uci, main, tone, label }, i) => {
+        const to = uci.slice(2, 4);
+        const [x1, y1] = center(uci.slice(0, 2));
+        const [x2, y2] = center(to);
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        const [dx, dy] = [(x2 - x1) / length, (y2 - y1) / length];
+        const tip = length - (occupied.has(to) ? EDGE : 0.08);
+        const head = main ? 0.32 : 0.26;
+        const half = main ? 0.2 : 0.16;
+        const width = main ? 0.15 : 0.09;
+        const at = (along: number, aside = 0) => `${x1 + dx * along - dy * aside},${y1 + dy * along + dx * aside}`;
+        const neck = Math.max(EDGE, tip - head);
+        const points = [
+          at(EDGE, -width / 2), at(neck, -width / 2), at(neck, -half), at(tip), at(neck, half), at(neck, width / 2), at(EDGE, width / 2),
+        ].join(' ');
+        const [lx, ly] = at(Math.max(EDGE + 0.1, neck - 0.2)).split(',').map(Number);
+        return (
+          <g key={i} className={tone}>
+            <polygon points={points} />
+            {label && (
+              <>
+                <circle cx={lx} cy={ly} r={0.15} />
+                <text x={lx} y={ly} dy="0.075">{label}</text>
+              </>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

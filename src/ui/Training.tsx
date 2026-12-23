@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { DrawShape } from '@lichess-org/chessground/draw';
 import { judgeMove, type MistakeKind } from '../lib/mistakes';
 import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
 import { figurine } from '../lib/uci';
@@ -94,12 +93,12 @@ export function Training({ kind, onClose }: { kind?: MistakeKind; onClose: () =>
   };
 
   const side = move.fen.split(' ')[1] === 'w' ? 'white' : 'black';
-  const shapes: DrawShape[] = stage === 'shown' ? [{ orig: move.best.slice(0, 2) as never, dest: move.best.slice(2, 4) as never, brush: 'green' }] : [];
+  const arrows = stage === 'shown' ? [{ uci: move.best, tone: 'good' as const, main: true }] : [];
   const done = stage === 'solved' || stage === 'shown';
   return (
     <main>
       <section className="table" aria-label="Доска">
-        <Board key={`${move.id}-${stage === 'retry'}`} fen={fen} check={false} orientation={side} shapes={shapes} onMove={answer} locked={stage !== 'think'} />
+        <Board key={`${move.id}-${stage === 'retry'}`} fen={fen} check={false} orientation={side} arrows={arrows} onMove={answer} locked={stage !== 'think'} />
       </section>
       <aside>
         <header>

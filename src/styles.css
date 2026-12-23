@@ -132,3 +132,20 @@ th { color: var(--muted); font-weight: 400; }
   .analyst { padding: 12px 12px 40px; }
   .examples { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* The scrollbar and the side panel must not move anything while a move is played. */
+html { scrollbar-gutter: stable; }
+.arrows { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.arrows g { opacity: 0.85; }
+.arrows .good { fill: #2f7d32; }
+.arrows .other { fill: #2c5d8f; }
+.arrows .bad { fill: #b3261e; }
+.arrows text { fill: #fff; font: 600 0.21px system-ui, sans-serif; text-anchor: middle; }
+.review { height: 204px; overflow-y: auto; align-content: start; }
+.lines button, .people button { height: 40px; }
+.lines button:disabled, .people button:disabled { opacity: 1; }
+.stale button > * { opacity: 0.55; }
+.lines button > *, .people button > * { transition: opacity 0.15s; }
+.share i { transition: width 0.2s; }
+.moves { height: 168px; max-height: none; }
+.turn { min-height: 30px; }

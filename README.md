@@ -42,4 +42,4 @@ npm run test:e2e   # тесты в браузере Chrome
 - `server` — локальный сервер без зависимостей.
 - `public/maia3-5m.onnx` — схема сети Maia-3 без весов. Веса лежат в `data/` и скачиваются с Hugging Face. Схему собирает `scripts/export-maia.py`.
 
-Внутри используются Stockfish и chessground под лицензией GPL-3.0 и [Maia-3](https://github.com/CSSLab/maia3) под AGPL-3.0.
+Внутри используются Stockfish и chessground под лицензией GPL-3.0, звуки ходов из lila под AGPL-3.0 (см. `public/sounds`) и [Maia-3](https://github.com/CSSLab/maia3) под AGPL-3.0.
