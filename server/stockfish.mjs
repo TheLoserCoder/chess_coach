@@ -35,7 +35,7 @@ function start() {
   child.on('error', stopped).on('exit', stopped);
   child.stdin.on('error', () => {});
   // Leave cores for the player's own engine in the browser.
-  const threads = Math.min(4, Math.max(1, Math.floor(os.availableParallelism() / 3)));
+  const threads = Number(process.env.COACH_THREADS) || Math.min(4, Math.max(1, Math.floor(os.availableParallelism() / 3)));
   child.stdin.write(`uci\nsetoption name Threads value ${threads}\nsetoption name Hash value 128\n`);
   return self;
 }

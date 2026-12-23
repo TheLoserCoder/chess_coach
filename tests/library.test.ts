@@ -5,6 +5,9 @@ import { openLibrary } from '../server/library.mjs';
 // @ts-expect-error plain JS module of the server
 import { analyse, stopEngine } from '../server/stockfish.mjs';
 
+// Several threads make Stockfish answer a little differently each time.
+process.env.COACH_THREADS = '1';
+
 let library: Awaited<ReturnType<typeof openLibrary>>;
 beforeAll(async () => {
   library = await openLibrary();
@@ -78,7 +81,7 @@ describe('server engine', () => {
     const { moves } = await library.traps({ moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4', band: 0, depth: 12, top: 5 });
     const take = moves.find((move: { san: string }) => move.san === 'Nxe5');
     expect(take.loss).toBeGreaterThan(5);
-    // Two threads make the engine choose between Qg5 and Qe7 differently from run to run.
+    // Both queen moves attack the knight on e5.
     expect(['Qg5', 'Qe7']).toContain(take.punish[0]);
   }, 60_000);
 });
