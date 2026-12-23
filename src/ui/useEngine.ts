@@ -18,8 +18,8 @@ function pickKind(choice: EngineKind | 'auto'): EngineKind {
   return globalThis.crossOriginIsolated && !phone ? 'full' : 'lite';
 }
 
-/** Analyses the shown position and, when needed for the review, the one before it. */
-export function useEngine(choice: EngineKind | 'auto', fen: string, previousFen: string | null) {
+/** Analyses the shown position; first, more briefly, the earlier ones that the review of a move needs. */
+export function useEngine(choice: EngineKind | 'auto', fen: string, reviewFens: string[]) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [status, setStatus] = useState<EngineStatus>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -52,6 +52,7 @@ export function useEngine(choice: EngineKind | 'auto', fen: string, previousFen:
     };
   }, [choice, attempt]);
 
+  const needed = reviewFens.join('|');
   useEffect(() => {
     if (!engine) return;
     const abort = new AbortController();
@@ -71,19 +72,18 @@ export function useEngine(choice: EngineKind | 'auto', fen: string, previousFen:
     };
     (async () => {
       try {
-        if (previousFen) await ensure(previousFen, REVIEW_DEPTH);
+        for (const position of needed.split('|').filter(Boolean)) await ensure(position, REVIEW_DEPTH);
         await ensure(fen, TARGET_DEPTH[engine.kind]);
       } catch (error) {
         if (!abort.signal.aborted) setStatus({ state: 'error', message: error instanceof Error ? error.message : String(error) });
       }
     })();
     return () => abort.abort();
-  }, [engine, fen, previousFen]);
+  }, [engine, fen, needed]);
 
   return {
     status,
     retry: useCallback(() => setAttempt((n) => n + 1), []),
-    analysis: cache.current.get(fen),
-    previous: previousFen ? cache.current.get(previousFen) : undefined,
+    find: (position: string) => cache.current.get(position),
   };
 }

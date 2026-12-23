@@ -6,18 +6,23 @@ export interface Assists {
   arrows: boolean;
   lines: boolean;
   review: boolean;
+  people: boolean;
 }
 
 export interface Settings {
   orientation: 'white' | 'black';
   assists: Assists;
   engine: EngineKind | 'auto';
+  /** Rating of the people Maia imitates. */
+  rating: number;
+  /** The side Maia plays, if any. */
+  opponent: 'none' | 'white' | 'black';
 }
 
-export const allAssists: Assists = { bar: true, arrows: true, lines: true, review: true };
-export const noAssists: Assists = { bar: false, arrows: false, lines: false, review: false };
+export const allAssists: Assists = { bar: true, arrows: true, lines: true, review: true, people: true };
+export const noAssists: Assists = { bar: false, arrows: false, lines: false, review: false, people: false };
 
-const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto' };
+const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none' };
 
 function read(key: string): unknown {
   try {

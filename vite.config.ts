@@ -1,15 +1,19 @@
 import react from '@vitejs/plugin-react';
-import { createReadStream, existsSync } from 'node:fs';
+import { createReadStream, statSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 // @ts-expect-error plain JS module shared with the production server
-import { contentType, engineDir, isolationHeaders, safeJoin } from './server/engine-files.mjs';
+import { contentType, isolationHeaders, sharedFile } from './server/engine-files.mjs';
 
 const engineFiles: Plugin = {
   name: 'engine-files',
   configureServer(server) {
-    server.middlewares.use('/engine', (req, res, next) => {
-      const file = safeJoin(engineDir, (req.url ?? '/').split('?')[0].slice(1));
-      if (!file || file === engineDir || !existsSync(file)) return next();
+    server.middlewares.use((req, res, next) => {
+      const file = sharedFile((req.url ?? '/').split('?')[0]);
+      if (file === undefined) return next();
+      if (!file || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
+        res.writeHead(404).end();
+        return;
+      }
       res.writeHead(200, { ...isolationHeaders, 'Content-Type': contentType(file) });
       createReadStream(file).pipe(res);
     });
@@ -18,6 +22,7 @@ const engineFiles: Plugin = {
 
 export default defineConfig({
   plugins: [react(), engineFiles],
+  worker: { format: 'es' },
   server: { headers: isolationHeaders },
   test: { include: ['tests/**/*.test.ts'] },
 } as Parameters<typeof defineConfig>[0]);

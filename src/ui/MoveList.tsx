@@ -9,9 +9,14 @@ interface Props {
 
 export function MoveList({ tree, onSelect }: Props) {
   const active = useRef<HTMLButtonElement>(null);
+  // scrollIntoView would also scroll the page and pull the board away on a phone.
   useEffect(() => {
-    // New browsers return a promise here, and React would take it for a cleanup function.
-    active.current?.scrollIntoView({ block: 'nearest' });
+    const move = active.current;
+    const list = move?.closest('.moves');
+    if (!move || !list) return;
+    const [item, frame] = [move.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (item.top < frame.top) list.scrollTop -= frame.top - item.top + 8;
+    else if (item.bottom > frame.bottom) list.scrollTop += item.bottom - frame.bottom + 8;
   }, [tree.current]);
 
   const move = (id: string, forceNumber: boolean) => {

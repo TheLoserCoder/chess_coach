@@ -4,7 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contentType, engineDir, isolationHeaders, safeJoin } from './engine-files.mjs';
+import { contentType, isolationHeaders, safeJoin, sharedFile } from './engine-files.mjs';
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const lan = process.argv.includes('--lan');
@@ -16,18 +16,23 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-  const engine = pathname.startsWith('/engine/');
-  const file = engine
-    ? safeJoin(engineDir, pathname.slice('/engine/'.length))
-    : safeJoin(dist, pathname === '/' ? 'index.html' : pathname.slice(1));
+  const shared = sharedFile(pathname);
+  const file = shared === undefined ? safeJoin(dist, pathname === '/' ? 'index.html' : pathname.slice(1)) : shared;
   const info = file && (await stat(file).catch(() => null));
   if (!file || !info?.isFile()) {
     res.writeHead(404, isolationHeaders).end('Not found');
     return;
   }
   const hashed = pathname.startsWith('/assets/');
+  // The engine and Maia weigh over 100 MB, so a browser that has them must not load them again.
+  const etag = `"${info.size}-${Math.trunc(info.mtimeMs)}"`;
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, { ...isolationHeaders, ETag: etag }).end();
+    return;
+  }
   res.writeHead(200, {
     ...isolationHeaders,
+    ETag: etag,
     'Content-Type': contentType(file),
     'Content-Length': info.size,
     'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',

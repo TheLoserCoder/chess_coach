@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureMaia } from './maia.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const run = (command) => execSync(command, { cwd: root, stdio: 'inherit' });
@@ -21,6 +22,10 @@ try {
   console.error('Не получилось подготовить тренажёр. Причина в сообщении выше.');
   process.exit(1);
 }
+
+await ensureMaia().catch((error) => {
+  console.warn(`Maia-3 не скачалась: ${error.message}. Остальное работает, попробую при следующем запуске.`);
+});
 
 await import('./index.mjs');
 

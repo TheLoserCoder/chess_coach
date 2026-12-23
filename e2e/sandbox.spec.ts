@@ -54,3 +54,19 @@ test('makes branches, promotes a pawn and hides hints', async ({ page }) => {
   await page.getByRole('button', { name: 'Конь' }).click();
   await expect(page.locator('.move')).toHaveText('a8=♘');
 });
+
+test('Maia shows human moves, plays Black and leaves the review on my move', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.people button')).toHaveCount(4, { timeout: 30_000 });
+  await expect(page.locator('.people button').first()).toContainText('e4');
+  await page.screenshot({ path: `test-results/${test.info().project.name}-maia.png`, fullPage: true });
+  await page.getByLabel('Maia-3').selectOption('black');
+  await page.evaluate(() => scrollTo(0, 0));
+  await square(page, 'f2');
+  await square(page, 'f3');
+  await expect(page.locator('.move')).toHaveCount(2);
+  await expect(page.locator('.review h2')).toContainText('f3');
+  await expect(page.locator('.review.pending')).toHaveCount(0, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Вернуть ход' }).click();
+  await expect(page.locator('.move')).toHaveCount(0);
+});

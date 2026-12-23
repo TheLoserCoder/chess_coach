@@ -11,12 +11,14 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "start:lan": "node server/index.mjs --lan",
+    "maia": "node server/maia.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",
     "chess.js": "^1.4.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "stockfish": "^19.0.2"

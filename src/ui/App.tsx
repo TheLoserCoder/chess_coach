@@ -3,6 +3,7 @@ import type { Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EngineKind } from '../lib/engine';
+import { moveSquares, pickHumanMove, RATINGS } from '../lib/maia';
 import { finalScore, reviewMove } from '../lib/review';
 import {
   createTree,
@@ -24,14 +25,16 @@ import {
 import { figurine, formatScore, numbered, pvToSan, winPercent } from '../lib/uci';
 import { Board } from './Board';
 import { MoveList } from './MoveList';
-import { allAssists, loadSettings, loadTree, noAssists, save, type Assists } from './storage';
+import { allAssists, loadSettings, loadTree, noAssists, save, type Assists, type Settings } from './storage';
 import { REVIEW_DEPTH, useEngine } from './useEngine';
+import { useMaia } from './useMaia';
 
 const assistNames: [keyof Assists, string][] = [
   ['bar', 'Градусник'],
   ['arrows', 'Стрелки'],
   ['lines', 'Линии движка'],
   ['review', 'Разбор хода'],
+  ['people', 'Ходы людей'],
 ];
 
 const outcomeText = { checkmate: 'Мат', stalemate: 'Пат, ничья', draw: 'Ничья' };
@@ -56,7 +59,29 @@ export function App() {
   const node = currentNode(tree);
   const parent = node.parent ? tree.nodes[node.parent] : null;
   const { assists } = settings;
-  const { status, retry, analysis, previous } = useEngine(settings.engine, node.fen, parent?.fen ?? null);
+  const { opponent, rating } = settings;
+  const sideToMove = node.fen.split(' ')[1] === 'w' ? 'white' : 'black';
+
+  // Against Maia the review stays on the player's own move after Maia's reply.
+  const maiaJustMoved = opponent !== 'none' && sideToMove !== opponent;
+  const reviewed = maiaJustMoved && parent?.move ? parent : node;
+  const beforeReviewed = reviewed.parent ? tree.nodes[reviewed.parent] : null;
+  const { status, retry, find } = useEngine(
+    settings.engine,
+    node.fen,
+    beforeReviewed ? (reviewed === node ? [beforeReviewed.fen] : [beforeReviewed.fen, reviewed.fen]) : [],
+  );
+  const analysis = find(node.fen);
+  const beforeAnalysis = beforeReviewed ? find(beforeReviewed.fen) : undefined;
+  const afterAnalysis = find(reviewed.fen);
+
+  const fens = useMemo(() => {
+    const path = [];
+    for (let at: string | null = tree.current; at; at = tree.nodes[at].parent) path.unshift(tree.nodes[at].fen);
+    return path;
+  }, [tree]);
+  const maia = useMaia(assists.people || opponent !== 'none', fens, rating);
+  const { prediction } = maia;
 
   const update = useCallback((change: (tree: GameTree) => GameTree) => {
     setHint(0);
@@ -65,6 +90,28 @@ export function App() {
   }, []);
 
   const onMove = useCallback((move: MoveInput) => update((t) => playMove(t, move) ?? t), [update]);
+
+  /** Takes back the player's last move, together with Maia's reply to it. */
+  const undo = useCallback(
+    () =>
+      update((t) => {
+        const back = takeBack(t);
+        const { fen, parent: before } = currentNode(back);
+        const maiaToMove = opponent !== 'none' && (fen.split(' ')[1] === 'w') === (opponent === 'white');
+        return maiaToMove && before ? takeBack(back) : back;
+      }),
+    [opponent, update],
+  );
+
+  // Maia answers only at the end of a line, so that an old game can be browsed freely.
+  const maiaToMove = sideToMove === opponent && node.children.length === 0;
+  useEffect(() => {
+    if (!maiaToMove || !prediction) return;
+    const choice = pickHumanMove(prediction.moves);
+    if (!choice) return;
+    const timer = setTimeout(() => onMove(moveSquares(choice.uci)), 500);
+    return () => clearTimeout(timer);
+  }, [maiaToMove, prediction, onMove]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -84,10 +131,10 @@ export function App() {
   const score = finalScore(node.fen) ?? analysis?.lines[0]?.score;
 
   const review = useMemo(() => {
-    if (!node.move || !previous || previous.depth < REVIEW_DEPTH) return null;
-    if (!end && (!analysis || analysis.depth < REVIEW_DEPTH)) return null;
-    return reviewMove(previous, node.move.uci, node.fen, analysis);
-  }, [node, previous, analysis, end]);
+    if (!reviewed.move || !beforeAnalysis || beforeAnalysis.depth < REVIEW_DEPTH) return null;
+    if (!finalScore(reviewed.fen) && (!afterAnalysis || afterAnalysis.depth < REVIEW_DEPTH)) return null;
+    return reviewMove(beforeAnalysis, reviewed.move.uci, reviewed.fen, afterAnalysis);
+  }, [reviewed, beforeAnalysis, afterAnalysis]);
 
   const best = analysis?.lines[0]?.pv[0];
   const shapes = useMemo<DrawShape[]>(() => {
@@ -137,7 +184,7 @@ export function App() {
           <button onClick={() => update(goBack)} disabled={!parent} aria-label="Назад">◀</button>
           <button onClick={() => update(goForward)} disabled={!node.children.length} aria-label="Вперёд">▶</button>
           <button onClick={() => update(goToEnd)} disabled={!node.children.length} aria-label="В конец">⏭</button>
-          <button className="wide" onClick={() => update(takeBack)} disabled={!parent}>Вернуть ход</button>
+          <button className="wide" onClick={undo} disabled={!parent}>Вернуть ход</button>
           <button className="wide" onClick={flip}>Перевернуть</button>
         </div>
       </section>
@@ -151,17 +198,17 @@ export function App() {
           </p>
         </header>
 
-        {assists.review && node.move && (
+        {assists.review && reviewed.move && (
           <section className={`review ${review?.verdict ?? 'pending'}`} aria-live="polite">
             <h2>
-              {figurine(node.move.san)}
+              {figurine(reviewed.move.san)}
               <span>{review ? review.title : status.state === 'ready' ? 'Проверяю ход…' : 'Жду движок…'}</span>
             </h2>
             {review && <p>{figurine(review.text)}</p>}
             {review?.better && (
               <button
                 onClick={() => {
-                  update(takeBack);
+                  undo();
                   setHint(1);
                   window.scrollTo(0, 0);
                 }}
@@ -177,7 +224,7 @@ export function App() {
             {analysis?.lines.map((line) => (
               <button
                 key={line.rank}
-                onClick={() => onMove({ from: line.pv[0].slice(0, 2), to: line.pv[0].slice(2, 4), promotion: line.pv[0][4] })}
+                onClick={() => onMove(moveSquares(line.pv[0]))}
               >
                 <strong>{formatScore(line.score)}</strong>
                 <span>{figurine(numbered(node.fen, pvToSan(node.fen, line.pv)))}</span>
@@ -185,6 +232,27 @@ export function App() {
             ))}
           </section>
         )}
+
+        {assists.people && !end && (
+          <section className="people" aria-label="Ходы людей">
+            <h2>Как сыграют люди с рейтингом {rating}</h2>
+            {prediction?.moves.slice(0, 4).map((move) => (
+              <button key={move.uci} onClick={() => onMove(moveSquares(move.uci))}>
+                <span>{figurine(move.san)}</span>
+                <span className="share"><i style={{ width: `${move.share * 100}%` }} /></span>
+                <strong>{Math.round(move.share * 100)}%</strong>
+              </button>
+            ))}
+            {prediction && (
+              <p className="muted">
+                В таких партиях белые выигрывают в {Math.round(prediction.result.white * 100)}% случаев, чёрные в{' '}
+                {Math.round(prediction.result.black * 100)}%.
+              </p>
+            )}
+            {!prediction && maia.status.state !== 'error' && <p className="muted">Загружаю Maia-3…</p>}
+          </section>
+        )}
+        {maia.status.state === 'error' && <p className="error" role="alert">Maia-3 не запустилась: {maia.status.message}.</p>}
 
         {!assists.arrows && !end && (
           <button className="hint" disabled={!best || hint >= 2} onClick={() => setHint((h) => h + 1)}>
@@ -212,6 +280,36 @@ export function App() {
               {name}
             </label>
           ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Соперник</legend>
+          <label>
+            Maia-3
+            <select
+              value={opponent}
+              onChange={(e) => {
+                const next = e.target.value as Settings['opponent'];
+                setSettings((s) => ({
+                  ...s,
+                  opponent: next,
+                  orientation: next === 'none' ? s.orientation : next === 'white' ? 'black' : 'white',
+                }));
+              }}
+            >
+              <option value="none">не играет</option>
+              <option value="black">играет чёрными</option>
+              <option value="white">играет белыми</option>
+            </select>
+          </label>
+          <label>
+            Рейтинг
+            <select value={rating} onChange={(e) => setSettings((s) => ({ ...s, rating: Number(e.target.value) }))}>
+              {RATINGS.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
         </fieldset>
 
         <div className="tools">

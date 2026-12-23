@@ -1,10 +1,11 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { maiaDir } from './maia.mjs';
 
 const require = createRequire(import.meta.url);
 
 /** Folder with the prebuilt Stockfish files from the npm package. */
-export const engineDir = path.join(path.dirname(require.resolve('stockfish/package.json')), 'bin');
+const engineDir = path.join(path.dirname(require.resolve('stockfish/package.json')), 'bin');
 
 /** Multi-threaded Stockfish needs these headers to get SharedArrayBuffer. */
 export const isolationHeaders = {
@@ -25,6 +26,13 @@ const types = {
 };
 
 export const contentType = (file) => types[path.extname(file)] ?? 'application/octet-stream';
+
+/** Files served from outside the build: the engine package and the downloaded Maia weights. */
+export function sharedFile(pathname) {
+  if (pathname.startsWith('/engine/')) return safeJoin(engineDir, pathname.slice('/engine/'.length));
+  if (pathname.startsWith('/maia/')) return safeJoin(maiaDir, pathname.slice('/maia/'.length));
+  return undefined;
+}
 
 /** Resolves a request path inside `root`, or null if it would escape it. */
 export function safeJoin(root, requestPath) {

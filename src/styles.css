@@ -93,3 +93,11 @@ select { min-height: 36px; padding: 4px 8px; }
 .cg-wrap coords coord { flex: 1 1 0; }
 .cg-wrap coords.files coord { text-align: right; padding-right: 3px; line-height: 15px; }
 footer select { flex: none; }
+
+.people { display: grid; gap: 4px; }
+.people h2 { font-size: 16px; margin-bottom: 4px; }
+.people button { display: grid; grid-template-columns: 54px 1fr 48px; gap: 8px; align-items: center; text-align: left; }
+.people strong { text-align: right; font-variant-numeric: tabular-nums; }
+.share { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.share i { display: block; height: 100%; background: var(--warn); }
+fieldset label { white-space: nowrap; }
