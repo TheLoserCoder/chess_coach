@@ -6,7 +6,13 @@ export interface BoardArrow {
   label?: string;
 }
 
+export interface BoardMark {
+  square: string;
+  tone: BoardArrow['tone'];
+}
+
 interface Props {
+  marks?: BoardMark[];
   arrows: BoardArrow[];
   orientation: 'white' | 'black';
   /** Squares with pieces, so that arrow tips stop in front of them. */
@@ -16,7 +22,7 @@ interface Props {
 const EDGE = 0.4;
 
 /** Arrows lie under the pieces and start at the edge of the moving piece. */
-export function Arrows({ arrows, orientation, occupied }: Props) {
+export function Arrows({ arrows, marks = [], orientation, occupied }: Props) {
   const center = (square: string) => {
     const file = square.charCodeAt(0) - 97;
     const rank = Number(square[1]) - 1;
@@ -28,6 +34,10 @@ export function Arrows({ arrows, orientation, occupied }: Props) {
   const badges: { at: number[]; tone: string; label: string }[] = [];
   return (
     <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
+      {marks.map(({ square, tone }) => {
+        const [x, y] = center(square);
+        return <rect key={square} className={`mark ${tone}`} x={x - 0.5} y={y - 0.5} width={1} height={1} />;
+      })}
       {sorted.map(({ uci, main, tone, label }, i) => {
         const to = uci.slice(2, 4);
         const [x1, y1] = center(uci.slice(0, 2));

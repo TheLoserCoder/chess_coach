@@ -15,8 +15,11 @@ const input = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), pr
  * leads from the position after a move to the next stored position.
  */
 export function rebuildGame(moves: OwnMove[]): GameTree {
-  const start = new Chess().fen();
-  let tree = createTree(moves[0] && moves[0].fen.split(' ')[1] === 'w' ? moves[0].fen : start);
+  let tree = createTree();
+  const first = moves[0] && positionKey(moves[0].fen);
+  const usual = new Chess().moves({ verbose: true }).some((move) => positionKey(move.after) === first);
+  // Black's first move follows an unseen white one; a game from a lesson starts in the middle.
+  if (first && !usual) tree = createTree(moves[0].fen);
   for (const move of moves) {
     const target = positionKey(move.fen);
     if (positionKey(tree.nodes[tree.current].fen) !== target) {

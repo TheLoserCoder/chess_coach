@@ -1,4 +1,4 @@
-import { BookOpen, ChessKnight, RotateCw, Target } from 'lucide-react';
+import { ChessKnight, RotateCw, Target } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { buildReport } from '../lib/report';
 import { advice } from './advice';
@@ -21,7 +21,7 @@ export function Today() {
     <main className="page narrow">
       <h1>Сегодня</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      <NextLesson icon={BookOpen} />
+      <NextLesson />
       {weak && (
         <article className="card">
           <MiniBoard fen={weak.examples[0].fen} orientation={weak.examples[0].fen.split(' ')[1] === 'w' ? 'white' : 'black'} />

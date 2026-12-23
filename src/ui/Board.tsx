@@ -3,7 +3,7 @@ import type { Api } from '@lichess-org/chessground/api';
 import type { Dests, Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Arrows, type BoardArrow } from './Arrows';
+import { Arrows, type BoardArrow, type BoardMark } from './Arrows';
 import { legalDests, needsPromotion, type MoveInput } from '../lib/tree';
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
   check: boolean;
   orientation: 'white' | 'black';
   arrows?: BoardArrow[];
+  /** Coloured squares. */
+  marks?: BoardMark[];
   /** Square of the piece to move, for the first hint. */
   marked?: string;
   onMove: (move: MoveInput) => void;
@@ -26,7 +28,7 @@ const pieces = [
   ['b', 'bishop', 'Слон'],
 ] as const;
 
-export function Board({ fen, lastMove, check, orientation, arrows = [], marked, onMove, locked = false }: Props) {
+export function Board({ fen, lastMove, check, orientation, arrows = [], marks, marked, onMove, locked = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
@@ -86,7 +88,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marked, 
   return (
     <div className="board">
       <div ref={host} className="cg-host" />
-      <Arrows arrows={arrows} orientation={orientation} occupied={occupied} />
+      <Arrows arrows={arrows} marks={marks} orientation={orientation} occupied={occupied} />
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Превращение пешки" onClick={() => choose()}>
           <div className="promotion-row">

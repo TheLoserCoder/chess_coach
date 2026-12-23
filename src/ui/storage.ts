@@ -73,9 +73,11 @@ export function loadGameId(): string {
   return typeof stored === 'string' ? stored : newGameId();
 }
 
+// crypto.randomUUID is missing on a phone that opens the trainer over plain http.
+export const makeId = (): string => `maia-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
 export function newGameId(): string {
-  // crypto.randomUUID is missing on a phone that opens the trainer over plain http.
-  const id = `maia-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const id = makeId();
   save('game', id);
   return id;
 }

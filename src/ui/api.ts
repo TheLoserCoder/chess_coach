@@ -1,3 +1,4 @@
+import type { Course, CourseSummary, StepProgress } from '../lib/course';
 import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind, Verdict } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
@@ -37,5 +38,10 @@ export const api = {
   training: (kind?: MistakeKind) => call<{ left: number; move: TrainingMove | null }>(`training${kind ? `?kind=${kind}` : ''}`),
   saveTraining: (id: number, solved: boolean) => call('training', { id, solved }),
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),
+  courses: () => call<CourseSummary[]>('courses'),
+  course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),
+  courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
+  saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
+    call<StepProgress>('course-progress', run),
   fetchGames: (site: string, nick: string, max: number) => call<{ pgn: string }>('fetch-games', { site, nick, max }),
 };

@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+import type { Lesson, Shape, StepProgress } from '../../lib/course';
+import type { BoardArrow, BoardMark } from '../Arrows';
+import { playSound, soundOf } from '../sound';
+import type { Settings } from '../storage';
+import { outcome } from '../../lib/tree';
+
+/** What the lesson gives to the step on the screen. */
+export interface Frame {
+  lesson: Lesson;
+  settings: Settings;
+  header: ReactNode;
+  /** The footer with the step's own main button; «Дальше» becomes the main one when there is none. */
+  footer: (action?: ReactNode) => ReactNode;
+  progress?: StepProgress;
+  /** Records one run of the step. */
+  save: (mistakes: number, repeat?: number) => Promise<StepProgress | undefined>;
+}
+
+export function sound(settings: Settings, move: { san: string; fen: string }, own = true) {
+  if (!settings.muted) void playSound(settings.soundSet, soundOf(move.san, outcome(move.fen), !own));
+}
+
+export const squares = (uci: string): [string, string] => [uci.slice(0, 2), uci.slice(2, 4)];
+
+export function drawing(shapes: Shape[] = []): { arrows: BoardArrow[]; marks: BoardMark[] } {
+  return {
+    arrows: shapes.flatMap(({ from, to, color = 'good', label }) => (to ? [{ uci: from + to, tone: color, main: color === 'good', label }] : [])),
+    marks: shapes.flatMap(({ from, to, color = 'good' }) => (to ? [] : [{ square: from, tone: color }])),
+  };
+}
