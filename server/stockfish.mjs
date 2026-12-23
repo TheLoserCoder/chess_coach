@@ -1,0 +1,114 @@
+// Stockfish for agents: they have no browser, so the server runs the same engine in its own process.
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
+import { Chess } from 'chess.js';
+import { readFen, toSan } from './chess.mjs';
+
+const require = createRequire(import.meta.url);
+const file = path.join(path.dirname(require.resolve('stockfish/package.json')), 'bin', 'stockfish-19.js');
+const IDLE = 60_000;
+const MAX_TIME = 30_000;
+const CACHE = 5000;
+
+let engine = null;
+let idle;
+let queue = Promise.resolve();
+const cache = new Map();
+
+/** White's winning chances in percent, the same formula as in src/lib/uci.ts. */
+export function winPercent(score) {
+  if ('mate' in score) return score.mate > 0 ? 100 : 0;
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * score.cp)) - 1);
+}
+
+function start() {
+  const child = spawn(process.execPath, [file], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  const self = { child, listener: null, fail: null };
+  createInterface({ input: child.stdout }).on('line', (line) => self.listener?.(line));
+  const stopped = () => {
+    if (engine === self) engine = null;
+    self.fail?.(new Error('Движок остановился'));
+  };
+  child.on('error', stopped).on('exit', stopped);
+  child.stdin.on('error', () => {});
+  // Leave cores for the player's own engine in the browser.
+  const threads = Math.min(4, Math.max(1, Math.floor(os.availableParallelism() / 3)));
+  child.stdin.write(`uci\nsetoption name Threads value ${threads}\nsetoption name Hash value 128\n`);
+  return self;
+}
+
+export function stopEngine() {
+  clearTimeout(idle);
+  engine?.child.kill();
+  engine = null;
+}
+
+function search(fen, depth, lines, only) {
+  clearTimeout(idle);
+  engine ??= start();
+  const self = engine;
+  return new Promise((resolve, reject) => {
+    const sign = fen.split(' ')[1] === 'w' ? 1 : -1;
+    const found = new Map();
+    const timer = setTimeout(() => {
+      self.child.kill();
+      if (engine === self) engine = null;
+      finish(reject, new Error('Движок не отвечает'));
+    }, MAX_TIME * 2);
+    const finish = (done, value) => {
+      clearTimeout(timer);
+      self.listener = self.fail = null;
+      idle = setTimeout(stopEngine, IDLE);
+      idle.unref();
+      done(value);
+    };
+    self.fail = (error) => finish(reject, error);
+    self.listener = (line) => {
+      if (line.startsWith('bestmove')) return finish(resolve, [...found.values()].sort((a, b) => a.rank - b.rank));
+      const info = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)$/.exec(line);
+      if (!info) return;
+      const value = Number(info[4]) * sign;
+      found.set(info[2], { rank: Number(info[2]), depth: Number(info[1]), score: { [info[3]]: value }, pv: info[5].trim().split(' ') });
+    };
+    const moves = only.length ? ` searchmoves ${only.join(' ')}` : '';
+    self.child.stdin.write(`setoption name MultiPV value ${lines}\nposition fen ${fen}\ngo depth ${depth} movetime ${MAX_TIME}${moves}\n`);
+  });
+}
+
+const whole = (value, low, high, otherwise) => Math.min(high, Math.max(low, Math.trunc(Number(value)) || otherwise));
+
+/** Best lines in a position. `moves` (SAN) limits the search to these moves. Scores are always from White's side. */
+export async function analyse({ fen, depth, lines, moves = [] }) {
+  const chess = readFen(fen);
+  const position = chess.fen();
+  if (chess.isGameOver()) {
+    const score = chess.isCheckmate() ? { mate: chess.turn() === 'w' ? -1 : 1 } : { cp: 0 };
+    return { fen: position, over: true, depth: 0, lines: [{ san: [], uci: null, score, win: winPercent(score) }] };
+  }
+  const only = moves.map((san) => {
+    try {
+      return new Chess(position).move(san).lan;
+    } catch {
+      throw new Error(`Ход ${san} невозможен в этой позиции`);
+    }
+  });
+  const limits = [whole(depth, 6, 24, 16), only.length || whole(lines, 1, 8, 1)];
+  const key = JSON.stringify([position, ...limits, only]);
+  const known = cache.get(key);
+  if (known) return known;
+  const run = queue.then(() => search(position, ...limits, only));
+  queue = run.catch(() => {});
+  const result = await run;
+  if (!result.length) throw new Error('Движок не дал ответа');
+  const answer = {
+    fen: position,
+    depth: result[0].depth,
+    lines: result.map(({ score, pv }) => ({ san: toSan(position, pv.slice(0, 10)), uci: pv[0], score, win: Math.round(winPercent(score) * 10) / 10 })),
+  };
+  if (cache.size >= CACHE) cache.delete(cache.keys().next().value);
+  cache.set(key, answer);
+  return answer;
+}

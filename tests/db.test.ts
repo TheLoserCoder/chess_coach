@@ -36,6 +36,19 @@ describe('database', () => {
     expect(db.training({ kind: 'missed-mate' }, 5 * DAY + 600_000).move).toBeNull();
   });
 
+  it('repeats a course line until it is learnt, then after growing pauses', () => {
+    const play = (mistakes: number, now: number) => db.saveCourseProgress({ course: 'c', lesson: 'l', step: 's', repeat: 2, mistakes }, now);
+    expect(play(0, 1)).toMatchObject({ streak: 1, done: 0, due: 1 });
+    expect(play(1, 2)).toMatchObject({ streak: 0, done: 0, due: 2, tries: 2 });
+    play(0, 3);
+    expect(play(0, 4)).toMatchObject({ streak: 2, done: 1, due: 4 + DAY });
+    expect(play(0, 5)).toMatchObject({ streak: 2, due: 4 + DAY });
+    expect(play(0, 4 + DAY)).toMatchObject({ streak: 3, due: 4 + 4 * DAY });
+    expect(play(2, 5 + DAY)).toMatchObject({ streak: 0, done: 1, due: 5 + DAY });
+    expect(db.courseProgress({ course: 'c' })).toHaveLength(1);
+    expect(db.courseProgress({ course: 'other' })).toEqual([]);
+  });
+
   it('counts only answers given without hints', () => {
     db.addGame({ game: game('a'), moves: [move('p1')] });
     db.addGame({ game: game('b'), moves: [move('p1', 'e2e4', true)] });
