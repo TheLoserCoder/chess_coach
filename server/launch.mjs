@@ -42,10 +42,12 @@ function open() {
     exec(`${process.platform === 'darwin' ? 'open' : 'xdg-open'} ${address}`, () => {});
     return;
   }
-  const key = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice';
+  // New versions of Windows keep the choice in UserChoiceLatest, older ones in UserChoice.
+  const key = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http';
   let usual = '';
   try {
-    usual = execFileSync('reg', ['query', key, '/v', 'ProgId'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    const choices = execFileSync('reg', ['query', key, '/s', '/v', 'ProgId'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    usual = choices.split('UserChoiceLatest')[1] ?? choices;
   } catch {
     // Edge is always there.
   }
