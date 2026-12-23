@@ -1,0 +1,109 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { readGames } from '../lib/games';
+import { rebuildGame } from '../lib/rebuild';
+import { analyst } from './analyst';
+import { api, type StoredGame } from './api';
+import { Choice, Empty } from './kit';
+import { go, href } from './router';
+import { loadNick, newGameId, save } from './storage';
+
+const sites = [['chess.com', 'Chess.com'], ['lichess', 'Lichess'], ['pgn', 'PGN']] as const;
+const day = (iso: string) => new Date(iso).toLocaleDateString('ru', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function resultOf(game: StoredGame): readonly [string, string] {
+  if (game.result === '1/2-1/2') return ['½', 'muted'];
+  if (game.result !== '1-0' && game.result !== '0-1') return ['…', 'muted'];
+  return (game.result === '1-0') === (game.side === 'white') ? ['1', 'good'] : ['0', 'bad'];
+}
+
+export function Games({ id }: { id?: string }) {
+  const [games, setGames] = useState<StoredGame[] | null>(null);
+  const [shown, setShown] = useState(50);
+  const [error, setError] = useState('');
+  const refresh = useCallback(() => api.games().then(setGames, (reason) => setError(reason.message)), []);
+  useEffect(() => void refresh(), [refresh]);
+
+  // An address with a game opens it on the board.
+  useEffect(() => {
+    if (!id) return;
+    api.gameMoves(id).then((moves) => {
+      if (!moves.length) throw new Error('Такой партии нет в базе');
+      newGameId();
+      save('tree', rebuildGame(moves));
+      go('#/play');
+    }).catch((reason) => setError(reason.message));
+  }, [id]);
+
+  return (
+    <main className="page">
+      <header className="page-header">
+        <h1>Мои партии</h1>
+      </header>
+      {error && <p className="error" role="alert">{error}</p>}
+      <AddGames onAdded={refresh} />
+      {games?.length === 0 && <Empty text="Партий пока нет. Загрузите свои или сыграйте с Maia." />}
+      {games && games.length > 0 && (
+        <ul className="rows">
+          {games.slice(0, shown).map((game) => {
+            const [result, tone] = resultOf(game);
+            return (
+              <li key={game.id}>
+                <a href={href('games', game.id)}>
+                  <b className={tone}>{result}</b>
+                  <i className={`side ${game.side}`} role="img" aria-label={game.side === 'white' ? 'Белыми' : 'Чёрными'} />
+                  <span className="name">{game.opponent}</span>
+                  <span className="muted">{day(game.playedAt)}</span>
+                  <span className={game.mistakes ? 'bad' : 'muted'} title="Ошибок в партии">{game.pending ? '…' : game.mistakes}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {games && games.length > shown && <button onClick={() => setShown((n) => n + 50)}>Показать ещё</button>}
+    </main>
+  );
+}
+
+function AddGames({ onAdded }: { onAdded: () => void }) {
+  const [nick, setNick] = useState(loadNick);
+  const [site, setSite] = useState<(typeof sites)[number][0]>('chess.com');
+  const [text, setText] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('Загружаю…');
+    try {
+      save('nick', nick);
+      const pgn = site === 'pgn' ? text : (await api.fetchGames(site, nick.trim(), 50)).pgn;
+      const { games, skipped } = readGames(pgn, nick);
+      let added = 0;
+      for (const { game, moves } of games) if ((await api.addGame(game, moves)).added) added++;
+      setText('');
+      setMessage(
+        games.length
+          ? `Новых: ${added}. Уже были: ${games.length - added}. Пропущено: ${skipped}.`
+          : `Партий игрока ${nick} не нашлось. Проверьте ник и сайт.`,
+      );
+      void analyst.wake();
+      onAdded();
+    } catch (reason) {
+      setMessage((reason as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="add-games" onSubmit={submit}>
+      <Choice label="Откуда" value={site} options={sites} onChange={setSite} />
+      <input aria-label="Ваш ник" placeholder="Ваш ник" value={nick} onChange={(e) => setNick(e.target.value)} required autoComplete="off" />
+      <button className="primary" type="submit" disabled={busy}>{site === 'pgn' ? 'Добавить' : 'Загрузить 50'}</button>
+      {site === 'pgn' && <textarea aria-label="Партии в PGN" placeholder="Вставьте партии, можно сразу много" rows={5} value={text} onChange={(e) => setText(e.target.value)} required />}
+      <p role="status" className="muted">{message}</p>
+    </form>
+  );
+}

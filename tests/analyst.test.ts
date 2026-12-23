@@ -62,7 +62,7 @@ describe('report', () => {
   it('ranks kinds by cost, finds repeated moves and compares halves', () => {
     let id = 0;
     const row = (gameId: string, day: number, loss: number, kind: MoveRow['kind'], fen = `f${++id} w - - 0 1`): MoveRow => ({
-      id: ++id, gameId, playedAt: `2026-01-0${day}`, fen, uci: 'e2e4', san: 'e4', loss, kind, phase: 'opening', best: '', bestLine: '', replyLine: '',
+      id: ++id, gameId, playedAt: `2026-01-0${day}`, fen, uci: 'e2e4', san: 'e4', loss, kind, phase: 'opening', best: '', bestLine: '', replyLine: '', solved: 0,
     });
     const report = buildReport([
       row('a', 1, 40, 'left-hanging', 'same w - - 0 1'), row('a', 1, 1, null),

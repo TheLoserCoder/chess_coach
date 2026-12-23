@@ -63,6 +63,12 @@ export function openDatabase(file) {
       }
     },
 
+    games: () =>
+      all(`SELECT g.id, g.playedAt, g.side, g.opponent, g.result, count(m.kind) AS mistakes, sum(m.loss IS NULL) AS pending
+           FROM games g JOIN moves m ON m.gameId = g.id GROUP BY g.id ORDER BY g.playedAt DESC`),
+
+    gameMoves: (id) => all('SELECT fen, uci FROM moves WHERE gameId = ? ORDER BY id', id),
+
     progress: () => all('SELECT count(*) AS total, count(loss) AS done FROM moves')[0],
 
     /** Fresh games first: they matter more to the player. */
@@ -79,7 +85,7 @@ export function openDatabase(file) {
     },
 
     moves: () =>
-      all(`SELECT m.id, m.gameId, g.playedAt, m.fen, m.uci, m.san, m.loss, m.kind, m.phase, m.best, m.bestLine, m.replyLine
+      all(`SELECT m.id, m.gameId, g.playedAt, m.fen, m.uci, m.san, m.loss, m.kind, m.phase, m.best, m.bestLine, m.replyLine, m.solved
            FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY g.playedAt, m.id`),
 
     /** Next own mistake to solve, the most costly first. */

@@ -1,26 +1,64 @@
-import { useEffect, useState } from 'react';
+import { BookOpen, ChartNoAxesColumn, ChessKnight, House, Layers, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { analyst } from './analyst';
-import { AnalystView } from './AnalystView';
-import { Sandbox } from './Sandbox';
+import { Games } from './Games';
+import { IconButton } from './kit';
+import { Lessons } from './Lessons';
+import { Play } from './Play';
+import { useRoute } from './router';
+import { SettingsView } from './SettingsView';
+import { Stats } from './Stats';
+import { loadSettings, save, type Settings } from './storage';
+import { Today } from './Today';
+import { Training } from './Training';
 
-const views = [
-  ['board', 'Доска'],
-  ['analyst', 'Аналитик'],
+const sections = [
+  ['', 'Сегодня', House],
+  ['lessons', 'Уроки', BookOpen],
+  ['play', 'Игра', ChessKnight],
+  ['games', 'Партии', Layers],
+  ['stats', 'Ошибки', ChartNoAxesColumn],
 ] as const;
 
 export function App() {
-  const [view, setView] = useState<(typeof views)[number][0]>('board');
+  const { path, query } = useRoute();
+  const [settings, setSettings] = useState(loadSettings);
+  const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
+  useEffect(() => save('settings', settings), [settings]);
   useEffect(() => void analyst.wake(), []);
+
+  const section = path[0] ?? '';
+  const view = () => {
+    switch (section) {
+      case 'lessons': return <Lessons path={path.slice(1)} settings={settings} change={change} />;
+      case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
+      case 'games': return <Games id={path[1]} />;
+      case 'stats': return <Stats kind={path[1]} />;
+      case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
+      case 'settings': return <SettingsView settings={settings} change={change} />;
+      default: return <Today />;
+    }
+  };
   return (
-    <>
+    <div className="app">
       <nav aria-label="Разделы">
-        {views.map(([key, name]) => (
-          <button key={key} aria-current={view === key ? 'page' : undefined} onClick={() => setView(key)}>
-            {name}
-          </button>
+        {sections.map(([key, name, Icon]) => (
+          <a key={key} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
+            <Icon size={22} strokeWidth={1.75} />
+            <span>{name}</span>
+          </a>
         ))}
+        <span className="gap" />
+        <IconButton
+          icon={settings.muted ? VolumeX : Volume2}
+          label={settings.muted ? 'Включить звук' : 'Выключить звук'}
+          onClick={() => change({ muted: !settings.muted })}
+        />
+        <a className="gear" href="#/settings" title="Настройки" aria-label="Настройки" aria-current={section === 'settings' ? 'page' : undefined}>
+          <Gear size={22} strokeWidth={1.75} />
+        </a>
       </nav>
-      {view === 'board' ? <Sandbox /> : <AnalystView />}
-    </>
+      {view()}
+    </div>
   );
 }

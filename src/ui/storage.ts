@@ -1,13 +1,11 @@
+import type { EngineKind } from '../lib/engine';
 import { createTree, type GameTree } from '../lib/tree';
 import type { SoundSet } from './sound';
-import type { EngineKind } from '../lib/engine';
 
 export interface Assists {
   bar: boolean;
   arrows: boolean;
-  lines: boolean;
   review: boolean;
-  people: boolean;
 }
 
 export interface Settings {
@@ -20,13 +18,22 @@ export interface Settings {
   opponent: 'none' | 'white' | 'black';
   /** Maia avoids what the player already answers well. */
   awkward: boolean;
-  sound: SoundSet;
+  soundSet: SoundSet;
+  muted: boolean;
 }
 
-export const allAssists: Assists = { bar: true, arrows: true, lines: true, review: true, people: true };
-export const noAssists: Assists = { bar: false, arrows: false, lines: false, review: false, people: false };
+export const allAssists: Assists = { bar: true, arrows: true, review: true };
 
-const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none', awkward: false, sound: 'wood' };
+const defaults: Settings = {
+  orientation: 'white',
+  assists: allAssists,
+  engine: 'auto',
+  rating: 1100,
+  opponent: 'none',
+  awkward: false,
+  soundSet: 'wood',
+  muted: false,
+};
 
 function read(key: string): unknown {
   try {
@@ -36,7 +43,7 @@ function read(key: string): unknown {
   }
 }
 
-export function save(key: 'tree' | 'settings' | 'game', value: unknown): void {
+export function save(key: 'tree' | 'settings' | 'game' | 'nick', value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -53,6 +60,11 @@ export function loadTree(): GameTree {
 export function loadSettings(): Settings {
   const stored = read('settings') as Partial<Settings> | null;
   return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists } };
+}
+
+export function loadNick(): string {
+  const stored = read('nick');
+  return typeof stored === 'string' ? stored : '';
 }
 
 /** Id under which the analyst stores the current game against Maia. */
