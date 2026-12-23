@@ -24,6 +24,8 @@ export function Arrows({ arrows, orientation, occupied }: Props) {
   };
   // The main arrow goes last and so stays on top.
   const sorted = [...arrows].sort((a, b) => Number(!!a.main) - Number(!!b.main));
+  // Digits go above every arrow, or a longer arrow along the same line would hide them.
+  const badges: { at: number[]; tone: string; label: string }[] = [];
   return (
     <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
       {sorted.map(({ uci, main, tone, label }, i) => {
@@ -41,19 +43,16 @@ export function Arrows({ arrows, orientation, occupied }: Props) {
         const points = [
           at(EDGE, -width / 2), at(neck, -width / 2), at(neck, -half), at(tip), at(neck, half), at(neck, width / 2), at(EDGE, width / 2),
         ].join(' ');
-        const [lx, ly] = at(Math.max(EDGE + 0.1, neck - 0.2)).split(',').map(Number);
-        return (
-          <g key={i} className={tone}>
-            <polygon points={points} />
-            {label && (
-              <>
-                <circle cx={lx} cy={ly} r={0.15} />
-                <text x={lx} y={ly} dy="0.075">{label}</text>
-              </>
-            )}
-          </g>
-        );
+        const badge = at(Math.max(EDGE + 0.1, neck - 0.2));
+        if (label) badges.push({ at: badge.split(',').map(Number), tone, label });
+        return <polygon key={i} className={tone} points={points} />;
       })}
+      {badges.map(({ at: [x, y], tone, label }) => (
+        <g key={label} className={tone}>
+          <circle cx={x} cy={y} r={0.15} />
+          <text x={x} y={y} dy="0.075">{label}</text>
+        </g>
+      ))}
     </svg>
   );
 }

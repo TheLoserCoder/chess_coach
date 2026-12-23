@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { parseInfo, type Analysis, type Line } from './uci';
 
 export type EngineKind = 'full' | 'lite';
@@ -83,15 +84,9 @@ export class Engine {
     return new Promise<Analysis | null>((resolve, reject) => {
       if (this.failure) return reject(this.failure);
       const white = fen.split(' ')[1] === 'w';
-      const lines = new Map<number, Line>();
-      const snapshot = (): Analysis | null => {
-        // While a new depth comes in, two ranks can briefly hold the same move.
-        const seen = new Set<string>();
-        const sorted = [...lines.values()]
-          .sort((a, b) => a.rank - b.rank)
-          .filter((line) => !seen.has(line.pv[0]) && seen.add(line.pv[0]));
-        return sorted.length ? { fen, depth: sorted[0].depth, lines: sorted } : null;
-      };
+      const expected = Math.min(limits.lines, new Chess(fen).moves().length);
+      let incoming = new Map<number, Line>();
+      let complete: Analysis | null = null;
       const stop = () => this.send('stop');
       const cleanUp = () => {
         signal.removeEventListener('abort', stop);
@@ -101,14 +96,17 @@ export class Engine {
       this.listener = (text) => {
         if (text.startsWith('bestmove')) {
           cleanUp();
-          resolve(snapshot());
+          resolve(complete);
           return;
         }
         const line = parseInfo(text, white);
         if (!line) return;
-        lines.set(line.rank, line);
-        const now = snapshot();
-        if (now && !signal.aborted) onUpdate?.(now);
+        // A depth counts only as a whole: halfway through, two ranks can hold the same move.
+        if (line.depth !== incoming.values().next().value?.depth) incoming = new Map();
+        incoming.set(line.rank, line);
+        if (incoming.size < expected) return;
+        complete = { fen, depth: line.depth, lines: [...incoming.values()].sort((a, b) => a.rank - b.rank) };
+        if (!signal.aborted) onUpdate?.(complete);
       };
       this.onFailure = (error) => {
         cleanUp();
