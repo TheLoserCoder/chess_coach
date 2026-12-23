@@ -1,11 +1,16 @@
+import { ArrowRight, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { judgeMove, type MistakeKind } from '../lib/mistakes';
-import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
+import { judgeMove } from '../lib/mistakes';
+import { createTree, currentNode, outcome, playMove, type MoveInput } from '../lib/tree';
 import { figurine } from '../lib/uci';
-import { advice } from './advice';
+import { advice, isMistakeKind } from './advice';
 import { analyst } from './analyst';
 import { api, type TrainingMove } from './api';
 import { Board } from './Board';
+import { BoardScreen } from './BoardScreen';
+import { Empty, IconButton } from './kit';
+import { playSound, soundOf } from './sound';
+import type { Settings } from './storage';
 
 /** A move that loses less than this also solves the task. */
 const ACCEPTED_LOSS = 4;
@@ -13,41 +18,45 @@ const ACCEPTED_LOSS = 4;
 type Stage = 'think' | 'checking' | 'retry' | 'solved' | 'shown';
 
 /** The player's own mistakes as tasks: find a better move than the one played. */
-export function Training({ kind, onClose }: { kind?: MistakeKind; onClose: () => void }) {
+export function Training({ kind, settings }: { kind?: string; settings: Settings }) {
+  const filter = isMistakeKind(kind) ? kind : undefined;
   const [task, setTask] = useState<{ left: number; move: TrainingMove | null } | null>(null);
   const [fen, setFen] = useState('');
   const [stage, setStage] = useState<Stage>('think');
+  const [hint, setHint] = useState(0);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
+  const [score, setScore] = useState({ solved: 0, total: 0 });
 
   const next = useCallback(async () => {
     try {
-      const loaded = await api.training(kind);
+      const loaded = await api.training(filter);
       setTask(loaded);
       setFen(loaded.move?.fen ?? '');
       setStage('think');
+      setHint(0);
       setFailed(false);
       setMessage('');
     } catch (reason) {
       setMessage((reason as Error).message);
     }
-  }, [kind]);
+  }, [filter]);
   useEffect(() => void next(), [next]);
 
   const move = task?.move;
   if (!move) {
+    const summary = score.total ? `Решено с первого раза: ${score.solved} из ${score.total}.` : '';
     return (
-      <div className="analyst">
-        <section>
-          <h1>Ваши ошибки</h1>
-          <p>{message || (task ? 'На сегодня всё решено. Позиции вернутся позже, чтобы закрепиться.' : 'Загружаю…')}</p>
-          <button onClick={onClose}>К аналитику</button>
-        </section>
-      </div>
+      <main className="page">
+        {(task || message) && (
+          <Empty text={message || `${summary} Пока всё. Позиции вернутся позже, чтобы закрепиться.`} action={<a className="button primary" href="#/stats">К ошибкам</a>} />
+        )}
+      </main>
     );
   }
 
   const finish = async (solved: boolean) => {
+    setScore((all) => ({ solved: all.solved + Number(solved), total: all.total + 1 }));
     try {
       await api.saveTraining(move.id, solved);
     } catch (reason) {
@@ -59,25 +68,27 @@ export function Training({ kind, onClose }: { kind?: MistakeKind; onClose: () =>
     const played = playMove(createTree(move.fen), input);
     if (!played) return;
     const node = currentNode(played);
+    const { san, uci } = node.move!;
+    if (!settings.muted) void playSound(settings.soundSet, soundOf(san, outcome(node.fen), false));
     setFen(node.fen);
     setStage('checking');
     setMessage('Проверяю…');
     try {
       let loss = 0;
-      if (node.move!.uci !== move.best) {
+      if (uci !== move.best) {
         const [before, after] = [await analyst.analyse(move.fen), await analyst.analyse(node.fen)];
-        const verdict = before && judgeMove(before, node.move!.uci, node.fen, after ?? undefined);
+        const verdict = before && judgeMove(before, uci, node.fen, after ?? undefined);
         if (!verdict) throw new Error('Движок не ответил, попробуйте ещё раз');
         loss = verdict.loss;
       }
       if (loss < ACCEPTED_LOSS) {
         setStage('solved');
-        setMessage(`${node.move!.san} решает. Линия движка: ${move.bestLine}.`);
-        await finish(!failed);
+        setMessage(`Верно. ${move.bestLine}`);
+        await finish(!failed && hint < 2);
       } else {
         setFailed(true);
         setStage('retry');
-        setMessage(node.move!.uci === move.uci ? `${node.move!.san} уже был в партии. Поищите другое.` : `${node.move!.san} слабее. Есть ход лучше.`);
+        setMessage(uci === move.uci ? `${san} уже был в партии. Поищите другое.` : `${san} слабее. Есть ход лучше.`);
       }
     } catch (reason) {
       setStage('retry');
@@ -88,35 +99,54 @@ export function Training({ kind, onClose }: { kind?: MistakeKind; onClose: () =>
   const show = async () => {
     setFen(move.fen);
     setStage('shown');
-    setMessage(`Сильнее ${move.bestLine}.${move.replyLine ? ` А на ${move.san} соперник отвечал бы ${move.replyLine}.` : ''}`);
+    setMessage(`Сильнее ${move.bestLine}.${move.replyLine ? ` На ${move.san} соперник ответил бы ${move.replyLine}.` : ''}`);
     await finish(false);
+  };
+  const again = () => {
+    setFen(move.fen);
+    setStage('think');
+    setMessage('');
   };
 
   const side = move.fen.split(' ')[1] === 'w' ? 'white' : 'black';
-  const arrows = stage === 'shown' ? [{ uci: move.best, tone: 'good' as const, main: true }] : [];
   const done = stage === 'solved' || stage === 'shown';
   return (
-    <main>
-      <section className="table" aria-label="Доска">
-        <Board key={`${move.id}-${stage === 'retry'}`} fen={fen} check={false} orientation={side} arrows={arrows} onMove={answer} locked={stage !== 'think'} />
-      </section>
-      <aside>
-        <header>
-          <h1>Найдите ход сильнее</h1>
-        </header>
-        <p>
-          {side === 'white' ? 'Ход белых' : 'Ход чёрных'}. В партии вы сыграли {figurine(move.san)}.
-        </p>
-        {move.kind && <p className="muted">{advice[move.kind].tip}</p>}
-        {message && <p role="status" className="result">{figurine(message)}</p>}
-        <div className="tools">
-          {stage === 'retry' && <button className="primary" onClick={() => { setFen(move.fen); setStage('think'); setMessage(''); }}>Ещё раз</button>}
-          {!done && stage !== 'checking' && <button onClick={show}>Показать ответ</button>}
-          {done && <button className="primary" onClick={next}>Дальше</button>}
-          <button onClick={onClose}>К аналитику</button>
-        </div>
-        <p className="muted">Осталось на сегодня: {task.left}</p>
-      </aside>
-    </main>
+    <BoardScreen
+      score={null}
+      orientation={side}
+      board={
+        <Board
+          key={move.id}
+          fen={fen}
+          check={false}
+          orientation={side}
+          arrows={stage === 'shown' ? [{ uci: move.best, tone: 'good', main: true }] : []}
+          marked={stage === 'think' && hint >= 2 ? move.best.slice(0, 2) : undefined}
+          onMove={answer}
+          locked={stage !== 'think'}
+        />
+      }
+      toolbar={
+        <>
+          <IconButton icon={RotateCcw} label="Вернуть ход" onClick={again} disabled={stage !== 'retry'} />
+          <span className="gap" />
+          <IconButton icon={Lightbulb} label={hint === 0 ? 'Подсказка' : 'Показать фигуру'} onClick={() => setHint((h) => h + 1)} disabled={hint >= 2 || stage !== 'think'} />
+          <IconButton icon={Eye} label="Показать ответ" onClick={show} disabled={done || stage === 'checking'} />
+        </>
+      }
+      header={<><strong>Найдите ход сильнее</strong><span className="muted">ещё {task.left}</span></>}
+      footer={
+        <>
+          <a className="button" href="#/stats">К ошибкам</a>
+          <span className="gap" />
+          {stage === 'retry' && <button className="primary" onClick={again}><RotateCcw size={18} />Ещё раз</button>}
+          {done && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
+        </>
+      }
+    >
+      <p>{side === 'white' ? 'Ход белых' : 'Ход чёрных'}. В партии вы сыграли <b className="bad">{figurine(move.san)}</b>.</p>
+      {hint >= 1 && move.kind && <p className="muted">{advice[move.kind].tip}</p>}
+      <p role="status" className={`result ${done ? 'good' : stage === 'retry' ? 'bad' : ''}`}>{figurine(message)}</p>
+    </BoardScreen>
   );
 }

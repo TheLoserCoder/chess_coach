@@ -9,6 +9,8 @@ const db = () => (database ??= openDatabase(process.env.COACH_DB ?? path.join(ma
 
 const routes = {
   'POST /api/games': (body) => db().addGame(body),
+  'GET /api/games': () => db().games(),
+  'GET /api/game': (_, query) => db().gameMoves(query.get('id')),
   'GET /api/progress': () => db().progress(),
   'GET /api/pending': () => db().pending(),
   'POST /api/verdict': (body) => db().saveVerdict(body),

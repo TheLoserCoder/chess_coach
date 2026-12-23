@@ -5,6 +5,16 @@ import type { MoveRow } from '../lib/report';
 
 export type TrainingMove = Pick<MoveRow, 'id' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
 
+export interface StoredGame {
+  id: string;
+  playedAt: string;
+  side: 'white' | 'black';
+  opponent: string;
+  result: string;
+  mistakes: number;
+  pending: number;
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
     method: 'POST',
@@ -18,6 +28,8 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
 export const api = {
   addGame: (game: NewGame, moves: NewMove[]) => call<{ added: number }>('games', { game, moves }),
+  games: () => call<StoredGame[]>('games'),
+  gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
   progress: () => call<{ total: number; done: number }>('progress'),
   pending: () => call<{ id: number; fen: string; uci: string; after: string }[]>('pending'),
   saveVerdict: (id: number, verdict: Verdict) => call('verdict', { id, ...verdict }),

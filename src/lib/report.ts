@@ -14,6 +14,8 @@ export interface MoveRow {
   best: string;
   bestLine: string;
   replyLine: string;
+  /** How many times in a row the player solved it as a task. */
+  solved: number;
 }
 
 export interface Pattern {
@@ -23,6 +25,8 @@ export interface Pattern {
   before: number;
   now: number;
   examples: MoveRow[];
+  /** How many of these mistakes the player has solved as tasks. */
+  solved: number;
 }
 
 export interface Habit {
@@ -71,6 +75,7 @@ export function buildReport(rows: MoveRow[]): Report {
         count: list.length,
         before: rate(list.length - recent, rows.length - newerMoves),
         now: rate(recent, newerMoves),
+        solved: list.filter((row) => row.solved > 0).length,
         examples: distinct([...list].sort((a, b) => b.loss - a.loss)).slice(0, 3),
       };
     });

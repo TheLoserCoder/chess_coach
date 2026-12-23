@@ -1,6 +1,6 @@
 import type { Outcome } from '../lib/tree';
 
-export type SoundSet = 'wood' | 'piano' | 'off';
+export type SoundSet = 'wood' | 'piano';
 type Sound = 'move' | 'capture' | 'check' | 'victory' | 'defeat' | 'draw';
 
 let context: AudioContext | null = null;
@@ -27,7 +27,6 @@ export function soundOf(san: string, end: Outcome, lost: boolean): Sound {
 }
 
 export async function playSound(set: SoundSet, sound: Sound): Promise<void> {
-  if (set === 'off') return;
   try {
     context ??= new AudioContext();
     if (context.state === 'suspended') void context.resume();
