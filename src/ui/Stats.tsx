@@ -4,7 +4,7 @@ import type { Phase } from '../lib/mistakes';
 import { buildReport, ENOUGH_GAMES, type MoveRow, type Pattern } from '../lib/report';
 import { figurine } from '../lib/uci';
 import { advice, isMistakeKind, phaseNames } from './advice';
-import { Choice, Empty } from './kit';
+import { Choice, Empty, Meter, Row } from './kit';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
 import { useMoves } from './useReport';
@@ -49,9 +49,9 @@ export function Stats({ kind }: { kind?: string }) {
             <Choice label="Цвет" value={color} options={colors} onChange={setColor} />
           </div>
           {report.patterns.length === 0 && <p>Таких ошибок нет.</p>}
-          <ul className="mistakes">
+          <ul className="rows">
             {report.patterns.map((pattern, i) => (
-              <Row key={pattern.kind} pattern={pattern} first={i === 0} trend={report.games >= ENOUGH_GAMES} />
+              <PatternRow key={pattern.kind} pattern={pattern} first={i === 0} trend={report.games >= ENOUGH_GAMES} />
             ))}
           </ul>
           {report.games < ENOUGH_GAMES && <p className="muted">Выводы станут надёжнее примерно с {ENOUGH_GAMES} партий.</p>}
@@ -82,7 +82,7 @@ export function Stats({ kind }: { kind?: string }) {
   );
 }
 
-function Row({ pattern, first, trend }: { pattern: Pattern; first: boolean; trend: boolean }) {
+function PatternRow({ pattern, first, trend }: { pattern: Pattern; first: boolean; trend: boolean }) {
   const { title, what } = advice[pattern.kind];
   const example = pattern.examples[0];
   const change = pattern.now - pattern.before;
@@ -90,26 +90,27 @@ function Row({ pattern, first, trend }: { pattern: Pattern; first: boolean; tren
     ? [Minus, 'muted', 'Так же часто, как раньше'] as const
     : change < 0 ? [TrendingDown, 'good', 'Реже, чем раньше'] as const : [TrendingUp, 'bad', 'Чаще, чем раньше'] as const;
   return (
-    <li>
-      <a href={href('stats', pattern.kind)}>
-        <MiniBoard fen={example.fen} orientation={example.fen.split(' ')[1] === 'w' ? 'white' : 'black'} />
-        <span className="name">
-          <strong>{title}</strong>
-          <span className="muted">{what}</span>
-        </span>
-        <span className="count">
-          {pattern.count}
-          {trend && <Icon className={tone} size={18} role="img" aria-label={label} />}
-        </span>
-        <span className="mastery" role="img" aria-label={`Решено ${pattern.solved} из ${pattern.count}`} title={`Решено ${pattern.solved} из ${pattern.count}`}>
-          <i style={{ width: `${(pattern.solved / pattern.count) * 100}%` }} />
-        </span>
-      </a>
-      <a className={`button${first ? ' primary' : ''}`} href={href('train', pattern.kind)}>
-        <Target size={18} strokeWidth={1.75} />
-        Тренировать
-      </a>
-    </li>
+    <Row
+      href={href('stats', pattern.kind)}
+      media={<MiniBoard fen={example.fen} orientation={example.fen.split(' ')[1] === 'w' ? 'white' : 'black'} />}
+      title={title}
+      text={what}
+      aside={
+        <>
+          <span className="count">
+            {trend && <Icon className={tone} size={18} role="img" aria-label={label} />}
+            {pattern.count}
+          </span>
+          <Meter share={pattern.solved / pattern.count} label={`Решено ${pattern.solved} из ${pattern.count}`} />
+        </>
+      }
+      action={
+        <a className={`button action${first ? ' primary' : ''}`} href={href('train', pattern.kind)}>
+          <Target size={18} strokeWidth={1.75} />
+          Тренировать
+        </a>
+      }
+    />
   );
 }
 

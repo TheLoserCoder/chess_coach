@@ -2,7 +2,7 @@ export interface BoardArrow {
   uci: string;
   /** The first line is drawn larger than the others, which are all alike. */
   main?: boolean;
-  tone: 'good' | 'other' | 'bad';
+  tone: 'good' | 'other' | 'bad' | 'people';
   label?: string;
 }
 
@@ -45,9 +45,9 @@ export function Arrows({ arrows, marks = [], orientation, occupied }: Props) {
         const length = Math.hypot(x2 - x1, y2 - y1);
         const [dx, dy] = [(x2 - x1) / length, (y2 - y1) / length];
         const tip = length - (occupied.has(to) ? EDGE : 0.08);
-        const head = main ? 0.32 : 0.26;
-        const half = main ? 0.2 : 0.16;
-        const width = main ? 0.15 : 0.09;
+        const head = main ? 0.28 : 0.24;
+        const half = main ? 0.16 : 0.13;
+        const width = main ? 0.1 : 0.07;
         const at = (along: number, aside = 0) => `${x1 + dx * along - dy * aside},${y1 + dy * along + dx * aside}`;
         const neck = Math.max(EDGE, tip - head);
         const points = [
@@ -60,7 +60,7 @@ export function Arrows({ arrows, marks = [], orientation, occupied }: Props) {
       {badges.map(({ at: [x, y], tone, label }) => (
         <g key={label} className={tone}>
           <circle cx={x} cy={y} r={0.15} />
-          <text x={x} y={y} dy="0.075">{label}</text>
+          <text x={x} y={y} dy="0.065">{label}</text>
         </g>
       ))}
     </svg>

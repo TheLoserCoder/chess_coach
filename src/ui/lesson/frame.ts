@@ -10,7 +10,7 @@ export interface Frame {
   lesson: Lesson;
   settings: Settings;
   header: ReactNode;
-  /** The footer with the step's own main button; «Дальше» becomes the main one when there is none. */
+  /** The footer with the step's own main button; «Дальше» is the main one when there is none and the step is done. */
   footer: (action?: ReactNode) => ReactNode;
   progress?: StepProgress;
   /** Records one run of the step. */

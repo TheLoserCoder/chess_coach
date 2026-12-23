@@ -58,23 +58,20 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
   const more = main.length > 0 && !(at === path.length && path === main);
   return (
     <BoardScreen
-      score={null}
       orientation={orientation}
       board={<Board fen={fen} lastMove={move && squares(move.uci)} check={check} orientation={orientation} arrows={arrows} marks={marks} onMove={() => {}} locked />}
-      toolbar={
-        <>
-          {main.length > 0 && (
+      tools={[
+        null,
+        main.length > 0 && (
             <>
               <IconButton icon={ChevronFirst} label="В начало" onClick={() => show(0, main)} disabled={!at} />
               <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => show(at - 1)} disabled={!at} />
               <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => show(at + 1)} disabled={at === path.length} />
               <IconButton icon={ChevronLast} label="В конец" onClick={() => show(path.length)} disabled={at === path.length} />
             </>
-          )}
-          <span className="gap" />
-          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
-        </>
-      }
+        ),
+        <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />,
+      ]}
       header={frame.header}
       footer={frame.footer(
         more ? (

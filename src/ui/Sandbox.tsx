@@ -1,0 +1,185 @@
+import type { Api } from '@lichess-org/chessground/api';
+import type { Color, Role } from '@lichess-org/chessground/types';
+import { Chess } from 'chess.js';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Copy, Eraser, Hand, MoveUpRight, RotateCcw, Swords, Thermometer, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { moveSquares } from '../lib/maia';
+import { finalScore } from '../lib/review';
+import { canCastle, EMPTY_BOARD, readSetup, setupFen, setupProblem, START_SETUP, type Setup } from '../lib/setup';
+import { createTree, currentNode, goBack, goForward, goTo, outcome, playMove, type GameTree, type MoveInput } from '../lib/tree';
+import type { BoardArrow } from './Arrows';
+import { Board } from './Board';
+import { BoardScreen } from './BoardScreen';
+import { EditorBoard, type Tool } from './EditorBoard';
+import { EngineLines } from './EngineLines';
+import { Choice, IconButton, useToast } from './kit';
+import { MoveList } from './MoveList';
+import type { SettingsProps } from './Play';
+import { playSound, soundOf } from './sound';
+import { loadSandbox, save } from './storage';
+import { useEngine } from './useEngine';
+import { useLast } from './useLast';
+
+const roles: [Role, string][] = [['king', 'король'], ['queen', 'ферзь'], ['rook', 'ладья'], ['bishop', 'слон'], ['knight', 'конь'], ['pawn', 'пешка']];
+const colors: [Color, string][] = [['white', 'Белый'], ['black', 'Чёрный']];
+const castles = [['K', 'Белые O-O'], ['Q', 'Белые O-O-O'], ['k', 'Чёрные O-O'], ['q', 'Чёрные O-O-O']] as const;
+
+/** Any position: set the pieces up by hand, then try moves with the engine watching. */
+export function Sandbox({ settings, change }: SettingsProps) {
+  const [setup, setSetup] = useState<Setup>(loadSandbox);
+  const [tree, setTree] = useState<GameTree | null>(null);
+  const [tool, setTool] = useState<Tool>(null);
+  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [toast, setNotice] = useToast();
+  const board = useRef<Api | null>(null);
+  useEffect(() => save('sandbox', setup), [setup]);
+
+  const problem = useMemo(() => setupProblem(setup), [setup]);
+  const fen = setupFen(setup);
+  const node = tree && currentNode(tree);
+  const shownFen = node?.fen ?? fen;
+  const playable = !!node || !problem;
+  const end = useMemo(() => (playable ? outcome(shownFen) : null), [playable, shownFen]);
+
+  const { status, retry, find } = useEngine(settings.engine, playable ? shownFen : null, []);
+  const analysis = playable ? find(shownFen) : undefined;
+  const scope = tree ? 'moves' : 'setup';
+  const shownAnalysis = useLast(analysis, scope);
+  const shownScore = useLast(playable ? finalScore(shownFen) ?? analysis?.lines[0]?.score : undefined, scope);
+  const { assists } = settings;
+  const toggle = (key: 'bar' | 'arrows') => change({ assists: { ...assists, [key]: !assists[key] } });
+
+  const arrows = useMemo<BoardArrow[]>(
+    () => (!assists.arrows || end || !analysis ? [] : analysis.lines.map((line, i) =>
+      i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) })),
+    [analysis, assists.arrows, end],
+  );
+
+  const edit = (part: Partial<Setup>) => {
+    setTree(null);
+    setSetup((old) => ({ ...old, ...part }));
+  };
+  const play = (move: MoveInput) => {
+    const played = playMove(tree ?? createTree(fen), move);
+    if (!played) return;
+    const next = currentNode(played);
+    if (!settings.muted) void playSound(settings.soundSet, soundOf(next.move!.san, outcome(next.fen), false));
+    setTree(played);
+  };
+  const paste = (text: string) => {
+    const read = readSetup(text);
+    if (read) edit(read);
+    else setNotice('Это не похоже на FEN.');
+  };
+  const copy = () => {
+    navigator.clipboard?.writeText(shownFen).then(() => setNotice('FEN скопирован'), () => setNotice(shownFen)) ?? setNotice(shownFen);
+  };
+
+  const side = shownFen.split(' ')[1] === 'w' ? 'white' : 'black';
+  return (
+    <BoardScreen
+      bar
+      score={assists.bar ? (playable ? shownScore : undefined) : null}
+      orientation={orientation}
+      board={
+        tree && node ? (
+          <Board fen={node.fen} lastMove={node.move && [node.move.from, node.move.to]} check={new Chess(node.fen).isCheck()} orientation={orientation} arrows={arrows} onMove={play} />
+        ) : (
+          <EditorBoard pieces={setup.pieces} orientation={orientation} tool={tool} onChange={(pieces) => edit({ pieces })} onReady={(api) => (board.current = api)} />
+        )
+      }
+      tools={[
+        tree ? (
+          <>
+            <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
+            <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
+          </>
+        ) : (
+          <>
+            <IconButton icon={Hand} label="Двигать фигуры" pressed={tool === null} onClick={() => setTool(null)} />
+            <IconButton icon={Eraser} label="Убирать фигуры" pressed={tool === 'erase'} onClick={() => setTool('erase')} />
+          </>
+        ),
+        <>
+          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
+          <IconButton icon={Copy} label="Скопировать FEN" onClick={copy} disabled={!playable} />
+        </>,
+        <>
+          <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => toggle('bar')} />
+          <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={assists.arrows} onClick={() => toggle('arrows')} disabled={!tree} />
+        </>,
+      ]}
+      header={
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={!tree} onClick={() => setTree(null)}>Расстановка</button>
+          <button role="tab" aria-selected={!!tree} disabled={!playable} onClick={() => setTree((old) => old ?? createTree(fen))}>Анализ</button>
+        </div>
+      }
+      footer={
+        <>
+          <a className="button" aria-disabled={!playable || undefined} href={playable ? `#/play?fen=${encodeURIComponent(shownFen)}` : undefined}>
+            <Swords size={18} strokeWidth={1.75} />Играть отсюда
+          </a>
+          <span className="gap" />
+          {!tree && <button className="primary" disabled={!playable} onClick={() => setTree(createTree(fen))}>Анализ</button>}
+        </>
+      }
+    >
+      {!tree && (
+        <>
+          <div className="palette" role="group" aria-label="Фигуры">
+            {colors.flatMap(([color, colorName]) => roles.map(([role, name]) => {
+              const chosen = tool !== null && tool !== 'erase' && tool.role === role && tool.color === color;
+              return (
+                <button
+                  key={color + role}
+                  className="piece-button"
+                  aria-label={`${colorName} ${name}`}
+                  aria-pressed={chosen}
+                  onClick={() => setTool(chosen ? null : { role, color })}
+                  // A drag puts one piece, a click chooses it for several squares.
+                  onPointerDown={(event) => event.pointerType === 'mouse' && board.current?.dragNewPiece({ role, color }, event.nativeEvent as never)}
+                >
+                  <span className="cg-wrap"><piece className={`${role} ${color}`} /></span>
+                </button>
+              );
+            }))}
+          </div>
+          <div className="settings">
+            <span>Ход</span>
+            <Choice label="Ход" value={setup.turn} options={[['w', 'Белых'], ['b', 'Чёрных']]} onChange={(turn) => edit({ turn })} />
+            {castles.map(([right, name]) => {
+              const possible = canCastle(setup.pieces, right);
+              return [
+                <label key={right} htmlFor={`castle-${right}`} className={possible ? undefined : 'muted'}>{name}</label>,
+                <input
+                  key={`${right}-box`}
+                  id={`castle-${right}`}
+                  type="checkbox"
+                  disabled={!possible}
+                  checked={possible && setup.castling.includes(right)}
+                  onChange={(event) => edit({ castling: event.target.checked ? setup.castling + right : setup.castling.replace(right, '') })}
+                />,
+              ];
+            })}
+          </div>
+          <div className="filters">
+            <button onClick={() => edit(START_SETUP)}><RotateCcw size={18} strokeWidth={1.75} />Начальная</button>
+            <button onClick={() => edit({ pieces: EMPTY_BOARD })}><Trash2 size={18} strokeWidth={1.75} />Очистить</button>
+          </div>
+          <input key={fen} aria-label="FEN" defaultValue={fen} spellCheck={false} onFocus={(event) => event.target.select()} onChange={(event) => readSetup(event.target.value) && paste(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && paste(event.currentTarget.value)} />
+        </>
+      )}
+      {!playable ? <p className="bad" role="alert">{problem}</p> : end ? (
+        <p>{end === 'checkmate' ? `Мат, победили ${side === 'white' ? 'чёрные' : 'белые'}.` : 'Ничья.'}</p>
+      ) : (
+        <EngineLines analysis={shownAnalysis} fresh={!!analysis} onPlay={(uci) => play(moveSquares(uci))} />
+      )}
+      {tree && <MoveList tree={tree} onSelect={(id) => setTree(goTo(tree, id))} />}
+      {status.state === 'error' && (
+        <p className="error" role="alert">Движок не запустился: {status.message}. <button onClick={retry}>Повторить</button></p>
+      )}
+      {toast}
+    </BoardScreen>
+  );
+}

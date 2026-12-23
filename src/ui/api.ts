@@ -6,6 +6,19 @@ import type { MoveRow } from '../lib/report';
 
 export type TrainingMove = Pick<MoveRow, 'id' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
 
+/** A game from the offline library. */
+export interface LibraryGame {
+  id: string;
+  opening: string;
+  white: number;
+  black: number;
+  result: string;
+  date: string;
+  plies: number;
+  moves: string;
+  url: string;
+}
+
 export interface StoredGame {
   id: string;
   playedAt: string;
@@ -43,5 +56,9 @@ export const api = {
   courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
   saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
     call<StepProgress>('course-progress', run),
+  categories: () => call<Record<string, string[]>>('course-categories'),
+  saveCategories: (course: string, names: string[]) => call('course-categories', { course, names }),
+  openings: (q: string) => call<{ eco: string; name: string; games: number; moves: string }[]>(`library/openings?limit=8&q=${encodeURIComponent(q)}`),
+  libraryGames: (query: Record<string, string>) => call<LibraryGame[]>(`library/games?${new URLSearchParams(query)}`),
   fetchGames: (site: string, nick: string, max: number) => call<{ pgn: string }>('fetch-games', { site, nick, max }),
 };

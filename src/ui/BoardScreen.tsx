@@ -2,34 +2,52 @@ import type { ReactNode } from 'react';
 import { formatScore, winPercent, type Score } from '../lib/uci';
 
 interface Props {
-  /** Shows the evaluation bar; null hides it but keeps its place. */
+  /** Shows the evaluation bar; null hides it but keeps its place. Without the prop there is no bar at all. */
   score?: Score | null;
+  bar?: boolean;
   orientation: 'white' | 'black';
   board: ReactNode;
-  toolbar: ReactNode;
+  /** Buttons under the board: at its left edge, in the middle and at its right edge. */
+  tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
   header: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }
 
-/** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, orientation, board, toolbar, header, children, footer }: Props) {
+/** Five characters fit in the bar: from a pawn ten up the tenths do not matter. */
+const short = (score: Score) => ('cp' in score && Math.abs(score.cp) >= 1000 ? `${score.cp > 0 ? '+' : '−'}${Math.round(Math.abs(score.cp) / 100)}` : formatScore(score));
+
+/** The balance of the game: how much is White's, a line in the middle and the number at the stronger side's end. */
+function Bar({ score, orientation }: { score?: Score | null; orientation: 'white' | 'black' }) {
+  const share = score ? winPercent(score) / 100 : 0.5;
+  const white = share >= 0.5;
   return (
-    <main className="board-screen">
+    <div
+      className={`bar ${orientation}`}
+      role="img"
+      aria-label={score ? `Оценка ${formatScore(score)}` : 'Градусник выключен'}
+      style={{ visibility: score === null ? 'hidden' : undefined }}
+    >
+      <div className="bar-white" style={{ '--share': share } as never} />
+      <i className="bar-middle" />
+      {score && <b className={`${white === (orientation === 'white') ? 'low' : 'high'}${white ? ' on-white' : ''}`}>{short(score)}</b>}
+    </div>
+  );
+}
+
+/** The one layout for games, lessons and tasks: only the panel differs. */
+export function BoardScreen({ score, bar = false, orientation, board, tools, header, children, footer }: Props) {
+  return (
+    <main className={`board-screen${bar ? '' : ' no-bar'}`}>
       <section className="table" aria-label="Доска">
         <div className="board-row">
-          <div
-            className={`bar ${orientation}`}
-            role="img"
-            aria-label={score ? `Оценка ${formatScore(score)}` : 'Градусник выключен'}
-            style={{ visibility: score === null ? 'hidden' : undefined }}
-          >
-            <div className="bar-white" style={{ '--share': (score ? winPercent(score) : 50) / 100 } as never} />
-          </div>
+          {bar && <Bar score={score} orientation={orientation} />}
           {board}
         </div>
-        <div className="toolbar">{toolbar}</div>
+        <div className="toolbar">
+          {tools.map((group, i) => <div className="group" key={i}>{group}</div>)}
+        </div>
       </section>
       <aside className="panel">
         <header className="panel-header">{header}</header>

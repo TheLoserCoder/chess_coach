@@ -158,7 +158,6 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const board = wrong ?? { fen, uci: last?.uci };
   return (
     <BoardScreen
-      score={null}
       orientation={orientation}
       board={
         <Board
@@ -172,14 +171,11 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
           locked={!mine || !!wrong}
         />
       }
-      toolbar={
-        <>
-          <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong} />
-          <span className="gap" />
-          <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong} />
-          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
-        </>
-      }
+      tools={[
+        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong} />,
+        <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong} />,
+        <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />,
+      ]}
       header={frame.header}
       footer={frame.footer(action)}
     >

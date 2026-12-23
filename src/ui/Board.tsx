@@ -95,6 +95,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
             {pieces.map(([letter, role, name], i) => (
               <button
                 key={letter}
+                className="piece-button"
                 autoFocus={i === 0}
                 aria-label={name}
                 onClick={(event) => {

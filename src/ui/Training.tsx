@@ -112,7 +112,6 @@ export function Training({ kind, settings }: { kind?: string; settings: Settings
   const done = stage === 'solved' || stage === 'shown';
   return (
     <BoardScreen
-      score={null}
       orientation={side}
       board={
         <Board
@@ -126,15 +125,15 @@ export function Training({ kind, settings }: { kind?: string; settings: Settings
           locked={stage !== 'think'}
         />
       }
-      toolbar={
+      tools={[
+        <IconButton icon={RotateCcw} label="Вернуть ход" onClick={again} disabled={stage !== 'retry'} />,
         <>
-          <IconButton icon={RotateCcw} label="Вернуть ход" onClick={again} disabled={stage !== 'retry'} />
-          <span className="gap" />
           <IconButton icon={Lightbulb} label={hint === 0 ? 'Подсказка' : 'Показать фигуру'} onClick={() => setHint((h) => h + 1)} disabled={hint >= 2 || stage !== 'think'} />
           <IconButton icon={Eye} label="Показать ответ" onClick={show} disabled={done || stage === 'checking'} />
-        </>
-      }
-      header={<><strong>Найдите ход сильнее</strong><span className="muted">ещё {task.left}</span></>}
+        </>,
+        null,
+      ]}
+      header={<><h2 className="crop">Найдите ход сильнее</h2><span className="muted count-text">ещё {task.left}</span></>}
       footer={
         <>
           <a className="button" href="#/stats">К ошибкам</a>
@@ -146,7 +145,7 @@ export function Training({ kind, settings }: { kind?: string; settings: Settings
     >
       <p>{side === 'white' ? 'Ход белых' : 'Ход чёрных'}. В партии вы сыграли <b className="bad">{figurine(move.san)}</b>.</p>
       {hint >= 1 && move.kind && <p className="muted">{advice[move.kind].tip}</p>}
-      <p role="status" className={`result ${done ? 'good' : stage === 'retry' ? 'bad' : ''}`}>{figurine(message)}</p>
+      <div className="task" role="status"><p className={done ? 'good' : stage === 'retry' ? 'bad' : 'muted'}>{message ? figurine(message) : 'Сделайте ход на доске.'}</p></div>
     </BoardScreen>
   );
 }

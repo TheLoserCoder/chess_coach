@@ -82,15 +82,13 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       : mine ? 'Ваш ход.' : 'Maia думает…';
   return (
     <BoardScreen
-      score={null}
       orientation={step.side}
       board={<Board fen={node.fen} lastMove={node.move && squares(node.move.uci)} check={new Chess(node.fen).isCheck()} orientation={step.side} onMove={play} locked={!mine || !!end} />}
-      toolbar={
-        <>
-          <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />
-          <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />
-        </>
-      }
+      tools={[
+        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,
+        <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />,
+        null,
+      ]}
       header={frame.header}
       footer={frame.footer(end ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button> : undefined)}
     >

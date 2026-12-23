@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { Course, StepProgress } from '../../lib/course';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
-import { Empty } from '../kit';
+import { Empty, IconButton } from '../kit';
 import { go, href } from '../router';
 import type { Settings } from '../storage';
 import { Drill } from './Drill';
@@ -35,10 +35,10 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
   const isLast = index === items.length - 1;
   const footer = (action?: ReactNode) => (
     <>
-      <button className="step-back" aria-label="Предыдущий шаг" title="Предыдущий шаг" onClick={() => setIndex(index - 1)} disabled={!index}><ArrowLeft size={18} /></button>
+      <IconButton icon={ArrowLeft} label="Предыдущий шаг" onClick={() => setIndex(index - 1)} disabled={!index} />
       <span className="gap" />
       {action}
-      <button className={action ? '' : 'primary'} onClick={() => (isLast ? go(next ?? home) : setIndex(index + 1))}>
+      <button className={!action && progress[item.step.id]?.done ? 'primary' : ''} onClick={() => (isLast ? go(next ?? home) : setIndex(index + 1))}>
         {isLast ? <>{next ? 'Следующий урок' : 'Готово'}<Check size={18} /></> : <>Дальше<ArrowRight size={18} /></>}
       </button>
     </>
@@ -50,8 +50,8 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
     save: (mistakes, repeat) => save(item, mistakes, repeat),
     header: (
       <>
-        <strong className="crop">{title}</strong>
-        <span className="muted count">{index + 1} / {items.length}</span>
+        <h2 className="crop">{title}</h2>
+        <span className="muted count-text">{index + 1} / {items.length}</span>
         <a className="button icon-button" href={home} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         <span className="steps" aria-hidden="true">
           {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}

@@ -3,7 +3,7 @@ import { readGames } from '../lib/games';
 import { rebuildGame } from '../lib/rebuild';
 import { analyst } from './analyst';
 import { api, type StoredGame } from './api';
-import { Choice, Empty } from './kit';
+import { Choice, Empty, Row } from './kit';
 import { go, href } from './router';
 import { loadNick, newGameId, save } from './storage';
 
@@ -38,24 +38,29 @@ export function Games({ id }: { id?: string }) {
     <main className="page">
       <header className="page-header">
         <h1>Мои партии</h1>
+        <a className="button" href="#/library">Библиотека</a>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
       <AddGames onAdded={refresh} />
       {games?.length === 0 && <Empty text="Партий пока нет. Загрузите свои или сыграйте с Maia." />}
       {games && games.length > 0 && (
-        <ul className="rows">
+        <ul className="rows small">
           {games.slice(0, shown).map((game) => {
             const [result, tone] = resultOf(game);
             return (
-              <li key={game.id}>
-                <a href={href('games', game.id)}>
-                  <b className={tone}>{result}</b>
-                  <i className={`side ${game.side}`} role="img" aria-label={game.side === 'white' ? 'Белыми' : 'Чёрными'} />
-                  <span className="name">{game.opponent}</span>
-                  <span className="muted">{day(game.playedAt)}</span>
-                  <span className={game.mistakes ? 'bad' : 'muted'} title="Ошибок в партии">{game.pending ? '…' : game.mistakes}</span>
-                </a>
-              </li>
+              <Row
+                key={game.id}
+                href={href('games', game.id)}
+                media={<i className={`side ${game.side}`} role="img" aria-label={game.side === 'white' ? 'Белыми' : 'Чёрными'} />}
+                title={game.opponent}
+                aside={
+                  <>
+                    <span className={game.mistakes ? 'bad' : 'muted'} title="Ошибок в партии">{game.pending ? '…' : game.mistakes}</span>
+                    <span className="muted date">{day(game.playedAt)}</span>
+                    <b className={`count ${tone}`}>{result}</b>
+                  </>
+                }
+              />
             );
           })}
         </ul>

@@ -37,8 +37,8 @@ export function createTree(fen: string = START_FEN): GameTree {
 
 export const currentNode = (tree: GameTree): TreeNode => tree.nodes[tree.current];
 
-/** Plays a move from the current node, reusing an existing branch. Null if the move is illegal. */
-export function playMove(tree: GameTree, input: MoveInput): GameTree | null {
+/** Plays a move (squares or SAN) from the current node, reusing an existing branch. Null if the move is illegal. */
+export function playMove(tree: GameTree, input: MoveInput | string): GameTree | null {
   const node = currentNode(tree);
   const chess = new Chess(node.fen);
   let move;

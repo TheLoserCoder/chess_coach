@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { RequestError } from './chess.mjs';
 
 const DAY = 86_400_000;
 /** Days until a solved position comes back. */
@@ -26,6 +27,7 @@ const schema = `
     streak INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, due INTEGER NOT NULL,
     PRIMARY KEY (course, step)
   );
+  CREATE TABLE IF NOT EXISTS course_categories (course TEXT PRIMARY KEY, names TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
   CREATE INDEX IF NOT EXISTS moves_pending ON moves (id) WHERE loss IS NULL;
 `;
@@ -135,6 +137,16 @@ export function openDatabase(file) {
         course, lesson, step, complete, mistakes, streak, now, due,
       );
       return all('SELECT * FROM course_progress WHERE course = ? AND step = ?', course, step)[0];
+    },
+
+    /** The player's own categories; a course without a row keeps the tags it came with. */
+    categories: () => Object.fromEntries(all('SELECT * FROM course_categories').map(({ course, names }) => [course, JSON.parse(names)])),
+    saveCategories({ course, names }) {
+      if (typeof course !== 'string' || !Array.isArray(names) || !names.every((name) => typeof name === 'string' && name.length <= 40)) {
+        throw new RequestError('Нужны course и names: список названий до 40 символов');
+      }
+      run('INSERT INTO course_categories VALUES (?, ?) ON CONFLICT (course) DO UPDATE SET names = excluded.names', course, JSON.stringify([...new Set(names)]));
+      return { names };
     },
 
     /** How the player answered in the given positions without hints: the last five times. */

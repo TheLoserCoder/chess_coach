@@ -4,16 +4,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 interface IconButtonProps {
   icon: LucideIcon;
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
+  type?: 'button' | 'submit';
   disabled?: boolean;
   /** For switches: whether it is on. */
   pressed?: boolean;
   className?: string;
 }
 
-export function IconButton({ icon: Icon, label, onClick, disabled, pressed, className = '' }: IconButtonProps) {
+export function IconButton({ icon: Icon, label, onClick, type = 'button', disabled, pressed, className = '' }: IconButtonProps) {
   return (
-    <button className={`icon-button ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>
+    <button type={type} className={`icon-button ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>
       <Icon size={20} strokeWidth={1.75} />
     </button>
   );
@@ -43,7 +44,7 @@ export function Popover({ label, trigger, className = '', children }: PopoverPro
   }, [open]);
   return (
     <div className="popover" ref={root}>
-      <button className={className} aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className={className} aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         {trigger}
       </button>
       {open && (
@@ -73,6 +74,43 @@ export function Choice<T extends string>({ label, value, options, onChange }: Ch
       ))}
     </div>
   );
+}
+
+interface RowProps {
+  /** Where the row itself leads. */
+  href?: string;
+  /** For a row that opens something without an address of its own. */
+  onOpen?: () => void;
+  current?: boolean;
+  /** A small board or an icon. */
+  media: ReactNode;
+  title: ReactNode;
+  text?: ReactNode;
+  /** A number, a progress bar and the like. */
+  aside?: ReactNode;
+  /** The button at the end; give it the class «action» so that buttons stand in one column. */
+  action?: ReactNode;
+}
+
+/** The one row of every list. */
+export function Row({ href, onOpen, current, media, title, text, aside, action }: RowProps) {
+  const body = (
+    <>
+      <span className="media">{media}</span>
+      <span className="text"><strong>{title}</strong>{text && <span className="muted">{text}</span>}</span>
+      {aside}
+    </>
+  );
+  return (
+    <li className={`row${action ? ' wrap' : ''}`}>
+      {href ? <a className="row-link" href={href} aria-current={current ? 'step' : undefined}>{body}</a> : onOpen ? <button className="row-link" onClick={onOpen}>{body}</button> : body}
+      {action}
+    </li>
+  );
+}
+
+export function Meter({ share, label }: { share: number; label: string }) {
+  return <span className="meter" role="img" aria-label={label} title={label}><i style={{ width: `${share * 100}%` }} /></span>;
 }
 
 export function Empty({ text, action }: { text: string; action?: ReactNode }) {

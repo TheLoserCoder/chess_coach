@@ -1,11 +1,14 @@
 import type { EngineKind } from '../lib/engine';
 import { createTree, type GameTree } from '../lib/tree';
+import { readSetup, START_SETUP, type Setup } from '../lib/setup';
 import type { SoundSet } from './sound';
 
 export interface Assists {
   bar: boolean;
   arrows: boolean;
   review: boolean;
+  /** Arrows of the moves people play. */
+  people: boolean;
 }
 
 export interface Settings {
@@ -22,7 +25,7 @@ export interface Settings {
   muted: boolean;
 }
 
-export const allAssists: Assists = { bar: true, arrows: true, review: true };
+export const allAssists: Assists = { bar: true, arrows: true, review: true, people: false };
 
 const defaults: Settings = {
   orientation: 'white',
@@ -43,7 +46,7 @@ function read(key: string): unknown {
   }
 }
 
-export function save(key: 'tree' | 'settings' | 'game' | 'nick', value: unknown): void {
+export function save(key: 'tree' | 'settings' | 'game' | 'nick' | 'sandbox', value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -55,6 +58,11 @@ export function loadTree(): GameTree {
   const tree = read('tree') as GameTree | null;
   const valid = tree?.nodes?.[tree.root] && tree.nodes[tree.current] && Number.isInteger(tree.nextId);
   return valid ? tree : createTree();
+}
+
+export function loadSandbox(): Setup {
+  const stored = read('sandbox') as Partial<Setup> | null;
+  return stored?.pieces && readSetup(`${stored.pieces} ${stored.turn}`) ? { ...START_SETUP, ...stored } : START_SETUP;
 }
 
 export function loadSettings(): Settings {

@@ -20,8 +20,8 @@ function pickKind(choice: EngineKind | 'auto'): EngineKind {
   return globalThis.crossOriginIsolated && !phone ? 'full' : 'lite';
 }
 
-/** Analyses the shown position; first, more briefly, the earlier ones that the review of a move needs. */
-export function useEngine(choice: EngineKind | 'auto', fen: string, reviewFens: string[]) {
+/** Analyses the shown position, if there is one to analyse; first, more briefly, the earlier ones that the review of a move needs. */
+export function useEngine(choice: EngineKind | 'auto', fen: string | null, reviewFens: string[]) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [status, setStatus] = useState<EngineStatus>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -79,7 +79,7 @@ export function useEngine(choice: EngineKind | 'auto', fen: string, reviewFens: 
     (async () => {
       try {
         for (const position of needed.split('|').filter(Boolean)) await ensure(position, REVIEW_DEPTH);
-        await ensure(fen, TARGET_DEPTH[engine.kind]);
+        if (fen) await ensure(fen, TARGET_DEPTH[engine.kind]);
       } catch (error) {
         if (!abort.signal.aborted) setStatus({ state: 'error', message: error instanceof Error ? error.message : String(error) });
       }

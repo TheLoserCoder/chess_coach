@@ -25,7 +25,7 @@ test('finds typical mistakes in imported games and turns them into tasks', async
   await expect(page.getByText(/уже был в партии/)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Ещё раз' }).click();
   await page.getByRole('button', { name: 'Показать ответ' }).click();
-  await expect(page.locator('.result')).toContainText('Сильнее');
+  await expect(page.locator('.task')).toContainText('Сильнее');
   await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(page.getByText('Решено с первого раза: 0 из 1')).toBeVisible();
 

@@ -1,9 +1,11 @@
-import { ArrowLeft, Check, FileText, ListChecks, Map, Play, Puzzle, RotateCw, Shuffle, Swords, Trophy, type LucideIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowLeft, Check, FileText, ListChecks, Map as MapIcon, Pencil, Play, Plus, Puzzle, RotateCw, Shuffle, Swords, Tags, Trophy, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Course, Section } from '../lib/course';
 import { allLessons, dueItems, shareDone } from '../lib/lesson';
+import { START_FEN } from '../lib/tree';
+import { api } from './api';
 import type { SettingsProps } from './Play';
-import { Empty } from './kit';
+import { Empty, IconButton, Meter, Popover, Row } from './kit';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { summaryOf, useCourse, useCourses, type OpenCourse } from './lesson/useCourse';
 import { MiniBoard } from './MiniBoard';
@@ -16,15 +18,15 @@ const kinds: Record<Section['kind'], LucideIcon> = {
   opening: ListChecks,
   puzzles: Puzzle,
   offbeat: Shuffle,
-  plans: Map,
+  plans: MapIcon,
   games: Trophy,
   practice: Swords,
 };
 
 /** The first drawn position of the course is its picture. */
 function Cover({ course }: { course: Course }) {
-  const step = allLessons(course).flatMap((lesson) => lesson.steps).find((item) => item.fen);
-  return <MiniBoard fen={step?.fen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'} orientation={course.side === 'black' ? 'black' : 'white'} />;
+  const step = allLessons(course).flatMap((lesson) => lesson.steps).find((item) => item.fen && item.fen !== START_FEN);
+  return <MiniBoard fen={step?.fen ?? START_FEN} orientation={course.side === 'black' ? 'black' : 'white'} />;
 }
 
 function Ring({ share }: { share: number }) {
@@ -37,12 +39,8 @@ function Ring({ share }: { share: number }) {
   );
 }
 
-const reviewButton = (id: string, due: number) => (
-  <a className="button" href={href('lessons', id, REVIEW)}><RotateCw size={18} strokeWidth={1.75} />Повторить: {due}</a>
-);
-
-/** Cards for the start screen: the next lesson and what is time to repeat. */
-export function NextLesson() {
+/** Rows for the start screen: the next lesson and what is time to repeat. */
+export function LessonRows() {
   const { courses } = useCourses();
   if (!courses?.length) return null;
   const all = courses.map((open) => ({ ...open, ...summaryOf(open) }));
@@ -50,43 +48,129 @@ export function NextLesson() {
   return (
     <>
       {next && (
-        <article className="card">
-          <Cover course={next.course} />
-          <div>
-            <h2>{next.next!.title}</h2>
-            <p className="muted">{next.course.title}</p>
-          </div>
-          <a className="button primary" href={href('lessons', next.course.id, next.next!.id)}><Play size={18} strokeWidth={1.75} />{next.started ? 'Продолжить' : 'Начать'}</a>
-        </article>
+        <Row
+          media={<Cover course={next.course} />}
+          title={next.next!.title}
+          text={next.course.title}
+          action={<a className="button action primary" href={href('lessons', next.course.id, next.next!.id)}>{next.started ? 'Продолжить' : 'Начать'}</a>}
+        />
       )}
       {all.filter((open) => open.due).map((open) => (
-        <article className="card" key={open.course.id}>
-          <RotateCw className="card-icon" strokeWidth={1.5} />
-          <div>
-            <h2>Вспомнить линии</h2>
-            <p className="muted">{open.course.title}</p>
-          </div>
-          {reviewButton(open.course.id, open.due)}
-        </article>
+        <Row
+          key={open.course.id}
+          media={<RotateCw size={24} strokeWidth={1.75} />}
+          title="Вспомнить линии"
+          text={`${open.course.title}, ждут: ${open.due}`}
+          action={<a className="button action" href={href('lessons', open.course.id, REVIEW)}>Повторить</a>}
+        />
       ))}
     </>
   );
 }
 
+type Categories = Record<string, string[]>;
+
+/** Which categories a course belongs to, with a field for a new one. */
+function CategoryPicker({ chosen, all, onChange }: { chosen: string[]; all: string[]; onChange: (names: string[]) => void }) {
+  const [name, setName] = useState('');
+  const add = (event: FormEvent) => {
+    event.preventDefault();
+    const clean = name.trim();
+    if (clean && !chosen.includes(clean)) onChange([...chosen, clean]);
+    setName('');
+  };
+  return (
+    <form onSubmit={add}>
+      <div className="filters">
+        {all.map((item) => (
+          <button type="button" key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onChange(chosen.includes(item) ? chosen.filter((x) => x !== item) : [...chosen, item])}>
+            {item}
+          </button>
+        ))}
+      </div>
+      <div className="inline-form">
+        <input aria-label="Новая категория" placeholder="Новая категория" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        <IconButton icon={Plus} label="Добавить категорию" type="submit" />
+      </div>
+    </form>
+  );
+}
+
+/** Renaming to an empty name removes the category from every course. */
+function CategoryNames({ all, onRename }: { all: string[]; onRename: (from: string, to: string) => void }) {
+  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      {all.map((name) => (
+        <input
+          key={name}
+          aria-label={`Категория ${name}`}
+          defaultValue={name}
+          maxLength={40}
+          onBlur={(e) => e.target.value.trim() !== name && onRename(name, e.target.value.trim())}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      ))}
+      <p className="muted">Измените название или сотрите его, чтобы убрать категорию.</p>
+    </form>
+  );
+}
+
 function Library() {
   const { courses, error } = useCourses();
+  const [saved, setSaved] = useState<Categories>();
+  const [filter, setFilter] = useState('');
+  const [problem, setProblem] = useState('');
+  useEffect(() => {
+    api.categories().then(setSaved, (reason) => setProblem(reason.message));
+  }, []);
+
+  const of = (course: Course) => saved?.[course.id] ?? course.tags;
+  const names = [...new Set((courses ?? []).flatMap(({ course }) => of(course)))].sort((a, b) => a.localeCompare(b, 'ru'));
+  const active = names.includes(filter) ? filter : '';
+  const assign = (id: string, list: string[]) => {
+    setSaved((all) => ({ ...all, [id]: list }));
+    api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
+  };
+  const rename = (from: string, to: string) => {
+    for (const { course } of courses ?? []) {
+      const list = of(course);
+      if (list.includes(from)) assign(course.id, [...new Set(list.map((name) => (name === from ? to : name)).filter(Boolean))]);
+    }
+    if (active === from) setFilter(to);
+  };
+  const shown = courses?.filter(({ course }) => !active || of(course).includes(active));
+
   return (
     <main className="page">
       <h1>Уроки</h1>
-      {error && <p className="error" role="alert">{error}</p>}
+      {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
       {courses?.length === 0 && <Empty text="Курсов пока нет." />}
-      <div className="courses">
-        {courses?.map((open) => (
-          <a className="course" key={open.course.id} href={href('lessons', open.course.id)}>
-            <Cover course={open.course} />
-            <span className="course-title"><h2>{open.course.title}</h2><Ring share={summaryOf(open).share} /></span>
-            <span className="muted">{open.course.summary}</span>
-          </a>
+      {courses && courses.length > 0 && saved && (
+        <div className="filters" role="group" aria-label="Категории">
+          <button className="chip" aria-pressed={!active} onClick={() => setFilter('')}>Все</button>
+          {names.map((name) => (
+            <button key={name} className="chip" aria-pressed={active === name} onClick={() => setFilter(name)}>{name}</button>
+          ))}
+          <Popover label="Изменить категории" className="icon-button" trigger={<Pencil size={20} strokeWidth={1.75} />}>
+            {() => <CategoryNames key={names.join('|')} all={names} onRename={rename} />}
+          </Popover>
+        </div>
+      )}
+      <div className="cards">
+        {saved && shown?.map((open) => (
+          <article className="card" key={open.course.id}>
+            <a href={href('lessons', open.course.id)}>
+              <Cover course={open.course} />
+              <h2>{open.course.title}</h2>
+              <p className="muted">{open.course.summary}</p>
+            </a>
+            <div className="card-foot">
+              <Meter share={summaryOf(open).share} label={`Пройдено ${Math.round(summaryOf(open).share * 100)}%`} />
+              <Popover label={`Категории курса «${open.course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
+                {() => <CategoryPicker chosen={of(open.course)} all={names} onChange={(list) => assign(open.course.id, list)} />}
+              </Popover>
+            </div>
+          </article>
         ))}
       </div>
     </main>
@@ -96,8 +180,7 @@ function Library() {
 function Contents(open: OpenCourse) {
   const { course, progress } = open;
   const { next, due, started } = summaryOf(open);
-  const now = Date.now();
-  const dueLessons = new Set(dueItems(course, progress, now).map((item) => item.lesson.id));
+  const dueLessons = new Set(dueItems(course, progress).map((item) => item.lesson.id));
   return (
     <main className="page">
       <a className="back" href="#/lessons"><ArrowLeft size={18} />Уроки</a>
@@ -107,8 +190,8 @@ function Contents(open: OpenCourse) {
           <h1>{course.title}</h1>
           <p className="muted">{course.summary}</p>
           <div className="filters">
-            {next && <a className="button primary" href={href('lessons', course.id, next.id)}><Play size={18} strokeWidth={1.75} />{started ? 'Продолжить' : 'Начать'}</a>}
-            {due > 0 && reviewButton(course.id, due)}
+            {next && <a className="button action primary" href={href('lessons', course.id, next.id)}><Play size={18} strokeWidth={1.75} />{started ? 'Продолжить' : 'Начать'}</a>}
+            {due > 0 && <a className="button action" href={href('lessons', course.id, REVIEW)}><RotateCw size={18} strokeWidth={1.75} />Повторить {due}</a>}
           </div>
         </div>
       </header>
@@ -117,17 +200,22 @@ function Contents(open: OpenCourse) {
         return (
           <section key={section.id}>
             <h2 className="with-icon"><Icon size={20} strokeWidth={1.75} />{section.title}</h2>
-            <ul className="lessons">
+            <ul className="rows lessons">
               {section.lessons.map((lesson) => {
                 const share = shareDone(lesson.steps, progress);
+                const state = dueLessons.has(lesson.id)
+                  ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" />
+                  : share === 1 ? <Check className="good" size={20} aria-label="Пройден" /> : <Ring share={share} />;
                 return (
-                  <li key={lesson.id}>
-                    <a href={href('lessons', course.id, lesson.id)} aria-current={lesson === next ? 'step' : undefined}>
-                      {share === 1 && !dueLessons.has(lesson.id) ? <Check className="good" size={20} aria-label="Пройден" /> : dueLessons.has(lesson.id) ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" /> : <Ring share={share} />}
-                      <span className="name"><span>{lesson.title}</span>{lesson.summary && <span className="muted">{lesson.summary}</span>}</span>
-                      <span className="muted">{lesson.steps.length}</span>
-                    </a>
-                  </li>
+                  <Row
+                    key={lesson.id}
+                    href={href('lessons', course.id, lesson.id)}
+                    current={lesson === next}
+                    media={state}
+                    title={lesson.title}
+                    text={lesson.summary}
+                    aside={<span className="muted count-text">{lesson.steps.length}</span>}
+                  />
                 );
               })}
             </ul>

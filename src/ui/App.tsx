@@ -1,11 +1,13 @@
-import { BookOpen, ChartNoAxesColumn, ChessKnight, House, Layers, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { analyst } from './analyst';
+import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
 import { Lessons } from './Lessons';
 import { Play } from './Play';
 import { useRoute } from './router';
+import { Sandbox } from './Sandbox';
 import { SettingsView } from './SettingsView';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
@@ -16,7 +18,9 @@ const sections = [
   ['', 'Сегодня', House],
   ['lessons', 'Уроки', BookOpen],
   ['play', 'Игра', ChessKnight],
+  ['sandbox', 'Песочница', FlaskConical],
   ['games', 'Партии', Layers],
+  ['library', 'Библиотека', LibraryBig],
   ['stats', 'Ошибки', ChartNoAxesColumn],
 ] as const;
 
@@ -32,6 +36,8 @@ export function App() {
     switch (section) {
       case 'lessons': return <Lessons path={path.slice(1)} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
+      case 'sandbox': return <Sandbox settings={settings} change={change} />;
+      case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats kind={path[1]} />;
       case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
@@ -43,7 +49,8 @@ export function App() {
     <div className="app">
       <nav aria-label="Разделы">
         {sections.map(([key, name, Icon]) => (
-          <a key={key} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
+          // On a phone the library is reached from «Партии».
+          <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
             <Icon size={22} strokeWidth={1.75} />
             <span>{name}</span>
           </a>

@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import {
   ArrowUpDown, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ClipboardPaste, Copy, Ellipsis,
-  GitBranch, Lightbulb, MessageSquareText, MoveUpRight, Plus, RotateCcw, Swords, Thermometer, Trash2, Undo2,
+  GitBranch, Lightbulb, MessageSquareText, MoveUpRight, Plus, RotateCcw, Swords, Thermometer, Trash2, Undo2, Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { moveSquares, pickHumanMove, RATINGS } from '../lib/maia';
@@ -11,11 +11,13 @@ import {
   createTree, currentNode, goBack, goForward, goTo, goToEnd, outcome, parseGame, playMove, promoteLine, removeBranch, takeBack, toPgn,
   type GameTree, type MoveInput,
 } from '../lib/tree';
-import { figurine, formatScore, numbered, pvToSan } from '../lib/uci';
+import { figurine, formatScore } from '../lib/uci';
 import { analyst } from './analyst';
 import { api } from './api';
 import type { BoardArrow } from './Arrows';
 import { Board } from './Board';
+import { EngineLines } from './EngineLines';
+import { useLast } from './useLast';
 import { BoardScreen } from './BoardScreen';
 import { Choice, IconButton, Popover, useToast } from './kit';
 import { MoveList } from './MoveList';
@@ -33,15 +35,6 @@ export interface SettingsProps {
   change: (part: Partial<Settings>) => void;
 }
 
-/** Keeps the last value while the next one is being computed, so that nothing on the page collapses. */
-function useLast<T>(value: T | undefined, scope: unknown): T | undefined {
-  const last = useRef<{ value?: T; scope: unknown }>({ scope });
-  if (last.current.scope !== scope) last.current = { scope };
-  if (value !== undefined) last.current.value = value;
-  return last.current.value;
-}
-
-const LINES = [0, 1, 2];
 const PEOPLE = [0, 1, 2, 3];
 
 export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?: string }) {
@@ -92,7 +85,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     for (let at: string | null = tree.current; at; at = tree.nodes[at].parent) path.unshift(tree.nodes[at].fen);
     return path;
   }, [tree]);
-  const maia = useMaia(tab === 'engine' || opponent !== 'none', fens, rating);
+  const maia = useMaia(tab === 'engine' || opponent !== 'none' || assists.people, fens, rating);
   const { prediction } = maia;
 
   const update = useCallback((next: (tree: GameTree) => GameTree) => {
@@ -186,13 +179,18 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
 
   const best = analysis?.lines[0]?.pv[0];
   const arrows = useMemo<BoardArrow[]>(() => {
-    if (end || !best || hint === 1) return [];
-    if (hint >= 2) return [{ uci: best, tone: 'good', main: true }];
-    if (!assists.arrows || !analysis) return [];
-    return analysis.lines.map((line, i) =>
+    if (end || hint === 1) return [];
+    if (hint >= 2 && best) return [{ uci: best, tone: 'good', main: true }];
+    const engine: BoardArrow[] = !assists.arrows || !analysis ? [] : analysis.lines.map((line, i) =>
       i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) },
     );
-  }, [analysis, assists.arrows, best, end, hint]);
+    // What people play here, with the share in percent; a move the engine already shows is not drawn twice.
+    const people: BoardArrow[] = !assists.people || !prediction ? [] : prediction.moves
+      .slice(0, 3)
+      .filter((move) => move.share >= 0.05 && !engine.some((arrow) => arrow.uci === move.uci))
+      .map((move) => ({ uci: move.uci, tone: 'people', label: String(Math.min(99, Math.round(move.share * 100))) }));
+    return [...engine, ...people];
+  }, [analysis, assists.arrows, assists.people, best, end, hint, prediction]);
 
   const shownScore = useLast(score, tree.root);
   const shownAnalysis = useLast(analysis, tree.root);
@@ -227,6 +225,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   const hintNames = ['Подсказать фигуру', 'Показать ход', 'Ход показан'];
   return (
     <BoardScreen
+      bar
       score={assists.bar ? shownScore : null}
       orientation={settings.orientation}
       board={
@@ -240,22 +239,25 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
           onMove={onMove}
         />
       }
-      toolbar={
+      tools={[
         <>
           <IconButton className="wide-only" icon={ChevronFirst} label="В начало" onClick={() => update((t) => goTo(t, t.root))} disabled={!parent} />
           <IconButton icon={ChevronLeft} label="Назад" onClick={() => update(goBack)} disabled={!parent} />
           <IconButton icon={ChevronRight} label="Вперёд" onClick={() => update(goForward)} disabled={!node.children.length} />
           <IconButton className="wide-only" icon={ChevronLast} label="В конец" onClick={() => update(goToEnd)} disabled={!node.children.length} />
-          <span className="gap" />
+        </>,
+        <>
           <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={!parent} />
           <IconButton icon={Lightbulb} label={hintNames[Math.min(hint, 2)]} onClick={() => setHint((h) => h + 1)} disabled={!best || !!end || hint >= 2} />
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => change({ orientation: settings.orientation === 'white' ? 'black' : 'white' })} />
-          <span className="gap" />
+        </>,
+        <>
           <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => toggle('bar')} />
           <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={assists.arrows} onClick={() => toggle('arrows')} />
+          <IconButton icon={Users} label="Ходы людей" pressed={assists.people} onClick={() => toggle('people')} />
           <IconButton icon={MessageSquareText} label="Разбор хода" pressed={assists.review} onClick={() => toggle('review')} />
-        </>
-      }
+        </>,
+      ]}
       header={
         <>
           <Popover
@@ -352,18 +354,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
 
       {tab === 'engine' && (
         <>
-          <section className={`lines${analysis ? '' : ' stale'}`} aria-label="Линии движка">
-            {LINES.map((i) => {
-              // Lines of the previous position stay visible, but cannot be played.
-              const line = end ? undefined : shownAnalysis?.lines[i];
-              return (
-                <button key={i} disabled={!line || !analysis} onClick={() => line && onMove(moveSquares(line.pv[0]))}>
-                  <strong>{line && formatScore(line.score)}</strong>
-                  <span>{line && shownAnalysis && figurine(numbered(shownAnalysis.fen, pvToSan(shownAnalysis.fen, line.pv)))}</span>
-                </button>
-              );
-            })}
-          </section>
+          <EngineLines analysis={end ? undefined : shownAnalysis} fresh={!!analysis} onPlay={(uci) => onMove(moveSquares(uci))} />
           <section className={`people${prediction ? '' : ' stale'}`} aria-label="Ходы людей">
             <h2>Люди с рейтингом {rating}</h2>
             {PEOPLE.map((i) => {
