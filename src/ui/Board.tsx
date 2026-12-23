@@ -1,0 +1,109 @@
+import { Chessground } from '@lichess-org/chessground';
+import type { Api } from '@lichess-org/chessground/api';
+import type { DrawShape } from '@lichess-org/chessground/draw';
+import type { Dests, Key } from '@lichess-org/chessground/types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { legalDests, needsPromotion, type MoveInput } from '../lib/tree';
+
+interface Props {
+  fen: string;
+  lastMove?: [string, string];
+  check: boolean;
+  orientation: 'white' | 'black';
+  shapes: DrawShape[];
+  onMove: (move: MoveInput) => void;
+}
+
+const pieces = [
+  ['q', 'queen', 'Ферзь'],
+  ['n', 'knight', 'Конь'],
+  ['r', 'rook', 'Ладья'],
+  ['b', 'bishop', 'Слон'],
+] as const;
+
+export function Board({ fen, lastMove, check, orientation, shapes, onMove }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const api = useRef<Api | null>(null);
+  const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
+  const color = fen.split(' ')[1] === 'w' ? 'white' : 'black';
+  const dests = useMemo(() => legalDests(fen) as Dests, [fen]);
+
+  const handleMove = useRef<(from: string, to: string) => void>(() => {});
+  handleMove.current = (from, to) => {
+    if (needsPromotion(fen, from, to)) setPromotion({ from, to });
+    else onMove({ from, to });
+  };
+
+  useEffect(() => {
+    api.current = Chessground(host.current!, {
+      animation: { duration: 160 },
+      movable: { free: false, events: { after: (from, to) => handleMove.current(from, to) } },
+      premovable: { enabled: false },
+      highlight: { lastMove: true, check: true },
+    });
+    return () => api.current?.destroy();
+  }, []);
+
+  const [from, to] = lastMove ?? [];
+  const sync = () =>
+    api.current?.set({
+      fen,
+      orientation,
+      turnColor: color,
+      check,
+      lastMove: from && to ? [from as Key, to as Key] : undefined,
+      movable: { color, dests },
+    });
+
+  useEffect(() => {
+    setPromotion(null);
+    sync();
+  }, [fen, orientation, check, from, to, dests]);
+
+  useEffect(() => {
+    api.current?.setAutoShapes(shapes);
+  }, [shapes]);
+
+  const choose = (piece?: string) => {
+    const move = promotion;
+    setPromotion(null);
+    if (move && piece) onMove({ ...move, promotion: piece });
+    else sync();
+  };
+
+  return (
+    <div className="board">
+      <div ref={host} className="cg-host" />
+      {promotion && (
+        <div className="promotion" role="dialog" aria-label="Превращение пешки" onClick={() => choose()}>
+          <div className="promotion-row">
+            {pieces.map(([letter, role, name], i) => (
+              <button
+                key={letter}
+                autoFocus={i === 0}
+                aria-label={name}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  choose(letter);
+                }}
+              >
+                <span className="cg-wrap">
+                  <piece className={`${role} ${color}`} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+declare module 'react' {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    interface IntrinsicElements {
+      piece: { className: string };
+    }
+  }
+}
