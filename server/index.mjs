@@ -4,6 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleApi } from './api.mjs';
 import { contentType, isolationHeaders, safeJoin, sharedFile } from './engine-files.mjs';
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
@@ -11,6 +12,7 @@ const lan = process.argv.includes('--lan');
 const port = Number(process.env.PORT ?? 4173);
 
 const server = http.createServer(async (req, res) => {
+  if (await handleApi(req, res)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405).end();
     return;

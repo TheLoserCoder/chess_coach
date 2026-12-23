@@ -12,6 +12,8 @@ interface Props {
   orientation: 'white' | 'black';
   shapes: DrawShape[];
   onMove: (move: MoveInput) => void;
+  /** Shows the position without letting anyone move. */
+  locked?: boolean;
 }
 
 const pieces = [
@@ -21,7 +23,7 @@ const pieces = [
   ['b', 'bishop', 'Слон'],
 ] as const;
 
-export function Board({ fen, lastMove, check, orientation, shapes, onMove }: Props) {
+export function Board({ fen, lastMove, check, orientation, shapes, onMove, locked = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
@@ -52,13 +54,15 @@ export function Board({ fen, lastMove, check, orientation, shapes, onMove }: Pro
       turnColor: color,
       check,
       lastMove: from && to ? [from as Key, to as Key] : undefined,
-      movable: { color, dests },
+      movable: { color: locked ? undefined : color, dests },
+      draggable: { enabled: !locked },
+      selectable: { enabled: !locked },
     });
 
   useEffect(() => {
     setPromotion(null);
     sync();
-  }, [fen, orientation, check, from, to, dests]);
+  }, [fen, orientation, check, from, to, dests, locked]);
 
   useEffect(() => {
     api.current?.setAutoShapes(shapes);

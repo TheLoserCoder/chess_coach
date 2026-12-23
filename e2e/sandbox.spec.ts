@@ -19,7 +19,7 @@ async function play(page: Page, ...moves: string[]) {
 test('plays both sides, reviews a blunder and offers a replay, all without outside requests', async ({ page }) => {
   const outside: string[] = [];
   const errors: string[] = [];
-  page.on('request', (r) => !/^(http:\/\/localhost:4173|data:|blob:)/.test(r.url()) && outside.push(r.url()));
+  page.on('request', (r) => !/^(http:\/\/localhost:\d+|data:|blob:)/.test(r.url()) && outside.push(r.url()));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByText(/Stockfish 19, .*глубина/)).toBeVisible({ timeout: 60_000 });
@@ -69,4 +69,16 @@ test('Maia shows human moves, plays Black and leaves the review on my move', asy
   await expect(page.locator('.review.pending')).toHaveCount(0, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Вернуть ход' }).click();
   await expect(page.locator('.move')).toHaveCount(0);
+});
+
+test('a move against Maia reaches the analyst', async ({ page, request }) => {
+  await page.goto('/');
+  await page.getByLabel('Maia-3').selectOption('black');
+  await page.evaluate(() => scrollTo(0, 0));
+  await square(page, 'g1');
+  await square(page, 'h3');
+  await expect(page.locator('.move')).toHaveCount(2, { timeout: 20_000 });
+  await expect
+    .poll(async () => (await (await request.get('/api/moves')).json()).filter((m: { san: string }) => m.san === 'Nh3').length, { timeout: 20_000 })
+    .toBeGreaterThan(0);
 });

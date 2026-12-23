@@ -17,12 +17,14 @@ export interface Settings {
   rating: number;
   /** The side Maia plays, if any. */
   opponent: 'none' | 'white' | 'black';
+  /** Maia avoids what the player already answers well. */
+  awkward: boolean;
 }
 
 export const allAssists: Assists = { bar: true, arrows: true, lines: true, review: true, people: true };
 export const noAssists: Assists = { bar: false, arrows: false, lines: false, review: false, people: false };
 
-const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none' };
+const defaults: Settings = { orientation: 'white', assists: allAssists, engine: 'auto', rating: 1100, opponent: 'none', awkward: false };
 
 function read(key: string): unknown {
   try {
@@ -32,7 +34,7 @@ function read(key: string): unknown {
   }
 }
 
-export function save(key: 'tree' | 'settings', value: unknown): void {
+export function save(key: 'tree' | 'settings' | 'game', value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -49,4 +51,17 @@ export function loadTree(): GameTree {
 export function loadSettings(): Settings {
   const stored = read('settings') as Partial<Settings> | null;
   return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists } };
+}
+
+/** Id under which the analyst stores the current game against Maia. */
+export function loadGameId(): string {
+  const stored = read('game');
+  return typeof stored === 'string' ? stored : newGameId();
+}
+
+export function newGameId(): string {
+  // crypto.randomUUID is missing on a phone that opens the trainer over plain http.
+  const id = `maia-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  save('game', id);
+  return id;
 }

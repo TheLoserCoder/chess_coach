@@ -1,0 +1,117 @@
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+const DAY = 86_400_000;
+/** Days until a solved position comes back. */
+const intervals = [1, 3, 7, 21, 60];
+
+const schema = `
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+  CREATE TABLE IF NOT EXISTS games (
+    id TEXT PRIMARY KEY, source TEXT NOT NULL, playedAt TEXT NOT NULL,
+    side TEXT NOT NULL, opponent TEXT NOT NULL, result TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS moves (
+    id INTEGER PRIMARY KEY, gameId TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    key TEXT NOT NULL, fen TEXT NOT NULL, uci TEXT NOT NULL, san TEXT NOT NULL, after TEXT NOT NULL,
+    assisted INTEGER NOT NULL, loss REAL, kind TEXT, phase TEXT, best TEXT, bestLine TEXT, replyLine TEXT,
+    solved INTEGER NOT NULL DEFAULT 0, due INTEGER,
+    UNIQUE (gameId, fen)
+  );
+  CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
+  CREATE INDEX IF NOT EXISTS moves_pending ON moves (id) WHERE loss IS NULL;
+`;
+
+export function openDatabase(file) {
+  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(schema);
+  const all = (sql, ...args) => db.prepare(sql).all(...args);
+  const run = (sql, ...args) => db.prepare(sql).run(...args);
+
+  return {
+    close: () => db.close(),
+
+    /** Adds a game or new moves of a known one. The first answer in a position counts, not a replay. */
+    addGame({ game, moves }) {
+      db.exec('BEGIN');
+      try {
+        run('INSERT OR IGNORE INTO games VALUES (?, ?, ?, ?, ?, ?)', game.id, game.source, game.playedAt, game.side, game.opponent, game.result);
+        let added = 0;
+        for (const move of moves) {
+          const key = move.fen.split(' ').slice(0, 4).join(' ');
+          added += Number(
+            run(
+              'INSERT OR IGNORE INTO moves (gameId, key, fen, uci, san, after, assisted) VALUES (?, ?, ?, ?, ?, ?, ?)',
+              game.id, key, move.fen, move.uci, move.san, move.after, move.assisted ? 1 : 0,
+            ).changes,
+          );
+        }
+        db.exec('COMMIT');
+        return { added };
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+
+    progress: () => all('SELECT count(*) AS total, count(loss) AS done FROM moves')[0],
+
+    /** Fresh games first: they matter more to the player. */
+    pending: () =>
+      all(`SELECT m.id, m.fen, m.uci, m.after FROM moves m JOIN games g ON g.id = m.gameId
+           WHERE m.loss IS NULL ORDER BY g.playedAt DESC, m.id LIMIT 20`),
+
+    saveVerdict({ id, loss, kind, phase, best, bestLine, replyLine }, now = Date.now()) {
+      run(
+        'UPDATE moves SET loss = ?, kind = ?, phase = ?, best = ?, bestLine = ?, replyLine = ?, due = ? WHERE id = ? AND loss IS NULL',
+        loss, kind, phase, best, bestLine, replyLine, kind ? now : null, id,
+      );
+      return {};
+    },
+
+    moves: () =>
+      all(`SELECT m.id, m.gameId, g.playedAt, m.fen, m.uci, m.san, m.loss, m.kind, m.phase, m.best, m.bestLine, m.replyLine
+           FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY g.playedAt, m.id`),
+
+    /** Next own mistake to solve, the most costly first. */
+    training: ({ kind }, now = Date.now()) => {
+      const filter = kind ? 'AND kind = ?' : '';
+      const args = kind ? [now, kind] : [now];
+      return {
+        left: all(`SELECT count(DISTINCT key) AS n FROM moves WHERE due <= ? ${filter}`, ...args)[0].n,
+        move:
+          all(
+            `SELECT id, fen, uci, san, loss, kind, best, bestLine, replyLine FROM moves WHERE due <= ? ${filter} ORDER BY loss DESC, id LIMIT 1`,
+            ...args,
+          )[0] ?? null,
+      };
+    },
+
+    /** The same mistake from several games is one task, so all its copies move together. */
+    saveTraining({ id, solved }, now = Date.now()) {
+      const move = all('SELECT key, solved FROM moves WHERE id = ?', id)[0];
+      if (!move) return {};
+      const streak = solved ? move.solved + 1 : 0;
+      const due = now + (solved ? intervals[Math.min(streak, intervals.length) - 1] * DAY : 10 * 60_000);
+      run('UPDATE moves SET solved = ?, due = ? WHERE key = ? AND due IS NOT NULL', streak, due, move.key);
+      return {};
+    },
+
+    /** How the player answered in the given positions without hints: the last five times. */
+    answers({ keys }) {
+      const result = {};
+      for (const key of keys) {
+        const [row] = all(
+          `SELECT count(*) AS count, avg(loss) AS averageLoss FROM
+           (SELECT loss FROM moves WHERE key = ? AND assisted = 0 AND loss IS NOT NULL ORDER BY id DESC LIMIT 5)`,
+          key,
+        );
+        if (row.count) result[key] = { ...row };
+      }
+      return result;
+    },
+  };
+}

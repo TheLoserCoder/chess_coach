@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
     "start:lan": "node server/index.mjs --lan",
     "maia": "node server/maia.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",

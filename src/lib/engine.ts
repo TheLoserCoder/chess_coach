@@ -30,11 +30,11 @@ export class Engine {
     };
   }
 
-  static async start(kind: EngineKind): Promise<Engine> {
+  static async start(kind: EngineKind, maxThreads = 8): Promise<Engine> {
     const isolated = globalThis.crossOriginIsolated === true;
     const file = `stockfish-19${kind === 'lite' ? '-lite' : ''}${isolated ? '' : '-single'}.js`;
     // Leave cores free for the interface and, later, for Maia.
-    const threads = isolated ? Math.min(8, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2))) : 1;
+    const threads = isolated ? Math.min(maxThreads, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2))) : 1;
     const engine = new Engine(new Worker(`/engine/${file}`), kind, threads);
     try {
       await engine.command('uci', 'uciok');
