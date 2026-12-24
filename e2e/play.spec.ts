@@ -57,10 +57,18 @@ test('Maia plays Black, the review stays on my move and takeback removes both', 
   await expect(page.locator('.review h2')).toContainText('f3');
   await expect(page.locator('.review.pending')).toHaveCount(0, { timeout: 30_000 });
   await expect
-    .poll(async () => (await (await request.get('/api/moves')).json()).filter((m: { san: string }) => m.san === 'f3').length, { timeout: 20_000 })
-    .toBeGreaterThan(0);
+    .poll(async () => (await (await request.get('/api/moves?help=assisted')).json()).moves.some((m: { san: string }) => m.san === 'f3'), { timeout: 20_000 })
+    .toBe(true);
   await page.getByRole('button', { name: 'Вернуть ход' }).click();
   await expect(page.locator('.move')).toHaveCount(0);
+  // That move was made with the engine's arrows on. Without them, in a new game, it is the player's own.
+  await page.getByRole('button', { name: 'Стрелки движка' }).click();
+  await page.getByRole('button', { name: 'Ещё' }).click();
+  await page.getByRole('button', { name: 'Новая доска' }).click();
+  await move(page, 'a2a4');
+  await expect
+    .poll(async () => (await (await request.get('/api/moves')).json()).moves.some((m: { san: string }) => m.san === 'a4'), { timeout: 20_000 })
+    .toBe(true);
 });
 
 test('Maia leaves a line the player has learned', async ({ page, request }) => {
