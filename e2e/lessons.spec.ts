@@ -179,6 +179,23 @@ test('sandbox sets up a position and analyses it', async ({ page }) => {
   await expect(page.locator('.panel')).toContainText('Мат, победили белые');
 });
 
+test('sandbox starts the game over in one click and can bring it back', async ({ page }) => {
+  await page.goto('/#/sandbox');
+  await page.locator('.panel-footer').getByRole('button', { name: 'Анализ' }).click();
+  const reset = page.getByRole('button', { name: 'Сбросить партию' });
+  await expect(reset).toBeDisabled();
+  await move(page, 'e2e4');
+  await move(page, 'e7e5');
+  await expect(page.locator('.move')).toHaveCount(2);
+  await reset.click();
+  await expect(reset).toBeDisabled();
+  await expect(page.getByRole('tab', { name: 'Анализ' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.move')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Вернуть', exact: true }).click();
+  await expect(reset).toBeEnabled();
+  await expect(page.locator('.move')).toHaveCount(2);
+});
+
 test('library opens a famous game and finds others by opening', async ({ page }) => {
   await page.goto('/#/library');
   await page.getByLabel('Игрок').fill('нежметдинов');

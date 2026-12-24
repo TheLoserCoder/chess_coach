@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Undo2, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface IconButtonProps {
@@ -133,12 +133,21 @@ export function Empty({ text, action }: { text: string; action?: ReactNode }) {
 }
 
 /** A short message above the page that takes no place in it. */
-export function useToast(): [ReactNode, (text: string) => void] {
-  const [toast, setToast] = useState<{ text: string } | null>(null);
+export function useToast(): [ReactNode, (text: string, undo?: () => void) => void] {
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(timer);
   }, [toast]);
-  return [toast && <p className="toast" role="status">{toast.text}</p>, (text) => setToast({ text })];
+  const { text, undo } = toast ?? {};
+  return [
+    toast && (
+      <div className="toast" role="status">
+        <span>{text}</span>
+        {undo && <button onClick={() => { undo(); setToast(null); }}><Undo2 size={18} strokeWidth={1.75} />Вернуть</button>}
+      </div>
+    ),
+    (next, back) => setToast({ text: next, undo: back }),
+  ];
 }

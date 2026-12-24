@@ -79,6 +79,11 @@ export function Sandbox({ settings, change }: SettingsProps) {
     if (read) edit(read);
     else setNotice('Это не похоже на FEN.');
   };
+  const reset = () => {
+    if (!tree) return;
+    setTree(createTree(tree.nodes[tree.root].fen));
+    setNotice('Партия сброшена', () => setTree(tree));
+  };
   const copy = () => {
     navigator.clipboard?.writeText(shownFen).then(() => setNotice('FEN скопирован'), () => setNotice(shownFen)) ?? setNotice(shownFen);
   };
@@ -101,6 +106,7 @@ export function Sandbox({ settings, change }: SettingsProps) {
           <>
             <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
             <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
+            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={!tree.nodes[tree.root].children.length} />
           </>
         ) : (
           <>

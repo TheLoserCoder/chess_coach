@@ -520,6 +520,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .inline-form { display: flex; gap: var(--space-2); }
 .inline-form input { flex: 1; }
 .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 40; padding: var(--space-3) var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-wrap: anywhere; max-height: 50%; overflow-y: auto; }
+.toast:has(button) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .toast.floating { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
 .add-games { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .add-games p { flex: 1; }
