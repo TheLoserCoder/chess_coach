@@ -32,12 +32,14 @@ interface Props {
   next?: string;
   /** Whether the names of the steps stand next to the board where there is room; elsewhere they are in a window under the count. */
   list: boolean;
+  /** Whether these are steps that are due, not a lesson. */
+  review: boolean;
   /** The lesson before this one: going back from the first step leads to its last one. */
   previous?: Lesson;
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, previous }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, review, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => {
@@ -109,6 +111,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     scene: item.step.id,
     barButton: <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => change({ assists: { ...assists, bar: !assists.bar } })} />,
     lesson: item.lesson,
+    review,
     settings,
     change,
     progress: progress[item.step.id],

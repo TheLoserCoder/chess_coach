@@ -377,6 +377,8 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .pips .on { background: var(--good); }
 .task { flex: none; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--raised); }
+.task [role='status'] { display: grid; gap: var(--space-1); }
+.task > button { justify-self: start; margin-top: var(--space-2); }
 .move-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; white-space: nowrap; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .move-link:hover, .move-link:focus-visible, .square:hover { color: var(--text-move); text-decoration-color: currentColor; }
 .square { cursor: default; }
