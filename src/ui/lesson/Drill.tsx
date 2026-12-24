@@ -15,7 +15,7 @@ import { ANSWER_AFTER, play } from '../sound';
 import { AsidePanel, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
 import { MoveText } from './MoveText';
-import { Prose } from './Prose';
+import { inline, Prose } from './Prose';
 import { StageBoard, useWalking } from './Stage';
 import { StoryLine } from './StoryLine';
 import { Transcript } from './Transcript';
@@ -209,7 +209,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const learnt = !!result && result.streak >= repeat;
   const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
-    if (wrong) return <p className={wrong.tone}><MoveText text={wrong.text} reader={story.reader([...moves.slice(0, at), wrong], at + 1)} /></p>;
+    if (wrong) return <p className={wrong.tone}>{inline(wrong.text, story.reader([...moves.slice(0, at), wrong], at + 1))}</p>;
     if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{mistakes ? 'Были ошибки.' : 'Верно, без ошибок.'}</p>;
     if (done && guided) return <p>Теперь то же самое по памяти.</p>;
     if (done && step.type === 'puzzle') return <p className="good">{mistakes ? 'Решено, но с помощью. Задача вернётся.' : 'Решено.'}</p>;
@@ -219,7 +219,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     }
     if (!mine) return <p className="muted">Ход соперника…</p>;
     const words = texts.slice(0, help);
-    if (words.length) return words.map((text, i) => <p key={i}><MoveText text={text} reader={story.reader(moves, at)} /></p>);
+    if (words.length) return words.map((text, i) => <p key={i}>{inline(text, story.reader(moves, at))}</p>);
     return <p>{guided ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `Ваш ход за ${color}.`}</p>;
   };
 

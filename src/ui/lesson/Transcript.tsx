@@ -3,8 +3,7 @@ import type { CourseMove } from '../../lib/course';
 import { plyNumber } from '../../lib/lesson';
 import type { Reader } from '../../lib/notation';
 import { figurine } from '../../lib/uci';
-import { MoveText } from './MoveText';
-import { Prose } from './Prose';
+import { inline, Prose } from './Prose';
 
 interface Props {
   /** Position before the first move. */
@@ -32,7 +31,8 @@ export function Transcript({ start, moves, current, onSelect, readerAt }: Props)
   const line = (list: CourseMove[], before: string, prefix: CourseMove[]) =>
     list.map((move, i) => {
       const from = list[i - 1]?.fen ?? before;
-      const interrupted = i === 0 || !!list[i - 1].comment || !!list[i - 1].variations;
+      // A move with a comment has a line of its own, so it needs its number as well.
+      const interrupted = i === 0 || !!move.comment || !!list[i - 1].comment || !!list[i - 1].variations;
       const number = plyNumber(from, interrupted);
       const san = figurine(move.san);
       const path = [...prefix, ...list.slice(0, i + 1)];
@@ -44,7 +44,7 @@ export function Transcript({ start, moves, current, onSelect, readerAt }: Props)
             {onSelect
               ? <button className="move" aria-current={isCurrent || undefined} onClick={() => onSelect(path)}>{san}</button>
               : <b className="move" aria-current={isCurrent || undefined}>{san}</b>}
-            {move.comment && <span className="comment"><MoveText text={move.comment} reader={readerAt?.(path)} /></span>}
+            {move.comment && <span className="comment">{inline(move.comment, readerAt?.(path))}</span>}
           </span>
           {move.article && isCurrent && <Prose text={move.article} reader={readerAt?.(path)} />}
           {move.variations?.map((side, k) => (

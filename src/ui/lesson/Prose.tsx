@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { Reader } from '../../lib/notation';
 import { MoveText } from './MoveText';
 
-const inline = (text: string, reader?: Reader): ReactNode[] =>
+/** One line of a text with bold and italic. */
+export const inline = (text: string, reader?: Reader): ReactNode[] =>
   text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => {
     if (part.startsWith('**')) return <b key={i}><MoveText text={part.slice(2, -2)} reader={reader} /></b>;
     if (part.startsWith('*') && part.length > 2) return <i key={i}><MoveText text={part.slice(1, -1)} reader={reader} /></i>;
