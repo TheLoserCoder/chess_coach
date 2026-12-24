@@ -10,6 +10,7 @@ import { numbered, pvToSan } from '../../lib/uci';
 import { analyst } from '../analyst';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
+import { ANSWER_AFTER, play } from '../sound';
 import { AsidePanel, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
 import { MoveText } from './MoveText';
@@ -83,7 +84,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   useEffect(() => {
     if (done || mine || walking || away) return;
     const timer = setTimeout(() => {
-      sound(settings, expected, false);
+      sound(expected, false);
       setAt(at + 1);
     }, REPLY_AFTER);
     return () => clearTimeout(timer);
@@ -93,6 +94,8 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     if (!done || guided || counted) return;
     let current = true;
     setCounted(true);
+    // A mate has a sound of its own.
+    if (!last?.san.endsWith('#')) play('correct', ANSWER_AFTER);
     void save(mistakes, repeat).then((result) => current && setSaved(result));
     return () => {
       current = false;
@@ -104,7 +107,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const walk = (way?: CourseMove[]) => {
     if (!way) return;
     leave();
-    if (way.length > walked.length) sound(settings, way[way.length - 1]);
+    if (way.length > walked.length) sound(way[way.length - 1]);
     setWalked(way);
   };
   const stepBy = (by: number) => {
@@ -157,7 +160,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     if (!played || !expected) return;
     const node = currentNode(played);
     const { san, uci } = node.move!;
-    sound(settings, { san, fen: node.fen });
+    sound({ san, fen: node.fen });
     if (uci === expected.uci || (!line && at === moves.length - 1 && new Chess(node.fen).isCheckmate())) return advance();
 
     const tried = { fen: node.fen, uci };
@@ -167,6 +170,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     }
     if (known) {
       setMistakes((n) => n + 1);
+      play('wrong', ANSWER_AFTER);
       return setWrong({ ...tried, text: `${san}: ${known}`, tone: 'bad', checking: false });
     }
     setWrong({ ...tried, text: 'Проверяю…', tone: 'muted', checking: true });
@@ -184,7 +188,10 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     } catch {
       // Without the engine the move is simply not the one from the lesson.
     }
-    if (tone === 'bad') setMistakes((n) => n + 1);
+    if (tone === 'bad') {
+      setMistakes((n) => n + 1);
+      play('wrong');
+    }
     setWrong({ ...tried, text, tone, checking: false });
   };
 

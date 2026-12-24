@@ -1,33 +1,58 @@
 import type { Outcome } from '../lib/tree';
 
 export type SoundSet = 'wood' | 'felt' | 'click' | 'drops' | 'glass' | 'marimba';
-export type Sound = 'move' | 'capture' | 'check' | 'victory' | 'defeat' | 'draw';
+export type Sound = 'move' | 'capture' | 'castle' | 'promote' | 'check' | 'illegal' | 'correct' | 'wrong' | 'start' | 'victory' | 'defeat' | 'draw';
 
-export const SOUND_SETS: [SoundSet, string][] = [
-  ['wood', 'Дерево'],
-  ['felt', 'Сукно'],
-  ['click', 'Щелчок'],
-  ['drops', 'Капли'],
-  ['glass', 'Стекло'],
-  ['marimba', 'Маримба'],
+export interface SoundLook {
+  soundSet: SoundSet;
+  /** Sounds taken from another set, or switched off. */
+  sounds: Partial<Record<Sound, SoundSet | 'off'>>;
+  /** In percent. */
+  volume: number;
+}
+
+export const SOUND_SETS: [SoundSet, string, string][] = [
+  ['wood', 'Дерево', 'Фигура на деревянной доске'],
+  ['felt', 'Сукно', 'Глухо и тихо, как по мягкой подложке'],
+  ['click', 'Щелчок', 'Короткий и сухой'],
+  ['drops', 'Капли', 'Округлые, похожи на воду'],
+  ['glass', 'Стекло', 'Светлый приглушённый звон'],
+  ['marimba', 'Маримба', 'Мягкие ноты, у каждого хода своя'],
+];
+
+export const SOUNDS: [Sound, string][] = [
+  ['move', 'Ход'],
+  ['capture', 'Взятие'],
+  ['castle', 'Рокировка'],
+  ['promote', 'Превращение пешки'],
+  ['check', 'Шах'],
+  ['illegal', 'Запрещённый ход'],
+  ['correct', 'Верный ответ'],
+  ['wrong', 'Неверный ответ'],
+  ['start', 'Новая партия'],
+  ['victory', 'Победа'],
+  ['defeat', 'Поражение'],
+  ['draw', 'Ничья'],
 ];
 
 /** Sounds that come one after another have several recordings, or a fast line sounds like a machine. */
-const VARIANTS: Record<SoundSet, Record<Sound, number>> = {
-  wood: { move: 4, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-  felt: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-  click: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-  drops: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-  glass: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-  marimba: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
-};
+const variants = (set: SoundSet, sound: Sound) =>
+  sound === 'move' && set === 'wood' ? 4 : sound === 'move' || sound === 'capture' || sound === 'check' ? 3 : 1;
+/** The answer to a move sounds this much later than the move, in milliseconds. */
+export const ANSWER_AFTER = 350;
 /** A new sound silences the one before it, in seconds. */
 const FADE = 0.04;
 
 let last = 0;
 let playing: GainNode | null = null;
 let context: AudioContext | null = null;
+let tuned: SoundLook & { muted: boolean } = { soundSet: 'wood', sounds: {}, volume: 100, muted: false };
 const loaded = new Map<string, Promise<AudioBuffer>>();
+
+/** Every screen plays through the same settings. */
+export function tuneSound(settings: SoundLook & { muted: boolean }): void {
+  tuned = settings;
+}
 
 function load(audio: AudioContext, url: string): Promise<AudioBuffer> {
   let buffer = loaded.get(url);
@@ -41,32 +66,45 @@ function load(audio: AudioContext, url: string): Promise<AudioBuffer> {
   return buffer;
 }
 
-/** Sets of earlier versions may still be in the settings. */
-export const knownSet = (set: SoundSet): SoundSet => (set in VARIANTS ? set : 'wood');
-
 /** Which sound fits a move. `lost` tells whether the mate was given to the player. */
 export function soundOf(san: string, end: Outcome, lost: boolean): Sound {
   if (end === 'checkmate') return lost ? 'defeat' : 'victory';
   if (end) return 'draw';
   if (san.includes('+')) return 'check';
+  if (san.includes('=')) return 'promote';
+  if (san.startsWith('O-O')) return 'castle';
   return san.includes('x') ? 'capture' : 'move';
 }
 
-export async function playSound(set: SoundSet, sound: Sound): Promise<void> {
+const known = (set: string | undefined): set is SoundSet => SOUND_SETS.some(([id]) => id === set);
+
+/** Plays a sound from the settings even when the trainer is muted: that is how they are tried on. */
+export async function hear(sound: Sound, { soundSet, sounds, volume }: SoundLook = tuned): Promise<void> {
+  const own = sounds[sound];
+  if (own === 'off') return;
+  // Sets of earlier versions may still be in the settings.
+  const set = known(own) ? own : known(soundSet) ? soundSet : 'wood';
   try {
     context ??= new AudioContext();
     if (context.state === 'suspended') void context.resume();
     const source = context.createBufferSource();
-    const name = knownSet(set);
     // Never the same recording twice in a row.
-    const count = VARIANTS[name][sound];
+    const count = variants(set, sound);
     last = count === 1 ? 0 : (last + 1 + Math.floor(Math.random() * (count - 1))) % count;
-    source.buffer = await load(context, `/sounds/${name}/${sound}-${last + 1}.mp3`);
+    source.buffer = await load(context, `/sounds/${set}/${sound}-${last + 1}.mp3`);
     playing?.gain.setTargetAtTime(0, context.currentTime, FADE / 3);
     playing = context.createGain();
+    playing.gain.value = volume / 100;
     source.connect(playing).connect(context.destination);
     source.start();
   } catch {
     // A missing sound must never get in the way of a move.
   }
+}
+
+/** `after` in milliseconds lets the sound of the move before it be heard. */
+export function play(sound: Sound, after = 0): void {
+  window.setTimeout(() => {
+    if (!tuned.muted) void hear(sound);
+  }, after);
 }

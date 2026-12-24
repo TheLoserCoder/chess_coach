@@ -6,15 +6,20 @@ import { api, type AppInfo } from './api';
 import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
-import { knownSet, playSound, SOUND_SETS, type Sound } from './sound';
+import { SoundSettings } from './SoundSettings';
 
-/** A window over the open screen, so that a lesson or a game stays where it was and shows every change at once. */
+const TABS = [['look', 'Доска и фигуры'], ['sound', 'Звуки'], ['trainer', 'Тренажёр']] as const;
+
+/** A window over the open screen, so that a lesson or a game stays where it was. */
 export function SettingsWindow({ settings, change, close }: SettingsProps & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('look');
   useEffect(() => {
     dialog.current?.showModal();
-    // The arrow keys must not turn the moves of the game behind the window. The window itself needs only the browser's own keys.
-    const mute = (event: KeyboardEvent) => event.stopImmediatePropagation();
+    // The arrow keys must not turn the moves of the game behind the window.
+    const mute = (event: KeyboardEvent) => {
+      if (!dialog.current?.contains(event.target as Node)) event.stopImmediatePropagation();
+    };
     window.addEventListener('keydown', mute, true);
     return () => window.removeEventListener('keydown', mute, true);
   }, []);
@@ -24,61 +29,40 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
       className="settings-window"
       aria-labelledby="settings-title"
       onClose={close}
-      onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+      // A colour dragged out of its field ends with a click on the window's edge; only a press there closes it.
+      onPointerDown={(event) => event.target === event.currentTarget && dialog.current?.close()}
+      onKeyDown={(event) => event.stopPropagation()}
     >
       <header>
         <h2 id="settings-title">Настройки</h2>
+        <div className="tabs" role="tablist">
+          {TABS.map(([key, name]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{name}</button>)}
+        </div>
         <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
       </header>
-      <div className="settings-body">
-        <LookSettings look={settings.look} change={(part) => change({ look: { ...settings.look, ...part } })} />
-        <SoundSettings settings={settings} change={change} />
-        <section>
-          <h3>Движки</h3>
-          <div className="settings">
-            <span>Stockfish</span>
-            <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
-            <label htmlFor="rating">Рейтинг Maia</label>
-            <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
-              {RATINGS.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
+      <div className="settings-body" role="tabpanel">
+        {tab === 'look' && <LookSettings settings={settings} change={change} />}
+        {tab === 'sound' && <SoundSettings settings={settings} change={change} />}
+        {tab === 'trainer' && (
+          <div className="trainer">
+            <section>
+              <h3>Движки</h3>
+              <div className="settings">
+                <span>Stockfish</span>
+                <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
+                <label htmlFor="rating">Рейтинг Maia</label>
+                <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
+                  {RATINGS.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </div>
+            </section>
+            <Device />
           </div>
-        </section>
-        <Device />
+        )}
       </div>
     </dialog>
-  );
-}
-
-const SAMPLES: [Sound, string][] = [['move', 'Ход'], ['capture', 'Взятие'], ['check', 'Шах'], ['victory', 'Победа'], ['defeat', 'Поражение'], ['draw', 'Ничья']];
-
-function SoundSettings({ settings, change }: SettingsProps) {
-  const current = knownSet(settings.soundSet);
-  return (
-    <section>
-      <h3>Звуки</h3>
-      <div className="filters" role="group" aria-label="Набор звуков">
-        {SOUND_SETS.map(([id, name]) => (
-          <button
-            key={id}
-            className="chip"
-            aria-pressed={current === id}
-            onClick={() => {
-              change({ soundSet: id, muted: false });
-              void playSound(id, 'move');
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="filters" role="group" aria-label="Послушать">
-        <span className="muted">Послушать</span>
-        {SAMPLES.map(([sound, name]) => <button key={sound} onClick={() => void playSound(current, sound)}>{name}</button>)}
-      </div>
-    </section>
   );
 }
 

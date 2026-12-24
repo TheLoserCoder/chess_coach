@@ -1,47 +1,125 @@
 import { move } from './helpers';
-import { expect, test } from './test';
+import { expect, test, type Page } from './test';
+
+const open = async (page: Page, tab?: string) => {
+  await page.getByRole('button', { name: 'Настройки' }).click();
+  if (tab) await page.getByRole('tab', { name: tab }).click();
+};
+const variable = (page: Page, name: string) => page.evaluate((key) => document.documentElement.style.getPropertyValue(key), name);
 
 test('the board, its own colours and the pieces are chosen in the settings', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Настройки' }).click();
-  const variable = (name: string) => page.evaluate((key) => document.documentElement.style.getPropertyValue(key), name);
+  await page.goto('/#/play');
+  await open(page);
+  const boards = page.getByRole('group', { name: 'Доска' });
+  await boards.getByRole('button', { name: 'Зелёная', exact: true }).click();
+  expect(await variable(page, '--dark')).toBe('#769656');
 
-  await page.getByRole('group', { name: 'Доска' }).getByRole('button', { name: 'Зелёная' }).click();
-  expect(await variable('--dark')).toBe('#769656');
-  await page.getByLabel('Тёмные клетки').fill('#123456');
-  await page.getByRole('group', { name: 'Рисунок клеток' }).getByRole('button', { name: 'Дерево' }).click();
+  await page.getByRole('button', { name: /Тёмные клетки/ }).click();
+  await page.getByLabel('Тёмные клетки: код цвета').fill('#123456');
+  expect(await variable(page, '--dark')).toBe('#123456');
+  await page.getByLabel('Тёмные клетки: код цвета').press('Tab');
+  await page.getByRole('group', { name: 'Материал' }).getByRole('button', { name: 'Дуб' }).click();
 
   // Trying another board on does not lose the player's own one.
-  const boards = page.getByRole('group', { name: 'Доска' });
   await boards.getByRole('button', { name: 'Синяя' }).click();
   await boards.getByRole('button', { name: 'Своя' }).click();
-  const classic = await variable('--wK');
+  const classic = await variable(page, '--wK');
   await page.getByRole('group', { name: 'Фигуры' }).getByRole('button', { name: 'Мерида' }).click();
-  expect(await variable('--wK')).not.toBe(classic);
+  expect(await variable(page, '--wK')).not.toBe(classic);
 
-  await page.goto('/#/play');
   await page.reload();
-  const board = page.locator('cg-board');
-  await expect(board).toHaveCSS('background-image', /webp.*rgb\(18, 52, 86\).*rgb\(238, 238, 210\)/);
+  await expect(page.locator('cg-board')).toHaveCSS('background-image', /oak.*webp.*rgb\(18, 52, 86\).*rgb\(238, 238, 210\)/);
   await expect(page.locator('cg-board piece.king.white')).toHaveCSS('background-image', /^url\(/);
   // Letters keep the colour of the other squares.
   await expect(page.locator('.files .coord-light').first()).toHaveCSS('color', 'rgb(18, 52, 86)');
 });
 
-test('every sound of every set can be heard', async ({ page }) => {
+test('a colour is picked by pointer and by keys', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Настройки' }).click();
-  for (const [name, folder] of [['Дерево', 'wood'], ['Сукно', 'felt'], ['Щелчок', 'click'], ['Капли', 'drops'], ['Стекло', 'glass'], ['Маримба', 'marimba']]) {
-    const answer = page.waitForResponse((response) => response.url().includes(`/sounds/${folder}/`));
-    await page.getByRole('group', { name: 'Набор звуков' }).getByRole('button', { name }).click();
-    expect((await answer).headers()['content-type']).toBe('audio/mpeg');
-  }
-  const victory = page.waitForResponse('**/sounds/marimba/victory-1.mp3');
-  await page.getByRole('group', { name: 'Послушать' }).getByRole('button', { name: 'Победа' }).click();
-  expect((await victory).ok()).toBe(true);
+  await open(page);
+  await page.getByRole('button', { name: /Светлые клетки/ }).click();
+  const shades = page.getByRole('slider', { name: 'Светлые клетки: оттенок' });
+  await shades.scrollIntoViewIfNeeded();
+  const box = (await shades.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // Leaving the field with the button held neither loses the colour nor closes the window.
+  await page.mouse.move(box.x - 40, box.y - 40);
+  await page.mouse.up();
+  expect(await variable(page, '--light')).toBe('#ffffff');
+  await shades.press('ArrowDown');
+  expect(await variable(page, '--light')).toBe('#fcfcfc');
+  await expect(page.getByRole('dialog', { name: 'Настройки' })).toBeVisible();
+});
+
+test('own presets are saved, written to a file, removed and loaded back', async ({ page }) => {
+  await page.goto('/');
+  await open(page);
+  const boards = page.getByRole('group', { name: 'Доска' });
+  await boards.getByRole('button', { name: 'Мрамор', exact: true }).click();
+  await page.getByRole('group', { name: 'Материал' }).getByRole('button', { name: 'Кожа' }).click();
+  await page.getByRole('button', { name: 'Сохранить как пресет' }).click();
+  await page.getByLabel('Название пресета').fill('Club');
+  await page.getByLabel('Название пресета').press('Enter');
+  const mine = boards.getByRole('button', { name: 'Club', exact: true });
+  await expect(mine).toHaveAttribute('aria-pressed', 'true');
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Выгрузить «Club»' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('Club.json');
+  const path = await file.path();
+  await page.getByRole('button', { name: 'Удалить «Club»' }).click();
+  await expect(mine).toHaveCount(0);
+  await page.locator('input[type=file]').setInputFiles(path);
+  await expect(page.getByRole('status')).toHaveText('Загружено: Club');
+  await mine.click();
+  await expect(mine).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await expect(page.getByRole('status')).toHaveText('В этом файле нет пресетов тренажёра.');
+});
+
+test('every sound of every set can be heard and sounds can be mixed', async ({ page }) => {
+  await page.goto('/');
+  const sounds = await page.evaluate(async () => {
+    const names = ['move', 'capture', 'castle', 'promote', 'check', 'illegal', 'correct', 'wrong', 'start', 'victory', 'defeat', 'draw'];
+    const sets = ['wood', 'felt', 'click', 'drops', 'glass', 'marimba'];
+    return Promise.all(sets.flatMap((set) => names.map(async (name) => (await fetch(`/sounds/${set}/${name}-1.mp3`)).headers.get('content-type'))));
+  });
+  expect(new Set(sounds)).toEqual(new Set(['audio/mpeg']));
+
+  await open(page, 'Звуки');
+  const heard = (path: string) => page.waitForRequest(`**/sounds/${path}`);
+  let request = heard('marimba/move-*.mp3');
+  const marimba = page.getByRole('group', { name: 'Набор звуков' }).getByRole('button', { name: /^Маримба/ });
+  await marimba.click();
+  await request;
+  await expect(marimba).toHaveAttribute('aria-pressed', 'true');
+  request = heard('glass/check-*.mp3');
+  await page.getByLabel('Шах', { exact: true }).selectOption('Стекло');
+  await request;
+  await expect(marimba).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
-  await page.getByRole('button', { name: 'Настройки' }).click();
-  await expect(page.getByRole('button', { name: 'Маримба' })).toHaveAttribute('aria-pressed', 'true');
+  await open(page, 'Звуки');
+  await expect(page.getByLabel('Шах', { exact: true })).toHaveValue('glass');
+});
+
+test('a refused move has a sound, a chosen piece has none', async ({ page }) => {
+  const played: string[] = [];
+  page.on('request', (request) => request.url().includes('/sounds/') && played.push(request.url().split('/').pop()!));
+  await page.goto('/#/play');
+  const board = (await page.locator('cg-board').boundingBox())!;
+  const at = (square: string) => [board.x + ((square.charCodeAt(0) - 97 + 0.5) * board.width) / 8, board.y + ((8.5 - Number(square[1])) * board.width) / 8] as const;
+  // Another own piece, then a legal move.
+  await page.mouse.click(...at('d2'));
+  await move(page, 'e2e4');
+  await expect(page.locator('.move')).toHaveCount(1);
+  await expect.poll(() => played.length).toBe(1);
+  expect(played[0]).toMatch(/^move/);
+  await move(page, 'e7e4');
+  await expect.poll(() => played).toContain('illegal-1.mp3');
+  await expect(page.locator('.move')).toHaveCount(1);
 });
 
 test('the settings open over a game and leave it where it was', async ({ page }) => {
@@ -54,9 +132,9 @@ test('the settings open over a game and leave it where it was', async ({ page })
   const current = page.locator('.move[aria-current]');
   await expect(current).toHaveText('e4');
 
-  await page.getByRole('button', { name: 'Настройки' }).click();
+  await open(page);
   const window = page.getByRole('dialog', { name: 'Настройки' });
-  await window.getByRole('button', { name: 'Зелёная' }).click();
+  await window.getByRole('button', { name: 'Зелёная', exact: true }).click();
   await expect(page.locator('cg-board')).toHaveCSS('background-image', /rgb\(118, 150, 86\)/);
   await page.keyboard.press('ArrowLeft');
   await expect(current).toHaveText('e4');

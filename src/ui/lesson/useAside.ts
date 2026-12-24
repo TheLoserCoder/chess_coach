@@ -37,7 +37,7 @@ export function useAside(frame: Frame, here: string, jump?: (fen: string) => boo
   const pointer: Pointer = {
     point: setTarget,
     play: (move) => {
-      sound(settings, move);
+      sound(move);
       if (jump?.(move.fen)) setAway(null);
       else open({ start: move.before, moves: [move], at: 1, own: false });
     },
@@ -47,7 +47,7 @@ export function useAside(frame: Frame, here: string, jump?: (fen: string) => boo
     if (!played) return;
     const node = currentNode(played);
     const move = { ...node.move!, fen: node.fen };
-    sound(settings, move);
+    sound(move);
     const made = away ? away.moves.slice(0, away.at) : [];
     open({ start: away?.start ?? here, moves: [...made, move], at: made.length + 1, own: true });
   };

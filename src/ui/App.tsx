@@ -10,6 +10,7 @@ import { Play } from './Play';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
 import { SettingsWindow } from './SettingsWindow';
+import { tuneSound } from './sound';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
 import { Today } from './Today';
@@ -32,6 +33,7 @@ export function App() {
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
   useLayoutEffect(() => applyLook(settings.look), [settings.look]);
+  useLayoutEffect(() => tuneSound(settings), [settings]);
   useEffect(() => void analyst.wake(), []);
 
   const section = path[0] ?? '';
@@ -43,7 +45,7 @@ export function App() {
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats kind={path[1]} />;
-      case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
+      case 'train': return <Training key={path[1]} kind={path[1]} />;
       default: return <Today />;
     }
   };

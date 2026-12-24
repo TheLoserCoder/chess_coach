@@ -4,6 +4,7 @@ import type { Dests, Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrows, type BoardArrow, type BoardMark } from './Arrows';
+import { play } from './sound';
 import { legalDests, needsPromotion, type MoveInput } from '../lib/tree';
 
 interface Props {
@@ -80,6 +81,29 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
     [fen],
   );
 
+  // The board itself says nothing about a move it refuses, so the pointer is followed here.
+  const grabbed = useRef<string | null>(null);
+  const keyAt = (event: React.PointerEvent) => api.current?.getKeyAtDomPos([event.clientX, event.clientY]);
+  const refuse = (from: string, to?: string) => {
+    if (to && to !== from && !dests.get(from as Key)?.includes(to as Key)) play('illegal');
+  };
+  const press = (event: React.PointerEvent) => {
+    if (locked || promotion || event.button !== 0) return;
+    const at = keyAt(event);
+    const selected = api.current?.state.selected;
+    const piece = at && api.current?.state.pieces.get(at);
+    grabbed.current = piece ? at : null;
+    // A click on another own piece only selects that piece.
+    if (selected && piece?.color !== color) {
+      grabbed.current = null;
+      refuse(selected, at);
+    }
+  };
+  const release = (event: React.PointerEvent) => {
+    if (grabbed.current) refuse(grabbed.current, keyAt(event));
+    grabbed.current = null;
+  };
+
   const choose = (piece?: string) => {
     const move = promotion;
     setPromotion(null);
@@ -89,7 +113,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
 
   return (
     <div className="board">
-      <div ref={host} className="cg-host" />
+      <div ref={host} className="cg-host" onPointerDownCapture={press} onPointerUp={release} />
       <Arrows arrows={arrows} marks={marks} orientation={orientation} occupied={occupied} />
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Превращение пешки" onClick={() => choose()}>

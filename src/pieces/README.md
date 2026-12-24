@@ -5,4 +5,3 @@
 - `wood`: те же контуры, что в `merida`, в цветах дерева.
 - `modern`: Giga Diagram из пакета [gigaboard](https://www.npmjs.com/package/gigaboard), MIT, © 2026 Yahor Barkouski.
 
-Рисунки дерева и мрамора в `src/textures` нарисованы программой для этого проекта.

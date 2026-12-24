@@ -44,7 +44,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     const played = playMove(tree, move);
     if (!played) return;
     const next = currentNode(played);
-    sound(frame.settings, { san: next.move!.san, fen: next.fen }, mine);
+    sound({ san: next.move!.san, fen: next.fen }, mine);
     setTree(played);
     if (!mine) return;
     api

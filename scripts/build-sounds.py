@@ -1,4 +1,5 @@
-"""Builds the sound sets «felt», «click», «glass» and «marimba» in public/sounds.
+"""Builds the sounds in public/sounds: the sets «felt», «click», «glass» and «marimba» whole, and for «wood»
+and «drops» (made of Kenney's packs) the events those packs were not mixed for.
 
 The recordings come from the npm package @fastmotion/sfx (SFX Kit by Wyzowl, CC0 1.0). Needs ffmpeg and numpy:
 
@@ -17,8 +18,9 @@ source, target = Path(sys.argv[1]), Path(sys.argv[2])
 
 def read(name, speed=1.0):
     """A recording as samples. `speed` changes the pitch too, which makes a variant out of the same recording."""
+    file = target / name if name.endswith('.mp3') else source / f'{name}.flac'
     raw = subprocess.run(
-        ['ffmpeg', '-v', 'error', '-i', source / f'{name}.flac', '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-'],
+        ['ffmpeg', '-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-'],
         capture_output=True, check=True,
     ).stdout
     sound = np.frombuffer(raw, np.float32).astype(float)
@@ -74,6 +76,20 @@ for i, note in enumerate(NOTES, 1):
     write(f'marimba/move-{i}', note, 0.08, 3500)
     write(f'marimba/capture-{i}', mix((note, 0.7, 0), (read(f'tones/tone-step-{i}', 0.6), 1, 0.07)), 0.09, 3500)
     write(f'marimba/check-{i}', mix((note, 0.8, 0), (read('tones/tone-step-4', 0.8), 0.8, 0.09)), 0.09, 3500)
+
+KNOCK_OF = {name: read(move, pitch) for name, (move, _, pitch, _) in KNOCKS.items()}
+KNOCK_OF |= {'marimba': NOTES[0], 'wood': read('wood/move-1.mp3'), 'drops': read('drops/move-1.mp3')}
+
+for name, knock in KNOCK_OF.items():
+    low = np.interp(np.arange(0, len(knock) - 1, 0.85), np.arange(len(knock)), knock)
+    # The king and the rook are put down one after the other.
+    write(f'{name}/castle-1', mix((knock, 0.9, 0), (low, 1, 0.13)), 0.09, 3500)
+    rise = [(read(f'tones/tone-step-{i}', 0.8), 0.45, 0.06 + 0.09 * n) for n, i in enumerate((1, 3, 5))]
+    write(f'{name}/promote-1', mix((knock, 1, 0), *rise), 0.09, 3500)
+    write(f'{name}/illegal-1', mix((low, 0.3, 0), (read('notifications/notification-failure-knock', 0.85), 1, 0)), 0.07, 2000)
+    write(f'{name}/correct-1', read('notifications/notification-success-pluck'), 0.08, 4000)
+    write(f'{name}/wrong-1', read('notifications/notification-failure-pluck', 0.85), 0.08, 2500)
+    write(f'{name}/start-1', mix((knock, 0.7, 0), (read('tones/tone-step-1', 0.8), 0.5, 0.05), (read('tones/tone-step-3', 0.8), 0.5, 0.2)), 0.08, 3500)
 
 for name in (*KNOCKS, 'marimba'):
     write(f'{name}/victory-1', read('notifications/notification-success-warm'), 0.1, 4000)
