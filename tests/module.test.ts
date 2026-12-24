@@ -48,9 +48,11 @@ describe('a module', () => {
 });
 
 const ready = readdirSync('content/courses').map((file) => JSON.parse(readFileSync(`content/courses/${file}`, 'utf8')) as Course);
-test.each(ready.map((item) => [item.title, item] as const))('«%s» has traps, exams and opponents for both sides', (_, item) => {
+test.each(ready.map((item) => [item.title, item] as const))('«%s» has puzzles, exams and opponents for both sides, and traps if it is an opening', (_, item) => {
   for (const side of moduleOf(expand(item))) {
-    expect(side.categories.map(({ id }) => id)).toEqual(expect.arrayContaining(['basics', 'traps', 'puzzles', 'exam', 'rivals', 'awards']));
+    // A module about ideas, not about an opening, has no opening traps to set.
+    const needed = ['basics', 'puzzles', 'exam', 'rivals', 'awards', ...(item.openings.length ? ['traps'] : [])];
+    expect(side.categories.map(({ id }) => id)).toEqual(expect.arrayContaining(needed));
     expect(side.rivals).toHaveLength(RIVALS.length);
   }
   for (const lesson of allLessons(item)) expect(lesson.steps.length, lesson.id).toBeGreaterThan(0);
