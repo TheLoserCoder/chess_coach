@@ -13,7 +13,7 @@ import { useMaia } from '../useMaia';
 import { makeId } from '../storage';
 import { sound, squares, type Frame } from './frame';
 import { Prose } from './Prose';
-import { useStory } from './useAside';
+import { useKeep, useStory } from './useAside';
 import { StageBoard, useWalking } from './Stage';
 
 /** After so many own moves the position from the lesson has been played out. */
@@ -21,8 +21,13 @@ const ENOUGH = 10;
 
 /** Plays the position from the lesson against Maia. */
 export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
-  const [tree, setTree] = useState<GameTree>(() => createTree(step.fen));
-  const [game, setGame] = useState(makeId);
+  const [left] = useState(() => {
+    const spot = frame.spot as { tree: GameTree; game: string } | undefined;
+    return spot?.tree.nodes[spot.tree.root]?.fen === createTree(step.fen).nodes[createTree(step.fen).root].fen ? spot : undefined;
+  });
+  const [tree, setTree] = useState<GameTree>(() => left?.tree ?? createTree(step.fen));
+  const [game, setGame] = useState(() => left?.game ?? makeId());
+  useKeep(frame, { tree, game });
   const node = currentNode(tree);
   const path = useMemo(() => {
     const list = [];

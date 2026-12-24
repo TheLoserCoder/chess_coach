@@ -3,20 +3,21 @@ import { ArrowUpDown, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } f
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
+import { matching, ucis, wayOf, type DrillSpot } from '../../lib/place';
 import { judgeMove } from '../../lib/mistakes';
 import { createTree, currentNode, playMove, type MoveInput } from '../../lib/tree';
 import { numbered, pvToSan } from '../../lib/uci';
 import { analyst } from '../analyst';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
-import { AsidePanel } from './AsidePanel';
+import { AsidePanel, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
 import { MoveText } from './MoveText';
 import { Prose } from './Prose';
 import { StageBoard, useWalking } from './Stage';
 import { StoryLine } from './StoryLine';
 import { Transcript } from './Transcript';
-import { same, useAside, useStory } from './useAside';
+import { same, useAside, useKeep, useStory } from './useAside';
 
 /** The opponent waits this long, so that the player sees the own move land. */
 const REPLY_AFTER = 550;
@@ -41,13 +42,16 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const { save, settings } = frame;
 
   const [orientation, setOrientation] = useState(player);
+  const [left] = useState(() => frame.spot as DrillSpot | undefined);
   // The first run shows every move; the next ones are from memory.
-  const [guided, setGuided] = useState(line && !frame.progress?.tries);
-  const [at, setAt] = useState(0);
-  const [help, setHelp] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
+  const [guided, setGuided] = useState(left?.guided ?? (line && !frame.progress?.tries));
+  const [at, setAt] = useState(() => matching(moves, left?.moves));
+  const [help, setHelp] = useState(left?.help ?? 0);
+  const [mistakes, setMistakes] = useState(left?.mistakes ?? 0);
   const [wrong, setWrong] = useState<Wrong | null>(null);
   const [saved, setSaved] = useState<StepProgress>();
+  /** One finished run is saved once, also when the window is closed on it and opened again. */
+  const [counted, setCounted] = useState(!!left?.counted && at === moves.length);
 
   const fen = moves[at - 1]?.fen ?? step.fen;
   const last = moves[at - 1];
@@ -57,8 +61,9 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const walking = useWalking();
   const story = useStory(frame, step.fen, moves);
   // Once the line is over, the player walks through the tree of ideas that grows from its last move.
-  const [walked, setWalked] = useState(none);
   const ways = useMemo(() => pathsOf(step.next ?? []), [step.next]);
+  const [walked, setWalked] = useState(() => wayOf(ways, left?.walked) ?? none);
+  useKeep(frame, { moves: ucis(moves.slice(0, at)), guided, help, mistakes, counted, walked: ucis(walked) } satisfies DrillSpot);
   const idea = done ? walked.at(-1) : undefined;
   const ahead = done ? ways.filter((way) => way.length === walked.length + 1 && walked.every((move, i) => move === way[i])) : [];
   const board = wrong ?? idea ?? { fen, uci: (last ?? story.last)?.uci };
@@ -85,13 +90,13 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   }, [at, done, mine, expected, settings, walking, away]);
 
   useEffect(() => {
-    if (!done || guided) return;
+    if (!done || guided || counted) return;
     let current = true;
+    setCounted(true);
     void save(mistakes, repeat).then((result) => current && setSaved(result));
     return () => {
       current = false;
     };
-    // One finished run is saved once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
@@ -138,6 +143,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     setMistakes(0);
     setWrong(null);
     setSaved(undefined);
+    setCounted(false);
   };
 
   const advance = () => {
@@ -190,7 +196,8 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   };
 
   const streak = Math.min(repeat, (saved ?? frame.progress)?.streak ?? 0);
-  const learnt = saved ? saved.streak >= repeat : false;
+  const result = saved ?? (counted ? frame.progress : undefined);
+  const learnt = !!result && result.streak >= repeat;
   const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
     if (wrong) return <p className={wrong.tone}><MoveText text={wrong.text} reader={story.reader([...moves.slice(0, at), wrong], at + 1)} /></p>;
@@ -226,6 +233,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
           arrows={[...(shown && !wrong && !away ? [{ uci: expected.uci, tone: 'good' as const, main: true }] : []), ...(away ? [] : ideas.arrows), ...aside.arrows]}
           marks={[...(away ? [] : ideas.marks), ...aside.marks]}
           marked={marked && !wrong && !away ? expected.uci.slice(0, 2) : undefined}
+          helpFrom={aside.helpFrom}
           onMove={done ? explore : away ? aside.onMove : onMove}
           locked={!away && !done && (!mine || !!wrong)}
         />
@@ -241,6 +249,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
           <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
         ),
         <>
+          {away?.own && <HelpButton frame={frame} />}
           {frame.barButton}
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
@@ -248,7 +257,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
       header={frame.header}
       footer={frame.footer(action)}
     >
-      <AsidePanel aside={aside}>
+      <AsidePanel aside={aside} frame={frame}>
         {(step.title || line) && (
           <div className="step-title">
             <h2><MoveText text={step.title ?? 'Линия'} reader={story.reader()} /></h2>

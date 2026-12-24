@@ -257,6 +257,7 @@ function CourseView({ id, lessonId, settings, change }: { id: string; lessonId?:
       <LessonPlayer
         key={lessonId}
         course={course}
+        id={lessonId}
         title={review ? 'Повторение' : lesson.title}
         items={review ? dueItems(course, progress) : lesson.steps.map((step) => ({ lesson, step }))}
         progress={progress}

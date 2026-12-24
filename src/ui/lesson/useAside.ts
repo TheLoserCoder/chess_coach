@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createHistory } from '../../lib/history';
 import { createReader, type Reader, type TextMove } from '../../lib/notation';
 import { createTree, currentNode, playMove, START_FEN, type MoveInput } from '../../lib/tree';
@@ -64,6 +64,8 @@ export function useAside(frame: Frame, here: string, jump?: (fen: string) => boo
     away,
     fen,
     pointer,
+    /** On an own line the engine helps, if it is asked to. It judges the last move from the position before it. */
+    helpFrom: away?.own && settings.assists.branch ? away.moves[away.at - 2]?.fen ?? away.start : undefined,
     arrows,
     marks,
     lastMove: squares(last?.uci),
@@ -74,6 +76,16 @@ export function useAside(frame: Frame, here: string, jump?: (fen: string) => boo
     leave: () => setAway(null),
   };
 }
+/** Tells the lesson where the player is in the step, after every change. */
+export function useKeep(frame: Frame, spot: unknown) {
+  const text = JSON.stringify(spot);
+  useEffect(() => {
+    frame.keep(JSON.parse(text));
+    // `keep` is a new function on every render and always does the same for one step.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+}
+
 export type Aside = ReturnType<typeof useAside>;
 
 /** The moves that lead to the position of a step, and what is needed to read the texts of the step. */

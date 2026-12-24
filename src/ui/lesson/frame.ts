@@ -14,10 +14,15 @@ export interface Frame {
   barButton: ReactNode;
   lesson: Lesson;
   settings: Settings;
+  change: (part: Partial<Settings>) => void;
   header: ReactNode;
   /** The footer with the step's own main button; «Дальше» is the main one when there is none and the step is done. */
   footer: (action?: ReactNode) => ReactNode;
   progress?: StepProgress;
+  /** Where the player was in this step when the lesson was left. Read it once, when the step opens. */
+  spot?: unknown;
+  /** Remembers the place in the step, so that a closed window opens on it again. */
+  keep: (spot?: unknown) => void;
   /** Records one run of the step. */
   save: (mistakes: number, repeat?: number) => Promise<StepProgress | undefined>;
 }

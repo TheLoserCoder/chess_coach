@@ -1,10 +1,10 @@
 import { ArrowLeft, ArrowRight, Check, Thermometer, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Course, StepProgress } from '../../lib/course';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { Empty, IconButton } from '../kit';
 import { go, href } from '../router';
-import type { Settings } from '../storage';
+import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
 import { Reading } from './Reading';
@@ -12,6 +12,8 @@ import { Sparring } from './Sparring';
 
 interface Props {
   course: Course;
+  /** Name of the lesson in the address; its place is remembered under it. */
+  id: string;
   title: string;
   items: Item[];
   progress: ProgressMap;
@@ -23,12 +25,21 @@ interface Props {
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, title, items: given, progress, save, settings, change, next }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, next }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
-  const [index, setIndex] = useState(() => firstOpen(items.map((item) => item.step), progress));
+  const [index, setIndex] = useState(() => {
+    const left = loadPlace(course.id, id)?.step;
+    const at = items.findIndex(({ step }) => step.id === left);
+    return at >= 0 ? at : firstOpen(items.map((item) => item.step), progress);
+  });
   const home = href('lessons', course.id);
   const item = items[index];
+  const stepId = item?.step.id;
+  const spot = useMemo(() => {
+    const place = loadPlace(course.id, id);
+    return place?.step === stepId ? place?.spot : undefined;
+  }, [course.id, id, stepId]);
   if (!item) {
     return <main className="page narrow"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К курсу</a>} /></main>;
   }
@@ -36,6 +47,10 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
   const isLast = index === items.length - 1;
   const forward = !isLast ? 'Дальше' : next ? 'Следующий урок' : 'Готово';
   const Forward = isLast ? Check : ArrowRight;
+  // A finished lesson has no place to come back to: next time it opens from its start.
+  const close = () => {
+    if (items.every(({ step }) => progress[step.id]?.done)) forgetPlace(course.id, id);
+  };
   const footer = (action?: ReactNode) => (
     <>
       <IconButton icon={ArrowLeft} label="Предыдущий шаг" onClick={() => setIndex(index - 1)} disabled={!index} />
@@ -46,7 +61,11 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
         className={action ? 'icon-button' : progress[item.step.id]?.done ? 'primary' : ''}
         aria-label={forward}
         title={forward}
-        onClick={() => (isLast ? go(next ?? home) : setIndex(index + 1))}
+        onClick={() => {
+          if (!isLast) return setIndex(index + 1);
+          close();
+          go(next ?? home);
+        }}
       >
         {!action && forward}<Forward size={18} />
       </button>
@@ -59,13 +78,16 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
     barButton: <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => change({ assists: { ...assists, bar: !assists.bar } })} />,
     lesson: item.lesson,
     settings,
+    change,
     progress: progress[item.step.id],
+    spot,
+    keep: (left) => savePlace(course.id, id, item.step.id, left),
     save: (mistakes, repeat) => save(item, mistakes, repeat),
     header: (
       <>
         <h2 className="crop">{title}</h2>
         <span className="muted count-text">{index + 1} / {items.length}</span>
-        <a className="button icon-button" href={home} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
+        <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         <span className="steps" aria-hidden="true">
           {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}
         </span>
