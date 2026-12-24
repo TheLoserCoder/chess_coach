@@ -11,11 +11,14 @@ import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
 import { Stage } from './lesson/Stage';
+import { useStepSide } from './lesson/StepSide';
 import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
 import { useShape } from './useLoaded';
 
 const REVIEW = '~review';
+/** Tests and games with a rival have no steps to choose from. */
+const hasList = (lesson: string) => lesson === REVIEW || !lesson.startsWith('~');
 
 export function Ring({ share }: { share: number }) {
   const length = 2 * Math.PI * 8;
@@ -303,6 +306,12 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
   );
 }
 
+/** The board of a lesson that is still loading stands where it will stay. */
+function LessonBones({ list, bar }: { list: boolean; bar: boolean }) {
+  const [, side] = useStepSide(list);
+  return <>{side()}<BoneBoard bar={bar} /></>;
+}
+
 function CourseView({ id, lessonId, query, settings, change }: { id: string; lessonId?: string; query: URLSearchParams } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
   const sides = useMemo(() => (course ? moduleOf(course) : []), [course]);
@@ -310,7 +319,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
     const early = lessonId ? undefined : lastSeen(id);
     if (early && !error) return <Contents open={early} query={query} />;
     if (error) return <main className="page"><Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} /></main>;
-    return lessonId ? <BoneBoard bar={settings.assists.bar} /> : <ContentsBones id={id} />;
+    return lessonId ? <LessonBones list={hasList(lessonId)} bar={settings.assists.bar} /> : <ContentsBones id={id} />;
   }
   if (!lessonId) return <Contents open={{ course, progress }} query={query} />;
   const review = lessonId === REVIEW;
@@ -335,6 +344,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         settings={settings}
         change={change}
         home={home}
+        list={hasList(lessonId)}
         next={found?.next && href('lessons', id, found.next.id)}
         previous={found?.previous}
       />
