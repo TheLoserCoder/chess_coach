@@ -31,9 +31,10 @@ interface Shown {
   board: BoardProps;
 }
 
-/** One move of the walk, and the longest walk, in milliseconds. */
-const PACE = 190;
-const LONGEST = 1500;
+/** One move of the walk, in milliseconds. */
+const PACE = 70;
+/** Only this many moves are shown one by one. From further away all the pieces slide to their places at once. */
+const FEW = 3;
 
 const StageContext = createContext<{ host: HTMLElement; show: (shown: Shown) => void } | null>(null);
 const WalkContext = createContext(false);
@@ -45,8 +46,8 @@ export const useHelp = () => useContext(HelpContext)!;
 export const useWalking = () => useContext(WalkContext);
 
 /**
- * Holds the one board of a course. Steps come and go, the board stays, and between two steps it takes
- * moves back and plays new ones, so that a lesson looks like one game and not like new positions.
+ * Holds the one board of a course. Steps come and go, the board stays, and between two steps its
+ * pieces move to the new position, so that a lesson looks like one game and not like new positions.
  */
 export function Stage({ course, settings, children }: { course: Course; settings: Settings; children: ReactNode }) {
   const history = useMemo(() => createHistory(course), [course]);
@@ -63,19 +64,17 @@ export function Stage({ course, settings, children }: { course: Course; settings
   show.current = (next) => {
     const before = now.current;
     now.current = { scene: next.scene, fen: next.board.fen };
-    if (before && before.scene !== next.scene) setWalk(history.route(before.fen, next.board.fen).slice(0, -1));
+    if (before && before.scene !== next.scene) {
+      const route = history.route(before.fen, next.board.fen);
+      setWalk(route.length <= FEW ? route.slice(0, -1) : []);
+    }
     setShown(next);
   };
   const context = useMemo(() => ({ host, show: (next: Shown) => show.current(next) }), [host]);
 
-  const pace = useRef(PACE);
   useEffect(() => {
-    if (!walk.length) {
-      pace.current = PACE;
-      return;
-    }
-    pace.current = Math.min(pace.current, LONGEST / walk.length);
-    const timer = setTimeout(() => setWalk((rest) => rest.slice(1)), pace.current);
+    if (!walk.length) return;
+    const timer = setTimeout(() => setWalk((rest) => rest.slice(1)), PACE);
     return () => clearTimeout(timer);
   }, [walk]);
 
