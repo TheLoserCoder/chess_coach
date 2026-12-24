@@ -54,6 +54,10 @@ PACKS = {
     "scotch-gambit": (r"e4 e5 Nf3 Nc6 (d4 exd4 Bc4|Bc4 \S+ d4)", "Scotch_Gambit"),
     "wing-gambit": (r"e4 (c5 b4|c5 Nf3 \S+ b4|e6 Nf3 d5 e5 c5 b4)", "Wing_Gambit"),
     "alien": (r"e4 c6 d4 d5 (Nc3|Nd2) dxe4 Nxe4 Nf6 Ng5 h6 Nxf7", "Alien"),
+    "caro-kann": (r"e4 c6", "^Caro-Kann"),
+    "queens-gambit": (r"d4 d5 c4", "^Queens_Gambit"),
+    "albin": (r"d4 d5 c4 e5", "Albin"),
+    "catalan": (r"d4 (Nf6 c4 e6 g3|Nf6 c4 e6 Nf3 d5 g3|d5 c4 e6 g3|d5 c4 e6 Nf3 Nf6 g3)", "^Catalan"),
 }
 
 
