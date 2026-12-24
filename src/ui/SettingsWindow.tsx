@@ -19,7 +19,8 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
     // The arrow keys must not turn the moves of the game behind the window.
     const mute = (event: KeyboardEvent) => {
       // A closed window stays in the page for a moment; keys pressed then already belong to the game.
-      if (dialog.current?.open && !dialog.current.contains(event.target as Node)) event.stopImmediatePropagation();
+      // Escape goes on: an open list inside takes it.
+      if (event.key !== 'Escape' && dialog.current?.open && !dialog.current.contains(event.target as Node)) event.stopImmediatePropagation();
     };
     window.addEventListener('keydown', mute, true);
     return () => window.removeEventListener('keydown', mute, true);

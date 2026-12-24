@@ -31,15 +31,25 @@ interface PopoverProps {
 export function Popover({ label, trigger, className = '', children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const close = () => {
+    setOpen(false);
+    root.current?.querySelector('button')?.focus();
+  };
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(false);
-    const escape = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    // Taken first: Escape must close this window and not the dialog it stands in.
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
     document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
+    document.addEventListener('keydown', escape, true);
     return () => {
       document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener('keydown', escape, true);
     };
   }, [open]);
   return (
@@ -49,7 +59,7 @@ export function Popover({ label, trigger, className = '', children }: PopoverPro
       </button>
       {open && (
         <div className="popover-window" role="dialog" aria-label={label}>
-          {children(() => setOpen(false))}
+          {children(close)}
         </div>
       )}
     </div>

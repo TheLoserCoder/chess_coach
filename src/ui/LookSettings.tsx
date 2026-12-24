@@ -3,7 +3,7 @@ import type { SettingsProps } from './Play';
 import { ColorPicker } from './ColorPicker';
 import { BOARDS, boardVariables, PIECES, pieceVariables, sameBoard, TEXTURES, type BoardLook, type PieceSet } from './look';
 import { MiniBoard } from './MiniBoard';
-import { Pick, PresetTools } from './PresetTools';
+import { PickLine, Presets, type PickProps } from './PresetTools';
 import { presetId, type BoardPreset } from './presets';
 
 const SAMPLE = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R';
@@ -43,30 +43,19 @@ export function LookSettings({ settings, change }: SettingsProps) {
     const preset: BoardPreset = { id: presetId(), name, kind: 'board', board, pieces };
     change({ presets: [...settings.presets.filter((old) => old.kind !== 'board' || old.name !== name), preset] });
   };
+  const ownLines: PickProps[] = mine.map((preset) => ({
+    preset,
+    name: preset.name,
+    media: <Thumb board={preset.board} pieces={preset.pieces} />,
+    chosen: sameBoard(preset.board, board) && preset.pieces === pieces,
+    onChoose: () => set({ board: preset.board, pieces: preset.pieces }),
+    remove: () => change({ presets: settings.presets.filter((old) => old !== preset) }),
+  }));
+  if (unsaved) ownLines.unshift({ name: 'Своя', text: 'Не сохранена', media: <Thumb board={unsaved} />, chosen: sameBoard(unsaved, board), onChoose: () => set({ board: unsaved }) });
+  const ready: PickProps[] = BOARDS.map(([name, look]) => ({ name, media: <Thumb board={look} />, chosen: sameBoard(look, board), onChoose: () => set({ board: look }) }));
+  const now = [...ownLines, ...ready].find((line) => line.chosen);
   return (
     <div className="look">
-      <section className="look-list" aria-label="Доски">
-        <ul className="picks" role="group" aria-label="Доска">
-          {(unsaved || mine.length > 0) && <li className="picks-title">Мои</li>}
-          {unsaved && <Pick media={<Thumb board={unsaved} />} name="Своя" text="Не сохранена" chosen={sameBoard(unsaved, board)} onChoose={() => set({ board: unsaved })} />}
-          {mine.map((preset) => (
-            <Pick
-              key={preset.id}
-              media={<Thumb board={preset.board} pieces={preset.pieces} />}
-              name={preset.name}
-              chosen={sameBoard(preset.board, board) && preset.pieces === pieces}
-              onChoose={() => set({ board: preset.board, pieces: preset.pieces })}
-              preset={preset}
-              remove={() => change({ presets: settings.presets.filter((old) => old !== preset) })}
-            />
-          ))}
-          {(unsaved || mine.length > 0) && <li className="picks-title">Готовые</li>}
-          {BOARDS.map(([name, ready]) => (
-            <Pick key={name} media={<Thumb board={ready} />} name={name} chosen={sameBoard(ready, board)} onChoose={() => set({ board: ready })} />
-          ))}
-        </ul>
-        <PresetTools presets={mine} fileName="Мои доски" save={save} add={(added) => change({ presets: [...settings.presets, ...added] })} />
-      </section>
       <div className="look-sample">
         <div className="preview">
           <MiniBoard fen={SAMPLE} arrows={ARROWS} />
@@ -76,9 +65,22 @@ export function LookSettings({ settings, change }: SettingsProps) {
       </div>
       <div className="look-tune">
         <section>
+          <h3>Доска</h3>
+          <Presets
+            label="Доска"
+            now={now ?? { name: 'Своя', text: 'Не сохранена', media: <Thumb board={board} /> }}
+            own={ownLines}
+            ready={ready}
+            presets={mine}
+            fileName="Мои доски"
+            save={save}
+            add={(added) => change({ presets: [...settings.presets, ...added] })}
+          />
+        </section>
+        <section>
           <h3>Фигуры</h3>
           <ul className="picks pairs" role="group" aria-label="Фигуры">
-            {PIECES.map(([id, name]) => <Pick key={id} media={<Thumb pieces={id} />} name={name} chosen={pieces === id} onChoose={() => set({ pieces: id })} />)}
+            {PIECES.map(([id, name]) => <PickLine key={id} media={<Thumb pieces={id} />} name={name} chosen={pieces === id} onChoose={() => set({ pieces: id })} />)}
           </ul>
         </section>
         <section>

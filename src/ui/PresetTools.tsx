@@ -1,6 +1,6 @@
-import { Download, Save, Trash2, Upload } from 'lucide-react';
+import { ChevronDown, Download, Save, Trash2, Upload } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { IconButton } from './kit';
+import { IconButton, Popover } from './kit';
 import { cleanName, readPresets, writePresets, type Preset } from './presets';
 
 export function saveFile(name: string, presets: Preset[]) {
@@ -21,7 +21,7 @@ interface ToolsProps {
   add: (presets: Preset[]) => void;
 }
 
-export function PresetTools({ presets, fileName, save, add }: ToolsProps) {
+function PresetTools({ presets, fileName, save, add }: ToolsProps) {
   const [name, setName] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const file = useRef<HTMLInputElement>(null);
@@ -57,7 +57,7 @@ export function PresetTools({ presets, fileName, save, add }: ToolsProps) {
   );
 }
 
-interface PickProps {
+export interface PickProps {
   media?: ReactNode;
   name: string;
   text?: string;
@@ -70,7 +70,7 @@ interface PickProps {
 }
 
 /** One line of a list to choose from. */
-export function Pick({ media, name, text, chosen, onChoose, preset, remove, action }: PickProps) {
+export function PickLine({ media, name, text, chosen, onChoose, preset, remove, action }: PickProps) {
   return (
     <li className="pick">
       <button aria-pressed={chosen} onClick={onChoose}>
@@ -85,5 +85,40 @@ export function Pick({ media, name, text, chosen, onChoose, preset, remove, acti
         </span>
       )}
     </li>
+  );
+}
+
+interface PresetsProps extends ToolsProps {
+  label: string;
+  /** What is chosen now: shown while the list is closed. */
+  now: Pick<PickProps, 'media' | 'name' | 'text'>;
+  own: PickProps[];
+  ready: PickProps[];
+}
+
+const showChosen = (list: HTMLElement | null) => {
+  list?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+};
+
+/** Presets as a drop-down list, with saving and files next to it. */
+export function Presets({ label, now, own, ready, ...tools }: PresetsProps) {
+  const face = <>{now.media}<span className="text"><strong>{now.name}</strong>{now.text && <span className="muted">{now.text}</span>}</span><ChevronDown size={20} strokeWidth={1.75} /></>;
+  return (
+    <div className="presets">
+      <Popover label={`${label}: ${now.name}`} trigger={face} className="presets-now">
+        {(close) => {
+          const line = (item: PickProps) => <PickLine key={item.preset?.id ?? item.name} {...item} onChoose={() => { item.onChoose(); close(); }} />;
+          return (
+            <ul ref={showChosen} className="picks" role="group" aria-label={label}>
+              {own.length > 0 && <li className="picks-title">Мои</li>}
+              {own.map(line)}
+              {own.length > 0 && <li className="picks-title">Готовые</li>}
+              {ready.map(line)}
+            </ul>
+          );
+        }}
+      </Popover>
+      <PresetTools {...tools} />
+    </div>
   );
 }
