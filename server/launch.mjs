@@ -45,11 +45,18 @@ function show() {
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 '@
     $window = [Coach.Window]::FindWindow([NullString]::Value, '${title}')
     if ($window -eq [IntPtr]::Zero) { exit 1 }
     if ([Coach.Window]::IsIconic($window)) { [void][Coach.Window]::ShowWindow($window, 9) }
-    [void][Coach.Window]::SetForegroundWindow($window)`;
+    [void][Coach.Window]::SetForegroundWindow($window)
+    Start-Sleep -Milliseconds 200
+    # Windows does not let a program in the background take the focus, but a window that is restored gets it.
+    if ([Coach.Window]::GetForegroundWindow() -ne $window) {
+      [void][Coach.Window]::ShowWindow($window, 6)
+      [void][Coach.Window]::ShowWindow($window, 9)
+    }`;
   try {
     // Encoded, so that neither quotes nor Cyrillic letters are lost on the way.
     execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: 'ignore', timeout: 15_000 });
