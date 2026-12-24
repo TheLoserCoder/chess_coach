@@ -4,6 +4,8 @@ import type { Course, StepProgress } from '../../lib/course';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { Empty, IconButton } from '../kit';
 import { go, href } from '../router';
+import { useScreen } from '../tutor/store';
+import { describe } from '../tutor/describe';
 import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
@@ -35,6 +37,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   });
   const home = href('lessons', course.id);
   const item = items[index];
+  useScreen({ title: `Урок «${title}»`, note: useMemo(() => item && describe(course, item), [course, item]) });
   const stepId = item?.step.id;
   const spot = useMemo(() => {
     const place = loadPlace(course.id, id);

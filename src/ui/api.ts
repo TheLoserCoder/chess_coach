@@ -29,6 +29,13 @@ export interface StoredGame {
   pending: number;
 }
 
+/** What people played in a position, from the offline library. */
+export interface PositionStats {
+  opening: { eco: string; name: string } | null;
+  games: number;
+  moves: { san: string; uci: string; games: number; white: number; draws: number; black: number; share: number }[];
+}
+
 /** The trainer itself. `here` is true on the computer it runs on. */
 export interface AppInfo {
   here: boolean;
@@ -69,6 +76,7 @@ export const api = {
   categories: () => call<Record<string, string[]>>('course-categories'),
   saveCategories: (course: string, names: string[]) => call('course-categories', { course, names }),
   openings: (q: string) => call<{ eco: string; name: string; games: number; moves: string }[]>(`library/openings?limit=8&q=${encodeURIComponent(q)}`),
+  position: (fen: string, band: string) => call<PositionStats>(`library/position?${new URLSearchParams({ fen, band })}`),
   libraryGames: (query: Record<string, string>) => call<LibraryGame[]>(`library/games?${new URLSearchParams(query)}`),
   fetchGames: (site: string, nick: string, max: number) => call<{ pgn: string }>('fetch-games', { site, nick, max }),
 };

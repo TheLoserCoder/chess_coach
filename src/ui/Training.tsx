@@ -10,6 +10,7 @@ import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { ANSWER_AFTER, play, soundOf } from './sound';
+import { useScreen } from './tutor/store';
 
 /** A move that loses less than this also solves the task. */
 const ACCEPTED_LOSS = 4;
@@ -43,6 +44,10 @@ export function Training({ kind }: { kind?: string }) {
   useEffect(() => void next(), [next]);
 
   const move = task?.move;
+  useScreen({
+    title: 'Задача из ошибок ученика',
+    note: move ? `Ученик ищет ход сильнее того, что сделал в партии. Позиция задачи: ${move.fen}. В партии было ${move.san}, сильнее ${move.bestLine}.` : undefined,
+  });
   if (!move) {
     const summary = score.total ? `Решено с первого раза: ${score.solved} из ${score.total}.` : '';
     return (

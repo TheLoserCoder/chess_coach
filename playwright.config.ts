@@ -9,7 +9,7 @@ const project = (name: string, device: string, port: number) => ({
   server: {
     command: 'npm start',
     url: `http://localhost:${port}`,
-    env: { PORT: String(port), COACH_DB: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}.db`) },
+    env: { PORT: String(port), COACH_CLAUDE: path.resolve('tests/fake-claude.mjs'), COACH_DB: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}.db`) },
   },
   project: { name, use: { ...devices[device], channel, baseURL: `http://localhost:${port}` } },
 });

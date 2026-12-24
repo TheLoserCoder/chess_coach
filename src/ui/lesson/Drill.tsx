@@ -21,7 +21,7 @@ import { Transcript } from './Transcript';
 import { same, useAside, useKeep, useStory } from './useAside';
 
 /** The opponent waits this long, so that the player sees the own move land. */
-const REPLY_AFTER = 550;
+const REPLY_AFTER = 400;
 /** A move that loses less is good, only not the one being learnt. */
 const GOOD_ENOUGH = 4;
 const none: CourseMove[] = [];
@@ -86,7 +86,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     const timer = setTimeout(() => {
       sound(expected, false);
       setAt(at + 1);
-    }, REPLY_AFTER);
+    }, at ? REPLY_AFTER : REPLY_AFTER / 2);
     return () => clearTimeout(timer);
   }, [at, done, mine, expected, settings, walking, away]);
 

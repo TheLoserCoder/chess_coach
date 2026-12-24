@@ -215,12 +215,18 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .lines, .people { display: grid; flex: none; }
 .lines button, .people button { display: grid; gap: var(--space-2); align-items: center; height: var(--control); text-align: left; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
 .lines button { grid-template-columns: 56px 1fr; }
-.people button { grid-template-columns: 56px 1fr 48px; }
-.people h2 { font-size: 15px; margin-bottom: var(--space-2); }
+.people button { grid-template-columns: 56px 40px 1fr 72px; }
+.people h2 { font-size: 15px; }
+.people-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .people p { margin-top: var(--space-2); }
 .lines button:disabled, .people button:disabled { opacity: 1; }
 .lines strong, .people strong { font-variant-numeric: tabular-nums; }
-.people strong { text-align: right; }
+.people strong, .people .num { text-align: right; }
+.results { display: flex; height: 8px; border-radius: 2px; overflow: hidden; }
+.results i { flex: 0 0 0; }
+.results .won { background: var(--ink); }
+.results .drawn { background: var(--muted); }
+.results .lost { background: var(--bar-black); }
 .lines span { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .stale button > * { opacity: 0.55; }
 .lines button > *, .people button > * { transition: opacity 0.15s; }
@@ -234,6 +240,15 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .move { display: inline; min-height: 0; padding: 2px var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; font-weight: 600; }
 .move[aria-current] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--accent); }
 .variation { display: block; margin: var(--space-1) 0 var(--space-1) var(--space-2); padding-left: var(--space-2); border-left: 1px solid var(--line); font-size: 14px; }
+
+/* Claude */
+.chat { display: grid; align-content: start; gap: var(--space-4); }
+.chat > button { justify-self: start; }
+.message { overflow-wrap: anywhere; }
+.message.player { justify-self: end; max-width: 88%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--raised); white-space: pre-wrap; }
+.message.error { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.ask { flex: 1; }
+.branch-moves { flex: none; display: flex; max-height: 116px; }
 
 /* Lessons */
 .count-text { flex: none; font-variant-numeric: tabular-nums; }
