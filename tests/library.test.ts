@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
 // @ts-expect-error plain JS module of the server
-import { openLibrary } from '../server/library.mjs';
+import { addPacks, openLibrary } from '../server/library.mjs';
 // @ts-expect-error plain JS module of the server
 import { analyse, stopEngine } from '../server/stockfish.mjs';
 
@@ -41,6 +42,26 @@ describe('library', () => {
     }
   });
 
+  it('has many games and puzzles of the openings being taught', () => {
+    for (const opening of ['Traxler', 'Wayward Queen', 'Scandinavian', 'French Defense', 'London System']) {
+      for (const band of [0, 1]) expect(library.games({ opening, band, limit: 100 }).length, `${opening} ${band}`).toBe(100);
+      expect(library.puzzles({ opening, min: 600, max: 1800, limit: 200 }).length, opening).toBeGreaterThan(80);
+    }
+    const [mined] = library.puzzles({ opening: 'Traxler', theme: 'mined', limit: 1 });
+    expect(mined.rating).toBeUndefined();
+    expect(mined.url).toMatch(/^https:\/\/lichess\.org\/\w{8}#\d+$/);
+  });
+
+  it('keeps the statistics that rest on more games when a pack is added', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(`CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT); CREATE TABLE positions (hash INTEGER PRIMARY KEY, moves TEXT);
+      CREATE TABLE games (a TEXT PRIMARY KEY, b, c, d, e, f, g, h, i, j); CREATE TABLE puzzles (id TEXT PRIMARY KEY, fen, moves, rating, themes, openings, game);
+      INSERT INTO positions VALUES (1, 'e4 5/0/5 - - -'), (2, 'e4 5/0/5 - - 1/1/1')`);
+    addPacks(db, ['M\tdemo\t100\nP\t1\t11\td4 6/0/5 - - -\nP\t2\t11\td4 6/0/5 - - -\nP\t3\t5\tc4 5/0/0 - - -\n']);
+    expect(db.prepare('SELECT moves FROM positions ORDER BY hash').all().map((row) => row.moves)).toEqual(['d4 6/0/5 - - -', 'e4 5/0/5 - - 1/1/1', 'c4 5/0/0 - - -']);
+    expect(db.prepare("SELECT value FROM meta WHERE key = 'packs'").get()).toEqual({ value: '{"demo":100}' });
+  });
+
   it('gives puzzles from the solver’s side', () => {
     const puzzles = library.puzzles({ opening: 'London System', side: 'black', min: 900, max: 1300, limit: 50 });
     expect(puzzles.length).toBeGreaterThan(20);
@@ -66,7 +87,7 @@ describe('server engine', () => {
   }, 30_000);
 
   it('finds puzzles in games of a line that has no tag of its own', async () => {
-    const { puzzles } = await library.mine({ moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5', side: 'black', band: 1, count: 2, depth: 12 });
+    const { puzzles } = await library.mine({ moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5', side: 'black', band: 1, count: 8, depth: 12 });
     expect(puzzles.length).toBeGreaterThan(0);
     for (const { fen, solution } of puzzles) {
       const chess = new Chess(fen);
@@ -77,11 +98,9 @@ describe('server engine', () => {
   }, 60_000);
 
   it('finds popular mistakes', async () => {
-    // After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4 beginners take the pawn and run into Qg5.
-    const { moves } = await library.traps({ moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4', band: 0, depth: 12, top: 5 });
-    const take = moves.find((move: { san: string }) => move.san === 'Nxe5');
-    expect(take.loss).toBeGreaterThan(5);
-    // Both queen moves attack the knight on e5.
-    expect(['Qg5', 'Qe7']).toContain(take.punish[0]);
+    // Beginners attack the queen and allow the scholar's mate.
+    const { moves } = await library.traps({ moves: 'e4 e5 Qh5 Nc6 Bc4', band: 0, depth: 12, top: 5 });
+    expect(moves[0]).toMatchObject({ san: 'Nf6', punish: ['Qxf7#'] });
+    expect(moves[0].loss).toBeGreaterThan(30);
   }, 60_000);
 });
