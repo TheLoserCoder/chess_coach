@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Thermometer, X } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Course, Lesson, Step, StepProgress } from '../../lib/course';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
@@ -14,6 +14,7 @@ import type { Frame } from './frame';
 import { Reading } from './Reading';
 import { Sparring } from './Sparring';
 import { StepList } from './StepList';
+import { useStepSide } from './StepSide';
 
 interface Props {
   course: Course;
@@ -29,15 +30,14 @@ interface Props {
   home: string;
   /** Address of the next lesson, opened after the last step. */
   next?: string;
+  /** Whether the names of the steps stand next to the board where there is room; elsewhere they are in a window under the count. */
+  list: boolean;
   /** The lesson before this one: going back from the first step leads to its last one. */
   previous?: Lesson;
 }
 
-/** The least room to the left of the board, in pixels, where the names of the steps can be read. */
-const ROOM = 224;
-
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, previous }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => {
@@ -54,17 +54,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     const place = loadPlace(course.id, id);
     return place && place.step === stepId ? place.spot : stepId && spots.get(stepId);
   }, [course.id, id, stepId, spots]);
-  const side = useRef<HTMLElement>(null);
-  const [roomy, setRoomy] = useState(false);
-  useLayoutEffect(() => {
-    const element = side.current;
-    if (!element) return;
-    const measure = () => setRoomy(element.offsetWidth >= ROOM);
-    measure();
-    const resized = new ResizeObserver(measure);
-    resized.observe(element);
-    return () => resized.disconnect();
-  }, []);
+  const [listed, side] = useStepSide(list);
   // A branch has the screen to itself.
   const branch = useTutor((state) => !!state.branch);
   if (!item) {
@@ -113,8 +103,6 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   );
   const { assists } = settings;
   const several = items.length > 1;
-  // The names stand next to the board where there is room, otherwise in a window under the count.
-  const listed = several && roomy;
   const count = `${index + 1} / ${items.length}`;
   const frame: Frame = {
     course,
@@ -152,14 +140,12 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   const drill = step.type === 'puzzle' || (step.type === 'line' && step.play);
   return (
     <>
-      <aside className="lesson-side" ref={side} aria-label="Разделы урока">
-        {listed && !branch && (
-          <>
-            <h2>Разделы урока</h2>
-            <StepList items={items} index={index} progress={progress} open={open} />
-          </>
-        )}
-      </aside>
+      {side(!branch && (
+        <>
+          <h2>Разделы урока</h2>
+          <StepList items={items} index={index} progress={progress} open={open} />
+        </>
+      ))}
       {step.type === 'play' ? <Sparring key={step.id} step={step} frame={frame} />
         : drill ? <Drill key={step.id} step={step} frame={frame} />
         : <Reading key={step.id} step={step} frame={frame} />}
