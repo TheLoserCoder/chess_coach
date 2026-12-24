@@ -56,7 +56,8 @@ test('arrows are tuned on their own sample and changed on the board', async ({ p
   await expect(sample.locator('polygon.good')).toHaveCSS('fill', 'rgb(199, 119, 0)');
 
   await page.reload();
-  expect(await variable(page, '--arrow-good')).toBe('#c77700');
+  // The look is there once the settings have come from the server.
+  await expect.poll(() => variable(page, '--arrow-good')).toBe('#c77700');
   await open(page, 'Стрелки');
   await page.getByRole('button', { name: 'Вернуть обычные стрелки' }).click();
   await expect(sample.locator('.arrows.over polygon')).toHaveCount(6);
