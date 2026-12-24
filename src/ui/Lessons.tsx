@@ -10,6 +10,7 @@ import { Cover } from './lesson/Cover';
 import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
+import { ManageMenu, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
 import { Stage } from './lesson/Stage';
 import { useStepSide } from './lesson/StepSide';
 import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
@@ -80,7 +81,7 @@ const awardIcons: Record<AwardId, LucideIcon> = {
 
 const addressOf = (course: string, side: string, part: string) => `${href('lessons', course)}?side=${side}&part=${part}`;
 
-function LessonRow({ course, lesson, progress, current, due, text }: { course: Course; lesson: Lesson; progress: ProgressMap; current?: boolean; due?: boolean; text?: string }) {
+function LessonRow({ course, lesson, progress, current, due, text, actions }: { course: Course; lesson: Lesson; progress: ProgressMap; current?: boolean; due?: boolean; text?: string; actions: MenuAction[] }) {
   const share = shareDone(lesson.steps, progress);
   return (
     <Row
@@ -92,6 +93,7 @@ function LessonRow({ course, lesson, progress, current, due, text }: { course: C
       title={lesson.title}
       text={text ?? lesson.summary}
       aside={lesson.steps.length > 1 && <span className="muted count-text">{lesson.steps.length}</span>}
+      menu={<ManageMenu label={`Действия: ${lesson.title}`} actions={actions} />}
     />
   );
 }
@@ -101,14 +103,14 @@ function tried(row: StepProgress | undefined, good: string, bad: string, never: 
   return !row ? never : row.done ? good : bad;
 }
 
-function CategoryView({ open, module, category, due, next }: { open: OpenCourse; module: ModuleSide; category: Category; due: Set<string>; next?: Lesson }) {
+function CategoryView({ open, module, category, due, next, actionsOf }: { open: OpenCourse; module: ModuleSide; category: Category; due: Set<string>; next?: Lesson; actionsOf: (lesson: Lesson) => MenuAction[] }) {
   const { course, progress } = open;
   const { id, sections } = category;
   const lists = sections.map((section) => {
     const list = (
       <ul className="rows lessons">
         {section.lessons.map((lesson) => (
-          <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} current={lesson === next} due={due.has(lesson.id)} />
+          <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} current={lesson === next} due={due.has(lesson.id)} actions={actionsOf(lesson)} />
         ))}
       </ul>
     );
@@ -127,6 +129,7 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
               media={row?.done ? <Check className="good" size={20} aria-label="Сдана" /> : <Ring share={0} />}
               title={lesson.title}
               text={`${size === 5 ? '5 линий' : '10 линий и задач'}, без ошибок нужно ${toPass(size)}. ${tried(row, 'Сдана', 'Последний раз не сдана', 'Ещё не пробовали')}`}
+              menu={<ManageMenu label={`Действия: ${lesson.title}`} actions={actionsOf(lesson)} />}
             />
           );
         })}
@@ -140,7 +143,7 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
           <h3>Партия от начала дебюта</h3>
           <ul className="rows lessons">
             {module.rivals.map((lesson) => (
-              <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} text={tried(progress[lesson.id], 'Побеждён', 'Пока не побеждён', 'Ещё не играли')} />
+              <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} text={tried(progress[lesson.id], 'Побеждён', 'Пока не побеждён', 'Ещё не играли')} actions={actionsOf(lesson)} />
             ))}
           </ul>
         </section>
@@ -207,7 +210,7 @@ function ContentsBones({ id }: { id: string }) {
         <div>
           <h1><Bone text={title} /></h1>
           <p><Bone text={summary} /></p>
-          <div className="filters"><i className="bone button action" /></div>
+          <div className="filters"><i className="bone button action" /><i className="bone button icon-button" /></div>
         </div>
       </header>
       {variants && <i className="bone button choice" />}
@@ -218,7 +221,7 @@ function ContentsBones({ id }: { id: string }) {
         </div>
         <section className="module-part">
           <header><h2><Bone text={about[category][1]} /></h2><p><Bone text={about[category][2]} /></p></header>
-          {lists.map(({ title: name, rows }, i) => <section key={i}>{name && <h3><Bone text={name} /></h3>}<BoneRows className="lessons" rows={rows} /></section>)}
+          {lists.map(({ title: name, rows }, i) => <section key={i}>{name && <h3><Bone text={name} /></h3>}<BoneRows className="lessons" rows={rows} menu /></section>)}
         </section>
       </div>
     </main>
@@ -230,6 +233,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
   const { course, progress } = open;
   const { next, due, started } = summaryOf(open);
   const family = useFamily(course);
+  const { toast, lessonActions, moduleActions } = useManage();
   const sides = useMemo(() => moduleOf(course), [course]);
   // The module opens on the side and category the player is learning now.
   const place = next && findLesson(sides, next.id);
@@ -263,6 +267,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
           <div className="filters">
             {next && <a className="button action primary" href={href('lessons', course.id, next.id)}><Play size={18} strokeWidth={1.75} />{started ? 'Продолжить' : 'Начать'}</a>}
             {due > 0 && <a className="button action" href={href('lessons', course.id, REVIEW)}><RotateCw size={18} strokeWidth={1.75} />Повторить {due}</a>}
+            <ManageMenu label="Действия с модулем" actions={moduleActions(course.variant ?? course.title, [{ ...open, started }], () => go(libraryAddress()))} />
           </div>
         </div>
       </header>
@@ -299,9 +304,10 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
             <h2>{title}</h2>
             <p className="muted">{text}</p>
           </header>
-          <CategoryView open={open} module={module} category={category} due={dueLessons} next={next} />
+          <CategoryView open={open} module={module} category={category} due={dueLessons} next={next} actionsOf={(lesson) => lessonActions(open, lesson)} />
         </section>
       </div>
+      {toast}
     </main>
   );
 }
@@ -355,5 +361,6 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
 }
 
 export function Lessons({ path: [id, lessonId], query, ...props }: SettingsProps & { path: string[]; query: URLSearchParams }) {
+  if (id === REMOVED) return <RemovedPage back={libraryAddress()} />;
   return id ? <CourseView key={id} id={id} lessonId={lessonId} query={query} {...props} /> : <Library query={query} />;
 }

@@ -1,4 +1,4 @@
-import type { Course, CourseSummary, StepProgress } from '../lib/course';
+import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course';
 import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
@@ -97,11 +97,18 @@ export const api = {
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),
   courses: () => call<CourseSummary[]>('courses'),
   /** Outlines of all courses (no texts, no moves) and the whole progress: one light answer for the lists. */
-  shelf: () => call<{ courses: Course[]; progress: StepProgress[] }>('shelf'),
+  shelf: () => call<{ courses: Course[]; progress: StepProgress[]; removed: Removed[] }>('shelf'),
   course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),
   courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
   saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
     call<StepProgress>('course-progress', run),
+  /** Without items the progress of every course is reset. The answer is what `restoreCourseProgress` takes. */
+  resetCourseProgress: (items?: { course: string; steps?: string[] }[]) =>
+    call<{ rows: StepProgress[] }>('course-progress/reset', items ? { items } : { all: true }),
+  restoreCourseProgress: (rows: StepProgress[]) => call('course-progress/restore', { rows }),
+  removed: () => call<Removed[]>('course-removed'),
+  /** Without a lesson the whole course is meant. */
+  saveRemoved: (items: { course: string; lesson?: string }[], removed: boolean) => call('course-removed', { items, removed }),
   categories: () => call<Record<string, string[]>>('course-categories'),
   saveCategories: (course: string, names: string[]) => call('course-categories', { course, names }),
   openings: (q: string) => call<{ eco: string; name: string; games: number; moves: string }[]>(`library/openings?limit=8&q=${encodeURIComponent(q)}`),

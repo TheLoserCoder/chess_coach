@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
@@ -8,6 +8,7 @@ import { href, replace } from '../router';
 import { read, write } from '../sync';
 import { useLoaded, useShape } from '../useLoaded';
 import { Cover } from './Cover';
+import { ManageMenu, REMOVED, useManage, type MenuAction } from './Manage';
 import { summaryOf, useCourses, type OpenCourse } from './useCourse';
 
 type SavedTags = Record<string, string[]>;
@@ -172,9 +173,10 @@ interface ModuleCardProps {
   fit: Item[];
   all: string[];
   onTag: (module: ShelfModule<Item>, name: string, on: boolean) => void;
+  actions: MenuAction[];
 }
 
-function ModuleCard({ module, fit, all, onTag }: ModuleCardProps) {
+function ModuleCard({ module, fit, all, onTag, actions }: ModuleCardProps) {
   const { title, items } = module;
   const { course } = fit.find((item) => item.started && item.share < 1) ?? fit[0];
   const share = shareOf(module);
@@ -190,13 +192,15 @@ function ModuleCard({ module, fit, all, onTag }: ModuleCardProps) {
         <Popover label={`Теги модуля «${title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
           {() => <TagPicker chosen={tagsOf(module)} all={all} onToggle={(name, on) => onTag(module, name, on)} />}
         </Popover>
+        <ManageMenu label={`Действия с модулем «${title}»`} actions={actions} />
       </div>
     </article>
   );
 }
 
 export function Library({ query }: { query: URLSearchParams }) {
-  const { courses, error } = useCourses();
+  const { courses, removed, error } = useCourses();
+  const { toast, moduleActions, allActions } = useManage();
   const { data: loaded, error: noTags } = useLoaded('categories', api.categories);
   /** Changed here, on top of what came from the server. */
   const [changed, setChanged] = useState<SavedTags>({});
@@ -218,6 +222,8 @@ export function Library({ query }: { query: URLSearchParams }) {
   // Until the courses come, the filters are those of the last time.
   const names = useShape('shelf-tags', ready ? [...new Set([...items.flatMap((item) => themesOf(item.tags)), ...own])].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
   const moves = useShape('shelf-moves', ready ? [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
+
+  const removedCount = useShape('shelf-removed', removed?.length, 0);
 
   const one = (key: string) => query.get(key) ?? '';
   const filter = {
@@ -280,12 +286,14 @@ export function Library({ query }: { query: URLSearchParams }) {
     <main className="page">
       <header className="page-header">
         <h1>Уроки</h1>
+        <span className="gap" />
         <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
           {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
+        <ManageMenu label="Действия со всеми уроками" actions={allActions(items.some((item) => item.started))} />
       </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}
-      {courses?.length === 0 && <Empty text="Модулей пока нет." />}
+      {courses?.length === 0 && <Empty text={removedCount ? 'Все модули удалены.' : 'Модулей пока нет.'} action={removedCount > 0 && <a className="button" href={href('lessons', REMOVED)}>Удалённые</a>} />}
       {(!ready || items.length > 0) && (
         <div className="module">
           <div className="module-side shelf-side">
@@ -310,6 +318,13 @@ export function Library({ query }: { query: URLSearchParams }) {
                   </a>
                 );
               })}
+              {removedCount > 0 && (
+                <a href={href('lessons', REMOVED)}>
+                  <Trash2 size={20} strokeWidth={1.75} />
+                  <span>Удалённые</span>
+                  <span className="count-text">{removedCount}</span>
+                </a>
+              )}
             </div>
             <div className={`shelf-filters${open ? ' open' : ''}`}>
               <Chips label="Играем за" options={[['white', 'Белых'], ['black', 'Чёрных']]} {...toggle('side')} />
@@ -337,7 +352,7 @@ export function Library({ query }: { query: URLSearchParams }) {
                 <section key={id} aria-label={groups[id][2]}>
                   <h2>{groups[id][2]}</h2>
                   <div className="cards">
-                    {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTag={mark} />)}
+                    {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTag={mark} actions={moduleActions(module.title, module.items)} />)}
                   </div>
                 </section>
               );
@@ -345,6 +360,7 @@ export function Library({ query }: { query: URLSearchParams }) {
           </div> : <CardBones shape={last.address === address ? last : usualShelf} />}
         </div>
       )}
+      {toast}
     </main>
   );
 }

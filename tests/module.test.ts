@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import type { Course, StepProgress } from '../src/lib/course';
 import { allLessons, dueItems } from '../src/lib/lesson';
-import { awardsOf, countOf, draw, expand, findLesson, moduleOf, RIVALS, toPass } from '../src/lib/module';
+import { awardsOf, countOf, draw, expand, findLesson, moduleOf, RIVALS, toPass, withoutRemoved } from '../src/lib/module';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const line = (id: string) => ({ id, type: 'line' as const, fen: START, orientation: 'white' as const, play: 'white' as const, moves: [] });
@@ -30,6 +30,15 @@ describe('a module', () => {
     expect(traps.lessons[0].steps.map(({ id }) => id)).toEqual(['x', 'b']);
     expect(countOf(black, traps, progress)).toEqual([1, 1]);
     expect(dueItems(course, progress).map(({ lesson, step }) => [lesson.id, step.id])).toEqual([['main', 'b']]);
+  });
+  test('leaves out removed lessons, but not the steps others took from them', () => {
+    const without = (...lessons: string[]) => withoutRemoved(course, lessons.map((lesson) => ({ course: 'c', lesson, at: 1 })));
+    expect(without()).toBe(course);
+    expect(without('')).toBeUndefined();
+    expect(without('main', 'trap', 'spar', 'white')).toBeUndefined();
+    const left = without('main')!;
+    expect(allLessons(left).map(({ id }) => id)).toEqual(['trap', 'spar', 'white']);
+    expect(dueItems(left, done('a', 'b')).map(({ lesson, step }) => [lesson.id, step.id])).toEqual([['trap', 'b']]);
   });
   test('makes exams of different lines and opponents from the start of the opening', () => {
     expect(black.exams.map(({ lesson }) => lesson.id)).toEqual(['~exam-basics-black']);

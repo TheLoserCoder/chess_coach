@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './test';
 
-const screens = ['', 'lessons', 'lessons/caro-kann', 'lessons/najdorf', 'lessons/traxler/first-moves', 'games', 'library', 'stats', 'stats/dates', 'stats/games', 'stats/moves', 'puzzle'];
+const screens = ['', 'lessons', 'lessons/caro-kann', 'lessons/najdorf', 'lessons/traxler/first-moves', 'lessons/~removed', 'games', 'library', 'stats', 'stats/dates', 'stats/games', 'stats/moves', 'puzzle'];
 const BLOCKS = ['h1', '.page h2', 'h3', 'tr', '.tile', '.row', '.card', '.chip', '.choice', '.course-header', '.parts li', '.board', '.panel', '.toolbar', '.numbers', '.example', '.empty', '.chart', '.filters'];
 
 /** Top and height of every block on the page. */

@@ -92,6 +92,35 @@ describe('database', () => {
     expect(db.courseProgress({ course: 'other' })).toEqual([]);
   });
 
+  it('resets the progress of steps, courses or everything, and takes it back', () => {
+    const run = (course: string, step: string) => db.saveCourseProgress({ course, lesson: 'l', step }, 1);
+    for (const step of ['a', 'b']) run('c', step);
+    run('other', 'a');
+    const before = db.courseProgress({});
+    const { rows } = db.resetCourseProgress({ items: [{ course: 'c', steps: ['a'] }] });
+    expect(rows).toMatchObject([{ course: 'c', step: 'a' }]);
+    expect(db.courseProgress({}).map((row: { course: string; step: string }) => row.course + row.step)).toEqual(['cb', 'othera']);
+    db.restoreCourseProgress({ rows });
+    expect(db.courseProgress({})).toEqual(expect.arrayContaining(before));
+    db.resetCourseProgress({ items: [{ course: 'c' }] });
+    expect(db.courseProgress({})).toHaveLength(1);
+    // An empty request must not wipe everything.
+    expect(() => db.resetCourseProgress({})).toThrow('items');
+    db.addGame({ game: game('a'), moves: [move('p1')] });
+    db.resetCourseProgress({ all: true });
+    expect(db.courseProgress({})).toEqual([]);
+    expect(db.gameMoves('a')).toHaveLength(1);
+    expect(() => db.restoreCourseProgress({ rows: [{ course: 'c' }] })).toThrow('rows');
+  });
+
+  it('remembers removed courses and lessons until they are brought back', () => {
+    db.saveRemovedCourses({ items: [{ course: 'c' }, { course: 'd', lesson: 'l' }], removed: true }, 1);
+    db.saveRemovedCourses({ items: [{ course: 'c' }], removed: true }, 2);
+    expect(db.removedCourses()).toEqual([{ course: 'c', lesson: '', at: 1 }, { course: 'd', lesson: 'l', at: 1 }]);
+    db.saveRemovedCourses({ items: [{ course: 'c' }], removed: false });
+    expect(db.removedCourses()).toHaveLength(1);
+  });
+
   it('counts only answers given without hints', () => {
     db.addGame({ game: game('a'), moves: [move('p1')] });
     db.addGame({ game: game('b'), moves: [move('p1', 'e2e4', true)] });

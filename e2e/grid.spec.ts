@@ -11,6 +11,7 @@ const screens: [name: string, address: string, ready: string][] = [
   ['Соперники', 'lessons/traxler?side=black&part=rivals', '.module-part .row'],
   ['Достижения', 'lessons/traxler?side=black&part=awards', '.award'],
   ['Общие идеи', 'lessons/tactics', '.module-part .row'],
+  ['Удалённые', 'lessons/~removed', '.rows .row'],
   ['Мои партии', 'games', '.rows .row'],
   ['Библиотека', 'library', '.rows .row'],
   ['Ошибки', 'stats', '.rows .row'],
@@ -38,6 +39,7 @@ async function fill(page: Page) {
   const course = await (await page.request.get('/api/courses/caro-kann')).json();
   const [lesson] = course.sections[0].lessons;
   await page.request.post('/api/course-progress', { data: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
+  await page.request.post('/api/course-removed', { data: { items: [{ course: 'rousseau' }, { course: 'caro-kann', lesson: course.sections[1].lessons.at(-1).id }], removed: true } });
   await expect.poll(async () => (await (await page.request.get('/api/moves?kind=allowed-mate')).json()).total, { timeout: 60_000 }).toBeGreaterThan(1);
 }
 

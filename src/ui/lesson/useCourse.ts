@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Course, StepProgress } from '../../lib/course';
+import type { Course, Lesson, StepProgress } from '../../lib/course';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
-import { expand } from '../../lib/module';
+import { expand, withoutRemoved } from '../../lib/module';
 import { lastPlace } from '../../lib/place';
 import { api } from '../api';
 import { loadPlaces } from '../storage';
@@ -17,6 +17,13 @@ export interface OpenCourse {
  */
 const seen = new Map<string, OpenCourse>();
 export const lastSeen = (id: string) => seen.get(id);
+
+/** A removed course, or a removed lesson of a course that is still there. */
+export interface RemovedItem {
+  course: Course;
+  lesson?: Lesson;
+}
+let gone: RemovedItem[] = [];
 
 /** Whether `seen` holds every course. */
 let complete = false;
@@ -34,13 +41,47 @@ function shelf(): OpenCourse[] {
     .map(([open]) => open);
 }
 
-async function loadShelf(): Promise<OpenCourse[]> {
-  const { courses, progress } = await api.shelf();
+interface Shelf {
+  courses: OpenCourse[];
+  removed: RemovedItem[];
+}
+const known = (): Shelf => ({ courses: shelf(), removed: gone });
+
+/** Answers may overtake each other; the one asked for last counts. */
+let latest: Promise<Shelf> | undefined;
+function loadShelf(): Promise<Shelf> {
+  const own: Promise<Shelf> = readShelf(() => own === latest).then((all) => all ?? latest!);
+  return (latest = own);
+}
+
+async function readShelf(isLatest: () => boolean): Promise<Shelf | undefined> {
+  const { courses, progress, removed } = await api.shelf();
+  if (!isLatest()) return undefined;
   const rows = Map.groupBy(progress, (row) => row.course);
   seen.clear();
-  for (const course of courses) seen.set(course.id, { course: expand(course), progress: byStep(rows.get(course.id) ?? []) });
+  const whole = new Map(courses.map((course) => [course.id, expand(course)]));
+  for (const [id, all] of whole) {
+    const course = withoutRemoved(all, removed);
+    if (course) seen.set(id, { course, progress: byStep(rows.get(id) ?? []) });
+  }
+  const hidden = new Set(removed.filter((row) => !row.lesson).map((row) => row.course));
+  gone = removed.flatMap(({ course: id, lesson: lessonId }) => {
+    const course = whole.get(id);
+    if (!course || (lessonId && hidden.has(id))) return [];
+    if (!lessonId) return [{ course }];
+    const lesson = allLessons(course).find((item) => item.id === lessonId);
+    return lesson ? [{ course, lesson }] : [];
+  });
   complete = true;
-  return shelf();
+  return known();
+}
+
+/** Open pages that show courses. */
+const watchers = new Set<() => void>();
+/** After lessons were removed or the progress was reset, every open page takes the new state. */
+export async function reloadCourses(): Promise<void> {
+  await loadShelf();
+  for (const update of watchers) update();
 }
 
 /** All the variants of the family of a course, the course itself included; empty without a family, `undefined` until they are known. */
@@ -51,8 +92,13 @@ export function useFamily({ family }: Course): Course[] | undefined {
 }
 
 async function open(id: string): Promise<OpenCourse> {
-  const [course, rows] = await Promise.all([api.course(id), api.courseProgress(id)]);
-  const loaded = { course: expand(course), progress: byStep(rows) };
+  const [all, rows, removed] = await Promise.all([api.course(id), api.courseProgress(id), api.removed()]);
+  const course = withoutRemoved(expand(all), removed);
+  if (!course) {
+    seen.delete(id);
+    throw new Error('Этот модуль удалён. Вернуть его можно на странице «Уроки» в разделе «Удалённые».');
+  }
+  const loaded = { course, progress: byStep(rows) };
   seen.set(id, loaded);
   return loaded;
 }
@@ -64,9 +110,17 @@ export function useCourse(id: string) {
     let current = true;
     setData(undefined);
     setError('');
-    open(id).then((loaded) => current && setData(loaded), (reason) => current && setError(reason.message));
+    const update = () =>
+      void open(id).then((loaded) => current && setData(loaded), (reason) => {
+        if (!current) return;
+        setData(undefined);
+        setError(reason.message);
+      });
+    update();
+    watchers.add(update);
     return () => {
       current = false;
+      watchers.delete(update);
     };
   }, [id]);
 
@@ -92,17 +146,20 @@ export function useCourse(id: string) {
 
 /** Every course as an outline with its progress; the one worked on last comes first. Known at once after the first time. */
 export function useCourses(wanted = true) {
-  const [courses, setCourses] = useState(() => (complete ? shelf() : undefined));
+  const [all, setAll] = useState(() => (complete ? known() : undefined));
   const [error, setError] = useState('');
   useEffect(() => {
     if (!wanted) return;
     let current = true;
-    loadShelf().then((all) => current && setCourses(all), (reason) => current && setError(reason.message));
+    loadShelf().then((loaded) => current && setAll(loaded), (reason) => current && setError(reason.message));
+    const update = () => setAll(known());
+    watchers.add(update);
     return () => {
       current = false;
+      watchers.delete(update);
     };
   }, [wanted]);
-  return { courses, error };
+  return { courses: all?.courses, removed: all?.removed, error };
 }
 
 /** Sides whose main part is finished: for them the opening counts as learnt. */

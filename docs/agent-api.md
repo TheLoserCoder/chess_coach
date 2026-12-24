@@ -49,8 +49,11 @@
 | `PUT /courses/:id/sections/:section/lessons/:lesson` | добавляет или заменяет один урок в готовом разделе |
 | `POST /courses/:id/check` | проверка Stockfish: `{depth?: 8–22, lesson?}`. Без `lesson` результат сохраняется в поле `check` |
 | `DELETE /courses/:id` | удаляет курс; встроенный удалить нельзя |
+| `GET /course-removed` | что ученик удалил с экрана: курс или, если есть `lesson`, один урок. Файлы курсов при этом остаются, `GET /courses` отдаёт их целиком, а новая версия курса или урока с тем же `id` остаётся скрытой |
+| `POST /course-removed` | `{items: [{course, lesson}], removed}`: убрать или вернуть. Без `lesson` весь курс. Делает ученик в тренажёре |
 | `GET /course-progress?course=` | что ученик прошёл, сколько было попыток и ошибок |
 | `POST /course-progress` | `{course, lesson, step, mistakes, repeat}` после каждого прохода, это отправляет сам тренажёр. В ответе `streak` и `due` |
+| `POST /course-progress/reset` | `{items: [{course, steps}]}` или `{all: true}`: обнулить прогресс, делает ученик. В ответе `rows`, их принимает `POST /course-progress/restore` |
 
 Полная проверка большого курса занимает минуты. Проверяйте по одному уроку. Если запрос оборвался, повторите его: уже посчитанные позиции берутся из памяти.
 
