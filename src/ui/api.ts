@@ -62,13 +62,18 @@ export interface AppInfo {
   addresses: string[];
 }
 
+export const SILENT = 'Сервер тренажёра не отвечает';
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+  }).catch(() => {
+    // The browser's own words are in English and say nothing to the player.
+    throw new Error(SILENT);
   });
-  const data = await response.json().catch(() => ({ error: 'Сервер тренажёра не отвечает' }));
+  const data = await response.json().catch(() => ({ error: SILENT }));
   if (!response.ok) throw new Error(data.error);
   return data;
 }

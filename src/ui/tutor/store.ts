@@ -3,6 +3,7 @@ import { moveSquares } from '../../lib/maia';
 import type { TextMove } from '../../lib/notation';
 import { createTree, currentNode, goTo, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import type { BoardArrow, BoardMark } from '../Arrows';
+import { SILENT } from '../api';
 import { loadSettings } from '../storage';
 
 export type Side = 'white' | 'black';
@@ -15,8 +16,8 @@ export interface Message {
   fen: string | null;
   line: string[];
   pending?: boolean;
-  /** The answer is written and is being compared with the board. */
-  checking?: boolean;
+  /** What Claude is busy with until the first words appear. */
+  step?: 'look' | 'think' | 'count' | 'check';
 }
 
 /** What a screen tells about its game. All of it is optional: the board itself reports its position. */
@@ -93,14 +94,16 @@ async function call(method: string, path: string, body?: unknown): Promise<void>
     method,
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error(SILENT);
   });
-  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? 'Сервер тренажёра не отвечает');
+  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? SILENT);
 }
 
-/** The board as the teacher should see it. */
+/** The board as the teacher should see it. While the player is `talking`, Claude gets ready for a question in advance. */
 function snapshot() {
   const tree = state.branch ?? screen?.tree;
-  const about = { page, title: state.branch ? `${screen?.title ?? 'Доска'}, отдельная ветка` : screen?.title ?? 'Доска', note: screen?.note, side: state.side, rating: loadSettings().rating };
+  const about = { page, title: state.branch ? `${screen?.title ?? 'Доска'}, отдельная ветка` : screen?.title ?? 'Доска', note: screen?.note, side: state.side, rating: loadSettings().rating, talking: state.open && state.tab === 'chat' };
   if (tree) {
     const path = pathOf(tree);
     return { ...about, start: path[0].fen, moves: path.slice(1).map((node) => node.move!.san), lastMove: path.at(-1)!.move?.uci };
@@ -189,7 +192,7 @@ function receive(event: Event) {
       set({ messages: [...state.messages, event.message] });
       break;
     case 'update':
-      set({ messages: state.messages.map((message) => (message.id === event.id ? { ...message, text: event.text, pending: event.pending, checking: event.checking } : message)) });
+      set({ messages: state.messages.map((message) => (message.id === (event.message as Message).id ? { ...message, ...(event.message as Partial<Message>) } : message)) });
       break;
     case 'dropped':
       set({ messages: state.messages.filter((message) => message.id !== event.id) });
@@ -236,8 +239,14 @@ function connect() {
 }
 
 export const tutor = {
-  toggle: (open = !state.open) => set({ open, error: '' }),
-  tab: (tab: State['tab']) => set({ tab }),
+  toggle(open = !state.open) {
+    set({ open, error: '' });
+    publish();
+  },
+  tab(tab: State['tab']) {
+    set({ tab });
+    publish();
+  },
   point: (target: State['target']) => set({ target }),
 
   /** Resolves with whether the question has been taken. */

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { CourseMove } from '../src/lib/course';
-import { lastPlace, matching, wayOf, withoutPlace, withPlace, type Places } from '../src/lib/place';
+import type { CourseMove, Step } from '../src/lib/course';
+import { endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places } from '../src/lib/place';
 
 const move = (uci: string): CourseMove => ({ uci, san: uci, fen: uci });
 
@@ -12,6 +12,13 @@ test('a changed line keeps the moves that are still the same', () => {
   expect(matching(line.slice(0, 1), ['e2e4', 'e7e5'])).toBe(1);
   expect(wayOf([line, line.slice(0, 2)], ['e2e4', 'e7e5'])).toHaveLength(2);
   expect(wayOf([line], ['d2d4'])).toBeUndefined();
+});
+
+test('going back opens a finished step at its end', () => {
+  const line = { id: 'l', type: 'line', fen: '', moves: ['e2e4', 'e7e5'].map(move) } as unknown as Step;
+  expect(endOfStep(line)).toEqual({ path: ['e2e4', 'e7e5'], at: 2 });
+  expect(endOfStep({ ...line, play: 'white' } as Step)).toMatchObject({ moves: ['e2e4', 'e7e5'], counted: true });
+  expect(endOfStep({ id: 't', type: 'text', text: '' })).toBeUndefined();
 });
 
 test('places are kept by lesson, the newest first', () => {

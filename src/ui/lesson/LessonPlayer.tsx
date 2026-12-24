@@ -1,10 +1,11 @@
 import { ArrowLeft, ArrowRight, Check, Thermometer, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { Course, StepProgress } from '../../lib/course';
+import type { Course, Lesson, StepProgress } from '../../lib/course';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
+import { endOfStep } from '../../lib/place';
 import { Empty, IconButton } from '../kit';
-import { go } from '../router';
+import { go, href } from '../router';
 import { useScreen } from '../tutor/store';
 import { describe } from '../tutor/describe';
 import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
@@ -27,10 +28,12 @@ interface Props {
   home: string;
   /** Address of the next lesson, opened after the last step. */
   next?: string;
+  /** The lesson before this one: going back from the first step leads to its last one. */
+  previous?: Lesson;
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => {
@@ -38,13 +41,15 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     const at = items.findIndex(({ step }) => step.id === left);
     return at >= 0 ? at : firstOpen(items.map((item) => item.step), progress);
   });
+  // Where every visited step was left: going back or on again finds it as it was.
+  const [spots] = useState(() => new Map<string, unknown>());
   const item = items[index];
   useScreen({ title: `Урок «${title}»`, note: useMemo(() => item && describe(course, item), [course, item]) });
   const stepId = item?.step.id;
   const spot = useMemo(() => {
     const place = loadPlace(course.id, id);
-    return place?.step === stepId ? place?.spot : undefined;
-  }, [course.id, id, stepId]);
+    return place && place.step === stepId ? place.spot : stepId && spots.get(stepId);
+  }, [course.id, id, stepId, spots]);
   if (!item) {
     return <main className="page"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К модулю</a>} /></main>;
   }
@@ -56,9 +61,19 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   const close = () => {
     if (items.every(({ step }) => progress[step.id]?.done && !isRival(step))) forgetPlace(course.id, id);
   };
+  const back = () => {
+    const step = index ? items[index - 1].step : previous!.steps.at(-1)!;
+    const end = progress[step.id]?.done ? endOfStep(step) : undefined;
+    if (index) {
+      if (!spots.has(step.id)) spots.set(step.id, end);
+      return setIndex(index - 1);
+    }
+    savePlace(course.id, previous!.id, step.id, end);
+    go(href('lessons', course.id, previous!.id));
+  };
   const footer = (action?: ReactNode) => (
     <>
-      <IconButton icon={ArrowLeft} label="Предыдущий шаг" onClick={() => setIndex(index - 1)} disabled={!index} />
+      <IconButton icon={ArrowLeft} label={index || !previous ? 'Предыдущий шаг' : 'Предыдущий урок'} onClick={back} disabled={!index && !previous} />
       <span className="gap" />
       {action}
       {/* Two labelled buttons do not fit side by side on a phone, so next to the step's own button this one is an icon. */}
@@ -86,7 +101,10 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     change,
     progress: progress[item.step.id],
     spot,
-    keep: (left) => savePlace(course.id, id, item.step.id, left),
+    keep: (left) => {
+      spots.set(item.step.id, left);
+      savePlace(course.id, id, item.step.id, left);
+    },
     save: (mistakes, repeat) => save(item, mistakes, repeat),
     header: (
       <>

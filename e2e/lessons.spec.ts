@@ -155,9 +155,59 @@ test('variants of one opening share a card and a module page', async ({ page }) 
   await expect(variants.getByRole('button', { name: 'Дракон' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('modules are sorted by progress at first, and the chosen order is kept', async ({ page }) => {
+  // The course that comes last by its title gets the only progress of this group.
+  const course = await (await page.request.get('/api/courses/tal')).json();
+  const [lesson] = course.sections[0].lessons;
+  await page.request.post('/api/course-progress', { data: { course: 'tal', lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
+  await page.goto('/#/lessons?group=players');
+  const titles = page.locator('.card h3');
+  await expect(titles).toHaveText([/^Таль/, /^Нежметдинов/]);
+  await page.getByLabel('Сортировка').selectOption('По названию');
+  await expect(titles).toHaveText([/^Нежметдинов/, /^Таль/]);
+  await page.reload();
+  await expect(titles).toHaveText([/^Нежметдинов/, /^Таль/]);
+});
+
+test('a tag is made in the side panel and given to modules there', async ({ page }) => {
+  await page.goto('/#/lessons');
+  await openFilters(page);
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByLabel('Новый тег').fill('Блиц');
+  await page.getByRole('button', { name: 'Добавить тег' }).click();
+  const modules = page.getByRole('group', { name: 'Модули с тегом «Блиц»' });
+  await modules.getByRole('button', { name: 'Латышский гамбит' }).click();
+  await modules.getByRole('button', { name: 'Сицилианская защита' }).click();
+  await expect(modules.getByRole('button', { pressed: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  const tag = page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'Блиц' });
+  await tag.click();
+  await expect(page.locator('.card')).toHaveCount(2);
+
+  // Without modules the tag stays until its name is erased.
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByRole('button', { name: 'Модули с тегом «Блиц»' }).click();
+  for (const name of ['Латышский гамбит', 'Сицилианская защита']) await modules.getByRole('button', { name }).click();
+  await expect(modules.getByRole('button', { pressed: true })).toHaveCount(0);
+  await page.reload();
+  await openFilters(page);
+  await expect(tag).toBeVisible();
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByLabel('Тег Блиц').fill('');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Тег Блиц')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await openFilters(page);
+  await expect(page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'атака' })).toBeVisible();
+  await expect(tag).toHaveCount(0);
+});
+
 test('tags can be added, filtered and renamed', async ({ page }) => {
   await page.goto('/#/lessons');
   await page.getByRole('button', { name: 'Теги модуля' }).first().click();
+  // The window of the first card stands over the side panel, whose buttons must not catch the clicks.
+  for (let i = 0; i < 2; i++) await page.getByRole('dialog').getByRole('button', { name: 'атака' }).click();
   await page.getByLabel('Новый тег').fill('Любимое');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
@@ -272,6 +322,27 @@ async function reopen(page: Page) {
   await next.goto('/');
   return next;
 }
+
+test('going back shows the step before as it was left, also in the lesson before', async ({ page }) => {
+  const step = page.locator('.count-text');
+  const played = page.locator('.transcript .ply');
+  await page.goto('/#/lessons/scholars-mate/c3');
+  await expect(step).toHaveText('1 / 7');
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await expect(played).toHaveCount(1);
+  await move(page, 'd7d5', 'black');
+  await expect(played).toHaveCount(3);
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await expect(step).toHaveText('3 / 7');
+  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await expect(step).toHaveText('2 / 7');
+  await expect(played).toHaveCount(3);
+  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await expect(step).toHaveText('1 / 7');
+  await page.getByRole('button', { name: 'Предыдущий урок' }).click();
+  await expect(page).not.toHaveURL(/c3$/);
+  await expect(step).toHaveText(/^(\d+) \/ \1$/);
+});
 
 test('a closed window opens on the same move of the same step', async ({ page }) => {
   // After the first try a line is played from memory, and every run counts.

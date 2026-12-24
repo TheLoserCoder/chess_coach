@@ -18,7 +18,8 @@ export function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown): void {
+/** Keeps a value in this browser only; what other devices need goes through `store`. */
+export function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {

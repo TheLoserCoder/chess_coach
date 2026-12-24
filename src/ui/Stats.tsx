@@ -4,7 +4,7 @@ import { ENOUGH_GAMES, type Group, type MoveRow, type Pattern, type Report, type
 import { figurine } from '../lib/uci';
 import { advice, details, isMistakeKind, phaseNames } from './advice';
 import { api } from './api';
-import { Bone, BoneExamples, BoneNumbers, BoneRows, usualRows, type RowShape } from './bones';
+import { Bone, BoneEmpty, BoneExamples, BoneNumbers, BoneRows, usualRows, type RowShape } from './bones';
 import { Choice, Empty, Meter, Popover, Row } from './kit';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
@@ -22,9 +22,15 @@ const CHART = 30;
 
 type NumberShape = [name: string, value: string];
 
+interface Nothing {
+  text: string;
+  action?: [name: string, address: string];
+}
+
 /** What the page of mistakes looked like the last time. */
 interface Shape {
-  empty: boolean;
+  /** What it said when there was nothing to show. */
+  empty: Nothing | null;
   numbers: NumberShape[];
   rows: RowShape[];
   /** The note that there are not enough games yet. */
@@ -68,8 +74,16 @@ const numbersOf = ({ total }: Report): NumberShape[] => [
 const phasesOf = ({ phases: parts }: Report): NumberShape[] =>
   (['opening', 'middlegame', 'endgame'] as const).flatMap((key) => parts.filter((part) => part.key === key)).map((part) => [phaseNames[part.key], comma(part.rate)]);
 
-const shapeOf = (report: Report): Shape => ({
-  empty: !report.total.moves,
+/** What to say when no move fits, or null when there are some. */
+function nothingOf({ total, assisted }: Report, waiting: number): Nothing | null {
+  if (total.moves) return null;
+  if (waiting) return { text: 'Разбираю ходы. Окно можно закрыть, работа идёт в фоне.' };
+  if (assisted) return { text: `Здесь только ходы с подсказками: ${assisted}. Выключите под доской стрелки, и ваши собственные ходы попадут в статистику.`, action: ['Играть', '#/play'] };
+  return { text: 'Здесь появятся ошибки из ваших партий.', action: ['Добавить партии', '#/games'] };
+}
+
+const shapeOf = (report: Report, waiting: number): Shape => ({
+  empty: nothingOf(report, waiting),
   // The last number may have a link next to it.
   numbers: [...numbersOf(report), ...(report.total.chances ? [['Использовано ошибок соперника', `${report.total.chancesUsed} из ${report.total.chances}`] as NumberShape] : [])],
   rows: report.patterns.map((pattern) => ({ title: advice[pattern.kind].title, text: advice[pattern.kind].what, aside: `${pattern.count}` })),
@@ -78,7 +92,7 @@ const shapeOf = (report: Report): Shape => ({
   phases: phasesOf(report),
 });
 const usualShape: Shape = {
-  empty: false,
+  empty: null,
   numbers: ['Партий', 'Своих ходов', 'Ошибок на 100 ходов', ...COLUMNS.map(([, name]) => name)].map((name) => [name, '00']),
   rows: usualRows(5, 'Что именно идёт не так'),
   few: false,
@@ -107,7 +121,8 @@ function Overview({ view }: { view: string }) {
   if (error) return <main className="page"><p className="error" role="alert">{error}</p></main>;
   // Groups of the filter before do not fit the table of this one.
   const groups = stale ? undefined : report?.groups;
-  const shape = useShape('stats', report && !stale ? shapeOf(report) : undefined, usualShape);
+  const shape = useShape('stats', report && !stale ? shapeOf(report, waiting) : undefined, usualShape);
+  const nothing = report ? nothingOf(report, waiting) : shape.empty;
   const count = useShape(`stats-${by}`, groups && Math.min(groups.length, 50), 8);
   const name = (options: readonly (readonly [string, string])[], value: string) => options.find(([key]) => key === value)![1];
   const chosen = [name(sources, source), phase !== 'all' && name(phases, phase), color !== 'all' && name(colors, color)].filter(Boolean).join(', ').toLowerCase();
@@ -132,7 +147,11 @@ function Overview({ view }: { view: string }) {
           )}
         </Popover>
       </div>
-      {(report ? !report.total.moves : shape.empty) ? (report ? <Nothing report={report} waiting={waiting} /> : <Empty text=" " />) : (
+      {nothing ? (
+        report
+          ? <Empty text={nothing.text} action={nothing.action && <a className="button primary" href={nothing.action[1]}>{nothing.action[0]}</a>} />
+          : <BoneEmpty text={nothing.text} action={!!nothing.action} />
+      ) : (
         <>
           {report ? <Numbers report={report} filter={filter} /> : <BoneNumbers numbers={shape.numbers} />}
           {view === 'dates' ? <Dates groups={groups} count={count} step={step} setStep={setStep} filter={filter} />
@@ -148,12 +167,6 @@ function Overview({ view }: { view: string }) {
       )}
     </main>
   );
-}
-
-function Nothing({ report, waiting }: { report: Report; waiting: number }) {
-  if (waiting) return <Empty text="Разбираю ходы. Окно можно закрыть, работа идёт в фоне." />;
-  if (report.assisted) return <Empty text={`Здесь только ходы с подсказками: ${report.assisted}. Выключите под доской стрелки, и ваши собственные ходы попадут в статистику.`} action={<a className="button primary" href="#/play">Играть</a>} />;
-  return <Empty text="Здесь появятся ошибки из ваших партий." action={<a className="button primary" href="#/games">Добавить партии</a>} />;
 }
 
 function Numbers({ report, filter }: { report: Report; filter: StatsQuery }) {
