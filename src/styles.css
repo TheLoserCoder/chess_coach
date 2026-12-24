@@ -116,6 +116,8 @@ button.row-link:hover:not(:disabled) { background: none; }
 .card-foot { display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-top: var(--space-3); }
 .card-foot .meter { flex: 1; width: auto; }
 .card-foot .popover { z-index: 1; margin-right: calc(var(--space-2) * -1); }
+/* An open window lies over the side panel and the buttons of the cards below. */
+.card-foot .popover:has(> .popover-window) { z-index: 3; }
 .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--gutter); }
 .example { display: grid; align-content: start; grid-template-columns: 1fr auto; gap: var(--space-2); text-decoration: none; }
 .example .mini { grid-column: 1 / -1; }
@@ -401,7 +403,7 @@ img.mini { background: none; }
 .shelf-filters h2 { font-size: 15px; }
 .shelf-filters header .icon-button { margin-right: calc(var(--space-2) * -1); }
 .shelf-filters .chip { min-height: 32px; }
-.shelf-filters .popover-window { right: auto; left: 0; top: auto; bottom: calc(100% + var(--space-1)); max-height: min(480px, 60dvh); overflow-y: auto; scrollbar-width: thin; }
+.shelf-filters .popover-window { right: auto; left: 0; top: auto; bottom: calc(100% + var(--space-1)); max-height: min(560px, 60dvh); overflow-y: auto; scrollbar-width: thin; }
 @media (min-height: 880px) { .shelf-side { position: sticky; top: 0; z-index: 2; } }
 .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .award { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); row-gap: var(--space-3); }
@@ -517,7 +519,10 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .menu { display: grid; margin: calc(var(--space-2) * -1); }
 .menu button { justify-content: flex-start; padding: 0 var(--space-2); border: 0; background: none; }
 .menu button:hover:not(:disabled) { background: var(--panel); }
-.inline-form { display: flex; gap: var(--space-2); }
+.tag-window { display: grid; gap: var(--space-3); }
+.shelf-filters .tag-window > header { justify-content: flex-start; gap: var(--space-1); height: var(--control); margin-left: calc(var(--space-2) * -1); }
+.shelf-filters .tag-window > header .icon-button { margin-right: 0; }
+.popover-window form.inline-form, .inline-form { display: flex; gap: var(--space-2); }
 .inline-form input { flex: 1; }
 .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 40; padding: var(--space-3) var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-wrap: anywhere; max-height: 50%; overflow-y: auto; }
 .toast:has(button) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

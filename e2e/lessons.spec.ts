@@ -146,9 +146,45 @@ test('variants of one opening share a card and a module page', async ({ page }) 
   await expect(variants.getByRole('button', { name: 'Дракон' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('a tag is made in the side panel and given to modules there', async ({ page }) => {
+  await page.goto('/#/lessons');
+  await openFilters(page);
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByLabel('Новый тег').fill('Блиц');
+  await page.getByRole('button', { name: 'Добавить тег' }).click();
+  const modules = page.getByRole('group', { name: 'Модули с тегом «Блиц»' });
+  await modules.getByRole('button', { name: 'Латышский гамбит' }).click();
+  await modules.getByRole('button', { name: 'Сицилианская защита' }).click();
+  await expect(modules.getByRole('button', { pressed: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  const tag = page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'Блиц' });
+  await tag.click();
+  await expect(page.locator('.card')).toHaveCount(2);
+
+  // Without modules the tag stays until its name is erased.
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByRole('button', { name: 'Модули с тегом «Блиц»' }).click();
+  for (const name of ['Латышский гамбит', 'Сицилианская защита']) await modules.getByRole('button', { name }).click();
+  await expect(modules.getByRole('button', { pressed: true })).toHaveCount(0);
+  await page.reload();
+  await openFilters(page);
+  await expect(tag).toBeVisible();
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByLabel('Тег Блиц').fill('');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Тег Блиц')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await openFilters(page);
+  await expect(page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'атака' })).toBeVisible();
+  await expect(tag).toHaveCount(0);
+});
+
 test('tags can be added, filtered and renamed', async ({ page }) => {
   await page.goto('/#/lessons');
   await page.getByRole('button', { name: 'Теги модуля' }).first().click();
+  // The window of the first card stands over the side panel, whose buttons must not catch the clicks.
+  for (let i = 0; i < 2; i++) await page.getByRole('dialog').getByRole('button', { name: 'атака' }).click();
   await page.getByLabel('Новый тег').fill('Любимое');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
