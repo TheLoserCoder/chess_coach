@@ -99,6 +99,39 @@ test('modules stand in groups and can be searched and filtered', async ({ page }
   await expect(page.locator('.card').nth(1)).toBeVisible();
 });
 
+test('cards show ready pictures that follow the look of the board', async ({ page }) => {
+  await page.goto('/#/lessons');
+  const picture = page.locator('.card img.mini').first();
+  await expect(picture).toBeVisible();
+  await expect(page.locator('.card piece')).toHaveCount(0);
+  // The colour of the light corner square, a pixel away from its rook.
+  const corner = () => picture.evaluate((image: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = image.naturalWidth;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(1, 1, 1, 1).data.slice(0, 3)].join();
+  });
+  expect(await corner()).toBe('236,220,191');
+  await page.evaluate(() => {
+    const settings = JSON.parse(localStorage.getItem('settings')!);
+    settings.look.board = { light: '#dfe6ec', dark: '#7a9ab5', last: '#ffd02a', texture: 'none' };
+    localStorage.setItem('settings', JSON.stringify(settings));
+  });
+  await page.reload();
+  await expect(picture).toBeVisible();
+  expect(await corner()).toBe('223,230,236');
+});
+
+test('a chosen filter stays readable under the pointer', async ({ page }) => {
+  await page.goto('/#/lessons');
+  await openFilters(page);
+  const chip = page.getByRole('group', { name: 'Первый ход' }).getByRole('button', { name: '1.e4' });
+  await chip.click();
+  await chip.hover();
+  await expect(chip).toHaveCSS('background-color', 'rgb(244, 236, 226)');
+});
+
 test('variants of one opening share a card and a module page', async ({ page }) => {
   await page.goto('/#/lessons');
   await expect(page.locator('.card').filter({ hasText: 'Сицилианская' })).toHaveCount(1);
