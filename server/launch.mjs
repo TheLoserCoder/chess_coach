@@ -46,20 +46,27 @@ function show() {
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
 '@
     $window = [Coach.Window]::FindWindow([NullString]::Value, '${title}')
     if ($window -eq [IntPtr]::Zero) { exit 1 }
     if ([Coach.Window]::IsIconic($window)) { [void][Coach.Window]::ShowWindow($window, 9) }
+    # Windows gives the focus only to the program that had the last input: press a key that means nothing (0xE8).
+    [Coach.Window]::keybd_event(0xE8, 0, 0, [UIntPtr]::Zero)
+    [Coach.Window]::keybd_event(0xE8, 0, 2, [UIntPtr]::Zero)
     [void][Coach.Window]::SetForegroundWindow($window)
     Start-Sleep -Milliseconds 200
-    # Windows does not let a program in the background take the focus, but a window that is restored gets it.
     if ([Coach.Window]::GetForegroundWindow() -ne $window) {
-      [void][Coach.Window]::ShowWindow($window, 6)
-      [void][Coach.Window]::ShowWindow($window, 9)
-    }`;
+      # No focus, but the window can still be put above the others: topmost for a moment, then ordinary again.
+      [void][Coach.Window]::SetWindowPos($window, [IntPtr](-1), 0, 0, 0, 0, 0x13)
+      [void][Coach.Window]::SetWindowPos($window, [IntPtr](-2), 0, 0, 0, 0, 0x13)
+      Write-Output 'raised without focus'
+    } else { Write-Output 'in front' }`;
   try {
     // Encoded, so that neither quotes nor Cyrillic letters are lost on the way.
-    execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: 'ignore', timeout: 15_000 });
+    const result = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15_000 });
+    console.log(`Окно тренажёра уже открыто: ${result.trim()}`);
     return true;
   } catch {
     return false;
