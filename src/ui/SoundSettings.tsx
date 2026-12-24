@@ -1,7 +1,7 @@
 import { Play as PlayIcon } from 'lucide-react';
 import { IconButton } from './kit';
 import type { SettingsProps } from './Play';
-import { Pick, PresetTools } from './PresetTools';
+import { Presets, type PickProps } from './PresetTools';
 import { presetId, type SoundPreset } from './presets';
 import { hear, SOUND_SETS, SOUNDS, type Sound, type SoundLook, type SoundSet } from './sound';
 
@@ -28,29 +28,29 @@ export function SoundSettings({ settings, change }: SettingsProps) {
     const preset: SoundPreset = { id: presetId(), name, kind: 'sound', sound: now };
     change({ presets: [...settings.presets.filter((old) => old.kind !== 'sound' || old.name !== name), preset] });
   };
+  const own: PickProps[] = mine.map((preset) => ({
+    preset,
+    name: preset.name,
+    chosen: same(preset.sound, now),
+    onChoose: () => choose(preset.sound),
+    remove: () => change({ presets: settings.presets.filter((old) => old !== preset) }),
+  }));
+  const ready: PickProps[] = SOUND_SETS.map(([id, name, text]) => ({ name, text, chosen: plain && soundSet === id, onChoose: () => choose({ soundSet: id, sounds: {}, volume }) }));
+  const chosen = [...own, ...ready].find((line) => line.chosen);
   return (
     <div className="sounds">
-      <section className="look-list" aria-label="Наборы звуков">
-        <ul className="picks" role="group" aria-label="Набор звуков">
-          {mine.length > 0 && <li className="picks-title">Мои</li>}
-          {mine.map((preset) => (
-            <Pick
-              key={preset.id}
-              name={preset.name}
-              chosen={same(preset.sound, now)}
-              onChoose={() => choose(preset.sound)}
-              preset={preset}
-              remove={() => change({ presets: settings.presets.filter((old) => old !== preset) })}
-            />
-          ))}
-          {mine.length > 0 && <li className="picks-title">Готовые</li>}
-          {SOUND_SETS.map(([id, name, text]) => (
-            <Pick key={id} name={name} text={text} chosen={plain && soundSet === id} onChoose={() => choose({ soundSet: id, sounds: {}, volume })} />
-          ))}
-        </ul>
-        <PresetTools presets={mine} fileName="Мои звуки" save={save} add={(added) => change({ presets: [...settings.presets, ...added] })} />
-      </section>
       <section className="sound-list">
+        <h3>Набор звуков</h3>
+        <Presets
+          label="Набор звуков"
+          now={chosen ?? { name: 'Свой', text: 'Не сохранён' }}
+          own={own}
+          ready={ready}
+          presets={mine}
+          fileName="Мои звуки"
+          save={save}
+          add={(added) => change({ presets: [...settings.presets, ...added] })}
+        />
         <div className="volume">
           <label htmlFor="volume">Громкость</label>
           <input id="volume" type="range" min={0} max={100} step={5} value={volume} onChange={(event) => change({ volume: Number(event.target.value) })} onPointerUp={() => void hear('move', now)} />
