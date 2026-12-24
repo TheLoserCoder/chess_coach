@@ -12,7 +12,7 @@ const IDLE = 20 * 60_000;
 const SILENT = 3 * 60_000;
 const ATTEMPTS = 3;
 
-const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; предложения противоречат друг другу; слово лишено смысла. Мнения (opinion) не должны содержать проверяемых фактов о позиции. Стиль не оценивайте.
+const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; довод, который верен в начале линии, но не в её конце (сверьтесь с board этой линии); линия, где важный лучший ответ соперника не назван, а вывод без него обманывает; в mistakes видно, какие ходы линии плохи; предложения противоречат друг другу; слово лишено смысла. Мнения (opinion) не должны содержать проверяемых фактов о позиции. Стиль не оценивайте.
 Каждый раз отвечайте только JSON-массивом неверных предложений: [{"index": 0, "why": "коротко, что неверно"}]. Если всё верно: []`;
 const WHO = 'tutor';
 
@@ -31,7 +31,7 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 - Числа движка переводите в смысл: что под боем, какая фигура стоит плохо, где король. Поле score со стороны белых, в сотых долях пешки.
 - Если видно, что ученик решает задачу или вспоминает линию, не называйте решение сразу: сначала подсказка, ответ только по прямой просьбе.
 - Отвечайте только через reply. Обычный текст ученик не видит. Не упоминайте проверку и мнение словами: это покажет тренажёр.
-- Каждое предложение держится на claims, и они должны говорить ровно то же, что слова: та же фигура, то же поле, та же сторона. Что нельзя проверить (стиль, трудность для человека, общий план), пометьте opinion: true и не называйте там ходов и полей.
+- Каждое предложение держится на claims, и они должны говорить ровно то же, что слова: та же фигура, то же поле, та же сторона. Одно предложение, одна мысль. Жертва это offers, взятое material, «нужно точно» и «единственный» это only_move: такие вещи проверяются, это не мнение. Мнение нужно редко, обычно достаточно фактов. Говоря о линии, называйте самый частый и самый сильный ответ соперника. Что нельзя проверить (стиль, трудность для человека, общий план), пометьте opinion: true и не называйте там ходов и полей.
 - Служебные слова (FEN, JSON, имена инструментов, поля данных) ученику не показывайте.
 
 Когда вы играете за одну из сторон (youPlay):
@@ -204,12 +204,19 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     parts.push(request ? `Ученик пишет: ${request}` : 'Ученик ждёт вашего хода. Сделайте ход и коротко скажите о нём.');
     let accepted = null;
     let tries = 0;
+    let draft = [];
     const phase = (checking) => live.send('update', { id: message.id, text: '', pending: true, checking });
-    live.listenTo(async (sentences, at) => {
+    live.listenTo(async (sent, at) => {
       if (accepted) throw new RequestError('Ответ уже показан ученику. Закончите.', 409);
       tries++;
+      // Corrections come one by one, a full answer replaces the draft.
+      if (draft.length && sent.every(({ replace }) => Number.isInteger(replace) && draft[replace])) {
+        draft = [...draft];
+        for (const { replace, ...sentence } of sent) draft[replace] = sentence;
+      } else draft = sent;
+      const sentences = draft;
       phase(true);
-      let problems = await live.review(sentences, at);
+      let problems = (await live.review(sentences, at)).filter(({ text }) => text);
       if (!problems.length) problems = await reread(sentences, at, port);
       if (!problems.length) {
         accepted = sentences;
@@ -222,7 +229,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
         return { shown: true, leftOut: [...wrong] };
       }
       phase(false);
-      throw new RequestError(`Ответ не показан. Исправьте или уберите эти предложения и пришлите весь ответ заново: ${JSON.stringify(problems)}`, 422);
+      throw new RequestError(`Ответ не показан. Пришлите только исправления с replace, равным index: ${JSON.stringify(problems)}`, 422);
     });
     try {
       await exchange(self, parts.join('\n\n'));
@@ -239,8 +246,8 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
   async function reread(sentences, at, port) {
     const self = (reviewer ??= start(port, REVIEWER));
     const fen = at.fens?.at(-1);
-    const list = sentences.map(({ text, opinion, claims }, index) => ({ index, text, ...(opinion ? { opinion } : {}), claims }));
-    const said = await exchange(self, `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nПредложения: ${JSON.stringify(list)}`);
+    const list = sentences.map(({ text, opinion, claims }, index) => ({ index, text, ...(opinion ? { opinion } : {}), claims })).filter(({ text }) => text);
+    const said = await exchange(self, `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nЛинии: ${JSON.stringify(await live.evidence(sentences, at))}\nПредложения: ${JSON.stringify(list)}`);
     let found;
     try {
       found = JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));

@@ -119,6 +119,22 @@ export function createChecker({ analyse, library }) {
         return verdict(loss >= 8, `ход теряет только ${Math.round(Math.max(0, loss))}% шансов`);
       },
     },
+    only_move: {
+      about: 'san единственный хороший ход в позиции после moves: любой другой теряет не меньше 8% шансов',
+      run: async ({ san }, chess) => {
+        const side = turnOf(chess);
+        const [first, second] = (await analyse({ fen: chess.fen(), depth, lines: 2 })).lines;
+        if (bare(first.san[0]) !== bare(san)) return fail(`лучший ход ${first.san[0]}`);
+        return verdict(!second || chance(first.win, side) - chance(second.win, side) >= 8, `почти не хуже ${second?.san[0]}`);
+      },
+    },
+    offers: {
+      about: 'после moves фигуру на square (или пешку) можно взять ходом san, то есть её предлагают в жертву',
+      run: ({ square, san }, chess) => {
+        const move = chess.move(bare(san));
+        return verdict(move.captured && move.to === square, `${san} ничего не берёт на ${square}`);
+      },
+    },
     threat: {
       about: 'сторона, которая сейчас не ходит, грозит ходом san: если дать ей ещё один ход, она заметно выиграет',
       run: async ({ san }, chess) => {
@@ -166,6 +182,40 @@ export function createChecker({ analyse, library }) {
     return results;
   };
 
+  /**
+   * Every line of the claims with the position at its end, for the one who reads the answer again:
+   * an attack from the start of a line may be gone at its end, and a reply left out may be the best one.
+   */
+  async function evidence(sentences, fens, describe) {
+    const seen = new Map();
+    for (const { claims = [] } of sentences) {
+      for (const { moves, san, back } of claims) {
+        const chess = new Chess(fens[fens.length - 1 - (Number(back) || 0)] ?? fens[0]);
+        const line = [...splitMoves(moves), ...(san ? [san] : [])].map(bare);
+        const key = `${chess.fen()} ${line.join(' ')}`;
+        if (!line.length || seen.has(key) || seen.size >= 12) continue;
+        const costly = [];
+        try {
+          for (const move of line) {
+            const side = turnOf(chess);
+            const best = (await analyse({ fen: chess.fen(), depth, lines: 1 })).lines[0];
+            const own = chance(best.win, side) - chance(await winAt(chess.fen(), [move]), side);
+            if (own >= 8) costly.push(`${move} теряет ${Math.round(own)}%, лучше ${best.san[0]}`);
+            chess.move(move);
+          }
+        } catch {
+          continue;
+        }
+        const end = (await analyse({ fen: chess.fen(), depth, lines: 2 })).lines;
+        seen.set(key, {
+          line: line.join(' '), ...(back ? { back } : {}), mistakes: costly, fen: chess.fen(), board: describe(chess.fen()),
+          next: end.map((item) => ({ line: item.san.slice(0, 6).join(' '), whiteWinChance: item.win })),
+        });
+      }
+    }
+    return [...seen.values()];
+  }
+
   /** Moves and squares that the claims speak about. */
   function covered(claims) {
     const known = new Set();
@@ -182,6 +232,7 @@ export function createChecker({ analyse, library }) {
 
   return {
     check,
+    evidence,
     kinds: Object.entries(kinds).map(([name, { about }]) => `${name}: ${about}`),
     names: Object.keys(kinds),
     /** What is wrong with each sentence, or nothing. `played` are the moves of the game itself. */

@@ -43,7 +43,8 @@ for await (const line of createInterface({ input: process.stdin })) {
   } else if (content.includes('ошибись')) {
     const wrong = { text: 'Конь g1 бьёт на e4.', claims: [{ kind: 'attacks', from: 'g1', to: 'e4' }] };
     const right = { text: 'Конь g1 держит f3.', claims: [{ kind: 'attacks', from: 'g1', to: 'f3' }] };
-    for (let i = 0; i < 3; i++) await reply(right, wrong, { text: 'Играть надо смело.', opinion: true });
+    await reply(right, wrong, { text: 'Играть надо смело.', opinion: true });
+    for (let i = 0; i < 2; i++) await reply({ ...wrong, replace: 1 });
   } else if (content.includes('оговорись')) {
     const first = await reply({ text: 'ОГОВОРКА.', opinion: true });
     if (first.error) await reply({ text: 'Исправлено.', opinion: true });

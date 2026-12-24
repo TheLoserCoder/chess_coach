@@ -243,11 +243,11 @@ export function createLive({ analyse, library }) {
     },
     reply: {
       inside: true,
-      description: `Ответ ученику. Другого способа ему ответить нет. Каждое предложение отдельно: text и claims, на которых оно держится. Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Общие советы без проверяемых фактов: opinion: true, ученик увидит их как мнение тренера. Если что-то неверно, ответ вернётся с причинами: исправьте или уберите фразу. ${claimHelp}`,
+      description: `Ответ ученику. Другого способа ему ответить нет. Каждое предложение отдельно: text и claims, на которых оно держится. Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Общие советы без проверяемых фактов: opinion: true, ученик увидит их как мнение тренера. Одно предложение это одна мысль: не склеивайте несколько утверждений. Если что-то неверно, ответ вернётся с причинами: пришлите только исправленные предложения с replace (номер неверного), остальные уже приняты; пустой text убирает предложение. ${claimHelp}`,
       input: {
         sentences: {
           type: 'array',
-          items: { type: 'object', required: ['text'], properties: { text: string, opinion: { type: 'boolean' }, claims: { type: 'array', items: claim }, paragraph: { type: 'boolean', description: 'начать новый абзац' } } },
+          items: { type: 'object', required: ['text'], properties: { text: string, opinion: { type: 'boolean' }, claims: { type: 'array', items: claim }, paragraph: { type: 'boolean', description: 'начать новый абзац' }, replace: { type: 'integer', description: 'номер предложения, вместо которого это' } } },
         },
       },
       required: ['sentences'],
@@ -371,6 +371,7 @@ export function createLive({ analyse, library }) {
     send,
     call,
     review: checker.review,
+    evidence: (sentences, at) => checker.evidence(sentences, at.fens, onBoard),
     /** The teacher has been told about this board. */
     told(who, at) {
       seen.set(who, at.fen);

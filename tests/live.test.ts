@@ -160,6 +160,18 @@ describe('claims about a position', () => {
     expect(await holds({ kind: 'nonsense' })).toBe(false);
   });
 
+  it('shows where a line leads', async () => {
+    const evidence = createChecker({ analyse, library }).evidence;
+    const [line] = await evidence([{ claims: [{ kind: 'line', moves: 'Qe7 Nxh8' }] }], [fen], onBoard);
+    expect(line).toMatchObject({ line: 'Qe7 Nxh8', board: { white: { material: 38 }, black: { material: 33 } } });
+  });
+
+  it('tells an offered piece from a taken one', async () => {
+    const offer = 'r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6';
+    expect((await check([{ kind: 'offers', square: 'c3', san: 'dxc3' }], [offer]))[0].ok).toBe(true);
+    expect((await check([{ kind: 'offers', square: 'c5', san: 'Bc5' }], [offer]))[0].ok).toBe(false);
+  });
+
   it('sees a pin', async () => {
     const pin = 'rnbqk1nr/pppp1ppp/8/4p3/1b1P4/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 3';
     expect((await check([{ kind: 'pinned', square: 'c3', behind: 'e1' }], [pin]))[0].ok).toBe(true);
