@@ -67,7 +67,12 @@ function search(fen, depth, lines, only) {
     };
     self.fail = (error) => finish(reject, error);
     self.listener = (line) => {
-      if (line.startsWith('bestmove')) return finish(resolve, [...found.values()].sort((a, b) => a.rank - b.rank));
+      if (line.startsWith('bestmove')) {
+        // When time runs out in the middle of a depth, a move can stand in two places; the deeper one counts.
+        const best = new Map();
+        for (const item of [...found.values()].sort((a, b) => b.depth - a.depth || a.rank - b.rank)) if (!best.has(item.pv[0])) best.set(item.pv[0], item);
+        return finish(resolve, [...best.values()].sort((a, b) => a.rank - b.rank));
+      }
       const info = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)$/.exec(line);
       if (!info) return;
       const value = Number(info[4]) * sign;
