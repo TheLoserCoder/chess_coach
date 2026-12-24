@@ -9,8 +9,15 @@ const COLOR = { w: 'white', b: 'black' };
 const TOKEN = /(?<![\w-])(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)(?![\w-])/g;
 const NUMBER = /\d+\s*%|[+−-]\d+[.,]\d|\d+[.,]\d+/;
 
-/** Words about what people do: only the statistics can back them. */
-const HABIT = /главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i;
+/** Strong words and the claims that can back them; any one of the listed kinds is enough. */
+const WORDS = [
+  [/главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i, ['people']],
+  [/(?:сильнее|лучше) всего|сам\S+ сильн|сильнейш|лучший ход|лучшим ходом/i, ['best_move', 'only_move']],
+  [/единственн/i, ['only_move']],
+  [/перевес|преимуществ|шансы равны|равенств|компенс/i, ['score']],
+  [/жертв|отда[юеё]\S*|предлага\S+ (?:пешк|кон|слон|лад|ферз)/i, ['offers', 'material']],
+  [/связк|связан|связыва/i, ['pinned']],
+];
 
 const bare = (san) => String(san).replace(/^\d+\.+\s*/, '').replace(/[+#!?]/g, '');
 const chance = (win, side) => (side === 'white' ? win : 100 - win);
@@ -114,6 +121,15 @@ export function createChecker({ analyse, library }) {
         return verdict(loss <= 4, `ход теряет ${Math.round(loss)}% шансов`);
       },
     },
+    best_move: {
+      about: 'san сильнейший ход в позиции после moves',
+      run: async ({ san }, chess) => {
+        const side = turnOf(chess);
+        const best = (await analyse({ fen: chess.fen(), depth: 18, lines: 1 })).lines[0];
+        const own = (await analyse({ fen: chess.fen(), depth: 18, moves: [bare(san)] })).lines[0];
+        return verdict(chance(best.win, side) - chance(own.win, side) <= 1.5, `сильнее ${best.san[0]}`);
+      },
+    },
     bad_move: {
       about: 'san в позиции после moves это ошибка: теряет не меньше 8% шансов',
       run: async ({ san }, chess) => {
@@ -132,10 +148,12 @@ export function createChecker({ analyse, library }) {
       },
     },
     offers: {
-      about: 'после moves фигуру на square (или пешку) можно взять ходом san, то есть её предлагают в жертву',
+      about: 'после moves фигуру на square (или пешку) можно взять ходом san, и это жертва, а не размен на равную фигуру',
       run: ({ square, san }, chess) => {
         const move = chess.move(bare(san));
-        return verdict(move.captured && move.to === square, `${san} ничего не берёт на ${square}`);
+        if (!move.captured || move.to !== square) return fail(`${san} ничего не берёт на ${square}`);
+        const back = chess.moves({ verbose: true }).some(({ to }) => to === square);
+        return verdict(!back || VALUE[move.captured] > VALUE[move.piece], `это размен: на ${square} берут в ответ`);
       },
     },
     threat: {
@@ -251,7 +269,10 @@ export function createChecker({ analyse, library }) {
         if (loose.length) wrong.push(`${loose.join(', ')}: нет в claims этого предложения, поэтому не проверено`);
         if (!claims.length && !sentence.opinion) wrong.push('нет claims; если это мнение, поставьте opinion: true');
         if (!claims.length && NUMBER.test(sentence.text)) wrong.push('число без проверки');
-        if (HABIT.test(sentence.text) && !claims.some(({ kind }) => kind === 'people')) wrong.push('сказано, что люди играют чаще или что бывает на практике: нужен claim people на каждый такой ход, иначе скажите «по движку» или уберите');
+        for (const [words, needed] of WORDS) {
+          const said = words.exec(sentence.text);
+          if (said && !claims.some(({ kind }) => needed.includes(kind))) wrong.push(`«${said[0]}» держится на claim ${needed.join(' или ')}, а его здесь нет`);
+        }
         for (const { claim, ok, why } of await check(claims, fens)) if (!ok) wrong.push(`${JSON.stringify(claim)} неверно: ${why}`);
         if (wrong.length) problems.push({ index, text: sentence.text, wrong });
       }

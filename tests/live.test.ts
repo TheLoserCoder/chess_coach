@@ -172,6 +172,20 @@ describe('claims about a position', () => {
     expect((await check([{ kind: 'offers', square: 'c5', san: 'Bc5' }], [offer]))[0].ok).toBe(false);
   });
 
+  it('does not call a trade a sacrifice', async () => {
+    const trade = 'rnbqk2r/pppnbppp/4p3/3pP1B1/3P3P/2N5/PPP2PP1/R2QKBNR b KQkq - 0 6';
+    expect((await check([{ kind: 'offers', square: 'g5', san: 'Bxg5' }], [trade]))[0].ok).toBe(false);
+  });
+
+  it('wants strong words to be backed by the right claim', async () => {
+    const at = { fens: [fen], moves: [] };
+    const claims = [{ kind: 'line', moves: 'Qe7' }];
+    for (const text of ['Сильнее всего Qe7.', 'После Qe7 у чёрных перевес.', 'Единственный ход Qe7.', 'Чёрные жертвуют ладью ходом Qe7.']) {
+      expect(await review([{ text, claims }], at)).toHaveLength(1);
+    }
+    expect(await review([{ text: 'Ферзь уходит Qe7.', claims }], at)).toEqual([]);
+  });
+
   it('sees a pin', async () => {
     const pin = 'rnbqk1nr/pppp1ppp/8/4p3/1b1P4/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 3';
     expect((await check([{ kind: 'pinned', square: 'c3', behind: 'e1' }], [pin]))[0].ok).toBe(true);
