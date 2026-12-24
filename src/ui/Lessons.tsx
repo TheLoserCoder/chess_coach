@@ -5,7 +5,7 @@ import { allLessons, dueItems, partsOf, shareDone } from '../lib/lesson';
 import { START_FEN } from '../lib/tree';
 import { api } from './api';
 import type { SettingsProps } from './Play';
-import { Empty, IconButton, Meter, Popover, Row } from './kit';
+import { Choice, Empty, IconButton, Meter, Popover, Row } from './kit';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Stage } from './lesson/Stage';
 import { summaryOf, useCourse, useCourses, type OpenCourse } from './lesson/useCourse';
@@ -177,9 +177,15 @@ function Library() {
   );
 }
 
+const sideNames = { white: 'За белых', black: 'За чёрных', both: 'За обе стороны' };
+
 function Contents(open: OpenCourse) {
   const { course, progress } = open;
   const { next, due, started } = summaryOf(open);
+  const parts = partsOf(course);
+  const sides = [...new Set(parts.map((part) => part.side))];
+  // The list opens on the side the player is learning now.
+  const [side, setSide] = useState(() => parts.find((part) => next && part.lessons.includes(next))?.side ?? sides[0]);
   const dueLessons = new Set(dueItems(course, progress).map((item) => item.lesson.id));
   return (
     <main className="page">
@@ -195,7 +201,8 @@ function Contents(open: OpenCourse) {
           </div>
         </div>
       </header>
-      {partsOf(course).map(({ core, sections, lessons }) => (
+      {sides.length > 1 && <Choice label="Сторона" value={side} options={sides.map((item) => [item, sideNames[item]] as const)} onChange={setSide} />}
+      {parts.filter((part) => part.side === side).map(({ core, sections, lessons }) => (
         <section className="part" key={String(core)}>
           <header>
             <h2>{core ? 'Основа' : 'Углубление'}</h2>

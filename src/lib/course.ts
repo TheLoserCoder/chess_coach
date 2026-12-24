@@ -100,6 +100,8 @@ export interface Section {
   id: string;
   title: string;
   kind: 'article' | 'opening' | 'puzzles' | 'offbeat' | 'plans' | 'games' | 'practice';
+  /** Whom the section teaches. Without it the side of the course; the other side learns to play against the opening. */
+  side?: Side;
   lessons: Lesson[];
 }
 

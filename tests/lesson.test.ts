@@ -36,6 +36,14 @@ describe('lesson progress', () => {
     expect(partsOf(mixed).map(({ core, lessons }) => [core, lessons.map((lesson) => lesson.id)])).toEqual([[true, ['one', 'two']], [false, ['three']]]);
     expect(nextLesson(mixed, {})).toBe(one);
   });
+  test('keeps the two sides apart, the own one first', () => {
+    const [section] = course.sections;
+    const against = { ...section, id: 'w', side: 'white' as const, lessons: [{ id: 'against', title: '', steps: [text('w')] }] };
+    const both = { ...course, sections: [against, section] };
+    expect(partsOf(both).map(({ side, lessons }) => [side, lessons.length])).toEqual([['black', 2], ['white', 1]]);
+    expect(nextLesson(both, {})).toBe(one);
+    expect(nextLesson(both, { w: { ...done('w', 0), at: 5 }, a: done('a', 0), p: done('p', 0) })?.id).toBe('two');
+  });
   test('brings back only drills whose time has come', () => {
     const progress = { a: done('a', 5), p: done('p', 10) };
     expect(dueItems(course, progress, 9)).toEqual([]);

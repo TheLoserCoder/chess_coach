@@ -20,12 +20,28 @@ export const allLessons = (course: Course): Lesson[] => course.sections.flatMap(
 /** The part to learn: the idea and the main moves. Everything else is for those who want to go deeper. */
 export const isCore = (section: Section): boolean => section.kind === 'article' || section.kind === 'opening';
 
-/** The two parts of a course, without empty ones. */
-export const partsOf = (course: Course): { core: boolean; sections: Section[]; lessons: Lesson[] }[] =>
-  [true, false]
-    .map((core) => ({ core, sections: course.sections.filter((section) => isCore(section) === core) }))
+export interface Part {
+  side: Course['side'];
+  core: boolean;
+  sections: Section[];
+  lessons: Lesson[];
+}
+
+/** The parts of a course, without empty ones: for each side the main one and the rest, the course's own side first. */
+export function partsOf(course: Course): Part[] {
+  const sideOfSection = (section: Section) => section.side ?? course.side;
+  const sides = [...new Set([course.side, ...course.sections.map(sideOfSection)])];
+  return sides
+    .flatMap((side) =>
+      [true, false].map((core) => ({
+        side,
+        core,
+        sections: course.sections.filter((section) => sideOfSection(section) === side && isCore(section) === core),
+      })),
+    )
     .map((part) => ({ ...part, lessons: part.sections.flatMap((section) => section.lessons) }))
     .filter((part) => part.lessons.length);
+}
 
 export const dueItems = (course: Course, progress: ProgressMap, now = Date.now()): Item[] =>
   allLessons(course).flatMap((lesson) => lesson.steps.filter((step) => isDue(step, progress, now)).map((step) => ({ lesson, step })));
