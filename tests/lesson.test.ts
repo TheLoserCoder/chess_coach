@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { Course, PuzzleStep, StepProgress } from '../src/lib/course';
-import { dueItems, firstOpen, nextLesson, plyNumber, puzzleMoves, shareDone } from '../src/lib/lesson';
+import type { Course, CourseMove, PuzzleStep, StepProgress } from '../src/lib/course';
+import { dueItems, firstOpen, nextLesson, partsOf, pathsOf, plyNumber, puzzleMoves, shareDone } from '../src/lib/lesson';
 import { rebuildGame } from '../src/lib/rebuild';
 import { START_FEN } from '../src/lib/tree';
 
@@ -21,6 +21,13 @@ describe('lesson progress', () => {
     expect(nextLesson(course, { a: done('a', 0), p: done('p', 0) })).toBe(two);
     expect(firstOpen(one.steps, { a: done('a', 0), p: done('p', 0) })).toBe(0);
   });
+  test('puts the idea and the main moves before everything else', () => {
+    const [section] = course.sections;
+    const deeper = { ...section, id: 'd', kind: 'offbeat' as const, lessons: [{ id: 'three', title: '', steps: [text('d')] }] };
+    const mixed = { ...course, sections: [deeper, section] };
+    expect(partsOf(mixed).map(({ core, lessons }) => [core, lessons.map((lesson) => lesson.id)])).toEqual([[true, ['one', 'two']], [false, ['three']]]);
+    expect(nextLesson(mixed, {})).toBe(one);
+  });
   test('brings back only drills whose time has come', () => {
     const progress = { a: done('a', 5), p: done('p', 10) };
     expect(dueItems(course, progress, 9)).toEqual([]);
@@ -32,6 +39,12 @@ test('a puzzle becomes a line with explained wrong answers on its first move', (
   const moves = puzzleMoves(puzzle);
   expect(moves.map((move) => move.uci)).toEqual(['d7d5', 'c4d5', 'c8f5']);
   expect(moves[0].wrong).toEqual({ Nd4: 'нет' });
+});
+
+test('finds the way to every move of a tree', () => {
+  const move = (san: string, variations?: CourseMove[][]): CourseMove => ({ san, uci: '', fen: '', variations });
+  const tree = [move('a'), move('b', [[move('c'), move('d')]]), move('e')];
+  expect(pathsOf(tree).map((path) => path.map((item) => item.san).join(' '))).toEqual(['a', 'a b', 'a c', 'a c d', 'a b e']);
 });
 
 test('numbers moves of both sides', () => {
