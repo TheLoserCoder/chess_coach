@@ -3,6 +3,9 @@ import { move, square, watch } from './helpers';
 
 const line = ['e7e5', 'b8c6', 'g8f6', 'f8c5', 'c5f2', 'f6e4'];
 
+/** By address: the names of lessons are edited more often than the tests. */
+const lesson = (page: Page, id: string) => page.locator(`a[href="#/lessons/traxler/${id}"]`);
+
 /** Plays Black's moves of the first line; the opponent answers after each one. */
 async function run(page: Page, from = 0) {
   for (const [i, uci] of line.entries()) {
@@ -15,7 +18,7 @@ async function run(page: Page, from = 0) {
 test('a line is shown move by move and then learnt by three clean runs', async ({ page }) => {
   // The full address: tests share one player, and a finished part opens the next one.
   await page.goto('/#/lessons/traxler?side=black&part=basics');
-  await page.getByRole('link', { name: /До второй жертвы/ }).click();
+  await lesson(page, 'first-moves').click();
   await expect(page.locator('.task')).toContainText('Сначала посмотрите');
   await expect(page.locator('.transcript .ply')).toHaveCount(0);
   await page.getByRole('button', { name: 'Следующий ход' }).click();
@@ -423,11 +426,12 @@ test('an annotated game opens on the move it was left at', async ({ page }) => {
 
 test('a course has a side for White and one for Black', async ({ page }) => {
   await page.goto('/#/lessons/traxler?side=black&part=basics');
-  await expect(page.getByRole('link', { name: /Бросаем f7/ })).toBeVisible();
+  await expect(lesson(page, 'what-is-it')).toBeVisible();
   await page.getByRole('button', { name: 'За белых' }).click();
-  await expect(page.getByRole('link', { name: /Бросаем f7/ })).toHaveCount(0);
-  await page.getByRole('link', { name: /Берём слоном/ }).click();
-  await expect(page.locator('.panel')).toContainText('Не попадаться на вилку');
+  await expect(lesson(page, 'what-is-it')).toHaveCount(0);
+  await lesson(page, 'w-what').click();
+  await expect(page).toHaveURL(/w-what$/);
+  await expect(page.locator('.panel-body h2').first()).toBeVisible();
 });
 
 test('the steps of a lesson are listed by name and open as they were left', async ({ page }, info) => {
