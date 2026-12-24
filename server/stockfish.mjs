@@ -26,7 +26,7 @@ function createEngine({ threads, background = false }) {
   let engine = null;
   let idle;
   let queue = Promise.resolve();
-  const cache = new Map();
+  let waiting = 0;
 
   function start() {
     const child = spawn(process.execPath, [file], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
@@ -92,6 +92,25 @@ function createEngine({ threads, background = false }) {
     });
   }
 
+  return {
+    stop,
+    /** Searches that are running or stand in line. */
+    waiting: () => waiting,
+    search(...what) {
+      waiting++;
+      const run = queue.then(() => search(...what)).finally(() => waiting--);
+      queue = run.catch(() => {});
+      return run;
+    },
+  };
+}
+
+/** Several engines side by side: checking one answer takes many separate searches. */
+function createPool({ count, ...options }) {
+  const engines = Array.from({ length: count }, () => createEngine(options));
+  /** Answers by position, also those still being searched, so that nothing is searched twice. */
+  const cache = new Map();
+
   /** Best lines in a position. `moves` (SAN) limits the search to these moves. Scores are always from White's side. */
   async function analyse({ fen, depth, lines, moves = [] }) {
     const chess = readFen(fen);
@@ -111,27 +130,28 @@ function createEngine({ threads, background = false }) {
     const key = JSON.stringify([position, ...limits, only]);
     const known = cache.get(key);
     if (known) return known;
-    const run = queue.then(() => search(position, ...limits, only));
-    queue = run.catch(() => {});
-    const result = await run;
-    if (!result.length) throw new Error('Движок не дал ответа');
-    const answer = {
-      fen: position,
-      depth: result[0].depth,
-      lines: result.map(({ score, pv }) => ({ san: toSan(position, pv.slice(0, 10)), uci: pv[0], score, win: Math.round(winPercent(score) * 10) / 10 })),
-    };
+    const engine = engines.reduce((best, other) => (other.waiting() < best.waiting() ? other : best));
+    const answer = engine.search(position, ...limits, only).then((result) => {
+      if (!result.length) throw new Error('Движок не дал ответа');
+      return {
+        fen: position,
+        depth: result[0].depth,
+        lines: result.map(({ score, pv }) => ({ san: toSan(position, pv.slice(0, 10)), uci: pv[0], score, win: Math.round(winPercent(score) * 10) / 10 })),
+      };
+    });
     if (cache.size >= CACHE) cache.delete(cache.keys().next().value);
     cache.set(key, answer);
+    answer.catch(() => cache.delete(key));
     return answer;
   }
 
-  return { analyse, stop };
+  return { analyse, stop: () => engines.forEach((engine) => engine.stop()) };
 }
 
 const cores = os.availableParallelism();
 const limit = Number(process.env.COACH_THREADS) || Infinity;
 // Leave cores for the player's own engine in the browser.
-const main = createEngine({ threads: Math.min(limit, 4, Math.max(1, Math.floor(cores / 3))) });
+const main = createPool({ count: Math.min(3, Math.max(1, Math.floor(cores / 6))), threads: Math.min(limit, 4, Math.max(1, Math.floor(cores / 3))) });
 export const { analyse, stop: stopEngine } = main;
 /** For judging the player's moves, apart from the engine that agents and Claude wait for. */
-export const { analyse: analyseQuietly, stop: stopQuietEngine } = createEngine({ threads: Math.min(limit, 2, Math.max(1, Math.floor(cores / 4))), background: true });
+export const { analyse: analyseQuietly, stop: stopQuietEngine } = createPool({ count: 1, threads: Math.min(limit, 2, Math.max(1, Math.floor(cores / 4))), background: true });
