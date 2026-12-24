@@ -81,6 +81,7 @@ describe('library', () => {
     const last = library.randomPuzzle({ opening: 'Italian Game: Two Knights Defense, Traxler Counterattack', side: 'black', rating: 1100, known });
     expect(known.has(last.id)).toBe(false);
     expect(last.side).toBe('black');
+    expect(library.randomPuzzle({ opening: 'Traxler', side: 'white' }).side).toBe('black');
     expect(library.randomPuzzle({ opening: 'No such opening' })).toBeNull();
   });
 });

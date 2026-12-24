@@ -10,7 +10,7 @@ import { api, type PuzzleRuns, type StoredGame } from './api';
 import { GameRow } from './Games';
 import { Choice, Row } from './kit';
 import { LessonRows, Ring } from './Lessons';
-import { passed, useCourses, type OpenCourse } from './lesson/useCourse';
+import { learntSides, useCourses, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
 import { go, href } from './router';
 import { loadMatch, loadPlaces, makeId, save } from './storage';
@@ -120,7 +120,7 @@ function NewGame({ settings, change }: SettingsProps) {
 }
 
 function Tasks({ courses, due }: { courses?: OpenCourse[]; due: number }) {
-  const learnt = courses?.filter(passed).map(({ course }) => course.title) ?? [];
+  const learnt = courses?.filter((open) => learntSides(open).length).map(({ course }) => course.title) ?? [];
   /** Lessons to the end of the main part, in the course that is closest to it. */
   const left = Math.min(
     ...(courses ?? []).flatMap((open) => partsOf(open.course).filter((part) => part.core).map((part) => part.lessons.filter((lesson) => !isDone(lesson, open)).length)),

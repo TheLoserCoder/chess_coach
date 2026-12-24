@@ -56,7 +56,7 @@ test('gives a random puzzle, and one from an opening once its main part is done'
   await page.goto('/#/');
   await expect(page.locator('.tile.off').getByText('Пройденный дебют')).toBeVisible();
   const course = await (await page.request.get('/api/courses/traxler')).json();
-  for (const section of course.sections.filter((s: { kind: string }) => ['article', 'opening'].includes(s.kind))) {
+  for (const section of course.sections.filter((s: { kind: string; side?: string }) => s.side !== 'white' && ['article', 'opening'].includes(s.kind))) {
     for (const lesson of section.lessons) {
       for (const step of lesson.steps) {
         await page.request.post('/api/course-progress', { data: { course: 'traxler', lesson: lesson.id, step: step.id, mistakes: 0, repeat: 1 } });

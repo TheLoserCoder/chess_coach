@@ -61,11 +61,11 @@ export function useCourses() {
   return { courses, error };
 }
 
-/** The main part is finished: the opening counts as learnt. */
-export function passed({ course, progress }: OpenCourse): boolean {
-  const core = partsOf(course).find((part) => part.core);
-  return !!core && shareDone(core.lessons.flatMap((lesson) => lesson.steps), progress) === 1;
-}
+/** Sides whose main part is finished: for them the opening counts as learnt. */
+export const learntSides = ({ course, progress }: OpenCourse) =>
+  partsOf(course)
+    .filter((part) => part.core && shareDone(part.lessons.flatMap((lesson) => lesson.steps), progress) === 1)
+    .map((part) => part.side);
 
 export function summaryOf({ course, progress }: OpenCourse) {
   const main = partsOf(course).filter((part) => part.core);

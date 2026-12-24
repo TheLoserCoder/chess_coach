@@ -10,7 +10,7 @@ import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
-import { passed, useCourses } from './lesson/useCourse';
+import { learntSides, useCourses } from './lesson/useCourse';
 import type { Settings } from './storage';
 import { useScreen } from './tutor/store';
 
@@ -32,7 +32,7 @@ export function Puzzle({ learnt, settings }: { learnt: boolean; settings: Settin
   const [problem, setProblem] = useState('');
   const openings = useMemo(
     // Any other puzzle does not wait for the courses, and must not change when they arrive.
-    () => (learnt ? courses : undefined)?.filter(passed).flatMap(({ course }) => course.openings.map((opening) => ({ opening, course }))),
+    () => (learnt ? courses : undefined)?.flatMap((open) => learntSides(open).flatMap((side) => open.course.openings.map((opening) => ({ opening, side, title: open.course.title })))),
     [learnt, courses],
   );
 
@@ -42,7 +42,7 @@ export function Puzzle({ learnt, settings }: { learnt: boolean; settings: Settin
       if (!openings) return;
       const from = openings[Math.floor(Math.random() * openings.length)];
       if (!from) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основу курса.');
-      const { side, title } = from.course;
+      const { side, title } = from;
       const puzzle = await api.puzzle({ opening: from.opening, ...(side !== 'both' && { side }) });
       setTask({ puzzle, course: title, opening: from.opening });
     } catch (reason) {

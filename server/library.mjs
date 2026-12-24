@@ -260,7 +260,9 @@ function createLibrary(db) {
         if (fresh) return this.puzzles({ id: fresh.id })[0];
         old ??= list[0];
       }
-      return old ? this.puzzles({ id: old.id })[0] : null;
+      if (old) return this.puzzles({ id: old.id })[0];
+      // Some openings have puzzles for one side only.
+      return side ? this.randomPuzzle({ opening: name, rating, known }) : null;
     },
 
     /** Looks for tactics in the library games themselves, for openings without ready puzzles. */
