@@ -46,7 +46,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     return place?.step === stepId ? place?.spot : undefined;
   }, [course.id, id, stepId]);
   if (!item) {
-    return <main className="page narrow"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К модулю</a>} /></main>;
+    return <main className="page"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К модулю</a>} /></main>;
   }
 
   const isLast = index === items.length - 1;

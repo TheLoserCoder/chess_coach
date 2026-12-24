@@ -62,13 +62,13 @@ const sideNames = { white: 'За белых', black: 'За чёрных', both: 
 
 const about: Record<CategoryId, [LucideIcon, string, string]> = {
   basics: [ListChecks, 'Основы', 'Идея и главные ходы. Этого хватит, чтобы играть.'],
-  traps: [Bomb, 'Ловушки', 'Куда заманить соперника и как не попасться самому. Часть линий знакома по основам.'],
+  traps: [Bomb, 'Ловушки', 'Как поймать соперника и не попасться самому. Часть линий есть в основах.'],
   puzzles: [PuzzleIcon, 'Задачи', 'Найдите удар в позициях этого дебюта.'],
   deeper: [MapIcon, 'Углубление', 'Редкие ходы и планы на партию. По желанию, в любом порядке.'],
   games: [FileText, 'Разборы', 'Партии с пояснениями.'],
   exam: [ClipboardCheck, 'Проверка', 'Линии вразброс, без стрелок и подсказок. Каждый раз новые.'],
   rivals: [Swords, 'Соперники', 'Партии с Maia: она ошибается как человек с таким рейтингом.'],
-  awards: [Trophy, 'Достижения', 'Считаются сами по урокам, проверкам и партиям, у каждой стороны свои.'],
+  awards: [Trophy, 'Достижения', 'Считаются сами, у каждой стороны свои.'],
 };
 
 const awardIcons: Record<AwardId, LucideIcon> = {
@@ -166,9 +166,9 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
     <>
       {lists}
       {id === 'puzzles' && (
-        <ul className="rows">
+        <ul className="rows lessons">
           <Row
-            media={<Dices size={24} strokeWidth={1.75} />}
+            media={<Dices size={20} strokeWidth={1.75} />}
             title="Ещё задачи на этот дебют"
             text="Из базы Lichess, под ваш рейтинг"
             action={<a className="button action" href={`${href('puzzle', course.id)}?side=${module.side}`}>Решать</a>}
@@ -186,15 +186,16 @@ interface ContentsShape {
   variants: boolean;
   sides: boolean;
   parts: number;
+  category: CategoryId;
   /** The lists of the category that was open, each with its heading if it has one. */
   lists: { title?: string; rows: RowShape[] }[];
 }
-const usualModule: ContentsShape = { id: '', title: 'Название модуля', summary: 'Одна строка о том, чему учит модуль', variants: false, sides: true, parts: 8, lists: [{ rows: usualRows(5, 'Одна строка об уроке') }] };
+const usualModule: ContentsShape = { id: '', title: 'Название модуля', summary: 'Одна строка о том, чему учит модуль', variants: false, sides: true, parts: 8, category: 'basics', lists: [{ rows: usualRows(5, 'Одна строка об уроке') }] };
 
 /** A module the window opens on: the same places, without data. */
 function ContentsBones({ id }: { id: string }) {
   const last = useShape<ContentsShape>('module', undefined, usualModule);
-  const { title, summary, variants, sides, parts, lists } = last.id === id ? last : usualModule;
+  const { title, summary, variants, sides, parts, category, lists } = last.id === id ? last : usualModule;
   return (
     <main className="page" aria-busy="true">
       <a className="back" href={libraryAddress()}><ArrowLeft size={18} />Уроки</a>
@@ -213,7 +214,7 @@ function ContentsBones({ id }: { id: string }) {
           <ul className="parts">{Array.from({ length: parts }, (_, i) => <li key={i}><a><Bone text="Категория" /></a></li>)}</ul>
         </div>
         <section className="module-part">
-          <header><h2><Bone text="Основы" /></h2><p><Bone text="Одна строка о категории" /></p></header>
+          <header><h2><Bone text={about[category][1]} /></h2><p><Bone text={about[category][2]} /></p></header>
           {lists.map(({ title: name, rows }, i) => <section key={i}>{name && <h3><Bone text={name} /></h3>}<BoneRows className="lessons" rows={rows} /></section>)}
         </section>
       </div>
@@ -242,6 +243,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
     variants: !!course.family,
     sides: sides.length > 1,
     parts: categories.length,
+    category: category.id,
     lists: category.sections.map((section) => ({
       title: category.sections.length > 1 ? section.title : undefined,
       rows: section.lessons.map((lesson) => ({ title: lesson.title, text: lesson.summary, aside: lesson.steps.length > 1 ? `${lesson.steps.length}` : undefined })),

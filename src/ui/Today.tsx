@@ -112,14 +112,18 @@ function NewGame({ settings, change }: SettingsProps) {
         {CONTROLS.map((control) => (
           <button key={nameOf(control)} className={`tile ${paceTones[paceOf(control)]}`} onClick={() => start(control)}>
             <Dial minutes={control.minutes} />
-            <strong className="figure">{control.minutes}<span>+{control.increment}</span></strong>
-            <span className="muted">{paceOf(control)}</span>
+            <span className="pace">
+              <strong className="figure">{control.minutes}<span>+{control.increment}</span></strong>
+              <span className="muted">{paceOf(control)}</span>
+            </span>
           </button>
         ))}
         <button className="tile free" onClick={() => start(null)}>
           <Dial />
-          <strong className="figure">∞</strong>
-          <span className="muted">Без часов</span>
+          <span className="pace">
+            <strong className="figure">∞</strong>
+            <span className="muted">Без часов</span>
+          </span>
         </button>
       </div>
       {played && (
@@ -181,7 +185,7 @@ export function Today(props: SettingsProps) {
 
   return (
     <main className="page home">
-      <h1>Главная</h1>
+      <header className="page-header"><h1>Главная</h1></header>
       {problem && <p className="error" role="alert">{problem}</p>}
       <Figures games={games} courses={courses} puzzles={puzzles} />
       <section>
