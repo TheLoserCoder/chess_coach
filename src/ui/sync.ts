@@ -113,4 +113,26 @@ export function watch(): void {
       if (changed.includes('settings') || (shown && changed.includes(shown))) location.reload();
     });
   });
+  void refresh();
+}
+
+/** After an update of the trainer an open window takes the new version when the player comes back to it. */
+async function refresh(): Promise<void> {
+  const build = async () => {
+    try {
+      const response = await fetch('/api/app', { signal: AbortSignal.timeout(2000) });
+      return response.ok ? ((await response.json()).build as string | null) : null;
+    } catch {
+      return null;
+    }
+  };
+  const first = await build();
+  if (!first) return;
+  window.addEventListener('focus', () => {
+    // A game with a clock is not interrupted.
+    if (location.hash.startsWith('#/match')) return;
+    void build().then((now) => {
+      if (now && now !== first) location.reload();
+    });
+  });
 }

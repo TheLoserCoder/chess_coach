@@ -178,8 +178,9 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 .bar.black .bar-white { transform-origin: top; }
 .bar-middle { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--accent); }
 .bar b { position: absolute; left: 0; right: 0; font-size: 11px; line-height: 20px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
-.bar b.low { bottom: 0; }
-.bar b.high { top: 0; }
+/* Next to the middle line, on the half of the stronger side: that half always has one colour. */
+.bar b.low { top: calc(50% + 2px); }
+.bar b.high { bottom: calc(50% + 2px); }
 .bar b.on-white { color: var(--bg); }
 .stage { display: contents; }
 .board { position: relative; aspect-ratio: 1; }
@@ -494,9 +495,9 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .bar-white { transform: scaleX(var(--share)); transform-origin: left; }
   .bar.black .bar-white { transform-origin: right; }
   .bar-middle { left: calc(50% - 1px); right: auto; top: 0; width: 2px; height: 100%; }
-  .bar b { left: auto; right: auto; top: 0; padding: 0 var(--space-2); }
-  .bar b.low { left: 0; }
-  .bar b.high { right: 0; }
+  .bar b { padding: 0 var(--space-2); }
+  .bar b.low { left: auto; right: 50%; top: 0; }
+  .bar b.high { left: 50%; right: auto; top: 0; bottom: auto; }
   cg-board { border-radius: 0; }
   .toolbar { margin: 0; padding: 0 var(--space-2); }
   .toolbar .group { gap: 0; }
