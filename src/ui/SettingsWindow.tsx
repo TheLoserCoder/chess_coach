@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { LayoutGrid, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
@@ -8,7 +8,7 @@ import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
 import { SoundSettings } from './SoundSettings';
 
-const TABS = [['look', 'Доска и фигуры'], ['sound', 'Звуки'], ['trainer', 'Тренажёр']] as const;
+const TABS = [['look', 'Доска и фигуры', LayoutGrid], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
 
 /** A window over the open screen, so that a lesson or a game stays where it was. */
 export function SettingsWindow({ settings, change, close }: SettingsProps & { close: () => void }) {
@@ -36,11 +36,11 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
     >
       <header>
         <h2 id="settings-title">Настройки</h2>
-        <div className="tabs" role="tablist">
-          {TABS.map(([key, name]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{name}</button>)}
+        <div className="sections" role="tablist" aria-label="Разделы настроек">
+          {TABS.map(([key, name, Icon]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}><Icon size={20} strokeWidth={1.75} />{name}</button>)}
         </div>
-        <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
       </header>
+      <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
       <div className="settings-body" role="tabpanel">
         {tab === 'look' && <LookSettings settings={settings} change={change} />}
         {tab === 'sound' && <SoundSettings settings={settings} change={change} />}
