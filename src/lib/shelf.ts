@@ -52,6 +52,26 @@ export function modulesOf<T extends ShelfItem>(items: T[]): ShelfModule<T>[] {
   return [...modules.values()].sort((a, b) => byName(a.title, b.title));
 }
 
+/** Progress of a module: the mean of its variants. */
+export const shareOf = ({ items }: ShelfModule) => items.reduce((sum, item) => sum + item.share, 0) / items.length;
+
+export type SortId = 'more' | 'less' | 'recent' | 'title';
+
+/**
+ * Modules in the wanted order; equal ones keep the order they came in, that of titles.
+ * `recent` lists course ids, the one worked on last first.
+ */
+export function sortModules<T extends ShelfItem>(modules: ShelfModule<T>[], sort: SortId, recent: string[]): ShelfModule<T>[] {
+  if (sort === 'title') return modules;
+  const keys = new Map(modules.map((module) => {
+    // A module just begun may still have no finished step; it stands before the untouched ones all the same.
+    const done = shareOf(module) + (module.items.some((item) => item.started) ? 1e-6 : 0);
+    const place = module.items.some((item) => item.started) ? Math.min(...module.items.filter((item) => item.started).map((item) => recent.indexOf(item.course.id))) : Infinity;
+    return [module, sort === 'recent' ? place : sort === 'less' ? done : -done];
+  }));
+  return [...modules].sort((a, b) => (keys.get(a) === keys.get(b) ? 0 : keys.get(a)! - keys.get(b)!));
+}
+
 export interface ShelfFilter {
   text?: string;
   group?: string;

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../src/lib/course';
-import { firstMoveOf, groupOf, matches, modulesOf, themesOf, type ShelfItem } from '../src/lib/shelf';
+import { firstMoveOf, groupOf, matches, modulesOf, sortModules, themesOf, type ShelfItem } from '../src/lib/shelf';
 
 const course = (data: Partial<Course> = {}): Course => ({ id: 'a', title: 'Защита Алёхина', summary: '', side: 'black', tags: ['1.e4', '1...Nf6', 'атака'], openings: ['Alekhine Defense'], sections: [], ...data });
 const item = (data: Partial<ShelfItem> = {}): ShelfItem => ({ course: course(), tags: ['атака'], share: 0, started: false, due: 0, ...data });
@@ -41,6 +41,17 @@ describe('shelf of the lessons page', () => {
       ['Сицилианская защита', ['b', 'c']],
     ]);
     expect(matches(variant('b', 'Дракон'), { text: 'сицилианская дракон' })).toBe(true);
+  });
+
+  it('sorts modules by progress, last use or title', () => {
+    const named = (id: string, data: Partial<ShelfItem> = {}) => item({ course: course({ id, title: id }), ...data });
+    const items = [named('c', { started: true }), named('d', { started: true, share: 0.5 }), named('b'), named('a')];
+    const order = (sort: Parameters<typeof sortModules>[1]) =>
+      sortModules(modulesOf(items), sort, items.map(({ course: { id } }) => id)).map(({ title }) => title).join('');
+    expect(order('more')).toBe('dcab');
+    expect(order('less')).toBe('abcd');
+    expect(order('recent')).toBe('cdab');
+    expect(order('title')).toBe('abcd');
   });
 
   it('filters by progress', () => {

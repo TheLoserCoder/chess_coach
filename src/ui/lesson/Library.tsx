@@ -1,10 +1,11 @@
-import { BookOpen, Crown, FunnelX, Lightbulb, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type StateId } from '../../lib/shelf';
+import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Bone } from '../bones';
 import { Empty, IconButton, Meter, Popover } from '../kit';
 import { href, replace } from '../router';
+import { read, write } from '../sync';
 import { useLoaded, useShape } from '../useLoaded';
 import { Cover } from './Cover';
 import { summaryOf, useCourses, type OpenCourse } from './useCourse';
@@ -21,54 +22,93 @@ const groups: Record<GroupId, [LucideIcon, string, string]> = {
 
 const states: [StateId, string][] = [['new', 'Новые'], ['started', 'В работе'], ['done', 'Готовы'], ['due', 'Повторить']];
 
+const sorts: [SortId, string][] = [['more', 'Больше пройдено'], ['less', 'Меньше пройдено'], ['recent', 'Недавние'], ['title', 'По названию']];
+
 const addressOf = (query: URLSearchParams) => `${href('lessons')}${query.size ? `?${query}` : ''}`;
 
 /** The search and filters stay in place while a module is open. */
 let lastAddress = href('lessons');
 export const libraryAddress = () => lastAddress;
 
-/** Which tags a course has, with a field for a new one. */
-function TagPicker({ chosen, all, onChange }: { chosen: string[]; all: string[]; onChange: (names: string[]) => void }) {
+/** Tags are kept on courses; under this name, which no course can have, are those that must stay without any course. */
+const OWN = '~tags';
+
+/** A field for a new tag. A name that differs only in case is the tag that is there already. */
+function NewTag({ all, onAdd }: { all: string[]; onAdd: (name: string) => void }) {
   const [name, setName] = useState('');
   const add = (event: FormEvent) => {
     event.preventDefault();
     const clean = name.trim();
-    if (clean && !chosen.includes(clean)) onChange([...chosen, clean]);
+    if (clean) onAdd(all.find((item) => item.toLowerCase() === clean.toLowerCase()) ?? clean);
     setName('');
   };
   return (
-    <form onSubmit={add}>
-      <div className="filters">
-        {all.map((item) => (
-          <button type="button" key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onChange(chosen.includes(item) ? chosen.filter((x) => x !== item) : [...chosen, item])}>
-            {item}
-          </button>
-        ))}
-      </div>
-      <div className="inline-form">
-        <input aria-label="Новый тег" placeholder="Новый тег" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-        <IconButton icon={Plus} label="Добавить тег" type="submit" />
-      </div>
+    <form className="inline-form" onSubmit={add}>
+      <input aria-label="Новый тег" placeholder="Новый тег" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+      <IconButton icon={Plus} label="Добавить тег" type="submit" />
     </form>
   );
 }
 
-/** Renaming to an empty name removes the tag from every course. */
-function TagNames({ all, onRename }: { all: string[]; onRename: (from: string, to: string) => void }) {
+/** Which tags a module has, with a field for a new one. */
+function TagPicker({ chosen, all, onToggle }: { chosen: string[]; all: string[]; onToggle: (name: string, on: boolean) => void }) {
   return (
-    <form onSubmit={(event) => event.preventDefault()}>
+    <div className="tag-window">
+      <NewTag all={all} onAdd={(name) => onToggle(name, true)} />
+      <div className="filters">
+        {all.map((item) => (
+          <button key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onToggle(item, !chosen.includes(item))}>{item}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface TagEditorProps {
+  all: string[];
+  modules: ShelfModule<Item>[];
+  onAdd: (name: string) => void;
+  /** An empty name removes the tag from every module. */
+  onRename: (from: string, to: string) => void;
+  onToggle: (module: ShelfModule<Item>, name: string, on: boolean) => void;
+}
+
+/** All the tags: add one, rename, remove, and choose the modules of each. A new tag asks for its modules at once. */
+function TagEditor({ all, modules, onAdd, onRename, onToggle }: TagEditorProps) {
+  const [tag, setTag] = useState('');
+  if (tag) {
+    return (
+      <div className="tag-window">
+        <header>
+          <IconButton icon={ArrowLeft} label="Ко всем тегам" onClick={() => setTag('')} />
+          <strong>Модули с тегом «{tag}»</strong>
+        </header>
+        <div className="filters" role="group" aria-label={`Модули с тегом «${tag}»`}>
+          {modules.map((module) => {
+            const on = tagsOf(module).includes(tag);
+            return <button key={module.title} className="chip" aria-pressed={on} onClick={() => onToggle(module, tag, !on)}>{module.title}</button>;
+          })}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="tag-window">
+      <NewTag all={all} onAdd={(name) => { onAdd(name); setTag(name); }} />
       {all.map((name) => (
-        <input
-          key={name}
-          aria-label={`Тег ${name}`}
-          defaultValue={name}
-          maxLength={40}
-          onBlur={(e) => e.target.value.trim() !== name && onRename(name, e.target.value.trim())}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
+        <div className="inline-form" key={name}>
+          <input
+            aria-label={`Тег ${name}`}
+            defaultValue={name}
+            maxLength={40}
+            onBlur={(e) => e.target.value.trim() !== name && onRename(name, e.target.value.trim())}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+          <IconButton icon={ListChecks} label={`Модули с тегом «${name}»`} onClick={() => setTag(name)} />
+        </div>
       ))}
-      <p className="muted">Измените название или сотрите его, чтобы убрать тег.</p>
-    </form>
+      <p className="muted">Чтобы убрать тег, сотрите его название. Кнопка справа выбирает модули.</p>
+    </div>
   );
 }
 
@@ -96,6 +136,8 @@ function Chips({ label, options, chosen, possible, onToggle, extra }: ChipsProps
 }
 
 type Item = OpenCourse & ReturnType<typeof summaryOf> & { tags: string[] };
+
+const tagsOf = ({ items }: ShelfModule<Item>) => [...new Set(items.flatMap((item) => item.tags))];
 
 const aboutOf = (items: Item[], { summary } = items[0].course) => (items.length > 1 ? `Варианты: ${items.map((item) => item.course.variant).join(', ')}` : summary);
 
@@ -129,14 +171,13 @@ interface ModuleCardProps {
   /** Variants that fit the filters. */
   fit: Item[];
   all: string[];
-  onTags: (module: ShelfModule, before: string[], after: string[]) => void;
+  onTag: (module: ShelfModule<Item>, name: string, on: boolean) => void;
 }
 
-function ModuleCard({ module, fit, all, onTags }: ModuleCardProps) {
+function ModuleCard({ module, fit, all, onTag }: ModuleCardProps) {
   const { title, items } = module;
   const { course } = fit.find((item) => item.started && item.share < 1) ?? fit[0];
-  const share = items.reduce((sum, item) => sum + item.share, 0) / items.length;
-  const tags = [...new Set(items.flatMap((item) => item.tags))];
+  const share = shareOf(module);
   return (
     <article className="card">
       <a href={href('lessons', course.id)}>
@@ -147,7 +188,7 @@ function ModuleCard({ module, fit, all, onTags }: ModuleCardProps) {
       <div className="card-foot">
         <Meter share={share} label={`Пройдено ${Math.round(share * 100)}%`} />
         <Popover label={`Теги модуля «${title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
-          {() => <TagPicker chosen={tags} all={all} onChange={(next) => onTags(module, tags, next)} />}
+          {() => <TagPicker chosen={tagsOf(module)} all={all} onToggle={(name, on) => onTag(module, name, on)} />}
         </Popover>
       </div>
     </article>
@@ -170,10 +211,12 @@ export function Library({ query }: { query: URLSearchParams }) {
     () => (saved ? courses ?? [] : []).map((item) => ({ ...item, ...summaryOf(item), tags: saved![item.course.id] ?? item.course.tags })),
     [courses, saved],
   );
+  const [sort, setSort] = useState<SortId>(() => sorts.find(([id]) => id === read('shelf-sort'))?.[0] ?? 'more');
   const modules = useMemo(() => modulesOf(items), [items]);
+  const own = saved?.[OWN] ?? [];
   const ready = !!courses && !!saved;
   // Until the courses come, the filters are those of the last time.
-  const names = useShape('shelf-tags', ready ? [...new Set(items.flatMap((item) => themesOf(item.tags)))].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
+  const names = useShape('shelf-tags', ready ? [...new Set([...items.flatMap((item) => themesOf(item.tags)), ...own])].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
   const moves = useShape('shelf-moves', ready ? [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
 
   const one = (key: string) => query.get(key) ?? '';
@@ -188,7 +231,7 @@ export function Library({ query }: { query: URLSearchParams }) {
   } satisfies ShelfFilter;
   const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length;
   // A family stays whole when some of its variants fit; the card leads to one of these.
-  const shown = modules.map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
+  const shown = sortModules(modules, sort, items.map((item) => item.course.id)).map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
   const address = addressOf(query);
   const last = useShape<ShelfShape>('shelf', ready ? {
     address,
@@ -214,22 +257,33 @@ export function Library({ query }: { query: URLSearchParams }) {
     setChanged((all) => ({ ...all, [id]: list }));
     api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
   };
+  /** The tag stays in the list even when no module has it. */
+  const keep = (name: string) => {
+    if (!own.includes(name)) assign(OWN, [...own, name]);
+  };
   /** Tags of a family are those of its variants together; a change goes to every variant. */
-  const retag = ({ items: variants }: ShelfModule, before: string[], after: string[]) => {
+  const mark = ({ items: variants }: ShelfModule<Item>, name: string, on: boolean) => {
+    keep(name);
     for (const { course, tags } of variants) {
-      assign(course.id, [...new Set([...tags.filter((name) => !before.includes(name) || after.includes(name)), ...after.filter((name) => !before.includes(name))])]);
+      if (tags.includes(name) !== on) assign(course.id, on ? [...tags, name] : tags.filter((item) => item !== name));
     }
   };
   const rename = (from: string, to: string) => {
     for (const { course, tags } of items) {
       if (tags.includes(from)) assign(course.id, [...new Set(tags.map((name) => (name === from ? to : name)).filter(Boolean))]);
     }
+    if (own.includes(from)) assign(OWN, [...new Set(own.map((name) => (name === from ? to : name)).filter(Boolean))]);
     if (filter.themes.includes(from)) change('tag', [...new Set(filter.themes.map((name) => (name === from ? to : name)))]);
   };
 
   return (
     <main className="page">
-      <header className="page-header"><h1>Уроки</h1></header>
+      <header className="page-header">
+        <h1>Уроки</h1>
+        <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
+          {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}
       {courses?.length === 0 && <Empty text="Модулей пока нет." />}
       {(!ready || items.length > 0) && (
@@ -269,7 +323,7 @@ export function Library({ query }: { query: URLSearchParams }) {
                 onToggle={(name) => change('tag', withTheme(name))}
                 extra={(
                   <Popover label="Изменить теги" className="icon-button" trigger={<Pencil size={20} strokeWidth={1.75} />}>
-                    {() => <TagNames key={names.join('|')} all={names} onRename={rename} />}
+                    {() => <TagEditor all={names} modules={modules} onAdd={keep} onRename={rename} onToggle={mark} />}
                   </Popover>
                 )}
               />
@@ -283,7 +337,7 @@ export function Library({ query }: { query: URLSearchParams }) {
                 <section key={id} aria-label={groups[id][2]}>
                   <h2>{groups[id][2]}</h2>
                   <div className="cards">
-                    {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTags={retag} />)}
+                    {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTag={mark} />)}
                   </div>
                 </section>
               );
