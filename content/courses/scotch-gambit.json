@@ -4854,6 +4854,1031 @@
       ]
     },
     {
+      "id": "g-nakh",
+      "title": "Нахмансон: все защиты",
+      "kind": "traps",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "g-nk-king",
+          "title": "Коня взяли: что делает король",
+          "summary": "Девятый ход чёрных решает партию. Четыре защиты",
+          "steps": [
+            {
+              "id": "g-nk-idea",
+              "type": "text",
+              "title": "Гамбит целиком",
+              "text": "В уроке «Гамбит Нахмансона» вы выучили две главные линии. Здесь всё остальное: что делать, если соперник защищается иначе.\n\nСначала цифры по базе Lichess, все рейтинги:\n\n- После 5.O-O коня на e4 берёт каждый третий. Только тогда гамбит возможен.\n- На **6.Nc3** половина отвечает разменом 6...Nxc3, больше трети берёт второго коня 6...dxc3. Белые выигрывают 59% партий после 6...dxc3.\n- После 7.Bxf7+ Kxf7 8.Qd5+ четверо из пяти уходят королём на **e8**. Каждый пятый идёт на **f6**, и это лучший ход.\n- После 9.Re1 половина закрывается слоном на e7, больше четверти конём на e7, каждый восьмой играет 9...d6.\n\n**Честно:** при лучшей защите у чёрных перевес. Лучшая защита это 8...Kf6 или 9...Qf6. Первую находит каждый пятый, вторую трое из ста.\n\n**Общее правило атаки:** после 9.Re1 мы никуда не спешим. Конь e4 связан, ладья заберёт его, слон выйдет на g5, вторая ладья встанет на e1. Каждый ход добавляет фигуру против поля **e7**.",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+              "orientation": "white",
+              "shapes": [
+                {
+                  "from": "e1",
+                  "to": "e4",
+                  "color": "good"
+                },
+                {
+                  "from": "c1",
+                  "to": "g5",
+                  "color": "good"
+                },
+                {
+                  "from": "a1",
+                  "to": "e1",
+                  "color": "good"
+                }
+              ]
+            },
+            {
+              "id": "g-nk-ne7",
+              "type": "line",
+              "title": "Конь закрывает линию e",
+              "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "Ne7",
+                  "uci": "c6e7",
+                  "fen": "r1bqkb1r/ppppn1pp/8/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10",
+                  "comment": "Больше четверти. Конь освободил поле c6 для пешки."
+                },
+                {
+                  "san": "Rxe4",
+                  "uci": "e1e4",
+                  "fen": "r1bqkb1r/ppppn1pp/8/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 0 10",
+                  "comment": "Фигура вернулась.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня ладьёй."
+                },
+                {
+                  "san": "c6",
+                  "uci": "c7c6",
+                  "fen": "r1bqkb1r/pp1pn1pp/2p5/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 11",
+                  "comment": "Гонят ферзя."
+                },
+                {
+                  "san": "Qh5+",
+                  "uci": "d5h5",
+                  "fen": "r1bqkb1r/pp1pn1pp/2p5/7Q/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 1 11",
+                  "comment": "Шах: пешка g пойдёт вперёд и ослабит чёрные поля.",
+                  "shapes": [
+                    {
+                      "from": "d5",
+                      "to": "h5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Уйдите ферзём с шахом."
+                },
+                {
+                  "san": "g6",
+                  "uci": "g7g6",
+                  "fen": "r1bqkb1r/pp1pn2p/2p3p1/7Q/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 12"
+                },
+                {
+                  "san": "Qe5",
+                  "uci": "h5e5",
+                  "fen": "r1bqkb1r/pp1pn2p/2p3p1/4Q3/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 1 12",
+                  "comment": "Двойной удар: ладья h8 и конь e7.",
+                  "shapes": [
+                    {
+                      "from": "h5",
+                      "to": "e5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e5",
+                      "to": "h8",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e5",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Ферзь на две цели."
+                }
+              ],
+              "next": [
+                {
+                  "san": "Rg8",
+                  "uci": "h8g8",
+                  "fen": "r1bqkbr1/pp1pn2p/2p3p1/4Q3/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 2 13"
+                },
+                {
+                  "san": "Qd6",
+                  "uci": "e5d6",
+                  "fen": "r1bqkbr1/pp1pn2p/2pQ2p1/8/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 3 13",
+                  "comment": "Ферзь встал перед пешкой d7: слон c8 и ладья a8 заперты.",
+                  "shapes": [
+                    {
+                      "from": "d6",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "h6",
+                  "uci": "h7h6",
+                  "fen": "r1bqkbr1/pp1pn3/2pQ2pp/8/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 14"
+                },
+                {
+                  "san": "bxc3",
+                  "uci": "b2c3",
+                  "fen": "r1bqkbr1/pp1pn3/2pQ2pp/8/4R3/2P2N2/P1P2PPP/R1B3K1 b - - 0 14",
+                  "comment": "**Итог:** у чёрных лишняя фигура, но ходить им нечем. Слон идёт на a3, ладья на e1.",
+                  "shapes": [
+                    {
+                      "from": "c1",
+                      "to": "a3",
+                      "color": "good"
+                    },
+                    {
+                      "from": "a1",
+                      "to": "e1",
+                      "color": "good"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "g-nk-d6",
+              "type": "line",
+              "title": "Пешка d6 открывает слона",
+              "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "d6",
+                  "uci": "d7d6",
+                  "fen": "r1bqkb1r/ppp3pp/2np4/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 0 10",
+                  "comment": "Каждый восьмой."
+                },
+                {
+                  "san": "Rxe4+",
+                  "uci": "e1e4",
+                  "fen": "r1bqkb1r/ppp3pp/2np4/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 0 10",
+                  "comment": "С шахом.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня с шахом.",
+                  "accept": [
+                    "Bg5"
+                  ]
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 1 11"
+                },
+                {
+                  "san": "Bg5",
+                  "uci": "c1g5",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q2B1/4R3/2p2N2/PPP2PPP/R5K1 b - - 2 11",
+                  "comment": "Второй удар по e7.",
+                  "shapes": [
+                    {
+                      "from": "c1",
+                      "to": "g5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "g5",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Добавьте слона."
+                },
+                {
+                  "san": "Kf8",
+                  "uci": "e8f8",
+                  "fen": "r1bq1k1r/ppp1b1pp/2np4/3Q2B1/4R3/2p2N2/PPP2PPP/R5K1 w - - 3 12",
+                  "comment": "Король уходит из-под связки."
+                },
+                {
+                  "san": "Rae1",
+                  "uci": "a1e1",
+                  "fen": "r1bq1k1r/ppp1b1pp/2np4/3Q2B1/4R3/2p2N2/PPP2PPP/4R1K1 b - - 4 12",
+                  "comment": "Третий.",
+                  "shapes": [
+                    {
+                      "from": "a1",
+                      "to": "e1",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e1",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Вторая ладья на линию e.",
+                  "accept": [
+                    "b4",
+                    "bxc3"
+                  ]
+                }
+              ],
+              "next": [
+                {
+                  "san": "Bf6",
+                  "uci": "e7f6",
+                  "fen": "r1bq1k1r/ppp3pp/2np1b2/3Q2B1/4R3/2p2N2/PPP2PPP/4R1K1 w - - 5 13"
+                },
+                {
+                  "san": "b4",
+                  "uci": "b2b4",
+                  "fen": "r1bq1k1r/ppp3pp/2np1b2/3Q2B1/1P2R3/2p2N2/P1P2PPP/4R1K1 b - - 0 13",
+                  "comment": "Пешка c3 теперь отрезана, а мы грозим b5.",
+                  "shapes": [
+                    {
+                      "from": "b4",
+                      "to": "b5",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Qd7",
+                  "uci": "d8d7",
+                  "fen": "r1b2k1r/pppq2pp/2np1b2/3Q2B1/1P2R3/2p2N2/P1P2PPP/4R1K1 w - - 1 14"
+                },
+                {
+                  "san": "Rf4",
+                  "uci": "e4f4",
+                  "fen": "r1b2k1r/pppq2pp/2np1b2/3Q2B1/1P3R2/2p2N2/P1P2PPP/4R1K1 b - - 2 14",
+                  "comment": "**Итог:** связка по линии f. У чёрных лишняя фигура, и ни одна не может двинуться.",
+                  "shapes": [
+                    {
+                      "from": "f4",
+                      "to": "f6",
+                      "color": "good"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "g-nk-qe7",
+              "type": "line",
+              "title": "Ферзь закрывает линию e",
+              "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Qe7",
+                  "uci": "d8e7",
+                  "fen": "r1b1kb1r/ppppq1pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10",
+                  "comment": "Редкая и плохая защита."
+                },
+                {
+                  "san": "Rxe4",
+                  "uci": "e1e4",
+                  "fen": "r1b1kb1r/ppppq1pp/2n5/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 0 10",
+                  "comment": "Ферзь связан: за ним король.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
+                      "to": "e8",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня ладьёй."
+                }
+              ],
+              "next": [
+                {
+                  "san": "h6",
+                  "uci": "h7h6",
+                  "fen": "r1b1kb1r/ppppq1p1/2n4p/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 11"
+                },
+                {
+                  "san": "Rxe7+",
+                  "uci": "e4e7",
+                  "fen": "r1b1kb1r/ppppR1p1/2n4p/3Q4/8/2p2N2/PPP2PPP/R1B3K1 b - - 0 11"
+                },
+                {
+                  "san": "Bxe7",
+                  "uci": "f8e7",
+                  "fen": "r1b1k2r/ppppb1p1/2n4p/3Q4/8/2p2N2/PPP2PPP/R1B3K1 w - - 0 12"
+                },
+                {
+                  "san": "bxc3",
+                  "uci": "b2c3",
+                  "fen": "r1b1k2r/ppppb1p1/2n4p/3Q4/8/2P2N2/P1P2PPP/R1B3K1 b - - 0 12",
+                  "comment": "**Итог:** ферзь и пешка за ладью и слона, король чёрных в центре."
+                }
+              ]
+            },
+            {
+              "id": "g-nk-qf6",
+              "type": "line",
+              "title": "Лучшая защита: ферзь на f6",
+              "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Qf6",
+                  "uci": "d8f6",
+                  "fen": "r1b1kb1r/pppp2pp/2n2q2/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10",
+                  "comment": "Трое из ста. Ферзь защищает e7 и f7 сразу."
+                },
+                {
+                  "san": "Qxe4+",
+                  "uci": "d5e4",
+                  "fen": "r1b1kb1r/pppp2pp/2n2q2/8/4Q3/2p2N2/PPP2PPP/R1B1R1K1 b - - 0 10",
+                  "comment": "Забираем коня с шахом.",
+                  "shapes": [
+                    {
+                      "from": "d5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня ферзём.",
+                  "accept": [
+                    "Bg5"
+                  ]
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1b1k2r/ppppb1pp/2n2q2/8/4Q3/2p2N2/PPP2PPP/R1B1R1K1 w - - 1 11"
+                },
+                {
+                  "san": "Bg5",
+                  "uci": "c1g5",
+                  "fen": "r1b1k2r/ppppb1pp/2n2q2/6B1/4Q3/2p2N2/PPP2PPP/R3R1K1 b - - 2 11",
+                  "comment": "Развитие с темпом.",
+                  "shapes": [
+                    {
+                      "from": "c1",
+                      "to": "g5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "g5",
+                      "to": "f6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Нападите слоном на ферзя."
+                },
+                {
+                  "san": "Qf7",
+                  "uci": "f6f7",
+                  "fen": "r1b1k2r/ppppbqpp/2n5/6B1/4Q3/2p2N2/PPP2PPP/R3R1K1 w - - 3 12"
+                },
+                {
+                  "san": "Ne5",
+                  "uci": "f3e5",
+                  "fen": "r1b1k2r/ppppbqpp/2n5/4N1B1/4Q3/2p5/PPP2PPP/R3R1K1 b - - 4 12",
+                  "comment": "Конь бьёт ферзя: чёрным придётся меняться.",
+                  "shapes": [
+                    {
+                      "from": "f3",
+                      "to": "e5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e5",
+                      "to": "f7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Нападите конём на ферзя.",
+                  "accept": [
+                    "b4"
+                  ]
+                }
+              ],
+              "next": [
+                {
+                  "san": "Qe6",
+                  "uci": "f7e6",
+                  "fen": "r1b1k2r/ppppb1pp/2n1q3/4N1B1/4Q3/2p5/PPP2PPP/R3R1K1 w - - 5 13"
+                },
+                {
+                  "san": "Nxc6",
+                  "uci": "e5c6",
+                  "fen": "r1b1k2r/ppppb1pp/2N1q3/6B1/4Q3/2p5/PPP2PPP/R3R1K1 b - - 0 13",
+                  "comment": "Размен."
+                },
+                {
+                  "san": "cxb2",
+                  "uci": "c3b2",
+                  "fen": "r1b1k2r/ppppb1pp/2N1q3/6B1/4Q3/8/PpP2PPP/R3R1K1 w - - 0 14"
+                },
+                {
+                  "san": "Rab1",
+                  "uci": "a1b1",
+                  "fen": "r1b1k2r/ppppb1pp/2N1q3/6B1/4Q3/8/PpP2PPP/1R2R1K1 b - - 1 14"
+                },
+                {
+                  "san": "Qxe4",
+                  "uci": "e6e4",
+                  "fen": "r1b1k2r/ppppb1pp/2N5/6B1/4q3/8/PpP2PPP/1R2R1K1 w - - 0 15"
+                },
+                {
+                  "san": "Rxe4",
+                  "uci": "e1e4",
+                  "fen": "r1b1k2r/ppppb1pp/2N5/6B1/4R3/8/PpP2PPP/1R4K1 b - - 0 15",
+                  "comment": "**Итог, честно:** атака закончилась, фигуру мы вернём, но у чёрных останется лишняя пешка. Эндшпиль можно удержать."
+                }
+              ]
+            },
+            {
+              "id": "g-nk-kf6",
+              "type": "line",
+              "title": "Лучшая защита: король на f6",
+              "fen": "r1bq1b1r/pppp1kpp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 b - - 1 8",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Kf6",
+                  "uci": "f7f6",
+                  "fen": "r1bq1b1r/pppp2pp/2n2k2/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 w - - 2 9",
+                  "comment": "Каждый пятый. Король сам защищает коня. По движку это опровержение гамбита."
+                },
+                {
+                  "san": "Qxe4",
+                  "uci": "d5e4",
+                  "fen": "r1bq1b1r/pppp2pp/2n2k2/8/4Q3/2p2N2/PPP2PPP/R1B2RK1 b - - 0 9",
+                  "comment": "Одну фигуру возвращаем.",
+                  "shapes": [
+                    {
+                      "from": "d5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня."
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bq3r/ppppb1pp/2n2k2/8/4Q3/2p2N2/PPP2PPP/R1B2RK1 w - - 1 10"
+                },
+                {
+                  "san": "b4",
+                  "uci": "b2b4",
+                  "fen": "r1bq3r/ppppb1pp/2n2k2/8/1P2Q3/2p2N2/P1P2PPP/R1B2RK1 b - - 0 10",
+                  "comment": "Отрезаем пешку c3 и готовим слона на b2.",
+                  "shapes": [
+                    {
+                      "from": "b2",
+                      "to": "b4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c1",
+                      "to": "b2",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Пешка b на два поля.",
+                  "accept": [
+                    "Bg5+"
+                  ]
+                }
+              ],
+              "next": [
+                {
+                  "san": "a6",
+                  "uci": "a7a6",
+                  "fen": "r1bq3r/1pppb1pp/p1n2k2/8/1P2Q3/2p2N2/P1P2PPP/R1B2RK1 w - - 0 11"
+                },
+                {
+                  "san": "Bg5+",
+                  "uci": "c1g5",
+                  "fen": "r1bq3r/1pppb1pp/p1n2k2/6B1/1P2Q3/2p2N2/P1P2PPP/R4RK1 b - - 1 11",
+                  "comment": "Жертва для темпа: король возвращается на f7."
+                },
+                {
+                  "san": "Kf7",
+                  "uci": "f6f7",
+                  "fen": "r1bq3r/1pppbkpp/p1n5/6B1/1P2Q3/2p2N2/P1P2PPP/R4RK1 w - - 2 12"
+                },
+                {
+                  "san": "Qd5+",
+                  "uci": "e4d5",
+                  "fen": "r1bq3r/1pppbkpp/p1n5/3Q2B1/1P6/2p2N2/P1P2PPP/R4RK1 b - - 3 12"
+                },
+                {
+                  "san": "Kf8",
+                  "uci": "f7f8",
+                  "fen": "r1bq1k1r/1pppb1pp/p1n5/3Q2B1/1P6/2p2N2/P1P2PPP/R4RK1 w - - 4 13"
+                },
+                {
+                  "san": "Rae1",
+                  "uci": "a1e1",
+                  "fen": "r1bq1k1r/1pppb1pp/p1n5/3Q2B1/1P6/2p2N2/P1P2PPP/4RRK1 b - - 5 13",
+                  "comment": "**Итог, честно:** у чёрных две лишние фигуры за пешки. Но король на f8, ладья h8 заперта, а все наши фигуры смотрят на e7. По базе после 8...Kf6 белые всё равно берут 43% партий."
+                }
+              ]
+            }
+          ],
+          "uses": [
+            "g-t-nakh"
+          ]
+        },
+        {
+          "id": "g-nk-other",
+          "title": "Коня не берут",
+          "summary": "Размен на c3, удар ...d5 и отступления",
+          "steps": [
+            {
+              "id": "g-nk-decl",
+              "type": "text",
+              "title": "Когда соперник осторожен",
+              "text": "Половина соперников не берёт второго коня, а меняет своего: **6...Nxc3 7.bxc3**. Дальше три пути.\n\n- **7...dxc3.** Каждый шестой берёт пешку. Это разобрано в уроке о гамбите: шах ладьёй с e1 и конь на g5.\n- **7...d5.** Двое из трёх. Лучший ход: чёрные возвращают пешку и развиваются. Слон уходит на b5.\n- **7...Be7.** Каждый шестой. Берём на d4 и получаем центр.\n\nПосле 7...d5 и 7...Be7 у чёрных лишняя пешка, а атаки нет. Играем позиционно: пара слонов, линия b для ладьи, конь на e5.\n\nРедкие шестые ходы чёрных: **6...d5**, **6...Nf6**, **6...Nd6**. Везде мы отыгрываем фигуру сразу и получаем равную игру с лучшим развитием.",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 b kq - 0 7",
+              "orientation": "white",
+              "shapes": [
+                {
+                  "from": "c4",
+                  "to": "b5",
+                  "color": "good"
+                },
+                {
+                  "from": "f3",
+                  "to": "e5",
+                  "color": "good"
+                },
+                {
+                  "from": "a1",
+                  "to": "b1",
+                  "color": "good"
+                }
+              ]
+            },
+            {
+              "id": "g-nk-be7",
+              "type": "line",
+              "title": "Размен и слон на e7",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 b kq - 0 7",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bqk2r/ppppbppp/2n5/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 w kq - 1 8",
+                  "comment": "Каждый шестой."
+                },
+                {
+                  "san": "cxd4",
+                  "uci": "c3d4",
+                  "fen": "r1bqk2r/ppppbppp/2n5/8/2BP4/5N2/P1P2PPP/R1BQ1RK1 b kq - 0 8",
+                  "comment": "Центр восстановлен.",
+                  "shapes": [
+                    {
+                      "from": "c3",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите пешку d4.",
+                  "accept": [
+                    "Re1",
+                    "Rb1"
+                  ]
+                },
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqk2r/ppp1bppp/2n5/3p4/2BP4/5N2/P1P2PPP/R1BQ1RK1 w kq - 0 9",
+                  "comment": "Гонят слона."
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "c4b5",
+                  "fen": "r1bqk2r/ppp1bppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQ1RK1 b kq - 1 9",
+                  "comment": "Связка.",
+                  "shapes": [
+                    {
+                      "from": "c4",
+                      "to": "b5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "b5",
+                      "to": "c6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Свяжите коня.",
+                  "accept": [
+                    "Bd3",
+                    "Bb3",
+                    "Be2"
+                  ]
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e8g8",
+                  "fen": "r1bq1rk1/ppp1bppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQ1RK1 w - - 2 10"
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bq1rk1/ppp1bppp/2B5/3p4/3P4/5N2/P1P2PPP/R1BQ1RK1 b - - 0 10",
+                  "comment": "Портим пешки, пока слон не отогнан.",
+                  "shapes": [
+                    {
+                      "from": "b5",
+                      "to": "c6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Разменяйте слона на коня.",
+                  "accept": [
+                    "Re1",
+                    "h3",
+                    "Bf4",
+                    "Rb1"
+                  ]
+                }
+              ],
+              "next": [
+                {
+                  "san": "bxc6",
+                  "uci": "b7c6",
+                  "fen": "r1bq1rk1/p1p1bppp/2p5/3p4/3P4/5N2/P1P2PPP/R1BQ1RK1 w - - 0 11"
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r1bq1rk1/p1p1bppp/2p5/3p4/3P4/5N2/P1P2PPP/R1BQR1K1 b - - 1 11",
+                  "comment": "Ладья на открытую линию.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "a5",
+                  "uci": "a7a5",
+                  "fen": "r1bq1rk1/2p1bppp/2p5/p2p4/3P4/5N2/P1P2PPP/R1BQR1K1 w - - 0 12"
+                },
+                {
+                  "san": "Ne5",
+                  "uci": "f3e5",
+                  "fen": "r1bq1rk1/2p1bppp/2p5/p2pN3/3P4/8/P1P2PPP/R1BQR1K1 b - - 1 12",
+                  "comment": "**Итог:** пешки поровну по сути: лишняя пешка чёрных сдвоена. Конь в центре, ферзь идёт на f3 или h5."
+                }
+              ]
+            },
+            {
+              "id": "g-nk-d5",
+              "type": "line",
+              "title": "Удар 6...d5",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/3p4/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 w kq - 0 7",
+                  "comment": "Один из двенадцати."
+                },
+                {
+                  "san": "Bxd5",
+                  "uci": "c4d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/3B4/3pn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 0 7",
+                  "comment": "Слон берёт: конь e4 под двойным ударом.",
+                  "shapes": [
+                    {
+                      "from": "c4",
+                      "to": "d5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Возьмите слоном."
+                },
+                {
+                  "san": "dxc3",
+                  "uci": "d4c3",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/3B4/4n3/2p2N2/PPP2PPP/R1BQ1RK1 w kq - 0 8",
+                  "comment": "Берут коня."
+                },
+                {
+                  "san": "Bxe4",
+                  "uci": "d5e4",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/8/4B3/2p2N2/PPP2PPP/R1BQ1RK1 b kq - 0 8",
+                  "comment": "Отыграли.",
+                  "shapes": [
+                    {
+                      "from": "d5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Заберите коня слоном.",
+                  "accept": [
+                    "Re1"
+                  ]
+                },
+                {
+                  "san": "Qxd1",
+                  "uci": "d8d1",
+                  "fen": "r1b1kb1r/ppp2ppp/2n5/8/4B3/2p2N2/PPP2PPP/R1Bq1RK1 w kq - 0 9"
+                },
+                {
+                  "san": "Rxd1",
+                  "uci": "f1d1",
+                  "fen": "r1b1kb1r/ppp2ppp/2n5/8/4B3/2p2N2/PPP2PPP/R1BR2K1 b kq - 0 9",
+                  "comment": "Ферзей нет, фигуры равны.",
+                  "shapes": [
+                    {
+                      "from": "f1",
+                      "to": "d1",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Возьмите ладьёй."
+                }
+              ],
+              "next": [
+                {
+                  "san": "Bd7",
+                  "uci": "c8d7",
+                  "fen": "r3kb1r/pppb1ppp/2n5/8/4B3/2p2N2/PPP2PPP/R1BR2K1 w kq - 1 10"
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "e4c6",
+                  "fen": "r3kb1r/pppb1ppp/2B5/8/8/2p2N2/PPP2PPP/R1BR2K1 b kq - 0 10",
+                  "comment": "Портим пешки."
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "d7c6",
+                  "fen": "r3kb1r/ppp2ppp/2b5/8/8/2p2N2/PPP2PPP/R1BR2K1 w kq - 0 11"
+                },
+                {
+                  "san": "Re1+",
+                  "uci": "d1e1",
+                  "fen": "r3kb1r/ppp2ppp/2b5/8/8/2p2N2/PPP2PPP/R1B1R1K1 b kq - 1 11",
+                  "comment": "**Итог:** равный эндшпиль, где наши фигуры активнее. Пешку c3 заберём."
+                }
+              ]
+            },
+            {
+              "id": "g-nk-nf6",
+              "type": "line",
+              "title": "Конь возвращается на f6",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Nf6",
+                  "uci": "e4f6",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2Bp4/2N2N2/PPP2PPP/R1BQ1RK1 w kq - 2 7",
+                  "comment": "Трое из ста. Конь ушёл из-под боя, но бросил поле g5."
+                },
+                {
+                  "san": "Ng5",
+                  "uci": "f3g5",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/6N1/2Bp4/2N5/PPP2PPP/R1BQ1RK1 b kq - 3 7",
+                  "comment": "Удар по f7.",
+                  "shapes": [
+                    {
+                      "from": "f3",
+                      "to": "g5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "g5",
+                      "to": "f7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Прыгайте к f7."
+                },
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n2n2/3p2N1/2Bp4/2N5/PPP2PPP/R1BQ1RK1 w kq - 0 8"
+                },
+                {
+                  "san": "Nxd5",
+                  "uci": "c3d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n2n2/3N2N1/2Bp4/8/PPP2PPP/R1BQ1RK1 b kq - 0 8",
+                  "comment": "Пешка связана? Нет, но конь берёт с угрозой.",
+                  "shapes": [
+                    {
+                      "from": "c3",
+                      "to": "d5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Возьмите пешку конём."
+                },
+                {
+                  "san": "Nxd5",
+                  "uci": "f6d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/3n2N1/2Bp4/8/PPP2PPP/R1BQ1RK1 w kq - 0 9"
+                },
+                {
+                  "san": "Qh5",
+                  "uci": "d1h5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/3n2NQ/2Bp4/8/PPP2PPP/R1B2RK1 b kq - 1 9",
+                  "comment": "Мат на f7 и удар по d5.",
+                  "shapes": [
+                    {
+                      "from": "d1",
+                      "to": "h5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "h5",
+                      "to": "f7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Ферзь на f7.",
+                  "accept": [
+                    "Re1+"
+                  ]
+                }
+              ],
+              "next": [
+                {
+                  "san": "g6",
+                  "uci": "g7g6",
+                  "fen": "r1bqkb1r/ppp2p1p/2n3p1/3n2NQ/2Bp4/8/PPP2PPP/R1B2RK1 w kq - 0 10"
+                },
+                {
+                  "san": "Qf3",
+                  "uci": "h5f3",
+                  "fen": "r1bqkb1r/ppp2p1p/2n3p1/3n2N1/2Bp4/5Q2/PPP2PPP/R1B2RK1 b kq - 1 10",
+                  "comment": "Опять f7, и конь d5 под боем дважды.",
+                  "shapes": [
+                    {
+                      "from": "f3",
+                      "to": "f7",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c4",
+                      "to": "d5",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Be6",
+                  "uci": "c8e6",
+                  "fen": "r2qkb1r/ppp2p1p/2n1b1p1/3n2N1/2Bp4/5Q2/PPP2PPP/R1B2RK1 w kq - 2 11"
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r2qkb1r/ppp2p1p/2n1b1p1/3n2N1/2Bp4/5Q2/PPP2PPP/R1B1R1K1 b kq - 3 11",
+                  "comment": "**Итог:** связка по линии e, фигура возвращается с атакой."
+                }
+              ]
+            },
+            {
+              "id": "g-nk-nd6",
+              "type": "line",
+              "title": "Конь уходит на d6",
+              "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 1,
+              "moves": [
+                {
+                  "san": "Nd6",
+                  "uci": "e4d6",
+                  "fen": "r1bqkb1r/pppp1ppp/2nn4/8/2Bp4/2N2N2/PPP2PPP/R1BQ1RK1 w kq - 2 7",
+                  "comment": "Редкий ход с ударом по слону."
+                },
+                {
+                  "san": "Qe2+",
+                  "uci": "d1e2",
+                  "fen": "r1bqkb1r/pppp1ppp/2nn4/8/2Bp4/2N2N2/PPP1QPPP/R1B2RK1 b kq - 3 7",
+                  "comment": "Шах: слон c4 защищён.",
+                  "shapes": [
+                    {
+                      "from": "d1",
+                      "to": "e2",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Шах ферзём.",
+                  "accept": [
+                    "Re1+",
+                    "Nd5"
+                  ]
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bqk2r/ppppbppp/2nn4/8/2Bp4/2N2N2/PPP1QPPP/R1B2RK1 w kq - 4 8"
+                },
+                {
+                  "san": "Nd5",
+                  "uci": "c3d5",
+                  "fen": "r1bqk2r/ppppbppp/2nn4/3N4/2Bp4/5N2/PPP1QPPP/R1B2RK1 b kq - 5 8",
+                  "comment": "Конь в центр. Пешку d4 заберём потом.",
+                  "shapes": [
+                    {
+                      "from": "c3",
+                      "to": "d5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d5",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Конь на d5."
+                }
+              ],
+              "next": [
+                {
+                  "san": "Nxc4",
+                  "uci": "d6c4",
+                  "fen": "r1bqk2r/ppppbppp/2n5/3N4/2np4/5N2/PPP1QPPP/R1B2RK1 w kq - 0 9"
+                },
+                {
+                  "san": "Qxc4",
+                  "uci": "e2c4",
+                  "fen": "r1bqk2r/ppppbppp/2n5/3N4/2Qp4/5N2/PPP2PPP/R1B2RK1 b kq - 0 9"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e8g8",
+                  "fen": "r1bq1rk1/ppppbppp/2n5/3N4/2Qp4/5N2/PPP2PPP/R1B2RK1 w - - 1 10"
+                },
+                {
+                  "san": "Nxd4",
+                  "uci": "f3d4",
+                  "fen": "r1bq1rk1/ppppbppp/2n5/3N4/2QN4/8/PPP2PPP/R1B2RK1 b - - 0 10",
+                  "comment": "**Итог:** пешка вернулась, фигуры белых стоят в центре."
+                }
+              ]
+            }
+          ],
+          "uses": [
+            "g-a-refuse",
+            "g-t-nakh2"
+          ]
+        }
+      ]
+    },
+    {
       "id": "antidotes-white",
       "title": "Противоядия",
       "kind": "traps",
@@ -13376,6 +14401,52 @@
               "explain": "Рокировка на пятом ходу окупилась: ладья связала ферзя с королём."
             }
           ]
+        },
+        {
+          "id": "g-nk-tasks",
+          "title": "Нахмансон: жертвы и связки",
+          "summary": "Каждая задача повторяет идею гамбита",
+          "steps": [
+            {
+              "id": "g-nk-p1",
+              "type": "puzzle",
+              "title": "Ферзь закрыл линию",
+              "fen": "r1b1kb1r/ppppq1pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10",
+              "solution": [
+                "Rxe4"
+              ],
+              "hints": [
+                "Кто стоит за ферзём на линии e?"
+              ],
+              "explain": "Ферзь связан и теряется за ладью."
+            },
+            {
+              "id": "g-nk-p3",
+              "type": "puzzle",
+              "title": "Пешка d6 вместо развития",
+              "fen": "r1bqkb1r/ppp2ppp/2np4/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 w kq - 0 8",
+              "solution": [
+                "Ng5"
+              ],
+              "hints": [
+                "Какое поле защищает один король?"
+              ],
+              "explain": "Грозит мат на f7. На 8...d5 ферзь идёт на h5."
+            },
+            {
+              "id": "g-nk-p4",
+              "type": "puzzle",
+              "title": "Мат на f7",
+              "fen": "r1bqk2r/pp2b1pp/2pp4/3QN1B1/4R3/8/PpP2PPP/4R1K1 w - - 0 14",
+              "solution": [
+                "Qf7#"
+              ],
+              "hints": [
+                "Конь e5 открыл ферзю диагональ."
+              ],
+              "explain": "Поля d7 и f7 под ударом коня и ферзя."
+            }
+          ]
         }
       ]
     },
@@ -13466,6 +14537,420 @@
                   "from": "c4",
                   "to": "f7",
                   "color": "good"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g-games",
+      "title": "Разборы партий",
+      "kind": "games",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "g-models",
+          "title": "Нахмансон в партии",
+          "summary": "Две партии с Lichess: мат на f7 и мат на e7",
+          "steps": [
+            {
+              "id": "g-g1",
+              "type": "line",
+              "title": "Главная линия: мат за 14 ходов",
+              "text": "Чёрные взяли обоих коней и слона. Белые сыграли всё по уроку, и одна неточность стоила чёрным партии.",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "white",
+              "game": {
+                "white": "Белые, 1906",
+                "black": "Чёрные, 1868",
+                "event": "Lichess, блиц",
+                "result": "1-0",
+                "url": "https://lichess.org/bDa39n5y",
+                "year": 2025
+              },
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+                },
+                {
+                  "san": "d4",
+                  "uci": "d2d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+                },
+                {
+                  "san": "exd4",
+                  "uci": "e5d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"
+                },
+                {
+                  "san": "Bc4",
+                  "uci": "f1c4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/2BpP3/5N2/PPP2PPP/RNBQK2R b KQkq - 1 4"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e1g1",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQ1RK1 b kq - 3 5"
+                },
+                {
+                  "san": "Nxe4",
+                  "uci": "f6e4",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/5N2/PPP2PPP/RNBQ1RK1 w kq - 0 6"
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+                  "comment": "Гамбит Нахмансона: конь под боем двух фигур."
+                },
+                {
+                  "san": "dxc3",
+                  "uci": "d4c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2B1n3/2p2N2/PPP2PPP/R1BQ1RK1 w kq - 0 7",
+                  "comment": "Чёрные берут."
+                },
+                {
+                  "san": "Bxf7+",
+                  "uci": "c4f7",
+                  "fen": "r1bqkb1r/pppp1Bpp/2n5/8/4n3/2p2N2/PPP2PPP/R1BQ1RK1 b kq - 0 7",
+                  "comment": "Вторая жертва."
+                },
+                {
+                  "san": "Kxf7",
+                  "uci": "e8f7",
+                  "fen": "r1bq1b1r/pppp1kpp/2n5/8/4n3/2p2N2/PPP2PPP/R1BQ1RK1 w - - 0 8"
+                },
+                {
+                  "san": "Qd5+",
+                  "uci": "d1d5",
+                  "fen": "r1bq1b1r/pppp1kpp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 b - - 1 8"
+                },
+                {
+                  "san": "Ke8",
+                  "uci": "f7e8",
+                  "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 w - - 2 9"
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9",
+                  "comment": "Конь e4 связан.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e8",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bqk2r/ppppb1pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10"
+                },
+                {
+                  "san": "Rxe4",
+                  "uci": "e1e4",
+                  "fen": "r1bqk2r/ppppb1pp/2n5/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 0 10"
+                },
+                {
+                  "san": "d6",
+                  "uci": "d7d6",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 11"
+                },
+                {
+                  "san": "Bg5",
+                  "uci": "c1g5",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q2B1/4R3/2p2N2/PPP2PPP/R5K1 b - - 1 11",
+                  "comment": "Всё по уроку: второй удар по e7.",
+                  "shapes": [
+                    {
+                      "from": "g5",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "cxb2",
+                  "uci": "c3b2",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q2B1/4R3/5N2/PpP2PPP/R5K1 w - - 0 12",
+                  "comment": "Пешка идёт в ферзи, но ход белых."
+                },
+                {
+                  "san": "Rae1",
+                  "uci": "a1e1",
+                  "fen": "r1bqk2r/ppp1b1pp/2np4/3Q2B1/4R3/5N2/PpP2PPP/4R1K1 b - - 1 12",
+                  "comment": "Последняя фигура.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Ne5",
+                  "uci": "c6e5",
+                  "fen": "r1bqk2r/ppp1b1pp/3p4/3Qn1B1/4R3/5N2/PpP2PPP/4R1K1 w - - 2 13",
+                  "comment": "Закрывают линию e и проигрывают сразу. Держал ход ладьёй на f8."
+                },
+                {
+                  "san": "Nxe5",
+                  "uci": "f3e5",
+                  "fen": "r1bqk2r/ppp1b1pp/3p4/3QN1B1/4R3/8/PpP2PPP/4R1K1 b - - 0 13",
+                  "comment": "Конь открывает ферзю поле f7.",
+                  "shapes": [
+                    {
+                      "from": "d5",
+                      "to": "f7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "c6",
+                  "uci": "c7c6",
+                  "fen": "r1bqk2r/pp2b1pp/2pp4/3QN1B1/4R3/8/PpP2PPP/4R1K1 w - - 0 14"
+                },
+                {
+                  "san": "Qf7#",
+                  "uci": "d5f7",
+                  "fen": "r1bqk2r/pp2bQpp/2pp4/4N1B1/4R3/8/PpP2PPP/4R1K1 b - - 1 14",
+                  "comment": "Мат."
+                }
+              ]
+            },
+            {
+              "id": "g-g2",
+              "type": "line",
+              "title": "Конь на e7: три удара по одному полю",
+              "text": "Соперник с рейтингом 2000 защищался конём на e7 и не выдержал давления по линии e.",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "white",
+              "game": {
+                "white": "Белые, 1998",
+                "black": "Чёрные, 2042",
+                "event": "Lichess, блиц",
+                "result": "1-0",
+                "url": "https://lichess.org/CLYWqMK3",
+                "year": 2025
+              },
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+                },
+                {
+                  "san": "d4",
+                  "uci": "d2d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+                },
+                {
+                  "san": "exd4",
+                  "uci": "e5d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"
+                },
+                {
+                  "san": "Bc4",
+                  "uci": "f1c4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/2BpP3/5N2/PPP2PPP/RNBQK2R b KQkq - 1 4"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e1g1",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQ1RK1 b kq - 3 5"
+                },
+                {
+                  "san": "Nxe4",
+                  "uci": "f6e4",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/5N2/PPP2PPP/RNBQ1RK1 w kq - 0 6"
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6"
+                },
+                {
+                  "san": "dxc3",
+                  "uci": "d4c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2B1n3/2p2N2/PPP2PPP/R1BQ1RK1 w kq - 0 7"
+                },
+                {
+                  "san": "Bxf7+",
+                  "uci": "c4f7",
+                  "fen": "r1bqkb1r/pppp1Bpp/2n5/8/4n3/2p2N2/PPP2PPP/R1BQ1RK1 b kq - 0 7"
+                },
+                {
+                  "san": "Kxf7",
+                  "uci": "e8f7",
+                  "fen": "r1bq1b1r/pppp1kpp/2n5/8/4n3/2p2N2/PPP2PPP/R1BQ1RK1 w - - 0 8"
+                },
+                {
+                  "san": "Qd5+",
+                  "uci": "d1d5",
+                  "fen": "r1bq1b1r/pppp1kpp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 b - - 1 8"
+                },
+                {
+                  "san": "Ke8",
+                  "uci": "f7e8",
+                  "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B2RK1 w - - 2 9"
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r1bqkb1r/pppp2pp/2n5/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 b - - 3 9"
+                },
+                {
+                  "san": "Ne7",
+                  "uci": "c6e7",
+                  "fen": "r1bqkb1r/ppppn1pp/8/3Q4/4n3/2p2N2/PPP2PPP/R1B1R1K1 w - - 4 10",
+                  "comment": "Конь защищает короля от шахов по линии e."
+                },
+                {
+                  "san": "Rxe4",
+                  "uci": "e1e4",
+                  "fen": "r1bqkb1r/ppppn1pp/8/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 0 10"
+                },
+                {
+                  "san": "c6",
+                  "uci": "c7c6",
+                  "fen": "r1bqkb1r/pp1pn1pp/2p5/3Q4/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 0 11",
+                  "comment": "Гонят ферзя."
+                },
+                {
+                  "san": "Qd6",
+                  "uci": "d5d6",
+                  "fen": "r1bqkb1r/pp1pn1pp/2pQ4/8/4R3/2p2N2/PPP2PPP/R1B3K1 b - - 1 11",
+                  "comment": "Ферзь встаёт перед пешкой d7: чёрным не развиться. Точнее шах с h5, как в уроке: здесь у чёрных была защита королём на f7.",
+                  "shapes": [
+                    {
+                      "from": "d6",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Qa5",
+                  "uci": "d8a5",
+                  "fen": "r1b1kb1r/pp1pn1pp/2pQ4/q7/4R3/2p2N2/PPP2PPP/R1B3K1 w - - 2 12",
+                  "comment": "Чёрные её не нашли."
+                },
+                {
+                  "san": "Bg5",
+                  "uci": "c1g5",
+                  "fen": "r1b1kb1r/pp1pn1pp/2pQ4/q5B1/4R3/2p2N2/PPP2PPP/R5K1 b - - 3 12",
+                  "comment": "Третий удар по e7.",
+                  "shapes": [
+                    {
+                      "from": "g5",
+                      "to": "e7",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
+                      "to": "e7",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Qd5",
+                  "uci": "a5d5",
+                  "fen": "r1b1kb1r/pp1pn1pp/2pQ4/3q2B1/4R3/2p2N2/PPP2PPP/R5K1 w - - 4 13",
+                  "comment": "Предлагают размен ферзей."
+                },
+                {
+                  "san": "Rxe7+",
+                  "uci": "e4e7",
+                  "fen": "r1b1kb1r/pp1pR1pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 b - - 0 13",
+                  "comment": "Не меняемся: ладья берёт с шахом."
+                },
+                {
+                  "san": "Kd8",
+                  "uci": "e8d8",
+                  "fen": "r1bk1b1r/pp1pR1pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 w - - 1 14"
+                },
+                {
+                  "san": "Rxd7+",
+                  "uci": "e7d7",
+                  "fen": "r1bk1b1r/pp1R2pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 b - - 0 14",
+                  "comment": "Вскрытый шах слоном.",
+                  "shapes": [
+                    {
+                      "from": "g5",
+                      "to": "d8",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Ke8",
+                  "uci": "d8e8",
+                  "fen": "r1b1kb1r/pp1R2pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 w - - 1 15"
+                },
+                {
+                  "san": "Re7+",
+                  "uci": "d7e7",
+                  "fen": "r1b1kb1r/pp2R1pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 b - - 2 15"
+                },
+                {
+                  "san": "Bxe7",
+                  "uci": "f8e7",
+                  "fen": "r1b1k2r/pp2b1pp/2pQ4/3q2B1/8/2p2N2/PPP2PPP/R5K1 w - - 0 16"
+                },
+                {
+                  "san": "Qxe7#",
+                  "uci": "d6e7",
+                  "fen": "r1b1k2r/pp2Q1pp/2p5/3q2B1/8/2p2N2/PPP2PPP/R5K1 b - - 0 16",
+                  "comment": "Мат."
                 }
               ]
             }
@@ -21658,6 +23143,545 @@
       ]
     },
     {
+      "id": "k-games",
+      "title": "Разборы партий",
+      "kind": "games",
+      "side": "black",
+      "lessons": [
+        {
+          "id": "k-models",
+          "title": "Как это выглядит в партии",
+          "summary": "Гроссмейстер против Нахмансона и удар по f2",
+          "steps": [
+            {
+              "id": "k-g1",
+              "type": "line",
+              "title": "Нахмансона не приняли",
+              "text": "Виктор Бологан играет чёрными так же, как в уроке: размен на c3, слон на e7 и удар ...d5. Лишняя пешка превращается в три проходные.",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "game": {
+                "white": "Д. Сливицки",
+                "black": "В. Бологан",
+                "event": "Speed Chess GP, chess.com",
+                "result": "0-1",
+                "year": 2021
+              },
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+                },
+                {
+                  "san": "d4",
+                  "uci": "d2d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+                },
+                {
+                  "san": "exd4",
+                  "uci": "e5d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"
+                },
+                {
+                  "san": "Bc4",
+                  "uci": "f1c4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/2BpP3/5N2/PPP2PPP/RNBQK2R b KQkq - 1 4"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e1g1",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQ1RK1 b kq - 3 5"
+                },
+                {
+                  "san": "Nxe4",
+                  "uci": "f6e4",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/5N2/PPP2PPP/RNBQ1RK1 w kq - 0 6"
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 1 6",
+                  "comment": "Гамбит Нахмансона."
+                },
+                {
+                  "san": "Nxc3",
+                  "uci": "e4c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bp4/2n2N2/PPP2PPP/R1BQ1RK1 w kq - 0 7",
+                  "comment": "Меняем коня и не берём второго."
+                },
+                {
+                  "san": "bxc3",
+                  "uci": "b2c3",
+                  "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 b kq - 0 7"
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r1bqk2r/ppppbppp/2n5/8/2Bp4/2P2N2/P1P2PPP/R1BQ1RK1 w kq - 1 8",
+                  "comment": "Развитие вместо пешки c3."
+                },
+                {
+                  "san": "cxd4",
+                  "uci": "c3d4",
+                  "fen": "r1bqk2r/ppppbppp/2n5/8/2BP4/5N2/P1P2PPP/R1BQ1RK1 b kq - 0 8"
+                },
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqk2r/ppp1bppp/2n5/3p4/2BP4/5N2/P1P2PPP/R1BQ1RK1 w kq - 0 9",
+                  "comment": "Удар по слону: центр наш."
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "c4b5",
+                  "fen": "r1bqk2r/ppp1bppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQ1RK1 b kq - 1 9"
+                },
+                {
+                  "san": "Bd7",
+                  "uci": "c8d7",
+                  "fen": "r2qk2r/pppbbppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQ1RK1 w kq - 2 10"
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r2qk2r/pppbbppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQR1K1 b kq - 3 10"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e8g8",
+                  "fen": "r2q1rk1/pppbbppp/2n5/1B1p4/3P4/5N2/P1P2PPP/R1BQR1K1 w - - 4 11",
+                  "comment": "Король в безопасности, пешка лишняя."
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r2q1rk1/pppbbppp/2B5/3p4/3P4/5N2/P1P2PPP/R1BQR1K1 b - - 0 11"
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "d7c6",
+                  "fen": "r2q1rk1/ppp1bppp/2b5/3p4/3P4/5N2/P1P2PPP/R1BQR1K1 w - - 0 12"
+                },
+                {
+                  "san": "Ne5",
+                  "uci": "f3e5",
+                  "fen": "r2q1rk1/ppp1bppp/2b5/3pN3/3P4/8/P1P2PPP/R1BQR1K1 b - - 1 12"
+                },
+                {
+                  "san": "Be8",
+                  "uci": "c6e8",
+                  "fen": "r2qbrk1/ppp1bppp/8/3pN3/3P4/8/P1P2PPP/R1BQR1K1 w - - 2 13",
+                  "comment": "Слон сохранён: у чёрных теперь пара слонов."
+                },
+                {
+                  "san": "Rb1",
+                  "uci": "a1b1",
+                  "fen": "r2qbrk1/ppp1bppp/8/3pN3/3P4/8/P1P2PPP/1RBQR1K1 b - - 3 13"
+                },
+                {
+                  "san": "b6",
+                  "uci": "b7b6",
+                  "fen": "r2qbrk1/p1p1bppp/1p6/3pN3/3P4/8/P1P2PPP/1RBQR1K1 w - - 0 14"
+                },
+                {
+                  "san": "Qf3",
+                  "uci": "d1f3",
+                  "fen": "r2qbrk1/p1p1bppp/1p6/3pN3/3P4/5Q2/P1P2PPP/1RB1R1K1 b - - 1 14"
+                },
+                {
+                  "san": "f6",
+                  "uci": "f7f6",
+                  "fen": "r2qbrk1/p1p1b1pp/1p3p2/3pN3/3P4/5Q2/P1P2PPP/1RB1R1K1 w - - 0 15",
+                  "comment": "Гоним коня из центра."
+                },
+                {
+                  "san": "Nd3",
+                  "uci": "e5d3",
+                  "fen": "r2qbrk1/p1p1b1pp/1p3p2/3p4/3P4/3N1Q2/P1P2PPP/1RB1R1K1 b - - 1 15"
+                },
+                {
+                  "san": "Bg6",
+                  "uci": "e8g6",
+                  "fen": "r2q1rk1/p1p1b1pp/1p3pb1/3p4/3P4/3N1Q2/P1P2PPP/1RB1R1K1 w - - 2 16",
+                  "comment": "Слон бьёт по d3 и c2.",
+                  "shapes": [
+                    {
+                      "from": "g6",
+                      "to": "c2",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Nf4",
+                  "uci": "d3f4",
+                  "fen": "r2q1rk1/p1p1b1pp/1p3pb1/3p4/3P1N2/5Q2/P1P2PPP/1RB1R1K1 b - - 3 16"
+                },
+                {
+                  "san": "Bxc2",
+                  "uci": "g6c2",
+                  "fen": "r2q1rk1/p1p1b1pp/1p3p2/3p4/3P1N2/5Q2/P1b2PPP/1RB1R1K1 w - - 0 17",
+                  "comment": "Вторая пешка."
+                },
+                {
+                  "san": "Ne6",
+                  "uci": "f4e6",
+                  "fen": "r2q1rk1/p1p1b1pp/1p2Np2/3p4/3P4/5Q2/P1b2PPP/1RB1R1K1 b - - 1 17"
+                },
+                {
+                  "san": "Qd7",
+                  "uci": "d8d7",
+                  "fen": "r4rk1/p1pqb1pp/1p2Np2/3p4/3P4/5Q2/P1b2PPP/1RB1R1K1 w - - 2 18"
+                },
+                {
+                  "san": "Nxf8",
+                  "uci": "e6f8",
+                  "fen": "r4Nk1/p1pqb1pp/1p3p2/3p4/3P4/5Q2/P1b2PPP/1RB1R1K1 b - - 0 18"
+                },
+                {
+                  "san": "Bxf8",
+                  "uci": "e7f8",
+                  "fen": "r4bk1/p1pq2pp/1p3p2/3p4/3P4/5Q2/P1b2PPP/1RB1R1K1 w - - 0 19",
+                  "comment": "Качество отдано за две пешки и двух слонов."
+                },
+                {
+                  "san": "Rb2",
+                  "uci": "b1b2",
+                  "fen": "r4bk1/p1pq2pp/1p3p2/3p4/3P4/5Q2/PRb2PPP/2B1R1K1 b - - 1 19"
+                },
+                {
+                  "san": "Be4",
+                  "uci": "c2e4",
+                  "fen": "r4bk1/p1pq2pp/1p3p2/3p4/3Pb3/5Q2/PR3PPP/2B1R1K1 w - - 2 20"
+                },
+                {
+                  "san": "Qb3",
+                  "uci": "f3b3",
+                  "fen": "r4bk1/p1pq2pp/1p3p2/3p4/3Pb3/1Q6/PR3PPP/2B1R1K1 b - - 3 20"
+                },
+                {
+                  "san": "Bg6",
+                  "uci": "e4g6",
+                  "fen": "r4bk1/p1pq2pp/1p3pb1/3p4/3P4/1Q6/PR3PPP/2B1R1K1 w - - 4 21"
+                },
+                {
+                  "san": "Bf4",
+                  "uci": "c1f4",
+                  "fen": "r4bk1/p1pq2pp/1p3pb1/3p4/3P1B2/1Q6/PR3PPP/4R1K1 b - - 5 21"
+                },
+                {
+                  "san": "Bf7",
+                  "uci": "g6f7",
+                  "fen": "r4bk1/p1pq1bpp/1p3p2/3p4/3P1B2/1Q6/PR3PPP/4R1K1 w - - 6 22"
+                },
+                {
+                  "san": "Rc2",
+                  "uci": "b2c2",
+                  "fen": "r4bk1/p1pq1bpp/1p3p2/3p4/3P1B2/1Q6/P1R2PPP/4R1K1 b - - 7 22"
+                },
+                {
+                  "san": "c5",
+                  "uci": "c7c5",
+                  "fen": "r4bk1/p2q1bpp/1p3p2/2pp4/3P1B2/1Q6/P1R2PPP/4R1K1 w - - 0 23",
+                  "comment": "Пешки ферзевого фланга пошли вперёд."
+                },
+                {
+                  "san": "h3",
+                  "uci": "h2h3",
+                  "fen": "r4bk1/p2q1bpp/1p3p2/2pp4/3P1B2/1Q5P/P1R2PP1/4R1K1 b - - 0 23"
+                },
+                {
+                  "san": "c4",
+                  "uci": "c5c4",
+                  "fen": "r4bk1/p2q1bpp/1p3p2/3p4/2pP1B2/1Q5P/P1R2PP1/4R1K1 w - - 0 24"
+                },
+                {
+                  "san": "Qg3",
+                  "uci": "b3g3",
+                  "fen": "r4bk1/p2q1bpp/1p3p2/3p4/2pP1B2/6QP/P1R2PP1/4R1K1 b - - 1 24"
+                },
+                {
+                  "san": "b5",
+                  "uci": "b6b5",
+                  "fen": "r4bk1/p2q1bpp/5p2/1p1p4/2pP1B2/6QP/P1R2PP1/4R1K1 w - - 0 25"
+                },
+                {
+                  "san": "Rce2",
+                  "uci": "c2e2",
+                  "fen": "r4bk1/p2q1bpp/5p2/1p1p4/2pP1B2/6QP/P3RPP1/4R1K1 b - - 1 25"
+                },
+                {
+                  "san": "b4",
+                  "uci": "b5b4",
+                  "fen": "r4bk1/p2q1bpp/5p2/3p4/1ppP1B2/6QP/P3RPP1/4R1K1 w - - 0 26"
+                },
+                {
+                  "san": "Kh2",
+                  "uci": "g1h2",
+                  "fen": "r4bk1/p2q1bpp/5p2/3p4/1ppP1B2/6QP/P3RPPK/4R3 b - - 1 26"
+                },
+                {
+                  "san": "a5",
+                  "uci": "a7a5",
+                  "fen": "r4bk1/3q1bpp/5p2/p2p4/1ppP1B2/6QP/P3RPPK/4R3 w - - 0 27"
+                },
+                {
+                  "san": "Qf3",
+                  "uci": "g3f3",
+                  "fen": "r4bk1/3q1bpp/5p2/p2p4/1ppP1B2/5Q1P/P3RPPK/4R3 b - - 1 27"
+                },
+                {
+                  "san": "a4",
+                  "uci": "a5a4",
+                  "fen": "r4bk1/3q1bpp/5p2/3p4/pppP1B2/5Q1P/P3RPPK/4R3 w - - 0 28"
+                },
+                {
+                  "san": "Bc1",
+                  "uci": "f4c1",
+                  "fen": "r4bk1/3q1bpp/5p2/3p4/pppP4/5Q1P/P3RPPK/2B1R3 b - - 1 28"
+                },
+                {
+                  "san": "a3",
+                  "uci": "a4a3",
+                  "fen": "r4bk1/3q1bpp/5p2/3p4/1ppP4/p4Q1P/P3RPPK/2B1R3 w - - 0 29",
+                  "comment": "Три связанные проходные."
+                },
+                {
+                  "san": "Re3",
+                  "uci": "e2e3",
+                  "fen": "r4bk1/3q1bpp/5p2/3p4/1ppP4/p3RQ1P/P4PPK/2B1R3 b - - 1 29"
+                },
+                {
+                  "san": "Qa7",
+                  "uci": "d7a7",
+                  "fen": "r4bk1/q4bpp/5p2/3p4/1ppP4/p3RQ1P/P4PPK/2B1R3 w - - 2 30",
+                  "comment": "Белые сдались: пешки не остановить."
+                }
+              ]
+            },
+            {
+              "id": "k-g2",
+              "type": "line",
+              "title": "Встречный удар и конь на f2",
+              "text": "Белые забрали пешку и ладью глазами, а получили вскрытый шах и мат.",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "game": {
+                "white": "Белые, 1598",
+                "black": "Чёрные, 1600",
+                "event": "Lichess, 10 минут",
+                "result": "0-1",
+                "url": "https://lichess.org/UM45Rso5",
+                "year": 2025
+              },
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+                },
+                {
+                  "san": "d4",
+                  "uci": "d2d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+                },
+                {
+                  "san": "exd4",
+                  "uci": "e5d4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"
+                },
+                {
+                  "san": "Bc4",
+                  "uci": "f1c4",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/8/2BpP3/5N2/PPP2PPP/RNBQK2R b KQkq - 1 4"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e4e5",
+                  "fen": "r1bqkb1r/pppp1ppp/2n2n2/4P3/2Bp4/5N2/PPP2PPP/RNBQK2R b KQkq - 0 5"
+                },
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pP3/2Bp4/5N2/PPP2PPP/RNBQK2R w KQkq d6 0 6",
+                  "comment": "Встречный удар из урока."
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "c4b5",
+                  "fen": "r1bqkb1r/ppp2ppp/2n2n2/1B1pP3/3p4/5N2/PPP2PPP/RNBQK2R b KQkq - 1 6"
+                },
+                {
+                  "san": "Ne4",
+                  "uci": "f6e4",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/1B1pP3/3pn3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 7"
+                },
+                {
+                  "san": "Nxd4",
+                  "uci": "f3d4",
+                  "fen": "r1bqkb1r/ppp2ppp/2n5/1B1pP3/3Nn3/8/PPP2PPP/RNBQK2R b KQkq - 0 7"
+                },
+                {
+                  "san": "Bc5",
+                  "uci": "f8c5",
+                  "fen": "r1bqk2r/ppp2ppp/2n5/1BbpP3/3Nn3/8/PPP2PPP/RNBQK2R w KQkq - 1 8",
+                  "comment": "Слон бьёт по d4 и f2.",
+                  "shapes": [
+                    {
+                      "from": "c5",
+                      "to": "f2",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e1g1",
+                  "fen": "r1bqk2r/ppp2ppp/2n5/1BbpP3/3Nn3/8/PPP2PPP/RNBQ1RK1 b kq - 2 8"
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e8g8",
+                  "fen": "r1bq1rk1/ppp2ppp/2n5/1BbpP3/3Nn3/8/PPP2PPP/RNBQ1RK1 w - - 3 9",
+                  "comment": "Оба короля ушли. Конь c6 под боем, но мы не защищаем его."
+                },
+                {
+                  "san": "Nxc6",
+                  "uci": "d4c6",
+                  "fen": "r1bq1rk1/ppp2ppp/2N5/1BbpP3/4n3/8/PPP2PPP/RNBQ1RK1 b - - 0 9"
+                },
+                {
+                  "san": "bxc6",
+                  "uci": "b7c6",
+                  "fen": "r1bq1rk1/p1p2ppp/2p5/1BbpP3/4n3/8/PPP2PPP/RNBQ1RK1 w - - 0 10"
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bq1rk1/p1p2ppp/2B5/2bpP3/4n3/8/PPP2PPP/RNBQ1RK1 b - - 0 10",
+                  "comment": "Белые забрали пешку и напали на ладью."
+                },
+                {
+                  "san": "Ba6",
+                  "uci": "c8a6",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bpP3/4n3/8/PPP2PPP/RNBQ1RK1 w - - 1 11",
+                  "comment": "Слон выходит с темпом на ладью f1.",
+                  "shapes": [
+                    {
+                      "from": "a6",
+                      "to": "f1",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bpP3/4n3/8/PPP2PPP/RNBQR1K1 b - - 2 11",
+                  "comment": "Ошибка: надо было брать ладью."
+                },
+                {
+                  "san": "Nxf2",
+                  "uci": "e4f2",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bpP3/8/8/PPP2nPP/RNBQR1K1 w - - 0 12",
+                  "comment": "Конь берёт пешку и бьёт ферзя.",
+                  "shapes": [
+                    {
+                      "from": "f2",
+                      "to": "d1",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Qxd5",
+                  "uci": "d1d5",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bQP3/8/8/PPP2nPP/RNB1R1K1 b - - 0 12"
+                },
+                {
+                  "san": "Ng4+",
+                  "uci": "f2g4",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bQP3/6n1/8/PPP3PP/RNB1R1K1 w - - 1 13",
+                  "comment": "Вскрытый шах слоном c5.",
+                  "shapes": [
+                    {
+                      "from": "c5",
+                      "to": "g1",
+                      "color": "good"
+                    }
+                  ]
+                },
+                {
+                  "san": "Kh1",
+                  "uci": "g1h1",
+                  "fen": "r2q1rk1/p1p2ppp/b1B5/2bQP3/6n1/8/PPP3PP/RNB1R2K b - - 2 13"
+                },
+                {
+                  "san": "Qh4",
+                  "uci": "d8h4",
+                  "fen": "r4rk1/p1p2ppp/b1B5/2bQP3/6nq/8/PPP3PP/RNB1R2K w - - 3 14",
+                  "comment": "Грозит мат на h2 и на e1. Белые сдались.",
+                  "shapes": [
+                    {
+                      "from": "h4",
+                      "to": "h2",
+                      "color": "good"
+                    },
+                    {
+                      "from": "h4",
+                      "to": "e1",
+                      "color": "good"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "k-practice",
       "title": "Игра против Maia",
       "kind": "practice",
@@ -21701,5 +23725,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-24T03:52:02.626Z"
+  "updatedAt": "2026-12-24T11:00:40.081Z"
 }
