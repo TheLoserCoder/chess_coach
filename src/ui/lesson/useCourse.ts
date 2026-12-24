@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Course, CourseSummary } from '../../lib/course';
-import { allLessons, dueItems, nextLesson, type Item, type ProgressMap } from '../../lib/lesson';
+import { dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
 import { api } from '../api';
 
 export interface OpenCourse {
@@ -59,9 +59,10 @@ export function useCourses() {
 }
 
 export function summaryOf({ course, progress }: OpenCourse) {
-  const steps = allLessons(course).flatMap((lesson) => lesson.steps);
+  const [main] = partsOf(course);
   return {
-    share: steps.length ? steps.filter((step) => progress[step.id]?.done).length / steps.length : 0,
+    /** Of the main part: going deeper is optional. */
+    share: shareDone(main?.lessons.flatMap((lesson) => lesson.steps) ?? [], progress),
     started: Object.keys(progress).length > 0,
     next: nextLesson(course, progress),
     due: dueItems(course, progress).length,

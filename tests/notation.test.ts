@@ -55,8 +55,12 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
     const before = [START_FEN, ...(path ?? []).map((move) => move.fen), fen];
     if (step.type === 'line') {
       read(step.id, [...before, ...step.moves.map((move) => move.fen)], fen, step.text);
-      readLine(step.id, before, step.moves);
-    } else if (step.type === 'puzzle') read(step.id, [fen, ...puzzleMoves(step).map((move) => move.fen)], fen, step.explain);
+      readLine(step.id, before, [...step.moves, ...(step.next ?? [])]);
+    } else if (step.type === 'puzzle') {
+      const solved = [fen, ...puzzleMoves(step).map((move) => move.fen)];
+      read(step.id, solved, fen, step.explain);
+      readLine(step.id, solved, step.next ?? []);
+    }
     else read(step.id, before, fen, step.text);
   }
   expect(missed).toEqual([]);

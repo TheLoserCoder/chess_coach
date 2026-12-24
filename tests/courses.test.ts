@@ -36,6 +36,8 @@ describe('course format', () => {
     expect(paths({ type: 'line', moves: [{ san: 'e4', coment: 'опечатка' }] })).toEqual(['steps[0].moves[0].coment']);
     expect(paths({ type: 'line', moves: [{ san: 'e4', risky: true }] })).toEqual(['steps[0].moves[0].comment']);
     expect(paths({ type: 'line', moves: [{ san: 'e4', variations: [['d4', 'd4']] }] })).toEqual(['steps[0].moves[0].variations[0][1].san']);
+    expect(paths({ type: 'line', play: 'white', moves: 'e4', next: ['e5', 'e5'] })).toEqual(['steps[0].next[1].san']);
+    expect(paths({ type: 'line', moves: 'e4', next: 'e5' })).toEqual(['steps[0].next']);
     expect(paths({ type: 'line', repeat: 2, moves: 'e4' })).toEqual(['steps[0].repeat']);
     expect(paths({ type: 'text', text: 'a', shapes: [{ from: 'z9', label: '123' }] })).toEqual(['steps[0].shapes[0].from', 'steps[0].shapes[0].label']);
     expect(paths({ id: 'a', type: 'text', text: 'a' }, { id: 'a', type: 'text', text: 'b' })).toEqual(['steps[1].id']);
@@ -57,6 +59,7 @@ describe('engine check', () => {
     expect(await issues({ type: 'line', moves: 'd4 d5' })).toEqual(['d5']);
     expect(await issues({ type: 'line', moves: ['d4', { san: 'd5', risky: true, comment: 'Гамбит' }] })).toEqual([]);
     expect(await issues({ type: 'line', moves: 'd4 c5' })).toEqual([]);
+    expect(await issues({ type: 'line', play: 'black', moves: 'd4 c5', next: ['c3', { san: 'e6', variations: [['d5']] }] })).toEqual(['e6', 'd5']);
     expect(await issues({ type: 'line', game: { white: 'А' }, moves: 'd4 d5' })).toEqual([]);
   });
 
