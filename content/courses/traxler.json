@@ -329,7 +329,7 @@
                   "san": "Nxf7",
                   "uci": "g5f7",
                   "fen": "r1bqk2r/pppp1Npp/2n2n2/2b1p3/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
-                  "comment": "Вилка на ферзя и ладью."
+                  "comment": "Вилка: под боем ферзь и ладья."
                 },
                 {
                   "san": "Bxf2+",
@@ -3069,7 +3069,7 @@
                         "san": "Qe2",
                         "uci": "d1e2",
                         "fen": "r3k2N/p1p1q1pp/2p2n2/4p3/4P1b1/8/PPPPQbPP/RNB2K1R b q - 1 10",
-                        "comment": "Предлагают размен."
+                        "comment": "Соперник предлагает размен."
                       },
                       {
                         "san": "Bxe2+",
@@ -5230,7 +5230,7 @@
                   "san": "c3",
                   "uci": "c2c3",
                   "fen": "r1bq3r/ppppk1p1/2n2nB1/4p1p1/3bP3/2P5/PP3PPP/RNBQ1RK1 b - - 0 9",
-                  "comment": "Гонят слона.",
+                  "comment": "Соперник гонит слона.",
                   "variations": [
                     [
                       {
@@ -9617,7 +9617,7 @@
                         "san": "d3",
                         "uci": "d2d3",
                         "fen": "r1b2k1r/pppp2pp/2n5/4p3/4q3/1B1P4/PPP3PP/RNBQ2KR b - - 0 10",
-                        "comment": "Гоним ферзя.",
+                        "comment": "Прогоняем ферзя.",
                         "shapes": [
                           {
                             "from": "d3",
@@ -10616,7 +10616,7 @@
                   "san": "exd5",
                   "uci": "e4d5",
                   "fen": "r1bq3r/ppp1k1pp/2n2n2/2bPp1N1/8/1B6/PPPP1PPP/RNBQK2R b KQ - 0 7",
-                  "comment": "Берём.",
+                  "comment": "Забираем.",
                   "hint": "Что с пешкой d5?",
                   "accept": [
                     "Nc3",
@@ -11207,7 +11207,7 @@
                   "san": "Kxf2",
                   "uci": "e1f2",
                   "fen": "r1bq3r/ppppk1pp/2n2n2/4p1N1/4P3/1B6/PPPP1KPP/RNBQ3R b - - 0 7",
-                  "comment": "Берём.",
+                  "comment": "Забираем.",
                   "hint": "Тот же вопрос: что будет после взятия?"
                 },
                 {
@@ -11425,7 +11425,7 @@
                               "san": "f3",
                               "uci": "f2f3",
                               "fen": "r2q1k1r/ppp3pp/5n2/2bPp1N1/3n2b1/1B1P1P2/PPP3PP/RNBQK2R b KQ - 0 9",
-                              "comment": "Гоним слона.",
+                              "comment": "Прогоняем слона.",
                               "shapes": [
                                 {
                                   "from": "f3",
@@ -12420,7 +12420,7 @@
                         "san": "d3",
                         "uci": "d2d3",
                         "fen": "r1bq1r2/ppppk1p1/2n4p/2b1p3/4n3/1B1P1N2/PPP2PPP/RNBQ1RK1 b - - 0 9",
-                        "comment": "Гоним коня.",
+                        "comment": "Прогоняем коня.",
                         "shapes": [
                           {
                             "from": "d3",
@@ -12695,7 +12695,7 @@
                   "san": "exd5",
                   "uci": "e4d5",
                   "fen": "r1b1k2N/ppp1q1pp/2n2n2/3Pp3/2B5/8/PPPP1bPP/RNBQ1K1R b q - 0 8",
-                  "comment": "Берём.",
+                  "comment": "Забираем.",
                   "hint": "Слон c4 под боем.",
                   "accept": [
                     "Nc3"
