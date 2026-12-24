@@ -49,6 +49,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   } else if (content.includes('оговорись')) {
     reply({ text: 'ОГОВОРКА.', opinion: true });
   } else if (content.includes('молчи')) {
+    if (content.includes('начни')) say(`${JSON.stringify({ text: 'Начало.', opinion: true })}\n{"text": "Продол`);
     await new Promise(() => setInterval(() => {}, 1000));
   } else {
     const board = await tool('look_at_board');

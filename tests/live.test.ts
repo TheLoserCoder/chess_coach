@@ -160,17 +160,33 @@ describe('an answer that is still being written', () => {
     expect(wholeWords(text, 99)).toBe(text.length);
   });
 
-  it('shows what is checked while the rest is not ready, and never what is wrong', async () => {
+  const ask = (text: string) => {
     const live = createLive({ analyse, library });
     const { events } = openPage(live);
     const tutor = createTutor({ live, folder: os.tmpdir(), find: () => path.resolve('tests/fake-claude.mjs') });
-    tutor.ask({ text: 'ошибись', page: 'p' }, 1);
+    tutor.ask({ text, page: 'p' }, 1);
+    return { live, tutor, events };
+  };
+
+  it('is shown up to the sentence that is not ready', async () => {
+    const { live, tutor } = ask('начни и молчи');
+    await expect.poll(() => live.messages().at(-1), { timeout: 10_000 }).toMatchObject({ text: '*Мнение тренера:* Начало.', pending: true });
+    expect(tutor.state().busy).toBe(true);
+    // What has been shown stays when the answer is broken off.
+    tutor.interrupt();
+    await expect.poll(() => tutor.state().busy).toBe(false);
+    expect(live.messages().at(-1)).toMatchObject({ text: '*Мнение тренера:* Начало.', pending: false });
+  }, 15_000);
+
+  it('never shows what is wrong and never takes a word back', async () => {
+    const { live, tutor, events } = ask('ошибись');
     await expect.poll(() => tutor.state().busy, { timeout: 10_000 }).toBe(false);
     tutor.stop();
-    const texts = events.filter(({ type }) => type === 'update').map(({ message }) => message as { text?: string; pending?: boolean }).filter(({ text }) => text);
-    expect(texts[0].text).toBe('Конь g1 держит f3.');
-    expect(texts.at(-1)!.text).toBe('Конь g1 держит f3.\n\n*Мнение тренера:* Играть надо смело.');
-    expect(live.messages().at(-1)).toMatchObject({ role: 'claude', pending: false });
+    const last = live.messages().at(-1);
+    expect(last).toMatchObject({ text: 'Конь g1 держит f3.\n\n*Мнение тренера:* Играть надо смело.', pending: false });
+    const texts = events.filter(({ type }) => type === 'update').flatMap(({ message }) => (message as { text?: string }).text ?? []);
+    expect(texts.length).toBeGreaterThan(0);
+    for (const text of texts) expect(last.text.startsWith(text)).toBe(true);
   }, 15_000);
 });
 
