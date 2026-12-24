@@ -98,7 +98,8 @@ function Ask() {
   const available = useTutor((state) => state.available);
   const send = () => {
     if (!text.trim() || busy) return;
-    void tutor.ask(text.trim());
+    // A question that was not taken comes back into the field.
+    void tutor.ask(text.trim()).then((taken) => taken || setText(text));
     setText('');
   };
   return (

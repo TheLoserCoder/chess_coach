@@ -53,6 +53,8 @@ test('a lesson waits while its position is played out with Claude', async ({ pag
   await expect(page.locator('.message.claude').last()).toContainText('Экран: Урок', { timeout: 20_000 });
   await takeSide(page, 'Чёрные');
   await expect(page.locator('.branch-moves .move')).toHaveCount(1, { timeout: 20_000 });
+  // The next test asks on the same server, so this answer has to be over.
+  await expect(page.getByRole('button', { name: 'Отправить' })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Вернуться' }).click();
   await expect(page.locator('.panel-body h2').first()).toHaveText(heading!);
   await expect(page.locator('cg-board')).toBeVisible();

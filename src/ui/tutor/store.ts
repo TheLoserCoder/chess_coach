@@ -234,13 +234,16 @@ export const tutor = {
   tab: (tab: State['tab']) => set({ tab }),
   point: (target: State['target']) => set({ target }),
 
-  async ask(text: string) {
+  /** Resolves with whether the question has been taken. */
+  async ask(text: string): Promise<boolean> {
     set({ busy: true, error: '' });
     try {
       await flush();
       await call('POST', 'tutor/ask', { text, page });
+      return true;
     } catch (reason) {
       set({ busy: false, error: (reason as Error).message });
+      return false;
     }
   },
   stop: () => void call('POST', 'tutor/stop').catch(() => {}),
