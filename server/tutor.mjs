@@ -15,7 +15,7 @@ const SENTENCES = 40;
 /** How long the board has to stand still before it is looked at in advance. */
 const RESTED = 300;
 
-const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера, часто по частям: одно сообщение за другим, пока он пишет. Показанные раньше предложения уже видел ученик, оценивайте только новые, но замечайте, если они противоречат прежним. Предложения приходят с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; довод, который верен в начале линии, но не в её конце (сверьтесь с board этой линии); линия, где важный лучший ответ соперника не назван, а вывод без него обманывает; в mistakes видно, какие ходы линии плохи; предложения противоречат друг другу; слово лишено смысла. Мнения (opinion) не должны содержать проверяемых фактов о позиции. Факт statistics говорит о прошлых партиях ученика, а не о позиции на доске: сверяйте с ним только число и вид ошибки. Стиль не оценивайте.
+const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера, часто по частям, пока он пишет. Остальные предложения того же ответа даны для связи (context): не оценивайте их, но замечайте, если новое им противоречит. Предложения приходят с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; довод, который верен в начале линии, но не в её конце (сверьтесь с board этой линии); линия, где важный лучший ответ соперника не назван, а вывод без него обманывает; в mistakes видно, какие ходы линии плохи; предложения противоречат друг другу; слово лишено смысла. Если в мнении (opinion) есть факт о позиции, сверьте его с доской: верный факт не ошибка. Факт statistics говорит о прошлых партиях ученика, а не о позиции на доске: сверяйте с ним только число и вид ошибки. Стиль не оценивайте.
 Каждый раз отвечайте только JSON-массивом неверных предложений: [{"index": 0, "why": "коротко, что неверно"}]. Если всё верно: []`;
 const WHO = 'tutor';
 
@@ -28,7 +28,7 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 Ученик: любит острую атакующую игру, жертвы, гамбиты и ловушки в духе Таля. Хочет понимать, почему ход хорош, а не заучивать.
 
 Как отвечать:
-- По-русски, на «вы», спокойно и коротко: обычно 2–4 предложения. Подробнее, если просят. Без восклицаний, без эмодзи, без таблиц и без заголовков.
+- По-русски, с буквой «ё», на «вы», спокойно и коротко: обычно 2–4 предложения. Подробнее, если просят. Без восклицаний, без эмодзи, без таблиц и без заголовков.
 - Ходы пишите латинскими буквами с номером: 4.Ng5, 4...d5. Такие ходы в тексте ученик нажимает мышью. Поля так: f7.
 - Вместе с сообщением приходят проверенные данные о позиции: линии Stockfish, потеря последнего хода и ходы людей. Они точные, пользуйтесь ими.
 - Не выдумывайте. Прежде чем назвать вариант, угрозу или оценку, которых в данных нет, проверьте их через analyse. Если проверка мысль опровергла, не высказывайте её.
@@ -55,7 +55,8 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 
 Как писать ответ:
 - Каждое предложение отдельной строкой, и строка это один объект JSON, без другого текста и без оформления кода: {"text": "Конь f7 бьёт ладью h8.", "claims": [{"kind": "attacks", "from": "f7", "to": "h8"}]}
-- Самое важное первым: тренажёр проверяет и показывает предложения по одному, пока вы пишете следующие.
+- Кавычки внутри text только такие: «».
+- Самое важное первым, коротким предложением: тренажёр проверяет и показывает предложения по одному, пока вы пишете следующие.
 - Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Мнение: {"text": "...", "opinion": true}. Новый абзац: "paragraph": true.
 - Неверные предложения вернутся с причинами. Тогда пришлите только исправленные, с полем "replace": номер. Пустой text убирает предложение.
 - `;
@@ -69,6 +70,12 @@ export function createCollector() {
   return (text) => {
     const found = [];
     for (const char of text) {
+      // No string goes on to the next line, so a stray quotation mark spoils one sentence and not the rest.
+      if (char === '\n' && quoted) {
+        depth = 0;
+        quoted = escaped = false;
+        piece = '';
+      }
       if (!depth && char !== '{') continue;
       piece += char;
       if (escaped) escaped = false;
@@ -129,7 +136,8 @@ export function compose(sentences) {
 export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MODEL ?? 'opus', find = findClaude }) {
   const rules = RULES + live.claimHelp;
   let running = null;
-  let reviewer = null;
+  /** Two readers, so that a corrected sentence need not wait until the rest is read. */
+  const readers = [null, null];
   /** Breaks off the answer that is being given. */
   let cancel = null;
   let busy = false;
@@ -170,7 +178,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     child.stdin.on('error', () => {});
     const ended = (reason) => {
       if (running === self) running = null;
-      if (reviewer === self) reviewer = null;
+      if (readers.includes(self)) readers[readers.indexOf(self)] = null;
       self.fail?.(new Error(reason));
     };
     child.on('error', (error) => ended(error.message));
@@ -180,14 +188,16 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
 
   function stop() {
     clearTimeout(idle);
-    const old = [running, reviewer];
-    running = reviewer = null;
+    const old = [running, ...readers];
+    running = null;
+    readers.fill(null);
     for (const self of old) self?.child.kill();
   }
 
   /** Sends one message and waits for the end of the answer. */
   function exchange(self, content, heard = () => {}) {
     return new Promise((resolve, reject) => {
+      if (self.child.killed) return reject(new Error('программа завершилась'));
       let silence;
       const finish = (done, value) => {
         clearTimeout(silence);
@@ -198,7 +208,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
         clearTimeout(silence);
         silence = setTimeout(() => {
           const { fail } = self;
-          if (running === self || reviewer === self) stop();
+          if (running === self || readers.includes(self)) stop();
           fail?.(new Error('слишком долго нет ответа'));
         }, SILENT);
       };
@@ -280,12 +290,12 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
 
     // Sentences are checked while the next ones are being written, and the player sees each one
     // as soon as it and everything before it has turned out to be true.
-    const read = createReading(port);
     const draft = [];
+    const read = createReading(port, draft);
     const reveal = () => {
-      const waiting = draft.findIndex(({ problems }) => !problems || problems.length);
-      const text = compose((waiting < 0 ? draft : draft.slice(0, waiting)).map(({ sentence }) => sentence));
-      if (text === message.text) return;
+      const waiting = draft.findIndex(({ problems, tries }) => !problems || (problems.length && tries < ATTEMPTS));
+      const text = compose((waiting < 0 ? draft : draft.slice(0, waiting)).filter(({ problems }) => !problems.length).map(({ sentence }) => sentence));
+      if (!text || text === message.text) return;
       if (!message.text) mark('первые слова показаны');
       show({ text });
     };
@@ -304,8 +314,9 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     const take = ({ replace, ...sentence }) => {
       const fixed = Number.isInteger(replace) && draft[replace]?.problems?.length > 0;
       if (!fixed && (Number.isInteger(replace) || draft.length >= SENTENCES || draft.some((item) => item.sentence.text === sentence.text))) return;
-      const item = { sentence, at: live.known(WHO), index: fixed ? replace : draft.length, problems: null };
-      draft[item.index] = item;
+      const index = fixed ? replace : draft.length;
+      const item = { sentence, at: live.known(WHO), index, problems: null, tries: (draft[index]?.tries ?? 0) + 1 };
+      draft[index] = item;
       mark(`предложение ${item.index} написано`);
       step('check');
       item.checked = sentence.text.trim() ? examine(item) : Promise.resolve(void (item.problems = []));
@@ -314,21 +325,30 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     };
     const hear = async (content) => {
       const collect = createCollector();
-      await exchange(self, content, ({ text, tool }) => {
+      const said = await exchange(self, content, ({ text, tool }) => {
         if (tool) step('count');
         else collect(text).forEach(take);
       });
-      await Promise.all(draft.map(({ checked }) => checked));
       reveal();
+      if (!draft.length) mark(`без предложений: ${said}`);
     };
 
     step('think');
     await hear(parts.join('\n\n'));
     if (!request && !facts?.over && myTurn() && live.board()?.fen === board?.fen) await hear('Ход на доске ещё не сделан. Сделайте его через play_move, затем напишите о нём.');
     if (!draft.length) await hear('Ученик ещё не получил ответа. Напишите его строками JSON, как описано.');
-    const wrong = () => draft.filter(({ problems }) => problems.length);
-    for (let i = 1; i < ATTEMPTS && wrong().length; i++) {
-      await hear(`Эти предложения не показаны. Пришлите только исправления с replace, равным index: ${JSON.stringify(wrong().map(({ index, sentence, problems }) => ({ index, text: sentence.text, wrong: problems })))}`);
+    // Corrections do not wait for the rest of the answer: the player waits for them.
+    for (;;) {
+      const wrong = draft.filter(({ problems, tries }) => problems?.length && tries < ATTEMPTS);
+      if (wrong.length) {
+        await hear(`Эти предложения не показаны. Пришлите только исправления с replace, равным index: ${JSON.stringify(wrong.map(({ index, sentence, problems }) => ({ index, text: sentence.text, wrong: problems })))}`);
+        // A sentence that Claude has left as it was is not asked for again.
+        for (const item of wrong) if (draft[item.index] === item) item.tries = ATTEMPTS;
+        continue;
+      }
+      const checking = draft.filter(({ problems }) => !problems);
+      if (!checking.length) break;
+      await Promise.race(checking.map(({ checked }) => checked));
     }
     // What could not be put right is left out.
     const words = compose(draft.filter(({ problems }) => !problems.length).map(({ sentence }) => sentence));
@@ -336,43 +356,48 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     mark('готово');
   }
 
-  /** A second pair of eyes for slips of the tongue that the claims themselves do not show. It takes everything that has come up since its last reading at once. */
-  function createReading(port) {
+  /**
+   * A second pair of eyes for slips of the tongue that the claims themselves do not show.
+   * A free reader takes everything that has come up at once; `draft` is the whole answer so far.
+   */
+  function createReading(port, draft) {
     let queue = [];
-    let reading = null;
-    let told = null;
-    async function next() {
+    const reading = readers.map(() => false);
+    async function read(place) {
+      reading[place] = true;
       while (queue.length) {
         const batch = queue;
         queue = [];
+        const numbers = batch.map(({ item }) => item.index);
         try {
           const { at } = batch.at(-1).item;
           const fen = at.fens?.at(-1);
-          const sentences = batch.map(({ item }) => item.sentence);
-          const lines = await live.evidence(sentences, at);
-          mark(`корректору: ${batch.map(({ item }) => item.index)}`);
-          const about = told === at ? 'Продолжение того же ответа.' : `${told ? 'Продолжение того же ответа, позиция изменилась' : 'Новый ответ'}.\nПозиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}`;
-          told = at;
+          const lines = (await Promise.all(batch.map(({ lines: found }) => found))).flat();
+          mark(`корректору ${place}: ${numbers}`);
           const list = batch.map(({ item: { index, sentence: { text, opinion, claims } } }) => ({ index, text, ...(opinion ? { opinion } : {}), claims }));
-          reviewer ??= start(port, REVIEWER);
-          const said = await exchange(reviewer, `${about}\nЛинии: ${JSON.stringify(lines)}\nПредложения: ${JSON.stringify(list)}`);
+          const context = draft.filter(({ index }) => !numbers.includes(index)).map(({ sentence }) => sentence.text);
+          readers[place] ??= start(port, REVIEWER);
+          const said = await exchange(readers[place], `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nЛинии: ${JSON.stringify(lines)}\ncontext: ${JSON.stringify(context)}\nПредложения: ${JSON.stringify(list)}`);
           let found;
           try {
             found = JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));
           } catch {
             throw new Error('проверка ответа не удалась');
           }
-          mark(`корректор прочитал ${batch.map(({ item }) => item.index)}: ${JSON.stringify(found)}`);
+          mark(`корректор ${place} прочитал ${numbers}: ${JSON.stringify(found)}`);
           for (const { item, resolve } of batch) resolve(found.filter(({ index }) => index === item.index).map(({ why }) => String(why)));
         } catch (error) {
           for (const { reject } of batch) reject(error);
         }
       }
-      reading = null;
+      reading[place] = false;
     }
     return (item) => new Promise((resolve, reject) => {
-      queue.push({ item, resolve, reject });
-      reading ??= next();
+      const lines = live.evidence([item.sentence], item.at);
+      lines.catch(() => {});
+      queue.push({ item, lines, resolve, reject });
+      const free = reading.indexOf(false);
+      if (free >= 0) void read(free);
     });
   }
 
@@ -392,7 +417,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       warming = setTimeout(() => {
         if (busy || !find()) return;
         running ??= start(port);
-        reviewer ??= start(port, REVIEWER);
+        readers.forEach((reader, i) => void (readers[i] ??= start(port, REVIEWER)));
         rest();
         live.turnTo(page);
         const board = live.board();

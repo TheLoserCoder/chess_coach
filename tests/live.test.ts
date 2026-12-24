@@ -150,6 +150,7 @@ describe('an answer that is still being written', () => {
     expect(collect('Вот ответ:\n{"text": "Скобка } и \\"кавычка\\"", "cla')).toEqual([]);
     expect(collect('ims": [{"kind": "line"}]}\n{"te')).toEqual([{ text: 'Скобка } и "кавычка"', claims: [{ kind: 'line' }] }]);
     expect(collect('xt": "Второе"} {сломано} {"sentences": [{"text": "Третье"}]}')).toEqual([{ text: 'Второе' }, { text: 'Третье' }]);
+    expect(collect('\n{"text": "лишняя " кавычка"}\n{"text": "Целое"}')).toEqual([{ text: 'Целое' }]);
   });
 
   it('is never cut inside a word or a phrase in italics', () => {
