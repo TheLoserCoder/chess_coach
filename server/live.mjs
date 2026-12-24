@@ -129,10 +129,10 @@ export function createLive({ analyse, library, statistics }) {
   async function facts(at, lines = 4) {
     const { fen, start, moves, fens } = at;
     const { opening, games, moves: popular } = await library().then((lib) => lib.position({ fen }));
-    const here = await analyse({ fen, depth: 18, lines });
+    // Both positions are searched at the same time.
+    const [here, before] = await Promise.all([analyse({ fen, depth: 18, lines }), moves.length ? analyse({ fen: fens.at(-2), depth: 18, lines: 4 }) : null]);
     let lastMove = null;
     if (moves.length) {
-      const before = await analyse({ fen: fens.at(-2), depth: 18, lines: 4 });
       const sign = sideOf(fens.at(-2)) === 'white' ? 1 : -1;
       lastMove = {
         san: moves.at(-1),
@@ -371,7 +371,7 @@ export function createLive({ analyse, library, statistics }) {
     /** The board a teacher has seen last, for the claims about it. */
     known: (who) => known.get(who) ?? { fens: [], moves: [] },
     /** What a claim may say, for the teacher's instructions. */
-    claimHelp: `${claimHelp} Поля: ${Object.keys(claim.properties).join(', ')}. back: на сколько полуходов раньше позиции на доске; moves: ходы от этой позиции, SAN через пробел; side: white или black.`,
+    claimHelp: `${claimHelp} Поля: ${Object.keys(claim.properties).join(', ')}. back: на сколько полуходов раньше позиции на доске; moves: ходы от этой позиции, SAN через пробел; side: white или black. ${checker.wordHelp}`,
     /** Removes a message that came to nothing. */
     drop(id) {
       messages = messages.filter((message) => message.id !== id);

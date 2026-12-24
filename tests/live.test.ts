@@ -227,6 +227,9 @@ describe('claims about a position', () => {
     const attack = { kind: 'attacks', from: 'f7', to: 'd8' };
     expect(await review([{ text: 'Конь f7 бьёт d8.', claims: [attack] }], at)).toEqual([]);
     expect(await review([{ text: 'Конь g5 бьёт d8.', claims: [attack] }], at)).toHaveLength(1);
+    // A piece named where it stands needs no claim of its own.
+    expect(await review([{ text: 'Конь f7 бьёт ферзя на d8, а слон c4 помогает.', claims: [attack] }], at)).toEqual([]);
+    expect(await review([{ text: 'Конь f7 бьёт d8, а конь c4 помогает.', claims: [attack] }], at)).toHaveLength(1);
     expect(await review([{ text: 'Сильно Qe7.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Так побеждают в 70% партий.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Король в опасности.' }], at)).toHaveLength(1);

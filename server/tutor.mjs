@@ -291,9 +291,12 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     };
     const examine = async (item) => {
       const { sentence, at, index } = item;
+      // Both at once: what the reader says does not matter if a claim is wrong.
+      const reading = read(item);
+      reading.catch(() => {});
       const found = await live.review([sentence], at);
       mark(`предложение ${index}: факты сверены${found.length ? `, неверно: ${JSON.stringify(found[0].wrong)}` : ''}`);
-      const wrong = found.length ? found[0].wrong : await read(item);
+      const wrong = found.length ? found[0].wrong : await reading;
       if (draft[index] !== item) return;
       item.problems = wrong;
       reveal();
