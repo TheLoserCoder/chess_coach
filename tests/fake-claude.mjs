@@ -54,7 +54,8 @@ for await (const line of createInterface({ input: process.stdin })) {
   } else {
     const board = await tool('look_at_board');
     const mine = board.engine[0].line[0];
-    reply({ text: `Экран: ${board.screen}.`, claims: [{ kind: 'piece', square: 'f7', piece: 'p', side: 'black' }] }, { text: `Можно ${mine}.`, claims: [{ kind: 'good_move', san: mine }] });
+    // The name of a lesson may hold a word that needs a claim of its own, so it is left out.
+    reply({ text: `Экран: ${board.screen.split(' «')[0]}.`, claims: [{ kind: 'piece', square: 'f7', piece: 'p', side: 'black' }] }, { text: `Можно ${mine}.`, claims: [{ kind: 'good_move', san: mine }] });
   }
   out({ type: 'result', subtype: 'success', is_error: false, result: '' });
 }
