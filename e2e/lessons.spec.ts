@@ -99,6 +99,20 @@ test('modules stand in groups and can be searched and filtered', async ({ page }
   await expect(page.locator('.card').nth(1)).toBeVisible();
 });
 
+test('variants of one opening share a card and a module page', async ({ page }) => {
+  await page.goto('/#/lessons');
+  await expect(page.locator('.card').filter({ hasText: 'Сицилианская' })).toHaveCount(1);
+  await page.getByLabel('Поиск по урокам').fill('найдорф');
+  await page.getByRole('link', { name: /^Сицилианская защита/ }).click();
+  await expect(page).toHaveURL(/lessons\/najdorf/);
+  const variants = page.getByRole('group', { name: 'Вариант' });
+  await expect(variants.getByRole('button')).toHaveText(['Гамбит крыла', 'Дракон', 'Найдорф']);
+  await variants.getByRole('button', { name: 'Дракон' }).click();
+  await expect(page).toHaveURL(/lessons\/dragon/);
+  await expect(page.locator('.course-header')).toContainText('югославская атака');
+  await expect(variants.getByRole('button', { name: 'Дракон' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('tags can be added, filtered and renamed', async ({ page }) => {
   await page.goto('/#/lessons');
   await page.getByRole('button', { name: 'Теги модуля' }).first().click();

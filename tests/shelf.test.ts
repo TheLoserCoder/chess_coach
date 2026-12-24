@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../src/lib/course';
-import { firstMoveOf, groupOf, matches, themesOf, type ShelfItem } from '../src/lib/shelf';
+import { firstMoveOf, groupOf, matches, modulesOf, themesOf, type ShelfItem } from '../src/lib/shelf';
 
 const course = (data: Partial<Course> = {}): Course => ({ id: 'a', title: 'Защита Алёхина', summary: '', side: 'black', tags: ['1.e4', '1...Nf6', 'атака'], openings: ['Alekhine Defense'], sections: [], ...data });
 const item = (data: Partial<ShelfItem> = {}): ShelfItem => ({ course: course(), tags: ['атака'], share: 0, started: false, due: 0, ...data });
@@ -31,6 +31,16 @@ describe('shelf of the lessons page', () => {
     expect(matches(item(), { side: 'white' })).toBe(false);
     expect(matches(item(), { move: '1.d4' })).toBe(false);
     expect(matches(item(), { themes: ['атака', 'жертва'] })).toBe(false);
+  });
+
+  it('joins the variants of a family into one module', () => {
+    const variant = (id: string, name: string) => item({ course: course({ id, title: id, family: 'Сицилианская защита', variant: name }) });
+    const modules = modulesOf([variant('c', 'Найдорф'), item(), variant('b', 'Дракон')]);
+    expect(modules.map(({ title, items }) => [title, items.map(({ course: { id } }) => id)])).toEqual([
+      ['Защита Алёхина', ['a']],
+      ['Сицилианская защита', ['b', 'c']],
+    ]);
+    expect(matches(variant('b', 'Дракон'), { text: 'сицилианская дракон' })).toBe(true);
   });
 
   it('filters by progress', () => {

@@ -271,13 +271,15 @@ class Reader {
 
   course(input, puzzles) {
     const lessons = new Set();
-    this.only(input, 'course', ['id', 'title', 'summary', 'side', 'group', 'tags', 'openings', 'sections', 'updatedAt', 'check']);
+    this.only(input, 'course', ['id', 'title', 'summary', 'side', 'group', 'family', 'variant', 'tags', 'openings', 'sections', 'updatedAt', 'check']);
     return {
       id: this.slug(input, 'course'),
       title: this.text(input, 'title', 'course', true),
       summary: this.text(input, 'summary', 'course') ?? '',
       side: this.oneOf(input, 'side', 'course', [...SIDES, 'both'], true),
       group: this.oneOf(input, 'group', 'course', GROUPS),
+      family: this.text(input, 'family', 'course', Boolean(input.variant)),
+      variant: this.text(input, 'variant', 'course', Boolean(input.family)),
       tags: this.strings(input, 'tags', 'course'),
       openings: this.strings(input, 'openings', 'course'),
       sections: this.group(input, 'sections', 'course', (section, at, id) => ({

@@ -244,7 +244,8 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .piece-button piece { position: static; display: block; width: 100%; height: 100%; background-size: cover; }
 
 .mini { isolation: isolate; position: relative; aspect-ratio: 1; width: 100%; display: block; overflow: hidden; }
-.mini piece { position: absolute; width: 12.5%; height: 12.5%; background-size: cover; z-index: 2; }
+/* Chessground makes a layer of every piece it may move. These stand still, and hundreds of layers slow the scrolling down. */
+.mini piece { will-change: auto; position: absolute; width: 12.5%; height: 12.5%; background-size: cover; z-index: 2; }
 
 /* Panel: its text starts 16 px from the edge, icons at the edge hang out by 8 px to stand on the same line. */
 .panel { position: relative; display: flex; flex-direction: column; height: calc(var(--size) + var(--space-3) + var(--touch)); background: var(--panel); border-radius: var(--radius-lg); }
@@ -356,6 +357,11 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .module-part { gap: var(--space-6); }
 .shelf-side { position: relative; z-index: 2; gap: var(--space-6); }
 .shelf-side + .module-part h2 { display: flex; align-items: center; min-height: var(--control); }
+/* Icons, headings, buttons and fields stand on one line; numbers end on the other. */
+.shelf-side .parts { gap: 0; }
+.shelf-side .parts a { height: var(--control); padding: 0; }
+.shelf-side .parts a, .shelf-side .parts a:hover { background: none; }
+.shelf-side .parts [aria-current] { font-weight: 600; }
 .shelf-search { display: flex; gap: var(--space-2); }
 .shelf-search .search { flex: 1; }
 .shelf-search .narrow-only { display: none; }
@@ -550,7 +556,9 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .parts a > :last-child:not(:nth-child(2)) { display: none; }
   .card { padding: var(--space-3); }
   .shelf-side { position: static; z-index: auto; gap: var(--space-4); }
-  .shelf-side .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shelf-side .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+  .shelf-side .parts a { height: var(--bar); }
+  .shelf-side .parts [aria-current] { background: var(--panel); font-weight: 400; }
   .shelf-search .narrow-only { display: inline-flex; }
   .shelf-side + .module-part h2 { min-height: 0; }
   .shelf-filters:not(.open) { display: none; }
