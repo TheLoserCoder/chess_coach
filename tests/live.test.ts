@@ -3,7 +3,7 @@ import os from 'node:os';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
-import { createLive } from '../server/live.mjs';
+import { createLive, onBoard } from '../server/live.mjs';
 // @ts-expect-error plain JS module
 import { createTutor } from '../server/tutor.mjs';
 
@@ -45,6 +45,15 @@ describe('the live board', () => {
     const seen = await live.call('look_at_board');
     expect(seen).toMatchObject({ screen: 'Партия', moves: '1.e4 e5', sideToMove: 'white' });
     expect(seen.lastMove).toMatchObject({ san: 'e5', by: 'black' });
+  });
+
+  it('reads castling, material and attacks off the board', () => {
+    const { check, white, black } = onBoard('r1bqk2r/pppp1Npp/2n2n2/4p3/2B1P3/8/PPPP1bPP/RNBQ1K1R b kq - 1 6');
+    expect(check).toBe(false);
+    expect(white.mayStillCastle).toEqual([]);
+    expect(black.mayStillCastle).toEqual(['O-O', 'O-O-O']);
+    expect(black.attacked).toContainEqual({ piece: 'Bf2', by: ['Kf1'], defended: false });
+    expect([white.material, black.material]).toEqual([38, 38]);
   });
 
   it('plays and takes back on the page', async () => {

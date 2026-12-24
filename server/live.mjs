@@ -22,6 +22,31 @@ export function numbered(start, sans) {
   }).join(' ');
 }
 
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/** What can be read off the board without an engine, and what a language model is likely to get wrong. */
+export function onBoard(fen) {
+  const chess = new Chess(fen);
+  const pieces = chess.board().flat().filter(Boolean);
+  const name = ({ type, square }) => (type === 'p' ? square : type.toUpperCase() + square);
+  const rights = fen.split(' ')[2];
+  const about = (color) => {
+    const other = color === 'w' ? 'b' : 'w';
+    const [short, long] = color === 'w' ? ['K', 'Q'] : ['k', 'q'];
+    const own = pieces.filter((piece) => piece.color === color);
+    return {
+      material: own.reduce((sum, piece) => sum + VALUE[piece.type], 0),
+      mayStillCastle: [rights.includes(short) && 'O-O', rights.includes(long) && 'O-O-O'].filter(Boolean),
+      attacked: own.filter((piece) => piece.type !== 'k').flatMap((piece) => {
+        const by = chess.attackers(piece.square, other);
+        if (!by.length) return [];
+        return [{ piece: name(piece), by: by.map((square) => name({ ...chess.get(square), square })), defended: chess.attackers(piece.square, color).length > 0 }];
+      }),
+    };
+  };
+  return { check: chess.isCheck(), white: about('w'), black: about('b') };
+}
+
 /** Checks what a page sent: the moves must lead from `start` to the position shown. */
 function readBoard(body) {
   const chess = readFen(body.start || body.fen);
@@ -131,6 +156,7 @@ export function createLive({ analyse, library }) {
       ...(at.rating ? { playerRating: at.rating } : {}),
       moves: numbered(start, moves) || (at.last ? `последний ход ${at.last}` : ''),
       over: !!here.over,
+      board: onBoard(fen),
       lastMove,
       // Scores are always from White's side.
       engine: here.lines.map(({ san, score, win }) => ({ line: san, score, whiteWinChance: win })),
