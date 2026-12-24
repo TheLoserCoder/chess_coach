@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CourseMove, Step } from '../src/lib/course';
-import { endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places } from '../src/lib/place';
+import { endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places, teaches } from '../src/lib/place';
 
 const move = (uci: string): CourseMove => ({ uci, san: uci, fen: uci });
 
@@ -31,4 +31,12 @@ test('places are kept by lesson, the newest first', () => {
   expect(lastPlace(withoutPlace(places, 'c', 'two'), 'c')?.lesson).toBe('one');
   for (let i = 0; i < 30; i++) places = withPlace(places, 'c', `l${i}`, { step: 'a', time: 10 + i });
   expect(Object.keys(places.c)).toHaveLength(12);
+});
+
+test('a line left while it was shown goes on being shown, a repeated one does not', () => {
+  const run = { moves: ['e2e4', 'e7e5'], help: 0, mistakes: 0, counted: false, walked: [] };
+  expect(teaches({ path: ['e2e4'], at: 1 })).toEqual({ path: ['e2e4'], at: 1 });
+  expect(teaches(run)).toBeUndefined();
+  expect(teaches({ ...run, guided: true })).toEqual({ path: run.moves, at: 2 });
+  expect(teaches(undefined)).toBeUndefined();
 });
