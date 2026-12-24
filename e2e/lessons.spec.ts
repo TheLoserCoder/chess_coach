@@ -13,8 +13,8 @@ async function run(page: Page, from = 0) {
 }
 
 test('a line is shown once and then learnt by three clean runs', async ({ page }) => {
-  await page.goto('/#/lessons');
-  await page.getByRole('link', { name: /Контратака Тракслера/ }).click();
+  // The full address: tests share one player, and a finished part opens the next one.
+  await page.goto('/#/lessons/traxler?side=black&part=basics');
   await page.getByRole('link', { name: /До второй жертвы/ }).click();
   await run(page);
   await page.getByRole('button', { name: 'По памяти' }).click();
@@ -69,19 +69,52 @@ test('walks through an annotated game and solves a puzzle', async ({ page }) => 
   await expect(page.locator('.task')).toContainText('Решено');
 });
 
-test('categories can be added, filtered and renamed', async ({ page }) => {
+/** On a phone the filters are folded under their button. */
+async function openFilters(page: Page) {
+  await expect(page.getByLabel('Поиск по урокам')).toBeVisible();
+  const button = page.getByRole('button', { name: 'Фильтры' });
+  if (await button.isVisible()) await button.click();
+}
+
+test('modules stand in groups and can be searched and filtered', async ({ page }) => {
   await page.goto('/#/lessons');
-  await page.getByRole('button', { name: 'Категории модуля' }).first().click();
-  await page.getByLabel('Новая категория').fill('Любимое');
+  const heading = (name: string) => page.getByRole('heading', { name, exact: true });
+  await expect(heading('Защиты и противоядия')).toBeVisible();
+  await expect(heading('Гамбиты и контратаки')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Группы модулей' }).getByRole('link', { name: /Гамбиты/ }).click();
+  await expect(heading('Защиты и противоядия')).toHaveCount(0);
+  await openFilters(page);
+  await page.getByRole('group', { name: 'Играем за' }).getByRole('button', { name: 'Чёрных' }).click();
+  await page.getByLabel('Поиск по урокам').fill('траксл');
+  await expect(page.locator('.card')).toHaveCount(1);
+  // The choice is still there on the way back from a module and after a reload.
+  await page.getByRole('link', { name: /Контратака Тракслера/ }).click();
+  await page.locator('.back').click();
+  await expect(page.locator('.card')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.card')).toHaveCount(1);
+  await page.getByLabel('Поиск по урокам').fill('такого нет');
+  await expect(page.getByText('Ничего не нашлось.')).toBeVisible();
+  await page.getByRole('button', { name: 'Сбросить' }).click();
+  await expect(page.locator('.card').nth(1)).toBeVisible();
+});
+
+test('tags can be added, filtered and renamed', async ({ page }) => {
+  await page.goto('/#/lessons');
+  await page.getByRole('button', { name: 'Теги модуля' }).first().click();
+  await page.getByLabel('Новый тег').fill('Любимое');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await page.getByRole('group', { name: 'Категории' }).getByRole('button', { name: 'Любимое' }).click();
+  await openFilters(page);
+  await page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'Любимое' }).click();
   await expect(page.locator('.card')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Изменить категории' }).click();
-  await page.getByLabel('Категория Любимое').fill('Острое');
+  await page.getByRole('button', { name: 'Изменить теги' }).click();
+  await page.getByLabel('Тег Любимое').fill('Острое');
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Острое' })).toBeVisible();
+  await openFilters(page);
+  await expect(page.getByRole('button', { name: 'Острое' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Любимое' })).toHaveCount(0);
 });
 

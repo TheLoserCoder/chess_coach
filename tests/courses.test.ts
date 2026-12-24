@@ -1,4 +1,5 @@
-import { mkdtemp, readdir, readFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -91,14 +92,11 @@ describe('course storage', () => {
     expect(await courses.list()).toEqual([]);
   });
 
-  it('ships only complete courses', async () => {
-    const folder = path.resolve('content/courses');
-    for (const name of await readdir(folder).catch(() => [])) {
-      const saved = JSON.parse(await readFile(path.join(folder, name), 'utf8'));
-      const { course: again, errors } = readCourse(saved);
-      expect(errors, name).toEqual([]);
-      const { updatedAt: _, check: __, ...content } = saved;
-      expect(again, name).toEqual(content);
-    }
+  it.each(readdirSync('content/courses'))('ships %s complete', async (name) => {
+    const saved = JSON.parse(await readFile(path.join('content/courses', name), 'utf8'));
+    const { course: again, errors } = readCourse(saved);
+    expect(errors).toEqual([]);
+    const { updatedAt: _, check: __, ...content } = saved;
+    expect(again).toEqual(content);
   });
 });

@@ -1,0 +1,235 @@
+import { BookOpen, Crown, FunnelX, Lightbulb, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import type { Course } from '../../lib/course';
+import { firstMoveOf, GROUPS, groupOf, matches, themesOf, type GroupId, type ShelfFilter, type StateId } from '../../lib/shelf';
+import { api } from '../api';
+import { Empty, IconButton, Meter, Popover } from '../kit';
+import { href, replace } from '../router';
+import { Cover } from './Cover';
+import { summaryOf, useCourses } from './useCourse';
+
+type SavedTags = Record<string, string[]>;
+
+const groups: Record<GroupId, [LucideIcon, string, string]> = {
+  defences: [Shield, 'Защиты', 'Защиты и противоядия'],
+  gambits: [Swords, 'Гамбиты', 'Гамбиты и контратаки'],
+  ideas: [Lightbulb, 'Идеи', 'Общие идеи'],
+  players: [UserRound, 'Игроки', 'Игроки'],
+  endgame: [Crown, 'Эндшпиль', 'Эндшпиль'],
+};
+
+const states: [StateId, string][] = [['new', 'Новые'], ['started', 'В работе'], ['done', 'Готовы'], ['due', 'Повторить']];
+
+const addressOf = (query: URLSearchParams) => `${href('lessons')}${query.size ? `?${query}` : ''}`;
+
+/** The search and filters stay in place while a module is open. */
+let lastAddress = href('lessons');
+export const libraryAddress = () => lastAddress;
+
+/** Which tags a course has, with a field for a new one. */
+function TagPicker({ chosen, all, onChange }: { chosen: string[]; all: string[]; onChange: (names: string[]) => void }) {
+  const [name, setName] = useState('');
+  const add = (event: FormEvent) => {
+    event.preventDefault();
+    const clean = name.trim();
+    if (clean && !chosen.includes(clean)) onChange([...chosen, clean]);
+    setName('');
+  };
+  return (
+    <form onSubmit={add}>
+      <div className="filters">
+        {all.map((item) => (
+          <button type="button" key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onChange(chosen.includes(item) ? chosen.filter((x) => x !== item) : [...chosen, item])}>
+            {item}
+          </button>
+        ))}
+      </div>
+      <div className="inline-form">
+        <input aria-label="Новый тег" placeholder="Новый тег" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        <IconButton icon={Plus} label="Добавить тег" type="submit" />
+      </div>
+    </form>
+  );
+}
+
+/** Renaming to an empty name removes the tag from every course. */
+function TagNames({ all, onRename }: { all: string[]; onRename: (from: string, to: string) => void }) {
+  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      {all.map((name) => (
+        <input
+          key={name}
+          aria-label={`Тег ${name}`}
+          defaultValue={name}
+          maxLength={40}
+          onBlur={(e) => e.target.value.trim() !== name && onRename(name, e.target.value.trim())}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+      ))}
+      <p className="muted">Измените название или сотрите его, чтобы убрать тег.</p>
+    </form>
+  );
+}
+
+interface ChipsProps {
+  label: string;
+  options: (readonly [string, string])[];
+  chosen: string[];
+  /** Whether anything would be left with this option on. */
+  possible: (key: string) => boolean;
+  onToggle: (key: string) => void;
+  extra?: ReactNode;
+}
+
+function Chips({ label, options, chosen, possible, onToggle, extra }: ChipsProps) {
+  return (
+    <section>
+      <header><h2>{label}</h2>{extra}</header>
+      <div className="filters" role="group" aria-label={label}>
+        {options.map(([key, name]) => (
+          <button key={key} className="chip" aria-pressed={chosen.includes(key)} disabled={!chosen.includes(key) && !possible(key)} onClick={() => onToggle(key)}>{name}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Library({ query }: { query: URLSearchParams }) {
+  const { courses, error } = useCourses();
+  const [saved, setSaved] = useState<SavedTags>();
+  const [open, setOpen] = useState(false);
+  const [problem, setProblem] = useState('');
+  useEffect(() => {
+    api.categories().then(setSaved, (reason) => setProblem(reason.message));
+  }, []);
+  useEffect(() => {
+    lastAddress = addressOf(query);
+  }, [query]);
+
+  const tagsOf = (course: Course) => saved?.[course.id] ?? course.tags;
+  const items = (courses ?? [])
+    .map((item) => ({ ...item, ...summaryOf(item), tags: tagsOf(item.course) }))
+    .sort((a, b) => a.course.title.localeCompare(b.course.title, 'ru'));
+  const names = [...new Set(items.flatMap((item) => themesOf(item.tags)))].sort((a, b) => a.localeCompare(b, 'ru'));
+  const moves = [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse();
+
+  const one = (key: string) => query.get(key) ?? '';
+  const filter = {
+    text: one('q'),
+    group: GROUPS.find((id) => id === one('group')),
+    side: one('side'),
+    move: one('move'),
+    state: one('state'),
+    // A tag that was removed since then must not hide everything.
+    themes: query.getAll('tag').filter((name) => names.includes(name)),
+  } satisfies ShelfFilter;
+  const count = (change: ShelfFilter) => items.filter((item) => matches(item, { ...filter, ...change })).length;
+  const shown = items.filter((item) => matches(item, filter));
+  const used = [filter.side, filter.move, filter.state, ...filter.themes].filter(Boolean).length;
+
+  const withValue = (key: string, value: string | string[]) => {
+    const next = new URLSearchParams(query);
+    next.delete(key);
+    for (const item of [value].flat()) if (item) next.append(key, item);
+    return next;
+  };
+  const change = (key: string, value: string | string[]) => replace(addressOf(withValue(key, value)));
+  const toggle = (key: 'side' | 'move' | 'state') => ({
+    chosen: [filter[key]],
+    possible: (value: string) => count({ [key]: value }) > 0,
+    onToggle: (value: string) => change(key, filter[key] === value ? '' : value),
+  });
+  const withTheme = (name: string) => (filter.themes.includes(name) ? filter.themes.filter((item) => item !== name) : [...filter.themes, name]);
+
+  const assign = (id: string, list: string[]) => {
+    setSaved((all) => ({ ...all, [id]: list }));
+    api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
+  };
+  const rename = (from: string, to: string) => {
+    for (const { course, tags } of items) {
+      if (tags.includes(from)) assign(course.id, [...new Set(tags.map((name) => (name === from ? to : name)).filter(Boolean))]);
+    }
+    if (filter.themes.includes(from)) change('tag', [...new Set(filter.themes.map((name) => (name === from ? to : name)))]);
+  };
+
+  return (
+    <main className="page wide">
+      <h1>Уроки</h1>
+      {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
+      {courses?.length === 0 && <Empty text="Модулей пока нет." />}
+      {items.length > 0 && saved && (
+        <div className="module">
+          <div className="module-side shelf-side">
+            <div className="shelf-search">
+              <label className="search">
+                <Search size={20} strokeWidth={1.75} aria-hidden />
+                <input type="search" aria-label="Поиск по урокам" placeholder="Найти" value={filter.text} onChange={(e) => change('q', e.target.value)} />
+              </label>
+              {(used > 0 || filter.text) && (
+                <IconButton icon={FunnelX} label="Сбросить" onClick={() => replace(addressOf(new URLSearchParams(filter.group && { group: filter.group })))} />
+              )}
+              <IconButton className="narrow-only" icon={SlidersHorizontal} label={used ? `Фильтры, включено: ${used}` : 'Фильтры'} pressed={open || used > 0} onClick={() => setOpen(!open)} />
+            </div>
+            <div className="parts" role="navigation" aria-label="Группы модулей">
+              {[undefined, ...GROUPS].map((id) => {
+                const [Icon, name] = id ? groups[id] : [BookOpen, 'Все'];
+                return (
+                  <a key={name} href={addressOf(withValue('group', id ?? ''))} aria-current={filter.group === id ? 'true' : undefined}>
+                    <Icon size={20} strokeWidth={1.75} />
+                    <span>{name}</span>
+                    <span className="count-text">{count({ group: id })}</span>
+                  </a>
+                );
+              })}
+            </div>
+            <div className={`shelf-filters${open ? ' open' : ''}`}>
+              <Chips label="Играем за" options={[['white', 'Белых'], ['black', 'Чёрных']]} {...toggle('side')} />
+              <Chips label="Первый ход" options={moves.map((name) => [name, name])} {...toggle('move')} />
+              <Chips label="Прогресс" options={states} {...toggle('state')} />
+              <Chips
+                label="Теги"
+                options={names.map((name) => [name, name])}
+                chosen={filter.themes}
+                possible={(name) => count({ themes: withTheme(name) }) > 0}
+                onToggle={(name) => change('tag', withTheme(name))}
+                extra={(
+                  <Popover label="Изменить теги" className="icon-button" trigger={<Pencil size={20} strokeWidth={1.75} />}>
+                    {() => <TagNames key={names.join('|')} all={names} onRename={rename} />}
+                  </Popover>
+                )}
+              />
+            </div>
+          </div>
+          <div className="module-part">
+            {!shown.length && <Empty text="Ничего не нашлось." />}
+            {GROUPS.map((id) => {
+              const list = shown.filter((item) => groupOf(item.course) === id);
+              return list.length > 0 && (
+                <section key={id} aria-label={groups[id][2]}>
+                  <h2>{groups[id][2]}</h2>
+                  <div className="cards">
+                    {list.map(({ course, tags, share }) => (
+                      <article className="card" key={course.id}>
+                        <a href={href('lessons', course.id)}>
+                          <Cover course={course} />
+                          <h3>{course.title}</h3>
+                          <p className="muted">{course.summary}</p>
+                        </a>
+                        <div className="card-foot">
+                          <Meter share={share} label={`Пройдено ${Math.round(share * 100)}%`} />
+                          <Popover label={`Теги модуля «${course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
+                            {() => <TagPicker chosen={tags} all={names} onChange={(next) => assign(course.id, next)} />}
+                          </Popover>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

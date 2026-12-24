@@ -1,0 +1,48 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { Course } from '../src/lib/course';
+import { firstMoveOf, groupOf, matches, themesOf, type ShelfItem } from '../src/lib/shelf';
+
+const course = (data: Partial<Course> = {}): Course => ({ id: 'a', title: 'Защита Алёхина', summary: '', side: 'black', tags: ['1.e4', '1...Nf6', 'атака'], openings: ['Alekhine Defense'], sections: [], ...data });
+const item = (data: Partial<ShelfItem> = {}): ShelfItem => ({ course: course(), tags: ['атака'], share: 0, started: false, due: 0, ...data });
+
+describe('shelf of the lessons page', () => {
+  it('takes the group of the course and guesses a missing one', () => {
+    expect(groupOf(course({ group: 'players' }))).toBe('players');
+    expect(groupOf(course())).toBe('defences');
+    expect(groupOf(course({ tags: ['гамбит'] }))).toBe('gambits');
+    expect(groupOf(course({ side: 'both' }))).toBe('ideas');
+    expect(groupOf(course({ side: 'both', tags: ['общие идеи', 'эндшпиль'] }))).toBe('endgame');
+  });
+
+  it('tells moves from themes', () => {
+    expect(themesOf(course().tags)).toEqual(['атака']);
+    expect(firstMoveOf(course())).toBe('1.e4');
+    expect(firstMoveOf(course({ tags: ['1...c5'] }))).toBeUndefined();
+  });
+
+  it('searches every word, whatever its case and ё', () => {
+    expect(matches(item(), { text: ' АЛЕХИНА  nf6 ' })).toBe(true);
+    expect(matches(item(), { text: 'алехина каро' })).toBe(false);
+  });
+
+  it('puts all the filters together', () => {
+    expect(matches(item(), { group: 'defences', side: 'black', move: '1.e4', state: 'new', themes: ['атака'] })).toBe(true);
+    expect(matches(item(), { side: 'white' })).toBe(false);
+    expect(matches(item(), { move: '1.d4' })).toBe(false);
+    expect(matches(item(), { themes: ['атака', 'жертва'] })).toBe(false);
+  });
+
+  it('filters by progress', () => {
+    const half = item({ started: true, share: 0.5, due: 2 });
+    expect(['new', 'started', 'done', 'due'].filter((state) => matches(half, { state }))).toEqual(['started', 'due']);
+    expect(matches(item({ started: true, share: 1 }), { state: 'done' })).toBe(true);
+  });
+
+  it('every opening that comes with the app has a first move to filter by', () => {
+    for (const file of readdirSync('content/courses')) {
+      const built: Course = JSON.parse(readFileSync(`content/courses/${file}`, 'utf8'));
+      if (built.openings.length) expect(firstMoveOf(built), file).toBeDefined();
+    }
+  });
+});
