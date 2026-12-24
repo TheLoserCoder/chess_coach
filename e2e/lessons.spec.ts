@@ -146,6 +146,20 @@ test('variants of one opening share a card and a module page', async ({ page }) 
   await expect(variants.getByRole('button', { name: 'Дракон' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('modules are sorted by progress at first, and the chosen order is kept', async ({ page }) => {
+  // The course that comes last by its title gets the only progress of this group.
+  const course = await (await page.request.get('/api/courses/tal')).json();
+  const [lesson] = course.sections[0].lessons;
+  await page.request.post('/api/course-progress', { data: { course: 'tal', lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
+  await page.goto('/#/lessons?group=players');
+  const titles = page.locator('.card h3');
+  await expect(titles).toHaveText([/^Таль/, /^Нежметдинов/]);
+  await page.getByLabel('Сортировка').selectOption('По названию');
+  await expect(titles).toHaveText([/^Нежметдинов/, /^Таль/]);
+  await page.reload();
+  await expect(titles).toHaveText([/^Нежметдинов/, /^Таль/]);
+});
+
 test('a tag is made in the side panel and given to modules there', async ({ page }) => {
   await page.goto('/#/lessons');
   await openFilters(page);

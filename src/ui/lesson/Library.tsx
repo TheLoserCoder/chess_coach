@@ -1,10 +1,11 @@
 import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type StateId } from '../../lib/shelf';
+import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Bone } from '../bones';
 import { Empty, IconButton, Meter, Popover } from '../kit';
 import { href, replace } from '../router';
+import { read, write } from '../sync';
 import { useLoaded, useShape } from '../useLoaded';
 import { Cover } from './Cover';
 import { summaryOf, useCourses, type OpenCourse } from './useCourse';
@@ -20,6 +21,8 @@ const groups: Record<GroupId, [LucideIcon, string, string]> = {
 };
 
 const states: [StateId, string][] = [['new', 'Новые'], ['started', 'В работе'], ['done', 'Готовы'], ['due', 'Повторить']];
+
+const sorts: [SortId, string][] = [['more', 'Больше пройдено'], ['less', 'Меньше пройдено'], ['recent', 'Недавние'], ['title', 'По названию']];
 
 const addressOf = (query: URLSearchParams) => `${href('lessons')}${query.size ? `?${query}` : ''}`;
 
@@ -174,7 +177,7 @@ interface ModuleCardProps {
 function ModuleCard({ module, fit, all, onTag }: ModuleCardProps) {
   const { title, items } = module;
   const { course } = fit.find((item) => item.started && item.share < 1) ?? fit[0];
-  const share = items.reduce((sum, item) => sum + item.share, 0) / items.length;
+  const share = shareOf(module);
   return (
     <article className="card">
       <a href={href('lessons', course.id)}>
@@ -208,6 +211,7 @@ export function Library({ query }: { query: URLSearchParams }) {
     () => (saved ? courses ?? [] : []).map((item) => ({ ...item, ...summaryOf(item), tags: saved![item.course.id] ?? item.course.tags })),
     [courses, saved],
   );
+  const [sort, setSort] = useState<SortId>(() => sorts.find(([id]) => id === read('shelf-sort'))?.[0] ?? 'more');
   const modules = useMemo(() => modulesOf(items), [items]);
   const own = saved?.[OWN] ?? [];
   const ready = !!courses && !!saved;
@@ -227,7 +231,7 @@ export function Library({ query }: { query: URLSearchParams }) {
   } satisfies ShelfFilter;
   const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length;
   // A family stays whole when some of its variants fit; the card leads to one of these.
-  const shown = modules.map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
+  const shown = sortModules(modules, sort, items.map((item) => item.course.id)).map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
   const address = addressOf(query);
   const last = useShape<ShelfShape>('shelf', ready ? {
     address,
@@ -274,7 +278,12 @@ export function Library({ query }: { query: URLSearchParams }) {
 
   return (
     <main className="page">
-      <header className="page-header"><h1>Уроки</h1></header>
+      <header className="page-header">
+        <h1>Уроки</h1>
+        <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
+          {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}
       {courses?.length === 0 && <Empty text="Модулей пока нет." />}
       {(!ready || items.length > 0) && (
