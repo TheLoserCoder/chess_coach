@@ -166,7 +166,7 @@ export function Today(props: SettingsProps) {
 
   return (
     <main className="page home">
-      <h1>Главная</h1>
+      <header className="page-header"><h1>Главная</h1></header>
       {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
       <Figures games={games} courses={courses} puzzles={puzzles} />
       <section>

@@ -192,8 +192,8 @@ export function Library({ query }: { query: URLSearchParams }) {
   };
 
   return (
-    <main className="page wide">
-      <h1>Уроки</h1>
+    <main className="page">
+      <header className="page-header"><h1>Уроки</h1></header>
       {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
       {courses?.length === 0 && <Empty text="Модулей пока нет." />}
       {items.length > 0 && saved && (
