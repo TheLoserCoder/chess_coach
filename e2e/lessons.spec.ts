@@ -52,14 +52,14 @@ test('a learnt step is shown again when it is opened, and both parts stay at han
   if (!(await page.locator('.step-list').isVisible())) await page.getByRole('button', { name: 'Разделы урока' }).click();
   await page.locator('.step-list').getByRole('button').nth(1).click();
   await expect(page.locator('.count-text')).toContainText('2 / 3');
-  // A finished step opens at its end; from there it is shown from the start.
-  await task.getByRole('button', { name: 'Показать с объяснениями' }).click();
   await expect(task).toContainText('Сначала посмотрите');
   await page.getByRole('button', { name: 'Следующий ход' }).click();
   await page.getByRole('button', { name: 'Следующий ход' }).click();
   await expect(page.locator('.transcript .current')).toContainText('Занимаем центр');
   await task.getByRole('button', { name: 'Повторить самому' }).click();
   await expect(task).toContainText('Повторите сами: ваш ход за чёрных');
+  await task.getByRole('button', { name: 'Показать с объяснениями' }).click();
+  await expect(task).toContainText('Сначала посмотрите');
 });
 
 test('hints lead to the move and its reason', async ({ page }) => {
@@ -475,7 +475,7 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   await expect(list.locator('[aria-current]')).toBeVisible();
 });
 
-test('a learnt step picked from the list starts anew, with its arrow', async ({ page }, info) => {
+test('a learnt step picked from the list starts anew, with the showing', async ({ page }, info) => {
   const course = await (await page.request.get('/api/courses/scholars-mate')).json();
   const { steps } = course.sections.flatMap((section: { lessons: { id: string; steps: { id: string }[] }[] }) => section.lessons).find((lesson: { id: string }) => lesson.id === 'c3');
   await page.request.post('/api/course-progress', { data: { course: 'scholars-mate', lesson: 'c3', step: steps[2].id, mistakes: 0, repeat: 1 } });
@@ -485,6 +485,6 @@ test('a learnt step picked from the list starts anew, with its arrow', async ({ 
   if (info.project.name === 'phone') await page.getByRole('button', { name: 'Разделы урока' }).click();
   await page.locator('.step-list').getByRole('button').nth(2).click();
   await expect(page.locator('.count-text')).toHaveText('3 / 7');
-  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+  await expect(page.locator('.task')).toContainText('Сначала посмотрите');
   await expect(page.locator('.panel')).not.toContainText('Напомню о ней позже');
 });
