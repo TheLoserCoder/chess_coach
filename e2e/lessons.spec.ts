@@ -264,6 +264,27 @@ async function reopen(page: Page) {
   return next;
 }
 
+test('going back shows the step before as it was left, also in the lesson before', async ({ page }) => {
+  const step = page.locator('.count-text');
+  const played = page.locator('.transcript .ply');
+  await page.goto('/#/lessons/scholars-mate/c3');
+  await expect(step).toHaveText('1 / 7');
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await expect(played).toHaveCount(1);
+  await move(page, 'd7d5', 'black');
+  await expect(played).toHaveCount(3);
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await expect(step).toHaveText('3 / 7');
+  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await expect(step).toHaveText('2 / 7');
+  await expect(played).toHaveCount(3);
+  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await expect(step).toHaveText('1 / 7');
+  await page.getByRole('button', { name: 'Предыдущий урок' }).click();
+  await expect(page).not.toHaveURL(/c3$/);
+  await expect(step).toHaveText(/^(\d+) \/ \1$/);
+});
+
 test('a closed window opens on the same move of the same step', async ({ page }) => {
   // After the first try a line is played from memory, and every run counts.
   await page.request.post('/api/course-progress', { data: { course: 'traxler', lesson: 'first-moves', step: 'm-start', mistakes: 1, repeat: 3 } });

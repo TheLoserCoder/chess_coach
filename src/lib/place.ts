@@ -1,4 +1,5 @@
-import type { CourseMove } from './course';
+import type { CourseMove, Step } from './course';
+import { puzzleMoves } from './lesson';
 
 /** The run of a drill that was on the board. Moves are kept, not counts, because a course may change between two visits. */
 export interface DrillSpot {
@@ -43,6 +44,13 @@ export function matching(moves: CourseMove[], played: string[] = []): number {
 /** The way in a tree with exactly these moves. */
 export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
   played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
+
+/** The end of a finished step: there the player stands when going back to it. */
+export function endOfStep(step: Step): ReadingSpot | DrillSpot | undefined {
+  if (step.type === 'line' && !step.play) return { path: ucis(step.moves), at: step.moves.length };
+  if (step.type !== 'line' && step.type !== 'puzzle') return undefined;
+  return { moves: ucis(step.type === 'line' ? step.moves : puzzleMoves(step)), guided: false, help: 0, mistakes: 0, counted: true, walked: [] };
+}
 
 export function withPlace(places: Places, course: string, lesson: string, place: Place): Places {
   const old = places[course]?.[lesson];

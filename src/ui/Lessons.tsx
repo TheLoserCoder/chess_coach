@@ -336,6 +336,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         change={change}
         home={home}
         next={found?.next && href('lessons', id, found.next.id)}
+        previous={found?.previous}
       />
       {toast}
     </Stage>
