@@ -217,6 +217,20 @@ describe('claims about a position', () => {
     expect(await review([{ text: 'Ферзь уходит Qe7.', claims }], at)).toEqual([]);
   });
 
+  it('judges a move by the lines it stands in', async () => {
+    // Alone the move looks bad, next to the others it is the best one.
+    const fickle = async ({ moves }: { moves?: string[] }) => ({ lines: moves ? [{ san: moves, win: 45 }] : [{ san: ['Qe7'], win: 30 }, { san: ['Qf6'], win: 33 }] });
+    const checker = createChecker({ analyse: fickle, library });
+    const results = await checker.check([{ kind: 'best_move', san: 'Qe7' }, { kind: 'good_move', san: 'Qf6' }, { kind: 'good_move', san: 'a6' }], [fen]);
+    expect(results.map(({ ok }: { ok: boolean }) => ok)).toEqual([true, true, false]);
+  });
+
+  it('lets a line that loses material speak for giving it up', async () => {
+    const at = { fens: ['r1bqk2r/ppp2p1p/5np1/2bP4/4p3/1BPnQ3/PP1P1PPP/RNB2KNR w kq - 2 11'], moves: [] };
+    expect(await review([{ text: 'После Qxc5 Nxc5 вы отдаёте ферзя.', claims: [{ kind: 'line', moves: 'Qxc5 Nxc5' }] }], at)).toEqual([]);
+    expect(await review([{ text: 'Ходом Ba4+ вы отдаёте слона.', claims: [{ kind: 'line', moves: 'Ba4+' }] }], at)).toHaveLength(1);
+  });
+
   it('sees a pin', async () => {
     const pin = 'rnbqk1nr/pppp1ppp/8/4p3/1b1P4/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 3';
     expect((await check([{ kind: 'pinned', square: 'c3', behind: 'e1' }], [pin]))[0].ok).toBe(true);

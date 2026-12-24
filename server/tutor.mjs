@@ -287,6 +287,8 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     }
     parts.push(facts ? `Доска ученика:\n${JSON.stringify(facts)}` : 'Доска у ученика сейчас не открыта.');
     parts.push(request ? `Ученик пишет: ${request}` : 'Ученик ждёт вашего хода. Сделайте ход и коротко скажите о нём.');
+    // Without the reminder the first answer of a new process tends to come as plain text.
+    parts.push('Ответ ученику пишите только строками JSON: {"text": "...", "claims": [...]}');
 
     // Sentences are checked while the next ones are being written, and the player sees each one
     // as soon as it and everything before it has turned out to be true.
