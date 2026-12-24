@@ -16,6 +16,10 @@ const REVIEWER = `Вы корректор шахматных объяснени�
 Каждый раз отвечайте только JSON-массивом неверных предложений: [{"index": 0, "why": "коротко, что неверно"}]. Если всё верно: []`;
 const WHO = 'tutor';
 
+/** With COACH_TIMING=1 the server prints what an answer spends its time on. */
+let began = 0;
+const mark = (what) => process.env.COACH_TIMING && console.log(`[claude] ${((performance.now() - began) / 1000).toFixed(2)} ${what}`);
+
 const RULES = `Вы шахматный тренер внутри тренажёра. Вы видите доску ученика и можете ходить на ней, рисовать стрелки и ставить позиции.
 
 Ученик: любит острую атакующую игру, жертвы, гамбиты и ловушки в духе Таля. Хочет понимать, почему ход хорош, а не заучивать.
@@ -158,6 +162,12 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       self.listener = (event) => {
         alive();
         const part = event.type === 'stream_event' ? event.event : null;
+        const name = self === running ? 'тренер' : 'корректор';
+        if (event.type === 'system' && event.subtype === 'init') mark(`${name}: запущен`);
+        if (part?.type === 'message_start') mark(`${name}: модель отвечает`);
+        if (part?.type === 'content_block_start') mark(`${name}: ${part.content_block?.type} ${part.content_block?.name ?? ''}`);
+        if (part?.type === 'message_delta') mark(`${name}: ${part.usage?.output_tokens} токенов`);
+        if (event.type === 'result') mark(`${name}: закончил`);
         if (part?.type === 'content_block_start' && part.content_block?.type === 'text') blocks.push('');
         if (part?.type === 'content_block_delta' && part.delta?.type === 'text_delta') {
           blocks[blocks.length - 1] += part.delta.text;
@@ -190,7 +200,9 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
 
   async function reply(request, port, message) {
     const board = live.board();
+    began = performance.now();
     const facts = board ? await live.facts(board) : null;
+    mark('факты о позиции');
     if (board) live.told(WHO, board);
     running ??= start(port);
     const self = running;
@@ -217,8 +229,11 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       } else draft = sent;
       const sentences = draft;
       phase(true);
+      mark(`ответ, предложений: ${sentences.length}`);
       let problems = (await live.review(sentences, at)).filter(({ text }) => text);
+      mark(`факты сверены, ошибок: ${problems.length} ${JSON.stringify(problems.map(({ wrong }) => wrong))}`);
       if (!problems.length) problems = await reread(sentences, at, port);
+      mark(`прочитано, ошибок: ${problems.length}`);
       if (!problems.length) {
         accepted = sentences;
         return { shown: true };
@@ -248,7 +263,9 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     const self = (reviewer ??= start(port, REVIEWER));
     const fen = at.fens?.at(-1);
     const list = sentences.map(({ text, opinion, claims }, index) => ({ index, text, ...(opinion ? { opinion } : {}), claims })).filter(({ text }) => text);
-    const said = await exchange(self, `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nЛинии: ${JSON.stringify(await live.evidence(sentences, at))}\nПредложения: ${JSON.stringify(list)}`);
+    const lines = await live.evidence(sentences, at);
+    mark('линии для корректора');
+    const said = await exchange(self, `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nЛинии: ${JSON.stringify(lines)}\nПредложения: ${JSON.stringify(list)}`);
     let found;
     try {
       found = JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));
