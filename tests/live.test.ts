@@ -1,0 +1,133 @@
+import path from 'node:path';
+import os from 'node:os';
+import { Chess } from 'chess.js';
+import { afterEach, describe, expect, it } from 'vitest';
+// @ts-expect-error plain JS module
+import { createLive } from '../server/live.mjs';
+// @ts-expect-error plain JS module
+import { createTutor } from '../server/tutor.mjs';
+
+const start = new Chess().fen();
+const analyse = async ({ fen }: { fen: string }) => ({ fen, lines: [{ san: [new Chess(fen).moves()[0]], score: { cp: 20 }, win: 52 }] });
+const library = async () => ({ position: () => ({ opening: null, games: 0, moves: [] }) });
+
+/** A page that listens to the events and does what they say. */
+function openPage(live: ReturnType<typeof createLive>, moves: string[] = [], side: string | null = null) {
+  const chess = new Chess();
+  moves.forEach((san) => chess.move(san));
+  const events: { type: string; [key: string]: unknown }[] = [];
+  const show = () => live.show({ page: 'p', title: 'Партия', start, moves: chess.history(), side });
+  const res = {
+    writeHead() {},
+    write(text: string) {
+      if (!text.startsWith('data:')) return;
+      const event = JSON.parse(text.slice(5));
+      events.push(event);
+      if (event.type === 'move') {
+        chess.move({ from: event.uci.slice(0, 2), to: event.uci.slice(2, 4) });
+        show();
+      }
+      if (event.type === 'back') {
+        for (let i = 0; i < event.plies; i++) chess.undo();
+        show();
+      }
+    },
+  };
+  live.listen({ on() {} }, res, 'p', {});
+  show();
+  return { chess, events, show };
+}
+
+describe('the live board', () => {
+  it('tells what is on the board and what the last move lost', async () => {
+    const live = createLive({ analyse, library });
+    openPage(live, ['e4', 'e5']);
+    const seen = await live.call('look_at_board');
+    expect(seen).toMatchObject({ screen: 'Партия', moves: '1.e4 e5', sideToMove: 'white' });
+    expect(seen.lastMove).toMatchObject({ san: 'e5', by: 'black' });
+  });
+
+  it('plays and takes back on the page', async () => {
+    const live = createLive({ analyse, library });
+    const { chess } = openPage(live);
+    await expect(live.call('play_move', { san: 'e4' })).resolves.toMatchObject({ moves: '1.e4', sideToMove: 'black' });
+    await expect(live.call('play_move', { san: 'Ke2' })).rejects.toThrow('невозможен');
+    await live.call('take_back', { plies: 1 });
+    expect(chess.fen()).toBe(start);
+  });
+
+  it('does not move in a position the teacher has not seen', async () => {
+    const live = createLive({ analyse, library });
+    const { chess, show } = openPage(live);
+    await live.call('look_at_board');
+    chess.move('d4');
+    show();
+    await expect(live.call('play_move', { san: 'd5' })).rejects.toThrow('уже другая');
+    await expect(live.call('play_move', { san: 'd5' })).resolves.toMatchObject({ moves: '1.d4 d5' });
+  });
+
+  it('wakes an agent that waits for the player', async () => {
+    const live = createLive({ analyse, library });
+    const { chess, show } = openPage(live);
+    const news = live.call('wait_for_player', { seconds: 5 });
+    chess.move('c4');
+    show();
+    expect((await news).board.moves).toBe('1.c4');
+    const words = live.call('wait_for_player', { seconds: 5 });
+    live.say('player', 'Почему?');
+    expect((await words).messages).toMatchObject([{ text: 'Почему?' }]);
+    await expect(live.call('wait_for_player', { seconds: 1 })).resolves.toEqual({ nothing: true });
+  });
+
+  it('keeps the boards of two windows apart', async () => {
+    const live = createLive({ analyse, library });
+    openPage(live, ['e4']);
+    live.show({ page: 'other', title: 'Песочница', start, moves: ['d4'] });
+    live.turnTo('p');
+    expect((await live.call('look_at_board', {}, 'tutor')).moves).toBe('1.e4');
+    expect((await live.call('look_at_board')).moves).toBe('1.d4');
+    live.hide('other');
+    expect((await live.call('look_at_board')).moves).toBe('1.e4');
+  });
+
+  it('refuses broken boards and unknown tools', () => {
+    const live = createLive({ analyse, library });
+    expect(() => live.show({ start: 'x', moves: [] })).toThrow('FEN');
+    expect(() => live.show({ start, moves: ['Qh5'] })).toThrow('Qh5');
+    expect(() => live.call('constructor')).toThrow('Нет инструмента');
+  });
+});
+
+describe('Claude in the trainer', () => {
+  let stop = () => {};
+  afterEach(() => stop());
+  const make = (find = () => path.resolve('tests/fake-claude.mjs') as string | null) => {
+    const live = createLive({ analyse, library });
+    const tutor = createTutor({ live, folder: os.tmpdir(), find });
+    stop = tutor.stop;
+    return { live, tutor };
+  };
+
+  it('says so when Claude Code is not installed', () => {
+    const { tutor } = make(() => null);
+    expect(tutor.state().available).toBe(false);
+    expect(() => tutor.ask({ text: 'Привет', page: 'p' }, 1)).toThrow('нет Claude Code');
+  });
+
+  it('can be stopped in the middle of an answer', async () => {
+    const { live, tutor } = make();
+    openPage(live);
+    tutor.ask({ text: 'молчи', page: 'p' }, 1);
+    expect(() => tutor.ask({ text: 'ещё', page: 'p' }, 1)).toThrow('ещё отвечает');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    tutor.interrupt();
+    await expect.poll(() => tutor.state().busy).toBe(false);
+    expect(live.messages().map((message: { role: string }) => message.role)).toEqual(['player']);
+  });
+
+  it('moves only when it is its turn', () => {
+    const { live, tutor } = make();
+    openPage(live, [], 'black');
+    expect(() => tutor.ask({ text: '', page: 'p' }, 1)).toThrow('не Claude');
+  });
+});

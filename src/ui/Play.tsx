@@ -25,6 +25,8 @@ import { go } from './router';
 import { playSound, soundOf } from './sound';
 import { loadGameId, loadTree, newGameId, save, type Assists, type Settings } from './storage';
 import { REVIEW_DEPTH, useEngine } from './useEngine';
+import { isRare, Popular, useStats } from './Popular';
+import { tutor, useScreen, useTutor } from './tutor/store';
 import { useMaia } from './useMaia';
 
 const outcomeText = { checkmate: 'Мат', stalemate: 'Пат', draw: 'Ничья' };
@@ -34,8 +36,6 @@ export interface SettingsProps {
   settings: Settings;
   change: (part: Partial<Settings>) => void;
 }
-
-const PEOPLE = [0, 1, 2, 3];
 
 export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?: string }) {
   const [tree, setTree] = useState(loadTree);
@@ -66,10 +66,13 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   const { assists } = settings;
   const { opponent, rating, awkward } = settings;
   const sideToMove = node.fen.split(' ')[1] === 'w' ? 'white' : 'black';
+  // Claude can take a side in this very game instead of Maia.
+  const claude = useTutor((state) => state.side);
+  const rival = claude ?? opponent;
 
-  // Against Maia the review stays on the player's own move after Maia's reply.
-  const maiaJustMoved = opponent !== 'none' && sideToMove !== opponent;
-  const reviewed = maiaJustMoved && parent?.move ? parent : node;
+  // Against an opponent the review stays on the player's own move after the reply.
+  const justAnswered = rival !== 'none' && sideToMove !== rival;
+  const reviewed = justAnswered && parent?.move ? parent : node;
   const beforeReviewed = reviewed.parent ? tree.nodes[reviewed.parent] : null;
   const { status, retry, find } = useEngine(
     settings.engine,
@@ -87,17 +90,25 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   }, [tree]);
   const maia = useMaia(tab === 'engine' || opponent !== 'none' || assists.people, fens, rating);
   const { prediction } = maia;
+  const stats = useStats(tab === 'engine' ? node.fen : null);
 
   const update = useCallback((next: (tree: GameTree) => GameTree) => {
     setHint(0);
     setTree(next);
   }, []);
 
+  useScreen({ title: 'Обычная партия', tree, setTree: update });
+  useEffect(() => {
+    if (!claude) return;
+    gameId.current = newGameId();
+    change({ opponent: 'none', orientation: claude === 'white' ? 'black' : 'white' });
+  }, [claude, change]);
+
   const play = useCallback((move: MoveInput) => update((t) => playMove(t, move) ?? t), [update]);
 
-  /** The player's move. Against Maia it also goes to the analyst. */
+  /** The player's move. Against an opponent it also goes to the analyst. */
   const onMove = (move: MoveInput) => {
-    const played = opponent !== 'none' && sideToMove !== opponent ? playMove(tree, move) : null;
+    const played = rival !== 'none' && sideToMove !== rival ? playMove(tree, move) : null;
     play(move);
     if (!played) return;
     const next = currentNode(played);
@@ -107,7 +118,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       source: 'maia' as const,
       playedAt: new Date().toISOString(),
       side: sideToMove,
-      opponent: `Maia-3 ${rating}`,
+      opponent: claude ? 'Claude' : `Maia-3 ${rating}`,
       result: '*',
     } as const;
     api
@@ -116,20 +127,20 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       .catch((error) => setNotice(`Ход не попал к аналитику: ${error.message}`));
   };
 
-  /** Takes back the player's last move, together with Maia's reply to it. */
+  /** Takes back the player's last move, together with the reply to it. */
   const undo = useCallback(
     () =>
       update((t) => {
         const back = takeBack(t);
         const { fen, parent: before } = currentNode(back);
-        const maiaToMove = opponent !== 'none' && (fen.split(' ')[1] === 'w') === (opponent === 'white');
-        return maiaToMove && before ? takeBack(back) : back;
+        const rivalToMove = rival !== 'none' && (fen.split(' ')[1] === 'w') === (rival === 'white');
+        return rivalToMove && before ? takeBack(back) : back;
       }),
-    [opponent, update],
+    [rival, update],
   );
 
   // Maia answers only at the end of a line, so that an old game can be browsed freely.
-  const maiaToMove = sideToMove === opponent && node.children.length === 0;
+  const maiaToMove = !claude && sideToMove === opponent && node.children.length === 0;
   useEffect(() => {
     if (!maiaToMove || !prediction) return;
     let cancelled = false;
@@ -197,16 +208,15 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
 
   const shownScore = useLast(score, tree.root);
   const shownAnalysis = useLast(analysis, tree.root);
-  const shownPrediction = useLast(prediction, rating);
 
   // A sound for every step forward, whoever makes it.
   const heard = useRef(tree.current);
   useEffect(() => {
     if (node.move && node.parent === heard.current) {
-      if (!settings.muted) void playSound(settings.soundSet, soundOf(node.move.san, end, opponent !== 'none' && sideToMove !== opponent));
+      if (!settings.muted) void playSound(settings.soundSet, soundOf(node.move.san, end, rival !== 'none' && sideToMove !== rival));
     }
     heard.current = tree.current;
-  }, [tree.current, node, end, opponent, sideToMove, settings.muted, settings.soundSet]);
+  }, [tree.current, node, end, rival, sideToMove, settings.muted, settings.soundSet]);
 
   const toggle = (key: keyof Assists) => change({ assists: { ...assists, [key]: !assists[key] } });
   const restart = (next: GameTree) => {
@@ -269,7 +279,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
             trigger={
               <>
                 <Swords size={16} strokeWidth={1.75} />
-                {opponent === 'none' ? 'Без соперника' : `Maia ${rating}, ${opponent === 'white' ? 'белые' : 'чёрные'}`}
+                {claude ? `Claude, ${claude === 'white' ? 'белые' : 'чёрные'}` : opponent === 'none' ? 'Без соперника' : `Maia ${rating}, ${opponent === 'white' ? 'белые' : 'чёрные'}`}
                 <ChevronDown size={14} />
               </>
             }
@@ -283,6 +293,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
                   options={sides}
                   onChange={(next) => {
                     gameId.current = newGameId();
+                    tutor.setSide(null);
                     change({
                       opponent: next,
                       orientation: next === 'none' ? settings.orientation : next === 'white' ? 'black' : 'white',
@@ -358,24 +369,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       {tab === 'engine' && (
         <>
           <EngineLines analysis={end ? undefined : shownAnalysis} fresh={!!analysis} onPlay={(uci) => onMove(moveSquares(uci))} />
-          <section className={`people${prediction ? '' : ' stale'}`} aria-label="Ходы людей">
-            <h2>Люди с рейтингом {rating}</h2>
-            {PEOPLE.map((i) => {
-              const move = end ? undefined : shownPrediction?.moves[i];
-              return (
-                <button key={i} disabled={!move || !prediction} onClick={() => move && onMove(moveSquares(move.uci))}>
-                  <span>{move && figurine(move.san)}</span>
-                  <span className="share"><i style={{ width: `${(move?.share ?? 0) * 100}%` }} /></span>
-                  <strong>{move && `${Math.round(move.share * 100)}%`}</strong>
-                </button>
-              );
-            })}
-            <p className="muted">
-              {shownPrediction
-                ? `Белые выигрывают ${Math.round(shownPrediction.result.white * 100)}%, чёрные ${Math.round(shownPrediction.result.black * 100)}%`
-                : 'Загружаю Maia-3…'}
-            </p>
-          </section>
+          <Popular stats={end ? undefined : stats} prediction={isRare(stats) ? prediction : undefined} rating={rating} onPlay={(uci) => onMove(moveSquares(uci))} />
           <p className="muted engine-state">
             {status.state === 'ready'
               ? `Stockfish 19, ${status.kind === 'full' ? 'полный' : 'лёгкий'}, потоков ${status.threads}, глубина ${shownAnalysis?.depth ?? 0}`

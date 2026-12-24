@@ -1,0 +1,363 @@
+// The board the player has open right now. Pages report it here, and whoever teaches (Claude inside the
+// trainer or any other agent) sees it, talks about it and moves on it through the tools below.
+import { Chess } from 'chess.js';
+import { readFen, RequestError, splitMoves } from './chess.mjs';
+
+const KEPT = 200;
+const ANSWER_IN = 6000;
+const COLORS = ['good', 'other', 'bad'];
+
+const sideOf = (fen) => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
+const same = (a, b) => a.split(' ').slice(0, 4).join(' ') === b.split(' ').slice(0, 4).join(' ');
+const text = (value, limit) => String(value ?? '').slice(0, limit);
+
+/** «1.e4 e5 2.Nf3» from a position and SAN moves. */
+export function numbered(start, sans) {
+  let [, turn, , , , number] = start.split(' ');
+  return sans.map((san, i) => {
+    const label = turn === 'w' ? `${number}.` : i === 0 ? `${number}...` : '';
+    if (turn === 'b') number++;
+    turn = turn === 'w' ? 'b' : 'w';
+    return label + san;
+  }).join(' ');
+}
+
+/** Checks what a page sent: the moves must lead from `start` to the position shown. */
+function readBoard(body) {
+  const chess = readFen(body.start || body.fen);
+  const start = chess.fen();
+  const moves = [];
+  const fens = [start];
+  for (const san of splitMoves(body.moves)) {
+    try {
+      moves.push(chess.move(san).san);
+    } catch {
+      throw new RequestError(`Ход ${san} невозможен`);
+    }
+    fens.push(chess.fen());
+  }
+  const last = typeof body.lastMove === 'string' ? body.lastMove : null;
+  return {
+    page: text(body.page, 60),
+    title: text(body.title, 200),
+    note: text(body.note, 8000),
+    start, moves, fens, last,
+    fen: chess.fen(),
+    /** The side the teacher plays. */
+    side: ['white', 'black'].includes(body.side) ? body.side : null,
+    rating: Number(body.rating) || null,
+  };
+}
+
+export function createLive({ analyse, library }) {
+  const pages = new Set();
+  /** Boards by page. With several open, agents from outside look at the one used last. */
+  const boards = new Map();
+  let used = null;
+  /** The page Claude inside the trainer has been asked from. */
+  let asking = null;
+  const boardOf = (who) => boards.get(who === 'tutor' ? asking : used) ?? null;
+  const waiting = new Set();
+  let messages = [];
+  let nextId = 1;
+  /** The position each teacher knows about, so that nobody moves in a position they have not seen. */
+  const seen = new Map();
+
+  const send = (type, data = {}) => {
+    const packet = `data: ${JSON.stringify({ type, ...data })}\n\n`;
+    for (const res of pages) res.write(packet);
+  };
+  const changed = () => {
+    for (const check of [...waiting]) check();
+  };
+  const close = (page) => {
+    boards.delete(page);
+    if (used === page) used = [...boards.keys()].at(-1) ?? null;
+    changed();
+  };
+  /** Resolves with what `ready` returns once it returns something, or with null when time is up. */
+  const until = (ready, ms) => new Promise((resolve) => {
+    const finish = (value) => {
+      clearTimeout(timer);
+      waiting.delete(check);
+      resolve(value);
+    };
+    const check = () => {
+      const value = ready();
+      if (value) finish(value);
+    };
+    const timer = setTimeout(() => finish(null), ms);
+    waiting.add(check);
+    check();
+  });
+
+  const say = (role, body, extra = {}, who = 'tutor') => {
+    const board = boardOf(who);
+    const message = { id: nextId++, role, text: text(body, 20_000), fen: board?.fen ?? null, line: board ? board.fens : [], ...extra };
+    messages = [...messages, message].slice(-KEPT);
+    send('message', { message });
+    changed();
+    return message;
+  };
+
+  const shown = (who) => {
+    const board = boardOf(who);
+    if (!board) throw new RequestError('Сейчас не открыта ни одна доска. Попросите ученика открыть партию, урок или песочницу.', 409);
+    return board;
+  };
+
+  /** Everything a teacher should know about a position before saying a word: checked by the engine, not guessed. */
+  async function facts(at, lines = 4) {
+    const { fen, start, moves, fens } = at;
+    const { opening, games, moves: popular } = await library().then((lib) => lib.position({ fen }));
+    const here = await analyse({ fen, depth: 16, lines });
+    let lastMove = null;
+    if (moves.length) {
+      const before = await analyse({ fen: fens.at(-2), depth: 16, lines: 1 });
+      const sign = sideOf(fens.at(-2)) === 'white' ? 1 : -1;
+      lastMove = {
+        san: moves.at(-1),
+        by: sideOf(fens.at(-2)),
+        lostChances: Math.max(0, Math.round(sign * (before.lines[0].win - here.lines[0].win) * 10) / 10),
+        engineWanted: before.lines[0].san.slice(0, 6),
+      };
+    }
+    return {
+      screen: at.title,
+      ...(at.note ? { about: at.note } : {}),
+      fen,
+      sideToMove: sideOf(fen),
+      youPlay: at.side,
+      ...(at.rating ? { playerRating: at.rating } : {}),
+      moves: numbered(start, moves) || (at.last ? `последний ход ${at.last}` : ''),
+      over: !!here.over,
+      lastMove,
+      // Scores are always from White's side.
+      engine: here.lines.map(({ san, score, win }) => ({ line: san, score, whiteWinChance: win })),
+      opening: opening?.name ?? null,
+      people: { games, moves: popular.slice(0, 6).map(({ san, share, games: n, white, black }) => ({ san, share, games: n, whiteWon: Math.round((100 * white) / n), blackWon: Math.round((100 * black) / n) })) },
+    };
+  }
+
+  /** Sends an order to the page with the board and waits until the board shows `fen`. */
+  async function order(type, data, fen, who) {
+    const { page } = shown(who);
+    send(type, { page, ...data });
+    const board = await until(() => (same(boards.get(page)?.fen ?? '', fen) ? boards.get(page) : null), ANSWER_IN);
+    if (!board) throw new RequestError('Доска не ответила. Возможно, в этом месте урока ходить нельзя: предложите ученику разыграть позицию в отдельной ветке.', 409);
+    seen.set(who, board.fen);
+    return { done: true, fen: board.fen, sideToMove: sideOf(board.fen), moves: numbered(board.start, board.moves) };
+  }
+
+  const fresh = (who) => {
+    const now = shown(who);
+    if (seen.has(who) && !same(seen.get(who), now.fen)) {
+      seen.set(who, now.fen);
+      throw new RequestError(`Позиция на доске уже другая: ${now.fen}, ходы ${numbered(now.start, now.moves)}. Посмотрите на неё ещё раз.`, 409);
+    }
+    return now;
+  };
+
+  /** Where a line starts: the given position or the one on the board. */
+  function reach({ fen, moves }, who) {
+    const chess = readFen(fen || shown(who).fen);
+    for (const san of splitMoves(moves)) {
+      try {
+        chess.move(san);
+      } catch {
+        throw new RequestError(`Ход ${san} невозможен после ${chess.history().join(' ') || 'начала линии'}`);
+      }
+    }
+    return chess.fen();
+  }
+
+  const string = { type: 'string' };
+  const tools = {
+    look_at_board: {
+      description: 'Позиция на доске ученика прямо сейчас: экран, ходы, оценка и линии Stockfish, что играют люди. Оценки всегда со стороны белых.',
+      run: async (_, who) => {
+        const now = shown(who);
+        seen.set(who, now.fen);
+        return facts(now);
+      },
+    },
+    analyse: {
+      description: 'Проверить мысль движком Stockfish. Без fen берётся позиция на доске; moves это ходы от неё (SAN через пробел), которые нужно сделать перед расчётом.',
+      input: { fen: string, moves: string, lines: { type: 'integer', minimum: 1, maximum: 5 }, depth: { type: 'integer', minimum: 8, maximum: 22 } },
+      run: async ({ fen, moves, lines = 3, depth = 16 }, who) => analyse({ fen: reach({ fen, moves }, who), lines, depth }),
+    },
+    popular_moves: {
+      description: 'Какие ходы чаще делают живые люди и чем кончаются партии (Lichess, первые 12 ходов). band: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100.',
+      input: { fen: string, moves: string, band: { type: 'integer', minimum: 0, maximum: 3 } },
+      run: async ({ fen, moves, band }, who) => (await library()).position({ fen: reach({ fen, moves }, who), band }),
+    },
+    play_move: {
+      description: 'Сделать ход на доске ученика. san: ход в латинской нотации, например Nxf7+.',
+      input: { san: string },
+      required: ['san'],
+      run: async ({ san }, who) => {
+        const now = fresh(who);
+        const chess = new Chess(now.fen);
+        let move;
+        try {
+          move = chess.move(san);
+        } catch {
+          throw new RequestError(`Ход ${san} невозможен. Можно: ${chess.moves().join(' ')}`);
+        }
+        return order('move', { uci: move.lan, before: now.fen }, chess.fen(), who);
+      },
+    },
+    take_back: {
+      description: 'Вернуть на доске последние ходы. plies: сколько полуходов.',
+      input: { plies: { type: 'integer', minimum: 1, maximum: 20 } },
+      run: async ({ plies = 1 }, who) => {
+        const now = fresh(who);
+        const count = Math.max(1, Math.trunc(Number(plies)) || 1);
+        if (count > now.moves.length) throw new RequestError(`Вернуть можно не больше ${now.moves.length}`);
+        return order('back', { plies: count }, now.fens.at(-1 - count), who);
+      },
+    },
+    set_position: {
+      description: 'Поставить на доску другую позицию в отдельной ветке. Партия или урок ученика при этом не теряются. fen, затем по желанию moves (SAN через пробел).',
+      input: { fen: string, moves: string },
+      run: async ({ fen, moves }, who) => {
+        const start = readFen(fen || shown(who).fen).fen();
+        const end = reach({ fen: start, moves }, who);
+        return order('position', { start, moves: splitMoves(moves) }, end, who);
+      },
+    },
+    draw: {
+      description: 'Нарисовать на доске стрелки и выделить поля. Пустой вызов стирает рисунок. Рисунок исчезает со сменой позиции. color: good, other или bad.',
+      input: {
+        arrows: { type: 'array', items: { type: 'object', properties: { from: string, to: string, color: { type: 'string', enum: COLORS } }, required: ['from', 'to'] } },
+        squares: { type: 'array', items: { type: 'object', properties: { square: string, color: { type: 'string', enum: COLORS } }, required: ['square'] } },
+      },
+      run: async ({ arrows = [], squares = [] }, who) => {
+        const now = shown(who);
+        const square = (name) => {
+          if (!/^[a-h][1-8]$/.test(name)) throw new RequestError(`Нет поля ${name}`);
+          return name;
+        };
+        const tone = (color) => (COLORS.includes(color) ? color : 'good');
+        send('draw', {
+          page: now.page,
+          fen: now.fen,
+          arrows: arrows.slice(0, 12).filter(({ from, to }) => from !== to).map(({ from, to, color }) => ({ uci: square(from) + square(to), tone: tone(color) })),
+          marks: squares.slice(0, 16).map(({ square: name, color }) => ({ square: square(name), tone: tone(color) })),
+        });
+        return { done: true };
+      },
+    },
+    /** Claude inside the trainer simply answers; these two are for agents that come from outside. */
+    say: {
+      outside: true,
+      description: 'Написать ученику в панель Claude рядом с доской.',
+      input: { text: string },
+      required: ['text'],
+      run: async ({ text: words }, who) => {
+        if (!String(words ?? '').trim()) throw new RequestError('Нужен text');
+        return { id: say('claude', words, {}, who).id };
+      },
+    },
+    wait_for_player: {
+      outside: true,
+      description: 'Подождать, пока ученик сделает ход или напишет сообщение. after: id последнего прочитанного сообщения. Возвращает новую позицию и сообщения; если за seconds ничего не было, nothing: true.',
+      input: { seconds: { type: 'integer', minimum: 1, maximum: 100 }, after: { type: 'integer' } },
+      run: async ({ seconds = 50, after }, who) => {
+        const from = Number.isInteger(after) ? after : messages.at(-1)?.id ?? 0;
+        const known = seen.get(who) ?? boardOf(who)?.fen;
+        const words = () => messages.filter((message) => message.id > from && message.role === 'player').map(({ id, text: said }) => ({ id, text: said }));
+        const ready = () => {
+          const board = boardOf(who);
+          return (board && (!known || !same(board.fen, known))) || words().length > 0;
+        };
+        const news = await until(ready, Math.min(100, Math.max(1, Number(seconds) || 50)) * 1000);
+        if (!news) return { nothing: true };
+        const board = boardOf(who);
+        if (board) seen.set(who, board.fen);
+        return { messages: words(), board: board && { screen: board.title, fen: board.fen, sideToMove: sideOf(board.fen), youPlay: board.side, moves: numbered(board.start, board.moves) } };
+      },
+    },
+  };
+
+  /** `who` keeps apart what Claude inside the trainer and agents from outside have seen. */
+  const call = (name, input, who = 'outside') => {
+    const tool = Object.hasOwn(tools, name) ? tools[name] : null;
+    if (!tool) throw new RequestError(`Нет инструмента ${name}. Есть: ${Object.keys(tools).join(', ')}`, 404);
+    return tool.run(input ?? {}, who);
+  };
+
+  return {
+    board: () => boardOf('tutor'),
+    /** Claude inside the trainer now talks about the board of this page. */
+    turnTo: (page) => void (asking = String(page)),
+    messages: () => messages,
+    facts,
+    say,
+    send,
+    call,
+    /** The teacher has been told about this position. */
+    told: (who, fen) => seen.set(who, fen),
+    /** Removes a message that came to nothing. */
+    drop(id) {
+      messages = messages.filter((message) => message.id !== id);
+      send('dropped', { id });
+    },
+    clear() {
+      messages = [];
+      send('cleared');
+    },
+    show(body) {
+      const next = readBoard(body);
+      boards.set(next.page, next);
+      used = next.page;
+      changed();
+      return { fen: next.fen };
+    },
+    /** A page closed its board. */
+    hide(page) {
+      close(page);
+      return { hidden: true };
+    },
+    /** Keeps the answer open and writes every event into it. */
+    listen(req, res, page, hello) {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+      res.write(`data: ${JSON.stringify({ type: 'hello', messages, ...hello })}\n\n`);
+      pages.add(res);
+      const beat = setInterval(() => res.write(':\n\n'), 25_000);
+      req.on('close', () => {
+        clearInterval(beat);
+        pages.delete(res);
+        close(page);
+      });
+    },
+    /** The Model Context Protocol over plain HTTP: enough of it for any Claude to connect. */
+    async mcp({ id, method, params }, who = 'outside') {
+      const answer = (result) => ({ jsonrpc: '2.0', id, result });
+      switch (method) {
+        case 'initialize':
+          return answer({
+            protocolVersion: params?.protocolVersion ?? '2025-06-18',
+            capabilities: { tools: {} },
+            serverInfo: { name: 'chess-coach', version: '1' },
+            instructions: 'Доска шахматного тренажёра. Сначала look_at_board. Любую мысль о позиции проверяйте через analyse до того, как её высказать.',
+          });
+        case 'ping': return answer({});
+        case 'tools/list':
+          return answer({
+            tools: Object.entries(tools).filter(([, tool]) => !tool.outside || who === 'outside').map(([name, { description, input = {}, required = [] }]) => ({
+              name, description, inputSchema: { type: 'object', properties: input, required },
+            })),
+          });
+        case 'tools/call': {
+          try {
+            return answer({ content: [{ type: 'text', text: JSON.stringify(await call(params?.name, params?.arguments, who)) }] });
+          } catch (error) {
+            return answer({ content: [{ type: 'text', text: error.message }], isError: true });
+          }
+        }
+        default: return { jsonrpc: '2.0', id, error: { code: -32601, message: `Unknown method ${method}` } };
+      }
+    },
+  };
+}

@@ -7,8 +7,10 @@ import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
 import { openLibrary } from './library.mjs';
+import { createLive } from './live.mjs';
 import { maiaDir } from './maia.mjs';
 import { analyse } from './stockfish.mjs';
+import { createTutor } from './tutor.mjs';
 
 const MAX_BODY = 5_000_000;
 let database;
@@ -24,6 +26,8 @@ const courses = openCourses({
     return (id) => puzzles({ id: String(id) })[0];
   },
 });
+const live = createLive({ analyse, library });
+const tutor = createTutor({ live, folder: path.join(maiaDir, 'claude') });
 /** Whether the player let phones connect the last time. */
 export const networkAllowed = () => db().state().network?.value === true;
 
@@ -77,6 +81,19 @@ const routes = {
   'GET /api/training': (_, query) => db().training({ kind: query.get('kind') }),
   'POST /api/training': (body) => db().saveTraining(body),
   'POST /api/answers': (body) => db().answers(body),
+  'PUT /api/live/board': (body) => live.show(body),
+  'DELETE /api/live/board/:page': (_, __, { page }) => live.hide(page),
+  'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { tutor: tutor.state() }),
+  'POST /api/live/tools/:name': (body, _, { name }) => live.call(name, body),
+  'POST /api/tutor/ask': (body, _, __, req) => tutor.ask(body, req.socket.localPort),
+  'POST /api/tutor/stop': () => tutor.interrupt(),
+  'POST /api/tutor/reset': () => tutor.reset(),
+  'POST /api/mcp': async (body, query, _, req, res) => {
+    onlyHere(req);
+    // A message without an id is a notification and gets no answer.
+    if (body.id === undefined) res.writeHead(202).end();
+    else return live.mcp(body, query.get('who') ?? undefined);
+  },
   'POST /api/fetch-games': (body) => fetchGames(body),
 };
 
@@ -145,9 +162,10 @@ export async function handleApi(req, res) {
   else {
     try {
       const body = req.method === 'POST' || req.method === 'PUT' ? await readJson(req) : null;
-      send(200, await route.handler(body, url.searchParams, route.args, req));
+      const answer = await route.handler(body, url.searchParams, route.args, req, res);
+      if (!res.headersSent) send(200, answer);
     } catch (error) {
-      send(error.status ?? 400, { error: error.message, details: error.details });
+      if (!res.headersSent) send(error.status ?? 400, { error: error.message, details: error.details });
     }
   }
   return true;

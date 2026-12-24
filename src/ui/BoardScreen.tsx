@@ -1,5 +1,10 @@
+import { GraduationCap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatScore, winPercent, type Score } from '../lib/uci';
+import { IconButton } from './kit';
+import { BranchScreen } from './tutor/BranchScreen';
+import { tutor, useTutor } from './tutor/store';
+import { TutorPanel } from './tutor/TutorPanel';
 
 interface Props {
   /** Shows the evaluation bar; null hides it but keeps its place. Without the prop there is no bar at all. */
@@ -40,6 +45,10 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
 export function BoardScreen({ score, bar = false, staged = false, orientation, board, tools, header, children, footer }: Props) {
+  const open = useTutor((state) => state.open);
+  // The game or lesson waits underneath and goes on from the same place.
+  const branch = useTutor((state) => state.branch);
+  if (branch) return <BranchScreen tree={branch} />;
   return (
     <main className={`board-screen${bar || staged ? '' : ' no-bar'}`}>
       <section className="table" aria-label="Доска">
@@ -52,9 +61,16 @@ export function BoardScreen({ score, bar = false, staged = false, orientation, b
         </div>
       </section>
       <aside className="panel">
-        <header className="panel-header">{header}</header>
-        <div className="panel-body">{children}</div>
-        {footer && <footer className="panel-footer">{footer}</footer>}
+        {open ? <TutorPanel /> : (
+          <>
+            <header className="panel-header">
+              {header}
+              <IconButton icon={GraduationCap} label="Claude и ходы людей" onClick={() => tutor.toggle(true)} />
+            </header>
+            <div className="panel-body">{children}</div>
+            {footer && <footer className="panel-footer">{footer}</footer>}
+          </>
+        )}
       </aside>
     </main>
   );

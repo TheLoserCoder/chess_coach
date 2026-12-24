@@ -1,10 +1,12 @@
 import { ArrowLeft, ArrowRight, Check, Thermometer, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Course, StepProgress } from '../../lib/course';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { Empty, IconButton } from '../kit';
 import { go, href } from '../router';
 import type { Settings } from '../storage';
+import { useScreen } from '../tutor/store';
+import { describe } from '../tutor/describe';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
 import { Reading } from './Reading';
@@ -29,6 +31,7 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
   const [index, setIndex] = useState(() => firstOpen(items.map((item) => item.step), progress));
   const home = href('lessons', course.id);
   const item = items[index];
+  useScreen({ title: `Урок «${title}»`, note: useMemo(() => item && describe(course, item), [course, item]) });
   if (!item) {
     return <main className="page narrow"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К курсу</a>} /></main>;
   }
