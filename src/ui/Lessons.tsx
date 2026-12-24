@@ -1,28 +1,20 @@
-import { ArrowLeft, Check, FileText, ListChecks, Map as MapIcon, Pencil, Play, Plus, Puzzle, RotateCw, Shuffle, Swords, Tags, Trophy, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Pencil, Play, Plus, Puzzle as PuzzleIcon, RotateCw, Swords, Tags, Trophy, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { Course, Section } from '../lib/course';
-import { allLessons, dueItems, partsOf, shareDone } from '../lib/lesson';
+import type { Course, Lesson, StepProgress } from '../lib/course';
+import { allLessons, dueItems, shareDone, type ProgressMap } from '../lib/lesson';
+import { awardsOf, countOf, findLesson, moduleOf, toPass, type AwardId, type Category, type CategoryId, type ModuleSide } from '../lib/module';
 import { START_FEN } from '../lib/tree';
 import { api } from './api';
 import type { SettingsProps } from './Play';
 import { Choice, Empty, IconButton, Meter, Popover, Row } from './kit';
+import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Stage } from './lesson/Stage';
 import { summaryOf, useCourse, useCourses, type OpenCourse } from './lesson/useCourse';
 import { MiniBoard } from './MiniBoard';
-import { href } from './router';
+import { go, href } from './router';
 
 const REVIEW = '~review';
-
-const kinds: Record<Section['kind'], LucideIcon> = {
-  article: FileText,
-  opening: ListChecks,
-  puzzles: Puzzle,
-  offbeat: Shuffle,
-  plans: MapIcon,
-  games: Trophy,
-  practice: Swords,
-};
 
 /** The first drawn position of the course is its picture. */
 function Cover({ course }: { course: Course }) {
@@ -144,7 +136,7 @@ function Library() {
     <main className="page">
       <h1>Уроки</h1>
       {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
-      {courses?.length === 0 && <Empty text="Курсов пока нет." />}
+      {courses?.length === 0 && <Empty text="Модулей пока нет." />}
       {courses && courses.length > 0 && saved && (
         <div className="filters" role="group" aria-label="Категории">
           <button className="chip" aria-pressed={!active} onClick={() => setFilter('')}>Все</button>
@@ -166,7 +158,7 @@ function Library() {
             </a>
             <div className="card-foot">
               <Meter share={summaryOf(open).share} label={`Пройдено ${Math.round(summaryOf(open).share * 100)}%`} />
-              <Popover label={`Категории курса «${open.course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
+              <Popover label={`Категории модуля «${open.course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
                 {() => <CategoryPicker chosen={of(open.course)} all={names} onChange={(list) => assign(open.course.id, list)} />}
               </Popover>
             </div>
@@ -179,14 +171,138 @@ function Library() {
 
 const sideNames = { white: 'За белых', black: 'За чёрных', both: 'За обе стороны' };
 
-function Contents(open: OpenCourse) {
+const about: Record<CategoryId, [LucideIcon, string, string]> = {
+  basics: [ListChecks, 'Основы', 'Идея и главные ходы. Этого хватит, чтобы играть.'],
+  traps: [Bomb, 'Ловушки', 'Куда заманить соперника и как не попасться самому. Часть линий знакома по основам.'],
+  puzzles: [PuzzleIcon, 'Задачи', 'Найдите удар в позициях этого дебюта.'],
+  deeper: [MapIcon, 'Углубление', 'Редкие ходы и планы на партию. По желанию, в любом порядке.'],
+  games: [FileText, 'Разборы', 'Партии с пояснениями.'],
+  exam: [ClipboardCheck, 'Проверка', 'Линии вразброс, без стрелок и подсказок. Каждый раз новые.'],
+  rivals: [Swords, 'Соперники', 'Партии с Maia: она ошибается как человек с таким рейтингом.'],
+  awards: [Trophy, 'Достижения', 'Считаются сами по урокам, проверкам и партиям, у каждой стороны свои.'],
+};
+
+const awardIcons: Record<AwardId, LucideIcon> = {
+  first: Flag, basics: ListChecks, traps: Bomb, puzzles: PuzzleIcon, memory: Brain, exam: ClipboardCheck, rivals: Swords, all: Trophy,
+};
+
+const addressOf = (course: string, side: string, part: string) => `${href('lessons', course)}?side=${side}&part=${part}`;
+
+function LessonRow({ course, lesson, progress, current, due, text }: { course: Course; lesson: Lesson; progress: ProgressMap; current?: boolean; due?: boolean; text?: string }) {
+  const share = shareDone(lesson.steps, progress);
+  return (
+    <Row
+      href={href('lessons', course.id, lesson.id)}
+      current={current}
+      media={due
+        ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" />
+        : share === 1 ? <Check className="good" size={20} aria-label="Пройден" /> : <Ring share={share} />}
+      title={lesson.title}
+      text={text ?? lesson.summary}
+      aside={lesson.steps.length > 1 && <span className="muted count-text">{lesson.steps.length}</span>}
+    />
+  );
+}
+
+/** How the last try went. */
+function tried(row: StepProgress | undefined, good: string, bad: string, never: string) {
+  return !row ? never : row.done ? good : bad;
+}
+
+function CategoryView({ open, module, category, due, next }: { open: OpenCourse; module: ModuleSide; category: Category; due: Set<string>; next?: Lesson }) {
+  const { course, progress } = open;
+  const { id, sections } = category;
+  const lists = sections.map((section) => {
+    const list = (
+      <ul className="rows lessons">
+        {section.lessons.map((lesson) => (
+          <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} current={lesson === next} due={due.has(lesson.id)} />
+        ))}
+      </ul>
+    );
+    // One section needs no heading of its own under that of the category.
+    return sections.length + (id === 'rivals' ? 1 : 0) > 1 ? <section key={section.id}><h3>{id === 'rivals' ? 'Позиции из уроков' : section.title}</h3>{list}</section> : <section key={section.id}>{list}</section>;
+  });
+  if (id === 'exam') {
+    return (
+      <ul className="rows lessons">
+        {module.exams.map(({ lesson, size }) => {
+          const row = progress[lesson.id];
+          return (
+            <Row
+              key={lesson.id}
+              href={href('lessons', course.id, lesson.id)}
+              media={row?.done ? <Check className="good" size={20} aria-label="Сдана" /> : <Ring share={0} />}
+              title={lesson.title}
+              text={`${size === 5 ? '5 линий' : '10 линий и задач'}, без ошибок нужно ${toPass(size)}. ${tried(row, 'Сдана', 'Последний раз не сдана', 'Ещё не пробовали')}`}
+            />
+          );
+        })}
+      </ul>
+    );
+  }
+  if (id === 'rivals') {
+    return (
+      <>
+        <section>
+          <h3>Партия от начала дебюта</h3>
+          <ul className="rows lessons">
+            {module.rivals.map((lesson) => (
+              <LessonRow key={lesson.id} course={course} lesson={lesson} progress={progress} text={tried(progress[lesson.id], 'Побеждён', 'Пока не побеждён', 'Ещё не играли')} />
+            ))}
+          </ul>
+        </section>
+        {lists}
+      </>
+    );
+  }
+  if (id === 'awards') {
+    return (
+      <ul className="tiles awards">
+        {awardsOf(module, progress).map(({ id: award, title, text, have, need }) => {
+          const Icon = awardIcons[award];
+          return (
+            <li key={award} className={`tile award${have >= need ? ' got' : ''}`}>
+              <Icon size={24} strokeWidth={1.75} />
+              <span><strong>{title}</strong><span className="muted">{text}</span></span>
+              {have >= need ? <Check className="good" size={20} aria-label="Получено" /> : <span className="muted num">{have} / {need}</span>}
+              <Meter share={have / need} label={`${have} из ${need}`} />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  return (
+    <>
+      {lists}
+      {id === 'puzzles' && (
+        <ul className="rows">
+          <Row
+            media={<Dices size={24} strokeWidth={1.75} />}
+            title="Ещё задачи на этот дебют"
+            text="Из базы Lichess, под ваш рейтинг"
+            action={<a className="button action" href={`${href('puzzle', course.id)}?side=${module.side}`}>Решать</a>}
+          />
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** A module: the side to learn, its categories, and the lessons of one of them. */
+function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams }) {
   const { course, progress } = open;
   const { next, due, started } = summaryOf(open);
-  const parts = partsOf(course);
-  const sides = [...new Set(parts.map((part) => part.side))];
-  // The list opens on the side the player is learning now.
-  const [side, setSide] = useState(() => parts.find((part) => next && part.lessons.includes(next))?.side ?? sides[0]);
+  const sides = useMemo(() => moduleOf(course), [course]);
+  // The module opens on the side and category the player is learning now.
+  const place = next && findLesson(sides, next.id);
+  const module = sides.find(({ side }) => side === query.get('side')) ?? sides.find(({ side }) => side === place?.side) ?? sides[0];
+  const { side, categories } = module;
+  const wanted = query.get('part') ?? (place?.side === side ? place.category : '');
+  const category = categories.find(({ id }) => id === wanted) ?? categories[0];
   const dueLessons = new Set(dueItems(course, progress).map((item) => item.lesson.id));
+  const [, title, text] = about[category.id];
   return (
     <main className="page">
       <a className="back" href="#/lessons"><ArrowLeft size={18} />Уроки</a>
@@ -201,82 +317,73 @@ function Contents(open: OpenCourse) {
           </div>
         </div>
       </header>
-      {sides.length > 1 && <Choice label="Сторона" value={side} options={sides.map((item) => [item, sideNames[item]] as const)} onChange={setSide} />}
-      {parts.filter((part) => part.side === side).map(({ core, sections, lessons }) => (
-        <section className="part" key={String(core)}>
+      <div className="module">
+        <div className="module-side">
+          {sides.length > 1 && <Choice label="Сторона" value={side} options={sides.map((item) => [item.side, sideNames[item.side]] as const)} onChange={(value) => go(addressOf(course.id, value, category.id))} />}
+          <ul className="parts" aria-label="Категории модуля">
+            {categories.map((item) => {
+              const [Icon, name] = about[item.id];
+              const [have, all] = countOf(module, item, progress);
+              return (
+                <li key={item.id}>
+                  <a href={addressOf(course.id, side, item.id)} aria-current={item === category ? 'true' : undefined}>
+                    <Icon size={20} strokeWidth={1.75} />
+                    <span>{name}</span>
+                    {have === all ? <Check className="good" size={18} aria-label="Пройдено" /> : <span className="muted num">{have}/{all}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <section className="module-part">
           <header>
-            <h2>{core ? 'Основа' : 'Углубление'}</h2>
-            <p className="muted">
-              {core ? 'Этого хватит, чтобы играть' : 'По желанию, в любом порядке'}
-              {`, пройдено ${lessons.filter((lesson) => shareDone(lesson.steps, progress) === 1).length} из ${lessons.length}`}
-            </p>
+            <h2>{title}</h2>
+            <p className="muted">{text}</p>
           </header>
-          {sections.map((section) => {
-            const Icon = kinds[section.kind];
-            return (
-              <section key={section.id}>
-                <h3 className="with-icon"><Icon size={20} strokeWidth={1.75} />{section.title}</h3>
-                <ul className="rows lessons">
-                  {section.lessons.map((lesson) => {
-                    const share = shareDone(lesson.steps, progress);
-                    const state = dueLessons.has(lesson.id)
-                      ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" />
-                      : share === 1 ? <Check className="good" size={20} aria-label="Пройден" /> : <Ring share={share} />;
-                    return (
-                      <Row
-                        key={lesson.id}
-                        href={href('lessons', course.id, lesson.id)}
-                        current={lesson === next}
-                        media={state}
-                        title={lesson.title}
-                        text={lesson.summary}
-                        aside={<span className="muted count-text">{lesson.steps.length}</span>}
-                      />
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
+          <CategoryView open={open} module={module} category={category} due={dueLessons} next={next} />
         </section>
-      ))}
+      </div>
     </main>
   );
 }
 
-function CourseView({ id, lessonId, settings, change }: { id: string; lessonId?: string } & SettingsProps) {
+function CourseView({ id, lessonId, query, settings, change }: { id: string; lessonId?: string; query: URLSearchParams } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
-  const parts = useMemo(() => (course ? partsOf(course) : []), [course]);
+  const sides = useMemo(() => (course ? moduleOf(course) : []), [course]);
   if (!course || !progress) {
     return <main className="page">{error && <Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} />}</main>;
   }
-  if (!lessonId) return <Contents course={course} progress={progress} />;
+  if (!lessonId) return <Contents open={{ course, progress }} query={query} />;
   const review = lessonId === REVIEW;
-  // «Следующий урок» stays within its part: after the main one the course is open again.
-  const lessons = parts.find((part) => part.lessons.some((item) => item.id === lessonId))?.lessons ?? [];
-  const at = lessons.findIndex((item) => item.id === lessonId);
-  const lesson = lessons[at];
-  if (!lesson && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К курсу</a>} /></main>;
-  const following = review ? undefined : lessons[at + 1];
+  // «Следующий урок» stays within its category: after the last one the module is open again.
+  const found = review ? undefined : findLesson(sides, lessonId);
+  if (!found && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К модулю</a>} /></main>;
+  const home = found ? addressOf(id, found.side, found.category) : href('lessons', id);
+  const toast = error && <p className="toast floating" role="alert">{error}</p>;
+  if (found?.exam) return <><Exam key={lessonId} course={course} exam={found.exam} progress={progress} save={save} settings={settings} change={change} home={home} />{toast}</>;
+  // A game with a rival is played without the evaluation bar.
+  const quiet = found?.category === 'rivals' && lessonId.startsWith('~') ? { ...settings, assists: { ...settings.assists, bar: false } } : settings;
   return (
-    <Stage course={course} settings={settings}>
+    <Stage course={course} settings={quiet}>
       <LessonPlayer
         key={lessonId}
         course={course}
         id={lessonId}
-        title={review ? 'Повторение' : lesson.title}
-        items={review ? dueItems(course, progress) : lesson.steps.map((step) => ({ lesson, step }))}
+        title={found ? found.lesson.title : 'Повторение'}
+        items={found ? found.lesson.steps.map((step) => ({ lesson: found.lesson, step })) : dueItems(course, progress)}
         progress={progress}
         save={save}
         settings={settings}
         change={change}
-        next={following && href('lessons', id, following.id)}
+        home={home}
+        next={found?.next && href('lessons', id, found.next.id)}
       />
-      {error && <p className="toast floating" role="alert">{error}</p>}
+      {toast}
     </Stage>
   );
 }
 
-export function Lessons({ path: [id, lessonId], ...props }: SettingsProps & { path: string[] }) {
-  return id ? <CourseView key={id} id={id} lessonId={lessonId} {...props} /> : <Library />;
+export function Lessons({ path: [id, lessonId], query, ...props }: SettingsProps & { path: string[]; query: URLSearchParams }) {
+  return id ? <CourseView key={id} id={id} lessonId={lessonId} query={query} {...props} /> : <Library />;
 }

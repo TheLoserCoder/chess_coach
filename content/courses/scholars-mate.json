@@ -5280,6 +5280,118 @@
       ]
     },
     {
+      "id": "traps",
+      "title": "Ставим ловушки",
+      "kind": "traps",
+      "lessons": [
+        {
+          "id": "trap-queen",
+          "title": "Ловим ферзя на третьем ряду",
+          "summary": "Прыжок на d4 и поля, куда ферзю нельзя",
+          "steps": [
+            {
+              "id": "t-queen",
+              "type": "text",
+              "title": "У ферзя одно хорошее поле",
+              "text": "После **5...Nd4** ферзь под боем, а на c2 висит вилка. Хорошее поле одно: домой, на d1. Туда уходят почти девять из десяти, остальные теряют материал.\n\n- **6.Qe3** и **6.Qg3**: конь бьёт на c2 с шахом.\n- **6.Qh3**: пешка d открывает слона c8 с нападением на ферзя.",
+              "fen": "r1bqkb1r/pppp1p1p/5np1/4p3/2BnP3/3P1Q2/PPP2PPP/RNB1K1NR w KQkq - 1 6",
+              "orientation": "black"
+            },
+            {
+              "id": "t-qh3",
+              "type": "line",
+              "title": "Ферзь ушёл на h3",
+              "fen": "r1bqkb1r/pppp1p1p/5np1/4p3/2BnP3/3P1Q2/PPP2PPP/RNB1K1NR w KQkq - 1 6",
+              "orientation": "black",
+              "play": "black",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "Qh3",
+                  "uci": "f3h3",
+                  "fen": "r1bqkb1r/pppp1p1p/5np1/4p3/2BnP3/3P3Q/PPP2PPP/RNB1K1NR b KQkq - 2 6",
+                  "comment": "Ферзь смотрит на d7, а слон c8 смотрит на ферзя."
+                },
+                {
+                  "san": "d5",
+                  "uci": "d7d5",
+                  "fen": "r1bqkb1r/ppp2p1p/5np1/3pp3/2BnP3/3P3Q/PPP2PPP/RNB1K1NR w KQkq - 0 7",
+                  "comment": "Открытое нападение: под боем и ферзь, и слон c4."
+                },
+                {
+                  "san": "Qg3",
+                  "uci": "h3g3",
+                  "fen": "r1bqkb1r/ppp2p1p/5np1/3pp3/2BnP3/3P2Q1/PPP2PPP/RNB1K1NR b KQkq - 1 7",
+                  "comment": "Спасают ферзя."
+                },
+                {
+                  "san": "dxc4",
+                  "uci": "d5c4",
+                  "fen": "r1bqkb1r/ppp2p1p/5np1/4p3/2pnP3/3P2Q1/PPP2PPP/RNB1K1NR w KQkq - 0 8",
+                  "comment": "Слон наш."
+                }
+              ]
+            }
+          ],
+          "uses": [
+            "m-g3",
+            "m-e3",
+            "m-g4-qg2"
+          ]
+        },
+        {
+          "id": "trap-center",
+          "title": "Удар ...d5, когда белые не готовы",
+          "summary": "Белые гонят коня или жадничают",
+          "steps": [
+            {
+              "id": "t-center",
+              "type": "text",
+              "title": "Домой ушли, но не спаслись",
+              "text": "Ферзь вернулся, все белые фигуры дома, а мы открываем центр. Спокойного ответа, кроме 7.exd5, у белых нет.\n\n- **7.c3** играет каждый десятый: мы берём слона.\n- **7.Bb5+** и **7.Bg5** просто теряют фигуру.",
+              "fen": "r1bqkb1r/ppp2p1p/5np1/3pp3/2BnP3/3P4/PPP2PPP/RNBQK1NR w KQkq - 0 7",
+              "orientation": "black"
+            }
+          ],
+          "uses": [
+            "m-d3-c3",
+            "m-d3-bg5",
+            "m-d3-bxb5",
+            "m-c3-qf4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antidotes",
+      "title": "Противоядия",
+      "kind": "traps",
+      "lessons": [
+        {
+          "id": "antidote-mate",
+          "title": "Все угрозы на f7",
+          "summary": "Мат, второй удар и жертва слона",
+          "steps": [
+            {
+              "id": "t-f7",
+              "type": "text",
+              "title": "Одна цель у всех ловушек",
+              "text": "Белые бьют в одно поле **f7**, меняются только способы. Каждый раз спрашивайте себя: сколько фигур туда смотрит и чем я его закрыл.\n\n- Мат ферзём: закрываемся пешкой g и конём f6.\n- **5.Qb3**: защищаться не нужно, конь прыгает на d4.\n- Жертва слона на f7: берём и уводим короля на g8 или g7.",
+              "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+              "orientation": "black"
+            }
+          ],
+          "uses": [
+            "m-start",
+            "m-bc4",
+            "m-qb3",
+            "o-bxf7",
+            "o-nq-bxf7"
+          ]
+        }
+      ]
+    },
+    {
       "id": "puzzles",
       "title": "Задачи",
       "kind": "puzzles",
@@ -15788,6 +15900,162 @@
       ]
     },
     {
+      "id": "w-traps",
+      "title": "Ставим ловушки",
+      "kind": "traps",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "w-trap-early",
+          "title": "Ловушки первых ходов",
+          "summary": "Мат, ладья и конь на краю",
+          "steps": [
+            {
+              "id": "w-t-early",
+              "type": "text",
+              "title": "На чём попадаются",
+              "text": "Три ошибки, ради которых и ходят ферзём.\n\n- **2...g6** играет каждый семнадцатый: после 3.Qxe5+ висит ладья h8.\n- **3...Nf6** после 3.Bc4 играет каждый восемнадцатый: мат.\n- **3...Nh6 4.d3**, и дальше чёрные часто забывают, что слон c1 смотрит на h6.",
+              "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+              "orientation": "white"
+            },
+            {
+              "id": "w-t-bc5",
+              "type": "line",
+              "title": "Слон вместо защиты: 2...Bc5",
+              "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "Bc5",
+                  "uci": "f8c5",
+                  "fen": "rnbqk1nr/pppp1ppp/8/2b1p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3",
+                  "comment": "Развились, а пешка e5 без защиты."
+                },
+                {
+                  "san": "Qxe5+",
+                  "uci": "h5e5",
+                  "fen": "rnbqk1nr/pppp1ppp/8/2b1Q3/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3",
+                  "comment": "Шах и пешка."
+                },
+                {
+                  "san": "Be7",
+                  "uci": "c5e7",
+                  "fen": "rnbqk1nr/ppppbppp/8/4Q3/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 1 4",
+                  "comment": "Закрылись слоном."
+                },
+                {
+                  "san": "Qxg7",
+                  "uci": "e5g7",
+                  "fen": "rnbqk1nr/ppppbpQp/8/8/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 4",
+                  "comment": "Теперь под боем ладья h8."
+                },
+                {
+                  "san": "Bf6",
+                  "uci": "e7f6",
+                  "fen": "rnbqk1nr/pppp1pQp/5b2/8/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 1 5",
+                  "comment": "Защищают ладью и гонят ферзя."
+                },
+                {
+                  "san": "Qg3",
+                  "uci": "g7g3",
+                  "fen": "rnbqk1nr/pppp1p1p/5b2/8/4P3/6Q1/PPPP1PPP/RNB1KBNR b KQkq - 2 5",
+                  "comment": "Уходим. У нас две лишние пешки."
+                }
+              ]
+            },
+            {
+              "id": "w-t-nd4",
+              "type": "line",
+              "title": "Прыжок не вовремя: 4...Nd4",
+              "fen": "r1bqkb1r/pppp1ppp/2n4n/4p2Q/2B1P3/3P4/PPP2PPP/RNB1K1NR b KQkq - 0 4",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "Nd4",
+                  "uci": "c6d4",
+                  "fen": "r1bqkb1r/pppp1ppp/7n/4p2Q/2BnP3/3P4/PPP2PPP/RNB1K1NR w KQkq - 1 5",
+                  "comment": "Хотят вилку на c2, но бросили пешку e5."
+                },
+                {
+                  "san": "Qxe5+",
+                  "uci": "h5e5",
+                  "fen": "r1bqkb1r/pppp1ppp/7n/4Q3/2BnP3/3P4/PPP2PPP/RNB1K1NR b KQkq - 0 5",
+                  "comment": "Шах, и конь d4 под боем."
+                },
+                {
+                  "san": "Ne6",
+                  "uci": "d4e6",
+                  "fen": "r1bqkb1r/pppp1ppp/4n2n/4Q3/2B1P3/3P4/PPP2PPP/RNB1K1NR w KQkq - 1 6",
+                  "comment": "Закрылись конём."
+                },
+                {
+                  "san": "Bxh6",
+                  "uci": "c1h6",
+                  "fen": "r1bqkb1r/pppp1ppp/4n2B/4Q3/2B1P3/3P4/PPP2PPP/RN2K1NR b KQkq - 0 6",
+                  "comment": "Забираем второго коня."
+                }
+              ]
+            }
+          ],
+          "uses": [
+            "w-m-mate",
+            "w-m-g6",
+            "w-g-nh6"
+          ]
+        },
+        {
+          "id": "w-trap-pin",
+          "title": "Связка на f6",
+          "summary": "Чёрные отбили мат и расслабились",
+          "steps": [
+            {
+              "id": "w-t-pin",
+              "type": "text",
+              "title": "Ход g6 оставил дыру",
+              "text": "Пешка ушла с g7, и коня f6 больше некому поддержать. Если слон чёрных тоже ушёл с f8, ход **Bg5** связывает коня и выигрывает его.\n\n**6...d6** здесь играют чаще всего, почти четверо из десяти.",
+              "fen": "r1bqk2r/pppp1p1p/2n2np1/2b1p3/2B1P3/3P1Q2/PPP1NPPP/RNB1K2R b KQkq - 0 6",
+              "orientation": "white"
+            }
+          ],
+          "uses": [
+            "w-l-bc5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w-antidotes",
+      "title": "Противоядия",
+      "kind": "traps",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "w-antidote-queen",
+          "title": "Когда охотятся на нашего ферзя",
+          "summary": "Удар ...d5 и слон на g4",
+          "steps": [
+            {
+              "id": "w-t-hunt",
+              "type": "text",
+              "title": "Почему 5.Ne2, а не 5.d3",
+              "text": "Главная опасность для белых это прыжок **...Nd4** с нападением на ферзя и на c2. Конь на **e2** держит поле d4, и ловушка не работает. Поэтому мы играем 5.Ne2, хотя чаще ходят 5.c3 и 5.d3.\n\nОстаются две неприятности: удар **...d5** и слон на g4.",
+              "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 5",
+              "orientation": "white"
+            }
+          ],
+          "uses": [
+            "w-l-main",
+            "w-l-d5",
+            "w-l-d6"
+          ]
+        }
+      ]
+    },
+    {
       "id": "w-off",
       "title": "Нестандартные ходы",
       "kind": "offbeat",
@@ -18144,5 +18412,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-24T01:37:42.462Z"
+  "updatedAt": "2026-12-24T02:05:25.674Z"
 }

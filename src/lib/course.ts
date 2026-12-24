@@ -94,12 +94,14 @@ export interface Lesson {
   title: string;
   summary?: string;
   steps: Step[];
+  /** Ids of steps from other lessons that are repeated here, after the own ones. Their progress is shared. */
+  uses?: string[];
 }
 
 export interface Section {
   id: string;
   title: string;
-  kind: 'article' | 'opening' | 'puzzles' | 'offbeat' | 'plans' | 'games' | 'practice';
+  kind: 'article' | 'opening' | 'traps' | 'puzzles' | 'offbeat' | 'plans' | 'games' | 'practice';
   /** Whom the section teaches. Without it the side of the course; the other side learns to play against the opening. */
   side?: Side;
   lessons: Lesson[];

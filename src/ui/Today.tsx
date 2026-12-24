@@ -1,7 +1,7 @@
 import { Check, ChessKnight, Dices, GraduationCap, RotateCw } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Lesson } from '../lib/course';
-import { allLessons, partsOf, shareDone } from '../lib/lesson';
+import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
 import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
 import { RATINGS } from '../lib/maia';
 import { buildReport } from '../lib/report';
@@ -34,7 +34,7 @@ function visited(courses: OpenCourse[]) {
       allLessons(open.course).map((lesson) => ({
         open,
         lesson,
-        at: Math.max(places[open.course.id]?.[lesson.id]?.time ?? 0, ...lesson.steps.map((step) => open.progress[step.id]?.at ?? 0)),
+        at: Math.max(places[open.course.id]?.[lesson.id]?.time ?? 0, touched(lesson, open.progress)),
       })),
     )
     .filter((item) => item.at)
@@ -130,7 +130,7 @@ function Tasks({ courses, due }: { courses?: OpenCourse[]; due: number }) {
       <GraduationCap size={24} strokeWidth={1.75} />
       <span>
         <strong>Пройденный дебют</strong>
-        <span className="muted crop">{learnt.length ? learnt.join(', ') : Number.isFinite(left) ? `Откроется через ${count(left, 'урок', 'урока', 'уроков')}` : 'После основы курса'}</span>
+        <span className="muted crop">{learnt.length ? learnt.join(', ') : Number.isFinite(left) ? `Откроется через ${count(left, 'урок', 'урока', 'уроков')}` : 'После основ модуля'}</span>
       </span>
     </>
   );

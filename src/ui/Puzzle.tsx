@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { ArrowRight, Eye, FlaskConical, Lightbulb } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { PuzzleStep } from '../lib/course';
+import type { PuzzleStep, Side } from '../lib/course';
 import { puzzleMoves } from '../lib/lesson';
 import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
 import { figurine, numbered } from '../lib/uci';
@@ -24,26 +24,27 @@ interface Task {
   opening?: string;
 }
 
-/** Puzzles from the library one after another: any, or only from the openings already learnt. */
-export function Puzzle({ learnt }: { learnt: boolean }) {
+/** Puzzles from the library one after another: any, only from the openings already learnt, or from those of one module. */
+export function Puzzle({ from, side }: { from?: string; side?: string }) {
+  const learnt = !!from;
   const { courses, error } = useCourses();
   const [task, setTask] = useState<Task>();
   const [problem, setProblem] = useState('');
   const openings = useMemo(
     // Any other puzzle does not wait for the courses, and must not change when they arrive.
-    () => (learnt ? courses : undefined)?.flatMap((open) => learntSides(open).flatMap((side) => open.course.openings.map((opening) => ({ opening, side, title: open.course.title })))),
-    [learnt, courses],
+    () => (learnt ? courses : undefined)?.flatMap((open) => (from === 'openings' ? learntSides(open) : open.course.id === from ? [(side ?? 'both') as Side | 'both'] : []).flatMap((side) => open.course.openings.map((opening) => ({ opening, side, title: open.course.title })))),
+    [learnt, from, side, courses],
   );
 
   const next = useCallback(async () => {
     try {
       if (!learnt) return setTask({ puzzle: await api.puzzle({}) });
       if (!openings) return;
-      const from = openings[Math.floor(Math.random() * openings.length)];
-      if (!from) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основу курса.');
-      const { side, title } = from;
-      const puzzle = await api.puzzle({ opening: from.opening, ...(side !== 'both' && { side }) });
-      setTask({ puzzle, course: title, opening: from.opening });
+      const one = openings[Math.floor(Math.random() * openings.length)];
+      if (!one) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основы модуля.');
+      const { side, title } = one;
+      const puzzle = await api.puzzle({ opening: one.opening, ...(side !== 'both' && { side }) });
+      setTask({ puzzle, course: title, opening: one.opening });
     } catch (reason) {
       setProblem((reason as Error).message);
     }

@@ -44,12 +44,16 @@ export function partsOf(course: Course): Part[] {
 }
 
 export const dueItems = (course: Course, progress: ProgressMap, now = Date.now()): Item[] =>
-  allLessons(course).flatMap((lesson) => lesson.steps.filter((step) => isDue(step, progress, now)).map((step) => ({ lesson, step })));
+  allLessons(course).flatMap((lesson) => lesson.steps.filter((step) => !lesson.uses?.includes(step.id) && isDue(step, progress, now)).map((step) => ({ lesson, step })));
 
 /** Share of finished steps, 0 to 1. */
 export function shareDone(steps: Step[], progress: ProgressMap): number {
   return steps.length ? steps.filter((step) => progress[step.id]?.done).length / steps.length : 0;
 }
+
+/** When the player was last in a lesson. A step can stand in several, so only the runs made in this one count. */
+export const touched = (lesson: Lesson, progress: ProgressMap): number =>
+  Math.max(0, ...lesson.steps.map((step) => (progress[step.id]?.lesson === lesson.id ? progress[step.id].at : 0)));
 
 /**
  * The lesson to go on with: the one after the lesson worked on last, then what is left before it in the same part,
@@ -57,8 +61,7 @@ export function shareDone(steps: Step[], progress: ProgressMap): number {
  */
 export function nextLesson(course: Course, progress: ProgressMap): Lesson | undefined {
   const parts = partsOf(course).map((part) => part.lessons);
-  const touched = (lesson: Lesson) => Math.max(0, ...lesson.steps.map((step) => progress[step.id]?.at ?? 0));
-  const last = parts.flat().reduce<Lesson | undefined>((best, lesson) => (touched(lesson) > (best ? touched(best) : 0) ? lesson : best), undefined);
+  const last = parts.flat().reduce<Lesson | undefined>((best, lesson) => (touched(lesson, progress) > (best ? touched(best, progress) : 0) ? lesson : best), undefined);
   const part = parts.find((lessons) => last && lessons.includes(last)) ?? [];
   const after = part.slice(last && part.indexOf(last));
   return [...after, ...part, ...parts.flat()].find((lesson) => shareDone(lesson.steps, progress) < 1);

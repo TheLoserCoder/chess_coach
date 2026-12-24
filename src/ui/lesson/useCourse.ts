@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Course, CourseSummary } from '../../lib/course';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
+import { expand } from '../../lib/module';
 import { lastPlace } from '../../lib/place';
 import { api } from '../api';
 import { loadPlaces } from '../storage';
@@ -12,7 +13,7 @@ export interface OpenCourse {
 
 async function open(id: string): Promise<OpenCourse> {
   const [course, rows] = await Promise.all([api.course(id), api.courseProgress(id)]);
-  return { course, progress: Object.fromEntries(rows.map((row) => [row.step, row])) };
+  return { course: expand(course), progress: Object.fromEntries(rows.map((row) => [row.step, row])) };
 }
 
 export function useCourse(id: string) {

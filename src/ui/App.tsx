@@ -41,10 +41,10 @@ export function App() {
   const section = path[0] ?? '';
   const view = () => {
     switch (section) {
-      case 'lessons': return <Lessons path={path.slice(1)} settings={settings} change={change} />;
+      case 'lessons': return <Lessons path={path.slice(1)} query={query} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
       case 'match': return <Match settings={settings} change={change} />;
-      case 'puzzle': return <Puzzle key={path[1]} learnt={path[1] === 'openings'} />;
+      case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
       case 'sandbox': return <Sandbox settings={settings} change={change} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
