@@ -387,3 +387,44 @@ test('a course has a side for White and one for Black', async ({ page }) => {
   await page.getByRole('link', { name: /Берём слоном/ }).click();
   await expect(page.locator('.panel')).toContainText('Не попадаться на вилку');
 });
+
+test('the steps of a lesson are listed by name and open as they were left', async ({ page }, info) => {
+  const phone = info.project.name === 'phone';
+  const step = page.locator('.count-text');
+  const played = page.locator('.transcript .ply');
+  const list = page.locator('.step-list');
+  if (!phone) await page.setViewportSize({ width: 1920, height: 1000 });
+  /** Next to the board the list is always there; without room it is behind the count. */
+  const choose = async (number: number) => {
+    if (phone) await page.getByRole('button', { name: 'Разделы урока' }).click();
+    await list.getByRole('button').nth(number - 1).click();
+  };
+  await page.goto('/#/lessons/scholars-mate/bc4-order');
+  await expect(step).toHaveText('1 / 9');
+  const board = await page.locator('cg-board').boundingBox();
+  await choose(2);
+  await expect(step).toHaveText('2 / 9');
+  await expect(played).toHaveCount(1);
+  await move(page, 'd7d5', 'black');
+  await expect(played).toHaveCount(3);
+  await choose(5);
+  await expect(step).toHaveText('5 / 9');
+  await choose(2);
+  await expect(step).toHaveText('2 / 9');
+  await expect(played).toHaveCount(3);
+  expect(await page.locator('cg-board').boundingBox()).toEqual(board);
+  if (phone) return expect(list).toHaveCount(0);
+
+  // The list is level with the panel and clear of the board.
+  await choose(1);
+  const at = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+  const [side, bar, panel, heading, title] = [await at('.step-list'), await at('.bar'), await at('.panel-header h2'), await at('.lesson-side h2'), await at('.panel-body h2')];
+  expect(bar.x - side.x - side.width).toBe(24);
+  expect(Math.abs(heading.y + heading.height / 2 - panel.y - panel.height / 2)).toBeLessThanOrEqual(1);
+  const first = await at('.step-list button span:last-child');
+  expect(Math.abs(first.y - title.y)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(list).toHaveCount(0);
+  await page.getByRole('button', { name: 'Разделы урока' }).click();
+  await expect(list.locator('[aria-current]')).toBeVisible();
+});

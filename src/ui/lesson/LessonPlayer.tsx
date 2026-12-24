@@ -1,18 +1,19 @@
-import { ArrowLeft, ArrowRight, Check, Thermometer, X } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
-import type { Course, Lesson, StepProgress } from '../../lib/course';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Thermometer, X } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Course, Lesson, Step, StepProgress } from '../../lib/course';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { endOfStep } from '../../lib/place';
-import { Empty, IconButton } from '../kit';
+import { Empty, IconButton, Popover } from '../kit';
 import { go, href } from '../router';
-import { useScreen } from '../tutor/store';
+import { useScreen, useTutor } from '../tutor/store';
 import { describe } from '../tutor/describe';
 import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
 import { Reading } from './Reading';
 import { Sparring } from './Sparring';
+import { StepList } from './StepList';
 
 interface Props {
   course: Course;
@@ -32,6 +33,9 @@ interface Props {
   previous?: Lesson;
 }
 
+/** The least room to the left of the board, in pixels, where the names of the steps can be read. */
+const ROOM = 224;
+
 /** Goes through the steps of a lesson, or through everything that is due. */
 export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
@@ -50,6 +54,19 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     const place = loadPlace(course.id, id);
     return place && place.step === stepId ? place.spot : stepId && spots.get(stepId);
   }, [course.id, id, stepId, spots]);
+  const side = useRef<HTMLElement>(null);
+  const [roomy, setRoomy] = useState(false);
+  useLayoutEffect(() => {
+    const element = side.current;
+    if (!element) return;
+    const measure = () => setRoomy(element.offsetWidth >= ROOM);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(element);
+    return () => resized.disconnect();
+  }, []);
+  // A branch has the screen to itself.
+  const branch = useTutor((state) => !!state.branch);
   if (!item) {
     return <main className="page"><Empty text="Повторять пока нечего." action={<a className="button primary" href={home}>К модулю</a>} /></main>;
   }
@@ -61,14 +78,17 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   const close = () => {
     if (items.every(({ step }) => progress[step.id]?.done && !isRival(step))) forgetPlace(course.id, id);
   };
+  const endOf = (step: Step) => (progress[step.id]?.done ? endOfStep(step) : undefined);
+  /** Opens a step as it was left; a finished one that was not opened in this visit, at its end. */
+  const open = (to: number) => {
+    const { step } = items[to];
+    if (to !== index && !spots.has(step.id)) spots.set(step.id, endOf(step));
+    setIndex(to);
+  };
   const back = () => {
-    const step = index ? items[index - 1].step : previous!.steps.at(-1)!;
-    const end = progress[step.id]?.done ? endOfStep(step) : undefined;
-    if (index) {
-      if (!spots.has(step.id)) spots.set(step.id, end);
-      return setIndex(index - 1);
-    }
-    savePlace(course.id, previous!.id, step.id, end);
+    if (index) return open(index - 1);
+    const step = previous!.steps.at(-1)!;
+    savePlace(course.id, previous!.id, step.id, endOf(step));
     go(href('lessons', course.id, previous!.id));
   };
   const footer = (action?: ReactNode) => (
@@ -92,6 +112,10 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     </>
   );
   const { assists } = settings;
+  const several = items.length > 1;
+  // The names stand next to the board where there is room, otherwise in a window under the count.
+  const listed = several && roomy;
+  const count = `${index + 1} / ${items.length}`;
   const frame: Frame = {
     course,
     scene: item.step.id,
@@ -109,18 +133,36 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     header: (
       <>
         <h2 className="crop">{title}</h2>
-        <span className="muted count-text">{index + 1} / {items.length}</span>
+        {listed || !several ? <span className="muted count-text">{count}</span> : (
+          <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
+            {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); open(to); }} />}
+          </Popover>
+        )}
         <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
-        <span className="steps" aria-hidden="true">
-          {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}
-        </span>
+        {!listed && (
+          <span className="steps" aria-hidden="true">
+            {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}
+          </span>
+        )}
       </>
     ),
     footer,
   };
   const { step } = item;
-  if (step.type === 'play') return <Sparring key={step.id} step={step} frame={frame} />;
-  if (step.type === 'puzzle') return <Drill key={step.id} step={step} frame={frame} />;
-  if (step.type === 'line' && step.play) return <Drill key={step.id} step={step} frame={frame} />;
-  return <Reading key={step.id} step={step} frame={frame} />;
+  const drill = step.type === 'puzzle' || (step.type === 'line' && step.play);
+  return (
+    <>
+      <aside className="lesson-side" ref={side} aria-label="Разделы урока">
+        {listed && !branch && (
+          <>
+            <h2>Разделы урока</h2>
+            <StepList items={items} index={index} progress={progress} open={open} />
+          </>
+        )}
+      </aside>
+      {step.type === 'play' ? <Sparring key={step.id} step={step} frame={frame} />
+        : drill ? <Drill key={step.id} step={step} frame={frame} />
+        : <Reading key={step.id} step={step} frame={frame} />}
+    </>
+  );
 }
