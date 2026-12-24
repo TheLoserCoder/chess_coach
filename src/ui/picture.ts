@@ -76,6 +76,8 @@ const nameOf = (fen: string, orientation: string) => `${fen.split(' ')[0]} ${ori
 export const readyPicture = (fen: string, orientation: 'white' | 'black', look: Look) =>
   lookOf(look) === ofLook ? ready.get(nameOf(fen, orientation)) : undefined;
 
+let drawing: Promise<unknown> = Promise.resolve();
+
 /** Draws a position once; the picture is kept until the look changes or the window closes. */
 export async function makePicture(fen: string, orientation: 'white' | 'black', look: Look): Promise<void> {
   if (lookOf(look) !== ofLook) {
@@ -86,7 +88,11 @@ export async function makePicture(fen: string, orientation: 'white' | 'black', l
   const place = ready;
   const name = nameOf(fen, orientation);
   if (place.has(name)) return;
-  const url = await draw(fen, orientation, look);
+  // One at a time, each in a frame of its own: a page full of new cards must not freeze.
+  const turn = drawing.then(() => new Promise(requestAnimationFrame)).then(() => (place === ready && !place.has(name) ? draw(fen, orientation, look) : undefined));
+  drawing = turn.catch(() => undefined);
+  const url = await turn;
+  if (!url) return;
   // Meanwhile the look may have changed, or the same position may have been drawn for another card.
   if (place !== ready || place.has(name)) URL.revokeObjectURL(url);
   else place.set(name, url);

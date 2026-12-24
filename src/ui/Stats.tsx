@@ -1,12 +1,14 @@
 import { ArrowLeft, Minus, SlidersHorizontal, Target, TrendingDown, TrendingUp } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ENOUGH_GAMES, type Group, type MoveRow, type Pattern, type Report, type StatsQuery } from '../lib/report';
 import { figurine } from '../lib/uci';
 import { advice, details, isMistakeKind, phaseNames } from './advice';
 import { api } from './api';
+import { Bone, BoneExamples, BoneNumbers, BoneRows, usualRows, type RowShape } from './bones';
 import { Choice, Empty, Meter, Popover, Row } from './kit';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
+import { useLoaded, useShape } from './useLoaded';
 import { useReport } from './useReport';
 
 const views = [['', 'Ошибки'], ['dates', 'По датам'], ['games', 'По партиям'], ['openings', 'По дебютам']] as const;
@@ -17,6 +19,19 @@ const sources = [['games', 'Партии'], ['tasks', 'Задачи']] as const;
 const steps = [['day', 'Дни'], ['week', 'Недели'], ['month', 'Месяцы']] as const;
 const COLUMNS = [['blunders', 'Зевки'], ['missed', 'Упущено'], ['tempo', 'Темпы'], ['position', 'Позиция']] as const;
 const CHART = 30;
+
+type NumberShape = [name: string, value: string];
+
+/** What the page of mistakes looked like the last time. */
+interface Shape {
+  empty: boolean;
+  numbers: NumberShape[];
+  rows: RowShape[];
+  /** The note that there are not enough games yet. */
+  few: boolean;
+  habits: number;
+  phases: NumberShape[];
+}
 
 type Step = (typeof steps)[number][0];
 
@@ -44,6 +59,33 @@ function endOf(key: string, step: Step): string {
   return date.toLocaleDateString('sv');
 }
 
+const numbersOf = ({ total }: Report): NumberShape[] => [
+  ['Партий', `${total.games}`],
+  ['Своих ходов', `${total.moves}`],
+  ['Ошибок на 100 ходов', comma(total.rate)],
+  ...COLUMNS.map(([key, name]): NumberShape => [name, `${total[key]}`]),
+];
+const phasesOf = ({ phases: parts }: Report): NumberShape[] =>
+  (['opening', 'middlegame', 'endgame'] as const).flatMap((key) => parts.filter((part) => part.key === key)).map((part) => [phaseNames[part.key], comma(part.rate)]);
+
+const shapeOf = (report: Report): Shape => ({
+  empty: !report.total.moves,
+  // The last number may have a link next to it.
+  numbers: [...numbersOf(report), ...(report.total.chances ? [['Использовано ошибок соперника', `${report.total.chancesUsed} из ${report.total.chances}`] as NumberShape] : [])],
+  rows: report.patterns.map((pattern) => ({ title: advice[pattern.kind].title, text: advice[pattern.kind].what, aside: `${pattern.count}` })),
+  few: report.total.games < ENOUGH_GAMES,
+  habits: report.habits.length,
+  phases: phasesOf(report),
+});
+const usualShape: Shape = {
+  empty: false,
+  numbers: ['Партий', 'Своих ходов', 'Ошибок на 100 ходов', ...COLUMNS.map(([, name]) => name)].map((name) => [name, '00']),
+  rows: usualRows(5, 'Что именно идёт не так'),
+  few: false,
+  habits: 0,
+  phases: Object.values(phaseNames).map((name) => [name, '0,0']),
+};
+
 const movesOf = (query: StatsQuery) => `${href('stats', 'moves')}?${new URLSearchParams(query)}`;
 
 export function Stats({ view = '', query }: { view?: string; query: URLSearchParams }) {
@@ -60,11 +102,13 @@ function Overview({ view }: { view: string }) {
   const [step, setStep] = useState<Step>('day');
   const filter: StatsQuery = { source, phase, color, ...(period === 'all' ? {} : { from: dayAgo(Number(period) - 1) }) };
   const by = { dates: step, games: 'game', openings: 'opening' }[view];
-  const { report, waiting, error } = useReport(by ? { ...filter, by } : filter);
+  const { report, waiting, stale, error } = useReport(by ? { ...filter, by } : filter);
 
   if (error) return <main className="page"><p className="error" role="alert">{error}</p></main>;
-  if (!report) return <main className="page" />;
-  const { total, groups } = report;
+  // Groups of the filter before do not fit the table of this one.
+  const groups = stale ? undefined : report?.groups;
+  const shape = useShape('stats', report && !stale ? shapeOf(report) : undefined, usualShape);
+  const count = useShape(`stats-${by}`, groups && Math.min(groups.length, 50), 8);
   const name = (options: readonly (readonly [string, string])[], value: string) => options.find(([key]) => key === value)![1];
   const chosen = [name(sources, source), phase !== 'all' && name(phases, phase), color !== 'all' && name(colors, color)].filter(Boolean).join(', ').toLowerCase();
   return (
@@ -88,18 +132,18 @@ function Overview({ view }: { view: string }) {
           )}
         </Popover>
       </div>
-      {total.moves === 0 ? <Nothing report={report} waiting={waiting} /> : (
+      {(report ? !report.total.moves : shape.empty) ? (report ? <Nothing report={report} waiting={waiting} /> : <Empty text=" " />) : (
         <>
-          <Numbers report={report} filter={filter} />
-          {view === 'dates' && groups ? <Dates groups={groups} step={step} setStep={setStep} filter={filter} />
-            : view === 'games' && groups ? (
-              <Table name="Партия" groups={groups} filter={(group) => ({ ...filter, game: group.key })} title={(group) => (
+          {report ? <Numbers report={report} filter={filter} /> : <BoneNumbers numbers={shape.numbers} />}
+          {view === 'dates' ? <Dates groups={groups} count={count} step={step} setStep={setStep} filter={filter} />
+            : view === 'games' ? (
+              <Table name="Партия" groups={groups} count={count} filter={(group) => ({ ...filter, game: group.key })} title={(group) => (
                 <><i className={`side ${group.side}`} role="img" aria-label={group.side === 'white' ? 'Белыми' : 'Чёрными'} /> {group.opponent} <span className="muted">{shortDay(new Date(group.at))}</span></>
               )} />
             )
-            : view === 'openings' && groups ? <Table name="Дебют" groups={groups} filter={(group) => ({ ...filter, opening: group.key })} title={(group) => group.key || 'Без названия'} />
-            : <Kinds report={report} />}
-          {report.assisted > 0 && <p className="muted">Ещё ходов с подсказками: {report.assisted}. Они хранятся отдельно и в эти числа не входят.</p>}
+            : view === 'openings' ? <Table name="Дебют" groups={groups} count={count} filter={(group) => ({ ...filter, opening: group.key })} title={(group) => group.key || 'Без названия'} />
+            : report ? <Kinds report={report} /> : <KindBones shape={shape} />}
+          {!!report?.assisted && <p className="muted">Ещё ходов с подсказками: {report.assisted}. Они хранятся отдельно и в эти числа не входят.</p>}
         </>
       )}
     </main>
@@ -112,14 +156,12 @@ function Nothing({ report, waiting }: { report: Report; waiting: number }) {
   return <Empty text="Здесь появятся ошибки из ваших партий." action={<a className="button primary" href="#/games">Добавить партии</a>} />;
 }
 
-function Numbers({ report: { total }, filter }: { report: Report; filter: StatsQuery }) {
+function Numbers({ report, filter }: { report: Report; filter: StatsQuery }) {
+  const { total } = report;
   const wasted = total.chances - total.chancesUsed;
   return (
     <dl className="numbers">
-      <div><dt>Партий</dt><dd>{total.games}</dd></div>
-      <div><dt>Своих ходов</dt><dd>{total.moves}</dd></div>
-      <div><dt>Ошибок на 100 ходов</dt><dd>{comma(total.rate)}</dd></div>
-      {COLUMNS.map(([key, name]) => <div key={key}><dt>{name}</dt><dd>{total[key]}</dd></div>)}
+      {numbersOf(report).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       {total.chances > 0 && (
         <div>
           <dt>Использовано ошибок соперника</dt>
@@ -131,7 +173,7 @@ function Numbers({ report: { total }, filter }: { report: Report; filter: StatsQ
 }
 
 function Kinds({ report }: { report: Report }) {
-  const { patterns, habits, phases: parts, total } = report;
+  const { patterns, habits, total } = report;
   return (
     <>
       {patterns.length === 0 && <p>Таких ошибок нет.</p>}
@@ -150,11 +192,20 @@ function Kinds({ report }: { report: Report }) {
       <section>
         <h2>Ошибок на 100 ходов</h2>
         <dl className="numbers">
-          {(['opening', 'middlegame', 'endgame'] as const).flatMap((key) => parts.filter((part) => part.key === key)).map((part) => (
-            <div key={part.key}><dt>{phaseNames[part.key]}</dt><dd>{comma(part.rate)}</dd></div>
-          ))}
+          {phasesOf(report).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
         </dl>
       </section>
+    </>
+  );
+}
+
+function KindBones({ shape: { rows, few, habits, phases: parts } }: { shape: Shape }) {
+  return (
+    <>
+      <BoneRows rows={rows} action asideClass="count" />
+      {few && <p><Bone text="Выводы станут надёжнее" /></p>}
+      {habits > 0 && <section><h2>Повторяете один и тот же ход</h2><BoneExamples abouts={Array(habits).fill('')} /></section>}
+      <section><h2>Ошибок на 100 ходов</h2><BoneNumbers numbers={parts} /></section>
     </>
   );
 }
@@ -191,8 +242,8 @@ function PatternRow({ pattern, first, trend }: { pattern: Pattern; first: boolea
   );
 }
 
-function Dates({ groups, step, setStep, filter }: { groups: Group[]; step: Step; setStep: (step: Step) => void; filter: StatsQuery }) {
-  const shown = groups.slice(0, CHART).reverse();
+function Dates({ groups, count, step, setStep, filter }: { groups?: Group[]; count: number; step: Step; setStep: (step: Step) => void; filter: StatsQuery }) {
+  const shown = groups?.slice(0, CHART).reverse() ?? [];
   const top = Math.max(...shown.map((group) => group.rate), 1);
   const within = (group: Group): StatsQuery => {
     const from = step === 'month' ? `${group.key}-01` : group.key;
@@ -206,6 +257,7 @@ function Dates({ groups, step, setStep, filter }: { groups: Group[]; step: Step;
           <h2>Ошибок на 100 ходов</h2>
           <Choice label="Шаг" value={step} options={steps} onChange={setStep} />
         </div>
+        {!groups && count > 1 && <div className="chart" />}
         {shown.length > 1 && (
           <div className="chart">
             <span className="chart-top muted">{comma(top)}</span>
@@ -217,14 +269,16 @@ function Dates({ groups, step, setStep, filter }: { groups: Group[]; step: Step;
             ))}
           </div>
         )}
+        {!groups && count > 1 && <div className="chart-ends"><Bone text="1 дек." /></div>}
         {shown.length > 1 && <div className="chart-ends muted"><span>{nameOf(shown[0].key, step)}</span><span>{nameOf(shown.at(-1)!.key, step)}</span></div>}
       </section>
-      <Table name="Когда" groups={groups} filter={within} title={(group) => nameOf(group.key, step)} />
+      <Table name="Когда" groups={groups} count={count} filter={within} title={(group) => nameOf(group.key, step)} />
     </>
   );
 }
 
-function Table({ name, groups, title, filter }: { name: string; groups: Group[]; title: (group: Group) => React.ReactNode; filter: (group: Group) => StatsQuery }) {
+/** Without groups it draws `count` empty rows. */
+function Table({ name, groups, count, title, filter }: { name: string; groups?: Group[]; count: number; title: (group: Group) => React.ReactNode; filter: (group: Group) => StatsQuery }) {
   const [shown, setShown] = useState(50);
   return (
     <>
@@ -239,7 +293,10 @@ function Table({ name, groups, title, filter }: { name: string; groups: Group[];
           </tr>
         </thead>
         <tbody>
-          {groups.slice(0, shown).map((group) => (
+          {!groups && Array.from({ length: count }, (_, i) => (
+            <tr key={i} aria-hidden="true"><th><Bone text="Одна строка" /></th><td /><td /><td />{COLUMNS.map(([key]) => <td key={key} className="part" />)}</tr>
+          ))}
+          {groups?.slice(0, shown).map((group) => (
             <tr key={group.key}>
               <th scope="row">{group.mistakes ? <a href={movesOf({ ...filter(group), kind: 'mistake' })}>{title(group)}</a> : title(group)}</th>
               <td className="num">{group.moves}</td>
@@ -250,22 +307,20 @@ function Table({ name, groups, title, filter }: { name: string; groups: Group[];
           ))}
         </tbody>
       </table>
-      {groups.length > shown && <button onClick={() => setShown((n) => n + 50)}>Показать ещё</button>}
+      {groups && groups.length > shown && <button onClick={() => setShown((n) => n + 50)}>Показать ещё</button>}
     </>
   );
 }
 
 /** Single moves behind any number of the statistics. */
 function Moves({ query }: { query: StatsQuery }) {
-  const [found, setFound] = useState<{ total: number; moves: MoveRow[] } | null>(null);
-  const [limit, setLimit] = useState(24);
-  const [error, setError] = useState('');
-  const key = JSON.stringify(query);
-  useEffect(() => {
-    api.moves({ ...JSON.parse(key), limit: String(limit) }).then(setFound, (reason) => setError(reason.message));
-  }, [key, limit]);
-
   const kind = isMistakeKind(query.kind) ? query.kind : null;
+  const [limit, setLimit] = useState(24);
+  const key = new URLSearchParams(query).toString();
+  const { data: found, error } = useLoaded(`moves ${key} ${limit}`, () => api.moves({ ...query, limit: String(limit) }));
+  const aboutOf = (move: MoveRow) => (move.detail && details[move.detail]) || (!kind && move.kind ? advice[move.kind].title : undefined);
+  const abouts = useShape('moves', found?.moves.slice(0, 24).map((move) => aboutOf(move) ?? ''), Array(8).fill(''));
+
   const [row] = found?.moves ?? [];
   const title = kind ? advice[kind].title
     : query.kind === 'chance' ? 'Не наказали ошибку соперника'
@@ -287,11 +342,12 @@ function Moves({ query }: { query: StatsQuery }) {
       {kind && <p>{advice[kind].what}. {advice[kind].tip}</p>}
       {query.kind === 'chance' && <p>Соперник только что ошибся, а ваш ответ отдал часть выигрыша обратно. Когда ход соперника кажется странным, остановитесь и поищите, чем он плох.</p>}
       {found?.total === 0 && <p>Таких ходов нет.</p>}
-      <div className="examples">
-        {found?.moves.map((move) => (
-          <Example key={move.id} row={move} note={shortDay(new Date(move.at))} about={(move.detail && details[move.detail]) || (!kind && move.kind ? advice[move.kind].title : undefined)} />
+      {!found && <BoneExamples abouts={abouts} />}
+      {found && <div className="examples">
+        {found.moves.map((move) => (
+          <Example key={move.id} row={move} note={shortDay(new Date(move.at))} about={aboutOf(move)} />
         ))}
-      </div>
+      </div>}
       {found && found.total > found.moves.length && <button onClick={() => setLimit((n) => n + 48)}>Показать ещё</button>}
     </main>
   );

@@ -8,6 +8,7 @@ import { figurine, numbered } from '../lib/uci';
 import { api, type LibraryPuzzle, type PuzzleRuns } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
+import { BoneBoard } from './bones';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
@@ -29,7 +30,7 @@ interface Task {
 /** Puzzles from the library one after another: any, only from the openings already learnt, or from those of one module. */
 export function Puzzle({ from, side }: { from?: string; side?: string }) {
   const learnt = !!from;
-  const { courses, error } = useCourses();
+  const { courses, error } = useCourses(learnt);
   const [task, setTask] = useState<Task>();
   const [problem, setProblem] = useState('');
   const openings = useMemo(
@@ -56,7 +57,7 @@ export function Puzzle({ from, side }: { from?: string; side?: string }) {
   if (problem || (learnt && error)) {
     return <main className="page"><Empty text={problem || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
   }
-  return task ? <Solve key={task.puzzle.id} task={task} next={next} /> : <main className="page" />;
+  return task ? <Solve key={task.puzzle.id} task={task} next={next} /> : <BoneBoard />;
 }
 
 function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: () => void }) {

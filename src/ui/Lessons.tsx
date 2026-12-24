@@ -5,6 +5,7 @@ import { dueItems, shareDone, type ProgressMap } from '../lib/lesson';
 import { awardsOf, countOf, findLesson, moduleOf, toPass, type AwardId, type Category, type CategoryId, type ModuleSide } from '../lib/module';
 import type { SettingsProps } from './Play';
 import { Choice, Empty, Meter, Row } from './kit';
+import { Bone, BoneBoard, BoneRows, usualRows, type RowShape } from './bones';
 import { Cover } from './lesson/Cover';
 import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
@@ -12,6 +13,7 @@ import { Library, libraryAddress } from './lesson/Library';
 import { Stage } from './lesson/Stage';
 import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
+import { useShape } from './useLoaded';
 
 const REVIEW = '~review';
 
@@ -25,13 +27,22 @@ export function Ring({ share }: { share: number }) {
   );
 }
 
-/** Rows for the start screen: the next lesson and what is time to repeat. */
+/** The list on the start screen: the next lesson and what is time to repeat. */
 export function LessonRows({ courses }: { courses?: OpenCourse[] }) {
-  if (!courses?.length) return null;
-  const all = courses.map((open) => ({ ...open, ...summaryOf(open) }));
-  const next = all.find((open) => open.started && open.next) ?? all.find((open) => open.next);
+  const rows = useMemo(() => {
+    const all = courses?.map((open) => ({ ...open, ...summaryOf(open) }));
+    const next = all?.find((open) => open.started && open.next) ?? all?.find((open) => open.next);
+    return all && { next, due: all.filter((open) => open.due).map((open) => ({ id: open.course.id, title: 'Вспомнить линии', text: `${open.course.title}, ждут: ${open.due}` })) };
+  }, [courses]);
+  const shape = useShape<RowShape[]>(
+    'home-next',
+    rows && [...(rows.next ? [{ title: rows.next.next!.title, text: rows.next.course.title }] : []), ...rows.due.map(({ title, text }) => ({ title, text }))],
+    usualRows(1, 'Название модуля'),
+  );
+  if (!rows) return <BoneRows rows={shape} action />;
+  const { next, due } = rows;
   return (
-    <>
+    <ul className="rows">
       {next && (
         <Row
           media={<Cover course={next.course} />}
@@ -40,16 +51,10 @@ export function LessonRows({ courses }: { courses?: OpenCourse[] }) {
           action={<a className="button action primary" href={href('lessons', next.course.id, next.next!.id)}>{next.started ? 'Продолжить' : 'Начать'}</a>}
         />
       )}
-      {all.filter((open) => open.due).map((open) => (
-        <Row
-          key={open.course.id}
-          media={<RotateCw size={24} strokeWidth={1.75} />}
-          title="Вспомнить линии"
-          text={`${open.course.title}, ждут: ${open.due}`}
-          action={<a className="button action" href={href('lessons', open.course.id, REVIEW)}>Повторить</a>}
-        />
+      {due.map(({ id, title, text }) => (
+        <Row key={id} media={<RotateCw size={24} strokeWidth={1.75} />} title={title} text={text} action={<a className="button action" href={href('lessons', id, REVIEW)}>Повторить</a>} />
       ))}
-    </>
+    </ul>
   );
 }
 
@@ -174,6 +179,48 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
   );
 }
 
+interface ContentsShape {
+  id: string;
+  title: string;
+  summary: string;
+  variants: boolean;
+  sides: boolean;
+  parts: number;
+  /** The lists of the category that was open, each with its heading if it has one. */
+  lists: { title?: string; rows: RowShape[] }[];
+}
+const usualModule: ContentsShape = { id: '', title: 'Название модуля', summary: 'Одна строка о том, чему учит модуль', variants: false, sides: true, parts: 8, lists: [{ rows: usualRows(5, 'Одна строка об уроке') }] };
+
+/** A module the window opens on: the same places, without data. */
+function ContentsBones({ id }: { id: string }) {
+  const last = useShape<ContentsShape>('module', undefined, usualModule);
+  const { title, summary, variants, sides, parts, lists } = last.id === id ? last : usualModule;
+  return (
+    <main className="page" aria-busy="true">
+      <a className="back" href={libraryAddress()}><ArrowLeft size={18} />Уроки</a>
+      <header className="course-header">
+        <i className="bone mini-place" />
+        <div>
+          <h1><Bone text={title} /></h1>
+          <p><Bone text={summary} /></p>
+          <div className="filters"><i className="bone button action" /></div>
+        </div>
+      </header>
+      {variants && <i className="bone button choice" />}
+      <div className="module">
+        <div className="module-side">
+          {sides && <i className="bone button choice" />}
+          <ul className="parts">{Array.from({ length: parts }, (_, i) => <li key={i}><a><Bone text="Категория" /></a></li>)}</ul>
+        </div>
+        <section className="module-part">
+          <header><h2><Bone text="Основы" /></h2><p><Bone text="Одна строка о категории" /></p></header>
+          {lists.map(({ title: name, rows }, i) => <section key={i}>{name && <h3><Bone text={name} /></h3>}<BoneRows className="lessons" rows={rows} /></section>)}
+        </section>
+      </div>
+    </main>
+  );
+}
+
 /** A module: the side to learn, its categories, and the lessons of one of them. */
 function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams }) {
   const { course, progress } = open;
@@ -188,6 +235,18 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
   const category = categories.find(({ id }) => id === wanted) ?? categories[0];
   const dueLessons = new Set(dueItems(course, progress).map((item) => item.lesson.id));
   const [, title, text] = about[category.id];
+  useShape<ContentsShape>('module', {
+    id: course.id,
+    title: course.family ?? course.title,
+    summary: course.summary,
+    variants: !!course.family,
+    sides: sides.length > 1,
+    parts: categories.length,
+    lists: category.sections.map((section) => ({
+      title: category.sections.length > 1 ? section.title : undefined,
+      rows: section.lessons.map((lesson) => ({ title: lesson.title, text: lesson.summary, aside: lesson.steps.length > 1 ? `${lesson.steps.length}` : undefined })),
+    })),
+  }, usualModule);
   return (
     <main className="page">
       <a className="back" href={libraryAddress()}><ArrowLeft size={18} />Уроки</a>
@@ -202,7 +261,8 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
           </div>
         </div>
       </header>
-      {family.length > 1 && (
+      {!family && <i className="bone button choice" />}
+      {family && family.length > 1 && (
         <Choice
           label="Вариант"
           value={course.id}
@@ -247,7 +307,8 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   if (!course || !progress) {
     const early = lessonId ? undefined : lastSeen(id);
     if (early && !error) return <Contents open={early} query={query} />;
-    return <main className="page">{error && <Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} />}</main>;
+    if (error) return <main className="page"><Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} /></main>;
+    return lessonId ? <BoneBoard bar={settings.assists.bar} /> : <ContentsBones id={id} />;
   }
   if (!lessonId) return <Contents open={{ course, progress }} query={query} />;
   const review = lessonId === REVIEW;

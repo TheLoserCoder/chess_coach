@@ -128,12 +128,14 @@ export interface Course {
   tags: string[];
   openings: string[];
   sections: Section[];
+  /** The position on its card, in an outline only: there the steps have no positions. */
+  cover?: string;
   updatedAt?: string;
   /** Result of the last engine check; missing after an edit. */
   check?: { at: string; depth: number; issues: CheckIssue[] };
 }
 
-export type CourseSummary = Omit<Course, 'sections' | 'check'> & {
+export type CourseSummary = Omit<Course, 'sections' | 'cover' | 'check'> & {
   builtIn: boolean;
   lessons: number;
   steps: number;

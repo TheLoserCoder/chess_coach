@@ -91,6 +91,8 @@ export const api = {
   savePuzzleRun: (run: { puzzle: string; rating?: number; opening?: string; solved: boolean }) => call<PuzzleRuns>('puzzle-runs', run),
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),
   courses: () => call<CourseSummary[]>('courses'),
+  /** Outlines of all courses (no texts, no moves) and the whole progress: one light answer for the lists. */
+  shelf: () => call<{ courses: Course[]; progress: StepProgress[] }>('shelf'),
   course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),
   courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
   saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
