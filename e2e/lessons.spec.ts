@@ -456,3 +456,17 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   await page.getByRole('button', { name: 'Разделы урока' }).click();
   await expect(list.locator('[aria-current]')).toBeVisible();
 });
+
+test('a learnt step picked from the list starts anew, with its arrow', async ({ page }, info) => {
+  const course = await (await page.request.get('/api/courses/scholars-mate')).json();
+  const { steps } = course.sections.flatMap((section: { lessons: { id: string; steps: { id: string }[] }[] }) => section.lessons).find((lesson: { id: string }) => lesson.id === 'c3');
+  await page.request.post('/api/course-progress', { data: { course: 'scholars-mate', lesson: 'c3', step: steps[2].id, mistakes: 0, repeat: 1 } });
+  if (info.project.name !== 'phone') await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/#/lessons/scholars-mate/c3');
+  await expect(page.locator('.count-text')).toHaveText(/^[12] \/ 7$/);
+  if (info.project.name === 'phone') await page.getByRole('button', { name: 'Разделы урока' }).click();
+  await page.locator('.step-list').getByRole('button').nth(2).click();
+  await expect(page.locator('.count-text')).toHaveText('3 / 7');
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+  await expect(page.locator('.panel')).not.toContainText('Напомню о ней позже');
+});
