@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { move, square } from './helpers';
+import { move, square, watch } from './helpers';
 
 const line = ['e7e5', 'b8c6', 'g8f6', 'f8c5', 'c5f2', 'f6e4'];
 
@@ -12,12 +12,15 @@ async function run(page: Page, from = 0) {
   }
 }
 
-test('a line is shown once and then learnt by three clean runs', async ({ page }) => {
+test('a line is shown move by move and then learnt by three clean runs', async ({ page }) => {
   // The full address: tests share one player, and a finished part opens the next one.
   await page.goto('/#/lessons/traxler?side=black&part=basics');
   await page.getByRole('link', { name: /До второй жертвы/ }).click();
-  await run(page);
-  await page.getByRole('button', { name: 'По памяти' }).click();
+  await expect(page.locator('.task')).toContainText('Сначала посмотрите');
+  await expect(page.locator('.transcript .ply')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Следующий ход' }).click();
+  await expect(page.locator('.transcript .ply')).toHaveCount(1);
+  await watch(page);
 
   // A mistake is explained and spoils the run.
   await expect(page.locator('.transcript .ply')).toHaveCount(1);
@@ -39,35 +42,42 @@ test('a line is shown once and then learnt by three clean runs', async ({ page }
   await expect(page.locator('.count-text')).toHaveText('2 / 2');
 });
 
-test('the arrow of the first run comes with the reason for the move', async ({ page }) => {
-  // Arrows are shown only until a line is learnt, so this course is one that no other test plays.
-  await page.goto('/#/lessons/vienna/vw-exf4');
-  await expect(page.locator('.task')).toContainText('Сделайте ход по стрелке');
-  await move(page, 'e2e4');
-  await expect(page.locator('.transcript .ply')).toHaveCount(2);
-  await expect(page.locator('.task')).toContainText('Сделайте ход по стрелке');
-  await expect(page.locator('.task')).toContainText('Конь защищает e4');
-});
-
-test('a learnt step teaches again when it is opened, and both ways through it stay at hand', async ({ page }) => {
+test('a learnt step is shown again when it is opened, and both parts stay at hand', async ({ page }) => {
   for (let i = 0; i < 2; i++) {
     await page.request.post('/api/course-progress', { data: { course: 'scholars-mate', lesson: 'defend', step: 'm-bc4', mistakes: 0, repeat: 2 } });
   }
   await page.goto('/#/lessons/scholars-mate/defend');
   const task = page.locator('.task');
-  await expect(task).toContainText('Сделайте ход по стрелке');
-  await page.getByRole('button', { name: 'Дальше' }).click();
-  await expect(page.locator('.count-text')).toHaveText('2 / 3');
-  await expect(task).toContainText('Сделайте ход по стрелке');
-  await expect(task).toContainText('Занимаем центр');
-  await task.getByRole('button', { name: 'По памяти' }).click();
-  await expect(task).toContainText('По памяти: ваш ход за чёрных');
-  await task.getByRole('button', { name: 'С объяснениями' }).click();
-  await expect(task).toContainText('Занимаем центр');
+  await page.getByRole('button', { name: 'Разделы урока' }).or(page.locator('.step-list')).first().waitFor();
+  if (!(await page.locator('.step-list').isVisible())) await page.getByRole('button', { name: 'Разделы урока' }).click();
+  await page.locator('.step-list').getByRole('button').nth(1).click();
+  await expect(page.locator('.count-text')).toContainText('2 / 3');
+  await expect(task).toContainText('Сначала посмотрите');
+  await page.getByRole('button', { name: 'Следующий ход' }).click();
+  await page.getByRole('button', { name: 'Следующий ход' }).click();
+  await expect(page.locator('.transcript .current')).toContainText('Занимаем центр');
+  await task.getByRole('button', { name: 'Повторить самому' }).click();
+  await expect(task).toContainText('Повторите сами: ваш ход за чёрных');
+  await task.getByRole('button', { name: 'Показать с объяснениями' }).click();
+  await expect(task).toContainText('Сначала посмотрите');
+});
+
+test('hints lead to the move and its reason', async ({ page }) => {
+  await page.goto('/#/lessons/vienna/vw-exf4');
+  await watch(page);
+  const task = page.locator('.task');
+  await expect(task).toContainText('Повторите сами');
+  await move(page, 'e2e4');
+  await expect(page.locator('.transcript .ply')).toHaveCount(2);
+  const hint = page.getByRole('button', { name: 'Подсказка' });
+  while (await hint.isEnabled()) await hint.click();
+  await expect(task).toContainText('Конь защищает e4');
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
 });
 
 test('a finished line goes on as a tree of ideas', async ({ page }) => {
   await page.goto('/#/lessons/traxler/first-moves');
+  await watch(page);
   await run(page);
   const ahead = page.locator('.ahead');
   await expect(ahead.getByRole('heading', { name: 'Что дальше' })).toBeVisible();
@@ -347,8 +357,12 @@ test('going back shows the step before as it was left, also in the lesson before
   await page.goto('/#/lessons/scholars-mate/c3');
   await expect(step).toHaveText('1 / 7');
   await page.getByRole('button', { name: 'Дальше' }).click();
-  await expect(played).toHaveCount(1);
-  await move(page, 'd7d5', 'black');
+  // Another test may have finished this step; then it opens at its end.
+  const again = page.getByRole('button', { name: 'Показать с объяснениями' });
+  await again.or(page.getByText('Сначала посмотрите')).first().waitFor();
+  if (await again.isVisible()) await again.click();
+  await expect(played).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Следующий ход' }).click();
   await expect(played).toHaveCount(3);
   await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(step).toHaveText('3 / 7');
@@ -372,7 +386,7 @@ test('a closed window opens on the same move of the same step', async ({ page })
   };
   const before = await runs();
   await page.goto('/#/lessons/traxler/first-moves');
-  await page.getByRole('button', { name: 'По памяти' }).click();
+  await watch(page);
   await expect(page.locator('.transcript .ply')).toHaveCount(1);
   await move(page, line[0], 'black');
   await expect(page.locator('.transcript .ply')).toHaveCount(3);
@@ -432,8 +446,12 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   const board = await page.locator('cg-board').boundingBox();
   await choose(2);
   await expect(step).toHaveText('2 / 9');
-  await expect(played).toHaveCount(1);
-  await move(page, 'd7d5', 'black');
+  // Another test may have finished this step; then it opens at its end.
+  const again = page.getByRole('button', { name: 'Показать с объяснениями' });
+  await again.or(page.getByText('Сначала посмотрите')).first().waitFor();
+  if (await again.isVisible()) await again.click();
+  await expect(played).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Следующий ход' }).click();
   await expect(played).toHaveCount(3);
   await choose(5);
   await expect(step).toHaveText('5 / 9');
@@ -457,7 +475,7 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   await expect(list.locator('[aria-current]')).toBeVisible();
 });
 
-test('a learnt step picked from the list starts anew, with its arrow', async ({ page }, info) => {
+test('a learnt step picked from the list starts anew, with the showing', async ({ page }, info) => {
   const course = await (await page.request.get('/api/courses/scholars-mate')).json();
   const { steps } = course.sections.flatMap((section: { lessons: { id: string; steps: { id: string }[] }[] }) => section.lessons).find((lesson: { id: string }) => lesson.id === 'c3');
   await page.request.post('/api/course-progress', { data: { course: 'scholars-mate', lesson: 'c3', step: steps[2].id, mistakes: 0, repeat: 1 } });
@@ -467,6 +485,6 @@ test('a learnt step picked from the list starts anew, with its arrow', async ({ 
   if (info.project.name === 'phone') await page.getByRole('button', { name: 'Разделы урока' }).click();
   await page.locator('.step-list').getByRole('button').nth(2).click();
   await expect(page.locator('.count-text')).toHaveText('3 / 7');
-  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+  await expect(page.locator('.task')).toContainText('Сначала посмотрите');
   await expect(page.locator('.panel')).not.toContainText('Напомню о ней позже');
 });

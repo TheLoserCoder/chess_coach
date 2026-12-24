@@ -4,7 +4,6 @@ import { puzzleMoves } from './lesson';
 /** The run of a drill that was on the board. Moves are kept, not counts, because a course may change between two visits. */
 export interface DrillSpot {
   moves: string[];
-  guided: boolean;
   help: number;
   mistakes: number;
   /** The finished run is already in the progress. */
@@ -45,11 +44,18 @@ export function matching(moves: CourseMove[], played: string[] = []): number {
 export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
   played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
 
+/** The place in the showing of a line, if that is where it was left. Older places call it a guided run. */
+export function teaches(spot?: ReadingSpot | (DrillSpot & { guided?: boolean })): ReadingSpot | undefined {
+  if (!spot) return undefined;
+  if ('path' in spot) return spot;
+  return spot.guided ? { path: spot.moves, at: spot.moves.length } : undefined;
+}
+
 /** The end of a finished step: there the player stands when going back to it. */
 export function endOfStep(step: Step): ReadingSpot | DrillSpot | undefined {
   if (step.type === 'line' && !step.play) return { path: ucis(step.moves), at: step.moves.length };
   if (step.type !== 'line' && step.type !== 'puzzle') return undefined;
-  return { moves: ucis(step.type === 'line' ? step.moves : puzzleMoves(step)), guided: false, help: 0, mistakes: 0, counted: true, walked: [] };
+  return { moves: ucis(step.type === 'line' ? step.moves : puzzleMoves(step)), help: 0, mistakes: 0, counted: true, walked: [] };
 }
 
 export function withPlace(places: Places, course: string, lesson: string, place: Place): Places {
