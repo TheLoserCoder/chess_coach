@@ -3,6 +3,7 @@ import { moveSquares } from '../../lib/maia';
 import type { TextMove } from '../../lib/notation';
 import { createTree, currentNode, goTo, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import type { BoardArrow, BoardMark } from '../Arrows';
+import { SILENT } from '../api';
 import { loadSettings } from '../storage';
 
 export type Side = 'white' | 'black';
@@ -93,8 +94,10 @@ async function call(method: string, path: string, body?: unknown): Promise<void>
     method,
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error(SILENT);
   });
-  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? 'Сервер тренажёра не отвечает');
+  if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? SILENT);
 }
 
 /** The board as the teacher should see it. While the player is `talking`, Claude gets ready for a question in advance. */
