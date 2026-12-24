@@ -39,6 +39,15 @@ test('a line is shown once and then learnt by three clean runs', async ({ page }
   await expect(page.locator('.count-text')).toHaveText('2 / 2');
 });
 
+test('the arrow of the first run comes with the reason for the move', async ({ page }) => {
+  await page.goto('/#/lessons/traxler/first-moves');
+  for (const [i, uci] of line.slice(0, 3).entries()) {
+    await expect(page.locator('.transcript .ply')).toHaveCount(i * 2 + 1);
+    await move(page, uci, 'black');
+  }
+  await expect(page.locator('.task')).toContainText('целимся в f2');
+});
+
 test('a finished line goes on as a tree of ideas', async ({ page }) => {
   await page.goto('/#/lessons/traxler/first-moves');
   await run(page);

@@ -219,6 +219,8 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     }
     if (!mine) return <p className="muted">Ход соперника…</p>;
     const words = texts.slice(0, help);
+    // The arrow comes with its reason, so that the move is understood before it is made.
+    if (shown && expected.comment) return <><p>Сделайте ход по стрелке.</p><p>{inline(expected.comment, story.reader(moves.slice(0, at + 1), at + 1))}</p></>;
     if (words.length) return words.map((text, i) => <p key={i}>{inline(text, story.reader(moves, at))}</p>);
     return <p>{guided ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `Ваш ход за ${color}.`}</p>;
   };
