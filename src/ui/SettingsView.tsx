@@ -16,8 +16,8 @@ export function SettingsView({ settings, change }: SettingsProps) {
         <span>Звук ходов</span>
         <Choice
           label="Звук ходов"
-          value={settings.soundSet}
-          options={[['wood', 'Дерево'], ['piano', 'Пианино']]}
+          value={settings.soundSet === 'drops' ? 'drops' : 'wood'}
+          options={[['wood', 'Дерево'], ['drops', 'Капли']]}
           onChange={(soundSet) => {
             change({ soundSet, muted: false });
             void playSound(soundSet, 'capture');

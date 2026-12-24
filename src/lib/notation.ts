@@ -1,0 +1,111 @@
+import { Chess } from 'chess.js';
+
+/** A move mentioned in a text. `before` is the position it is made in. */
+export interface TextMove {
+  before: string;
+  san: string;
+  uci: string;
+  fen: string;
+}
+
+/** A piece of a text: plain words, a move or a square. */
+export interface TextPart {
+  text: string;
+  move?: TextMove;
+  square?: string;
+}
+
+const SAN = 'O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?';
+const TOKEN = new RegExp(`(?<![\\w-])(?:(\\d+)(\\.{3}|…|\\.)\\s?|(\\.{3}|…))?(${SAN})[+#]?(?![\\w-])`, 'g');
+
+const plyOf = (fen: string): number => {
+  const [, turn, , , , full] = fen.split(' ');
+  return Number(full) * 2 + (turn === 'b' ? 1 : 0);
+};
+
+function tryMove(before: string, san: string): TextMove | null {
+  try {
+    const chess = new Chess(before);
+    const move = chess.move(san);
+    return { before, san: move.san, uci: move.lan, fen: chess.fen() };
+  } catch {
+    return null;
+  }
+}
+
+/** The same position with the other side to move, for plans such as «дальше ...d5». */
+function passed(fen: string): string {
+  const [pieces, turn, castling, , , full] = fen.split(' ');
+  return [pieces, turn === 'w' ? 'b' : 'w', castling, '-', '0', turn === 'b' ? Number(full) + 1 : full].join(' ');
+}
+
+/**
+ * Finds the moves in a text and the position each one belongs to. Texts of one article share a reader:
+ * «5.Nxf7 Bxf2+» in one paragraph is where «6.Kf1» in the next one is played.
+ * `line` leads to the current position and on, `book` holds other positions of the course, the likelier first.
+ */
+export function createReader(line: string[], current: string, book: string[] = []) {
+  /** Positions by the ply played in them, the ones from the text first. */
+  const known = new Map<number, string[]>();
+  const learn = (fen: string) => known.set(plyOf(fen), [fen, ...(known.get(plyOf(fen)) ?? []).filter((other) => other !== fen)]);
+  // A threat such as «4.Qxf7#» is a move of the side that has just moved.
+  [...[...book].reverse(), passed(current), ...line, current].forEach(learn);
+  let plans = '';
+  const unresolved: string[] = [];
+
+  // A second reading of the same text gives the same moves, whatever was read in between.
+  const done = new Map<string, TextPart[]>();
+  const read = (text: string): TextPart[] => {
+    const ready = done.get(text);
+    if (ready) return ready;
+    const parts: TextPart[] = [];
+    let end = 0;
+    let last: TextMove | null = null;
+    for (const token of text.matchAll(TOKEN)) {
+      const [whole, number, dots, plan, san] = token;
+      const gap = text.slice(end, token.index);
+      const black = plan !== undefined || (dots !== undefined && dots !== '.');
+      let move: TextMove | null = null;
+      if (number) {
+        for (const fen of known.get(Number(number) * 2 + (black ? 1 : 0)) ?? []) if ((move ??= tryMove(fen, san))) break;
+        if (!move) unresolved.push(whole);
+      } else {
+        const next: string[] = last && /^\s+$/.test(gap) && !plan ? [last.fen] : [];
+        const isSquare = /^[a-h][1-8]$/.test(san);
+        // A lone «f7» is a square, a lone «Qh4» is a move.
+        if (plan || !isSquare) next.push(...[...(last ? [last.fen] : []), current, passed(current)].filter((fen) => !plan || fen.split(' ')[1] === 'b'));
+        for (const fen of next) if ((move ??= tryMove(fen, san))) break;
+        // Later moves of a plan need the earlier ones: ...d6 lets the bishop out to g4.
+        const ahead = plans && tryMove(plans, san);
+        if (ahead) {
+          move ??= ahead;
+          plans = passed(ahead.fen);
+        } else if (move) plans = passed(move.fen);
+        // Otherwise the text looks back at the moves that led here.
+        if (!move && (plan || !isSquare)) {
+          for (const [i, fen] of line.entries()) {
+            const made = tryMove(fen, san);
+            if (made && line[i + 1] === made.fen) move = made;
+          }
+        }
+        if (!move && !isSquare) unresolved.push(whole);
+      }
+      if (gap) parts.push({ text: gap });
+      if (move) {
+        learn(move.fen);
+        last = move;
+        parts.push({ text: whole, move });
+      } else {
+        last = null;
+        parts.push(/^[a-h][1-8]$/.test(san) ? { text: whole, square: san } : { text: whole });
+      }
+      end = token.index + whole.length;
+    }
+    if (end < text.length) parts.push({ text: text.slice(end) });
+    done.set(text, parts);
+    return parts;
+  };
+  return { read, unresolved };
+}
+
+export type Reader = ReturnType<typeof createReader>;

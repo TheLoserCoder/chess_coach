@@ -1,4 +1,3 @@
-import { Chess } from 'chess.js';
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PlayStep } from '../../lib/course';
@@ -7,7 +6,6 @@ import { moveSquares, pickHumanMove } from '../../lib/maia';
 import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import { analyst } from '../analyst';
 import { api } from '../api';
-import { Board } from '../Board';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { MoveList } from '../MoveList';
@@ -15,6 +13,8 @@ import { useMaia } from '../useMaia';
 import { makeId } from '../storage';
 import { sound, squares, type Frame } from './frame';
 import { Prose } from './Prose';
+import { useStory } from './useAside';
+import { StageBoard, useWalking } from './Stage';
 
 /** After so many own moves the position from the lesson has been played out. */
 const ENOUGH = 10;
@@ -31,6 +31,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   }, [tree]);
   const maia = useMaia(true, path.map((item) => item.fen), step.rating);
   const end = outcome(node.fen);
+  const story = useStory(frame, step.fen, path);
   const mine = sideOf(node.fen) === step.side;
   const own = path.slice(1).filter((_, i) => sideOf(path[i].fen) === step.side).length;
 
@@ -49,14 +50,15 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       .then(() => analyst.wake(), () => {});
   };
 
+  const walking = useWalking();
   const { prediction } = maia;
   useEffect(() => {
-    if (mine || end || !prediction || node.children.length) return;
+    if (mine || end || walking || !prediction || node.children.length) return;
     const move = pickHumanMove(prediction.moves);
     const timer = setTimeout(() => move && play(moveSquares(move.uci)), 500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mine, end, prediction, node]);
+  }, [mine, end, walking, prediction, node]);
 
   const enough = !!end || own >= ENOUGH;
   useEffect(() => {
@@ -83,11 +85,12 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   return (
     <BoardScreen
       orientation={step.side}
-      board={<Board fen={node.fen} lastMove={node.move && squares(node.move.uci)} check={new Chess(node.fen).isCheck()} orientation={step.side} onMove={play} locked={!mine || !!end} />}
+      staged
+      board={<StageBoard scene={frame.scene} fen={node.fen} lastMove={squares((node.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end} />}
       tools={[
         <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,
         <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />,
-        null,
+        frame.barButton,
       ]}
       header={frame.header}
       footer={frame.footer(end ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button> : undefined)}

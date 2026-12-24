@@ -1,8 +1,18 @@
 import type { Outcome } from '../lib/tree';
 
-export type SoundSet = 'wood' | 'piano';
+export type SoundSet = 'wood' | 'drops';
 type Sound = 'move' | 'capture' | 'check' | 'victory' | 'defeat' | 'draw';
 
+/** Sounds that come one after another have several recordings, or a fast line sounds like a machine. */
+const VARIANTS: Record<SoundSet, Record<Sound, number>> = {
+  wood: { move: 4, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
+  drops: { move: 3, capture: 3, check: 3, victory: 1, defeat: 1, draw: 1 },
+};
+/** A new sound silences the one before it, in seconds. */
+const FADE = 0.04;
+
+let last = 0;
+let playing: GainNode | null = null;
 let context: AudioContext | null = null;
 const loaded = new Map<string, Promise<AudioBuffer>>();
 
@@ -31,8 +41,15 @@ export async function playSound(set: SoundSet, sound: Sound): Promise<void> {
     context ??= new AudioContext();
     if (context.state === 'suspended') void context.resume();
     const source = context.createBufferSource();
-    source.buffer = await load(context, `/sounds/${set}/${sound}.mp3`);
-    source.connect(context.destination);
+    // Sets of earlier versions may still be in the settings.
+    const name = set in VARIANTS ? set : 'wood';
+    // Never the same recording twice in a row.
+    const count = VARIANTS[name][sound];
+    last = count === 1 ? 0 : (last + 1 + Math.floor(Math.random() * (count - 1))) % count;
+    source.buffer = await load(context, `/sounds/${name}/${sound}-${last + 1}.mp3`);
+    playing?.gain.setTargetAtTime(0, context.currentTime, FADE / 3);
+    playing = context.createGain();
+    source.connect(playing).connect(context.destination);
     source.start();
   } catch {
     // A missing sound must never get in the way of a move.

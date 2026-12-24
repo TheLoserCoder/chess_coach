@@ -1,18 +1,22 @@
 import { Chess } from 'chess.js';
-import { ArrowUpDown, Lightbulb, RotateCcw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUpDown, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { puzzleMoves, sideOf } from '../../lib/lesson';
 import { judgeMove } from '../../lib/mistakes';
 import { createTree, currentNode, playMove, type MoveInput } from '../../lib/tree';
-import { figurine, numbered, pvToSan } from '../../lib/uci';
+import { numbered, pvToSan } from '../../lib/uci';
 import { analyst } from '../analyst';
-import { Board } from '../Board';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
+import { AsidePanel } from './AsidePanel';
 import { sound, squares, type Frame } from './frame';
+import { MoveText } from './MoveText';
 import { Prose } from './Prose';
+import { StageBoard, useWalking } from './Stage';
+import { StoryLine } from './StoryLine';
 import { Transcript } from './Transcript';
+import { useAside, useStory } from './useAside';
 
 /** The opponent waits this long, so that the player sees the own move land. */
 const REPLY_AFTER = 550;
@@ -49,6 +53,11 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const expected = moves[at];
   const done = !expected;
   const mine = !done && sideOf(fen) === player;
+  const walking = useWalking();
+  const story = useStory(frame, step.fen, moves);
+  const board = wrong ?? { fen, uci: (last ?? story.last)?.uci };
+  const aside = useAside(frame, board.fen);
+  const { away } = aside;
 
   const texts = step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
   // Hints go from words to the piece and then to the move itself.
@@ -56,13 +65,13 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const shown = mine && (guided || help >= texts.length + 2);
 
   useEffect(() => {
-    if (done || mine) return;
+    if (done || mine || walking || away) return;
     const timer = setTimeout(() => {
       sound(settings, expected, false);
       setAt(at + 1);
     }, REPLY_AFTER);
     return () => clearTimeout(timer);
-  }, [at, done, mine, expected, settings]);
+  }, [at, done, mine, expected, settings, walking, away]);
 
   useEffect(() => {
     if (!done || guided) return;
@@ -75,14 +84,16 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
-  const restart = useCallback(() => {
+  const { leave } = aside;
+  const restart = () => {
+    leave();
     setGuided(false);
     setAt(0);
     setHelp(0);
     setMistakes(0);
     setWrong(null);
     setSaved(undefined);
-  }, []);
+  };
 
   const advance = () => {
     setAt(at + 1);
@@ -137,7 +148,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const learnt = saved ? saved.streak >= repeat : false;
   const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
-    if (wrong) return <p className={wrong.tone}>{figurine(wrong.text)}</p>;
+    if (wrong) return <p className={wrong.tone}><MoveText text={wrong.text} reader={story.reader([...moves.slice(0, at), wrong], at + 1)} /></p>;
     if (done && guided) return <p>Теперь то же самое по памяти.</p>;
     if (done && step.type === 'puzzle') return <p className="good">{mistakes ? 'Решено, но с помощью. Задача вернётся.' : 'Решено.'}</p>;
     if (done) {
@@ -146,54 +157,63 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     }
     if (!mine) return <p className="muted">Ход соперника…</p>;
     const words = texts.slice(0, help);
-    if (words.length) return words.map((text, i) => <p key={i}>{figurine(text)}</p>);
+    if (words.length) return words.map((text, i) => <p key={i}><MoveText text={text} reader={story.reader(moves, at)} /></p>);
     return <p>{guided ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `Ваш ход за ${color}.`}</p>;
   };
 
-  const action = wrong
+  const action = away
+    ? <button className="primary" onClick={leave}><Undo2 size={18} />К уроку</button>
+    : wrong
     ? <button className="primary" onClick={back} disabled={wrong.checking}><RotateCcw size={18} />Вернуть</button>
     : done && (guided || !learnt)
       ? <button className="primary" onClick={restart}><RotateCcw size={18} />{guided ? 'По памяти' : 'Ещё раз'}</button>
       : undefined;
-  const board = wrong ?? { fen, uci: last?.uci };
   return (
     <BoardScreen
       orientation={orientation}
+      staged
       board={
-        <Board
-          fen={board.fen}
-          lastMove={board.uci ? squares(board.uci) : undefined}
-          check={new Chess(board.fen).isCheck()}
+        <StageBoard
+          scene={frame.scene}
+          fen={aside.fen}
+          lastMove={away ? aside.lastMove : squares(board.uci)}
           orientation={orientation}
-          arrows={shown && !wrong ? [{ uci: expected.uci, tone: 'good', main: true }] : []}
-          marked={marked && !wrong ? expected.uci.slice(0, 2) : undefined}
-          onMove={onMove}
-          locked={!mine || !!wrong}
+          arrows={[...(shown && !wrong && !away ? [{ uci: expected.uci, tone: 'good' as const, main: true }] : []), ...aside.arrows]}
+          marks={aside.marks}
+          marked={marked && !wrong && !away ? expected.uci.slice(0, 2) : undefined}
+          onMove={away ? aside.onMove : onMove}
+          locked={!away && (!mine || !!wrong)}
         />
       }
       tools={[
-        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong} />,
-        <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong} />,
-        <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />,
+        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong && !away} />,
+        <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong || !!away} />,
+        <>
+          {frame.barButton}
+          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
+        </>,
       ]}
       header={frame.header}
       footer={frame.footer(action)}
     >
-      {(step.title || line) && (
-        <div className="step-title">
-          <h2>{step.title ?? 'Линия'}</h2>
-          {line && (
-            <span className="pips" role="img" aria-label={`Чистых проходов ${streak} из ${repeat}`}>
-              {Array.from({ length: repeat }, (_, i) => <i key={i} className={i < streak ? 'on' : ''} />)}
-            </span>
-          )}
-        </div>
-      )}
-      <div className="task" role="status">{status()}</div>
-      {step.text && at === 0 && <Prose text={step.text} />}
-      {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={last} />}
-      {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} />}
-      {done && step.type === 'puzzle' && step.source && <p><a className="muted" href={step.source} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
+      <AsidePanel aside={aside}>
+        {(step.title || line) && (
+          <div className="step-title">
+            <h2><MoveText text={step.title ?? 'Линия'} reader={story.reader()} /></h2>
+            {line && (
+              <span className="pips" role="img" aria-label={`Чистых проходов ${streak} из ${repeat}`}>
+                {Array.from({ length: repeat }, (_, i) => <i key={i} className={i < streak ? 'on' : ''} />)}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="task" role="status">{status()}</div>
+        {at === 0 && <StoryLine story={story} />}
+        {step.text && at === 0 && <Prose text={step.text} reader={story.reader()} />}
+        {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={last} readerAt={(path) => story.reader(path, path.length)} />}
+        {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} reader={story.reader()} />}
+        {done && step.type === 'puzzle' && step.source && <p><a className="muted" href={step.source} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
+      </AsidePanel>
     </BoardScreen>
   );
 }

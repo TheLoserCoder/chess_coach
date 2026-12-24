@@ -50,7 +50,7 @@ test('walks through an annotated game and solves a puzzle', async ({ page }) => 
 
 test('categories can be added, filtered and renamed', async ({ page }) => {
   await page.goto('/#/lessons');
-  await page.getByRole('button', { name: 'Категории курса' }).click();
+  await page.getByRole('button', { name: 'Категории курса' }).first().click();
   await page.getByLabel('Новая категория').fill('Любимое');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
@@ -89,4 +89,38 @@ test('library opens a famous game and finds others by opening', async ({ page })
   await page.getByLabel('Дебют').fill('Danish');
   await page.getByRole('button', { name: /^Danish Gambit$/ }).click();
   await expect(page.locator('.row strong').first()).toContainText('Danish Gambit');
+});
+
+test('moves in a text are shown and played, and an own move silences the lesson', async ({ page }) => {
+  await page.goto('/#/lessons/traxler');
+  await page.locator('a[href*="#/lessons/traxler/"]').first().click();
+  const text = page.locator('.panel-body .prose');
+  await expect(text.first()).toBeVisible();
+  const link = text.locator('.move-link').first();
+  await link.hover();
+  await expect(page.locator('.arrows polygon.text')).toHaveCount(1);
+  await page.mouse.move(5, 5);
+  await expect(page.locator('.arrows polygon.text')).toHaveCount(0);
+  await link.click();
+  await expect(page.locator('cg-board square.moved-to')).toHaveCount(1);
+  await expect(text.first()).toBeVisible();
+  await page.getByRole('button', { name: 'К уроку' }).click();
+
+  // Black is to move after 4.Ng5: an own move leaves it, taking the move back returns.
+  await move(page, 'h7h6', 'black');
+  await expect(page.locator('.panel')).toContainText('Объяснения вернутся');
+  await expect(text).toHaveCount(0);
+  await page.getByRole('button', { name: 'Назад по ходам' }).click();
+  await expect(text.first()).toBeVisible();
+});
+
+test('the pieces of a lesson stay on the board between steps', async ({ page }) => {
+  await page.goto('/#/lessons/traxler');
+  await page.locator('a[href*="#/lessons/traxler/"]').first().click();
+  await expect(page.locator('.bar b')).toBeVisible({ timeout: 30_000 });
+  await page.locator('cg-board').evaluate((board) => ((board as HTMLElement).dataset.kept = 'yes'));
+  await page.getByRole('button', { name: /^(Дальше|Следующий урок)$/ }).click();
+  await expect(page.locator('cg-board')).toHaveAttribute('data-kept', 'yes');
+  await page.getByRole('button', { name: 'Градусник' }).click();
+  await expect(page.locator('.bar')).toBeHidden();
 });

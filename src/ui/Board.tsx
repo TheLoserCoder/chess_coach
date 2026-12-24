@@ -43,7 +43,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
 
   useEffect(() => {
     api.current = Chessground(host.current!, {
-      animation: { duration: 160 },
+      animation: { duration: 180 },
       movable: { free: false, events: { after: (from, to) => handleMove.current(from, to) } },
       premovable: { enabled: false },
       highlight: { lastMove: true, check: true },
@@ -52,12 +52,14 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
   }, []);
 
   const [from, to] = lastMove ?? [];
+  const highlight = { custom: new Map(from && to ? [[from as Key, 'moved-from'], [to as Key, 'moved-to']] : []) };
   const sync = () =>
     api.current?.set({
       fen,
       orientation,
       turnColor: color,
       check,
+      highlight,
       lastMove: from && to ? [from as Key, to as Key] : undefined,
       movable: { color: locked ? undefined : color, dests },
       draggable: { enabled: !locked },

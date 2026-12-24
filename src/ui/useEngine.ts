@@ -20,8 +20,8 @@ function pickKind(choice: EngineKind | 'auto'): EngineKind {
   return globalThis.crossOriginIsolated && !phone ? 'full' : 'lite';
 }
 
-/** Analyses the shown position, if there is one to analyse; first, more briefly, the earlier ones that the review of a move needs. */
-export function useEngine(choice: EngineKind | 'auto', fen: string | null, reviewFens: string[]) {
+/** Without a `choice` the engine is off. Analyses the shown position, if there is one to analyse; first, more briefly, the earlier ones that the review of a move needs. */
+export function useEngine(choice: EngineKind | 'auto' | null, fen: string | null, reviewFens: string[]) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [status, setStatus] = useState<EngineStatus>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -29,6 +29,7 @@ export function useEngine(choice: EngineKind | 'auto', fen: string | null, revie
   const [, redraw] = useState(0);
 
   useEffect(() => {
+    if (!choice) return;
     let current: Engine | null = null;
     let cancelled = false;
     setStatus({ state: 'loading' });

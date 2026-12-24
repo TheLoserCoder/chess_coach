@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Thermometer, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { Course, StepProgress } from '../../lib/course';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
@@ -17,12 +17,13 @@ interface Props {
   progress: ProgressMap;
   save: (item: Item, mistakes: number, repeat?: number) => Promise<StepProgress | undefined>;
   settings: Settings;
+  change: (part: Partial<Settings>) => void;
   /** Address of the next lesson, opened after the last step. */
   next?: string;
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, title, items: given, progress, save, settings, next }: Props) {
+export function LessonPlayer({ course, title, items: given, progress, save, settings, change, next }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => firstOpen(items.map((item) => item.step), progress));
@@ -51,7 +52,11 @@ export function LessonPlayer({ course, title, items: given, progress, save, sett
       </button>
     </>
   );
+  const { assists } = settings;
   const frame: Frame = {
+    course,
+    scene: item.step.id,
+    barButton: <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => change({ assists: { ...assists, bar: !assists.bar } })} />,
     lesson: item.lesson,
     settings,
     progress: progress[item.step.id],

@@ -7,6 +7,8 @@ interface Props {
   bar?: boolean;
   orientation: 'white' | 'black';
   board: ReactNode;
+  /** `board` brings a bar of its own. */
+  staged?: boolean;
   /** Buttons under the board: at its left edge, in the middle and at its right edge. */
   tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
@@ -19,7 +21,7 @@ interface Props {
 const short = (score: Score) => ('cp' in score && Math.abs(score.cp) >= 1000 ? `${score.cp > 0 ? '+' : '−'}${Math.round(Math.abs(score.cp) / 100)}` : formatScore(score));
 
 /** The balance of the game: how much is White's, a line in the middle and the number at the stronger side's end. */
-function Bar({ score, orientation }: { score?: Score | null; orientation: 'white' | 'black' }) {
+export function Bar({ score, orientation }: { score?: Score | null; orientation: 'white' | 'black' }) {
   const share = score ? winPercent(score) / 100 : 0.5;
   const white = share >= 0.5;
   return (
@@ -37,9 +39,9 @@ function Bar({ score, orientation }: { score?: Score | null; orientation: 'white
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, orientation, board, tools, header, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, orientation, board, tools, header, children, footer }: Props) {
   return (
-    <main className={`board-screen${bar ? '' : ' no-bar'}`}>
+    <main className={`board-screen${bar || staged ? '' : ' no-bar'}`}>
       <section className="table" aria-label="Доска">
         <div className="board-row">
           {bar && <Bar score={score} orientation={orientation} />}

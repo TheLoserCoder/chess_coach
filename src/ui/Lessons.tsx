@@ -7,6 +7,7 @@ import { api } from './api';
 import type { SettingsProps } from './Play';
 import { Empty, IconButton, Meter, Popover, Row } from './kit';
 import { LessonPlayer } from './lesson/LessonPlayer';
+import { Stage } from './lesson/Stage';
 import { summaryOf, useCourse, useCourses, type OpenCourse } from './lesson/useCourse';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
@@ -226,7 +227,7 @@ function Contents(open: OpenCourse) {
   );
 }
 
-function CourseView({ id, lessonId, settings }: { id: string; lessonId?: string } & SettingsProps) {
+function CourseView({ id, lessonId, settings, change }: { id: string; lessonId?: string } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
   const lessons = useMemo(() => (course ? allLessons(course) : []), [course]);
   if (!course || !progress) {
@@ -239,7 +240,7 @@ function CourseView({ id, lessonId, settings }: { id: string; lessonId?: string 
   if (!lesson && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К курсу</a>} /></main>;
   const following = review ? undefined : lessons[at + 1];
   return (
-    <>
+    <Stage course={course} settings={settings}>
       <LessonPlayer
         key={lessonId}
         course={course}
@@ -248,10 +249,11 @@ function CourseView({ id, lessonId, settings }: { id: string; lessonId?: string 
         progress={progress}
         save={save}
         settings={settings}
+        change={change}
         next={following && href('lessons', id, following.id)}
       />
       {error && <p className="toast floating" role="alert">{error}</p>}
-    </>
+    </Stage>
   );
 }
 

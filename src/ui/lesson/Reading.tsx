@@ -1,14 +1,17 @@
-import { ArrowUpDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Chess } from 'chess.js';
+import { ArrowUpDown, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
-import { START_FEN } from '../../lib/tree';
-import { Board } from '../Board';
+import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
+import { AsidePanel } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
+import { MoveText } from './MoveText';
 import { Prose } from './Prose';
+import { StageBoard } from './Stage';
 import { Transcript } from './Transcript';
+import { StoryLine } from './StoryLine';
+import { same, useAside, useStory } from './useAside';
 
 const noMoves: CourseMove[] = [];
 
@@ -21,7 +24,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
   const [orientation, setOrientation] = useState(step.orientation ?? 'white');
   const move = path[at - 1];
   const fen = move?.fen ?? start;
-  const check = useMemo(() => new Chess(fen).isCheck(), [fen]);
+  const story = useStory(frame, start, main);
   const { arrows, marks } = useMemo(() => drawing(move ? move.shapes : step.shapes), [move, step.shapes]);
 
   const show = (next: number, line = path) => {
@@ -29,6 +32,20 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
     if (next === at + 1) sound(frame.settings, line[next - 1]);
     setPath(line);
     setAt(next);
+  };
+  const aside = useAside(frame, fen, (target) => {
+    const index = [start, ...main.map((item) => item.fen)].findIndex((item) => same(item, target));
+    if (index < 0) return false;
+    setPath(main);
+    setAt(index);
+    return true;
+  });
+  const { away } = aside;
+  const onMove = (input: MoveInput) => {
+    const next = path[at];
+    // The next move of the line carries on with the lesson.
+    if (!away && next && next.uci.slice(0, 4) === input.from + input.to) show(at + 1);
+    else aside.onMove(input);
   };
   const forward = () => (at === path.length && path !== main ? show(0, main) : show(at + 1));
 
@@ -43,9 +60,10 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || !main.length) return;
-      if (event.key === 'ArrowRight') show(at + 1);
-      else if (event.key === 'ArrowLeft') show(at - 1);
+      if (event.ctrlKey || event.metaKey || event.altKey || (!main.length && !away)) return;
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (by && away) aside.step(by);
+      else if (by) show(at + by);
       else return;
       event.preventDefault();
     };
@@ -59,10 +77,26 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
   return (
     <BoardScreen
       orientation={orientation}
-      board={<Board fen={fen} lastMove={move && squares(move.uci)} check={check} orientation={orientation} arrows={arrows} marks={marks} onMove={() => {}} locked />}
+      staged
+      board={
+        <StageBoard
+          scene={frame.scene}
+          fen={aside.fen}
+          lastMove={away ? aside.lastMove : squares((move ?? story.last)?.uci)}
+          orientation={orientation}
+          arrows={away ? aside.arrows : [...arrows, ...aside.arrows]}
+          marks={away ? aside.marks : [...marks, ...aside.marks]}
+          onMove={onMove}
+        />
+      }
       tools={[
-        null,
-        main.length > 0 && (
+        frame.barButton,
+        away ? (
+          <>
+            <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => aside.step(-1)} />
+            <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => aside.step(1)} disabled={away.at === away.moves.length} />
+          </>
+        ) : main.length > 0 && (
             <>
               <IconButton icon={ChevronFirst} label="В начало" onClick={() => show(0, main)} disabled={!at} />
               <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => show(at - 1)} disabled={!at} />
@@ -74,24 +108,29 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
       ]}
       header={frame.header}
       footer={frame.footer(
-        more ? (
+        away ? (
+          <button className="primary" onClick={aside.leave}><Undo2 size={18} />К уроку</button>
+        ) : more ? (
           <button className="primary" onClick={forward}>
             {at === path.length ? 'К началу линии' : 'Следующий ход'}<ChevronRight size={18} />
           </button>
         ) : undefined,
       )}
     >
-      {step.title && <h2>{step.title}</h2>}
-      {game && (
-        <p className="muted">
-          {[players, game.event, game.year, game.result].filter(Boolean).join(', ')}
-          {game.url && <> · <a href={game.url} target="_blank" rel="noreferrer">партия</a></>}
-        </p>
-      )}
-      {step.text && <Prose text={step.text} />}
-      {main.length > 0 && (
-        <Transcript start={start} moves={main} current={move} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
-      )}
+      <AsidePanel aside={aside}>
+        {step.title && <h2><MoveText text={step.title} reader={story.reader()} /></h2>}
+        {game && (
+          <p className="muted">
+            {[players, game.event, game.year, game.result].filter(Boolean).join(', ')}
+            {game.url && <> · <a href={game.url} target="_blank" rel="noreferrer">партия</a></>}
+          </p>
+        )}
+        <StoryLine story={story} />
+        {step.text && <Prose text={step.text} reader={story.reader()} />}
+        {main.length > 0 && (
+          <Transcript start={start} moves={main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
+        )}
+      </AsidePanel>
     </BoardScreen>
   );
 }

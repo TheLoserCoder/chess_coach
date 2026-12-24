@@ -1,1 +1,1 @@
-Звуки ходов: наборы sfx (здесь `wood`) и piano из проекта [lila](https://github.com/lichess-org/lila), автор [Enigmahack](https://github.com/Enigmahack), лицензия AGPL-3.0 или новее.
+Звуки собраны из наборов [Kenney](https://kenney.nl) Impact Sounds, Interface Sounds и Music Jingles, лицензия CC0 1.0. Обработка: смешаны, приглушены верхние частоты и громкость. У хода, взятия и шаха несколько вариантов, они чередуются.
