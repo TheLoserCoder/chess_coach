@@ -36,11 +36,9 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
   if (index === items.length) {
     const passed = clean >= need;
     return (
-      <main className="page narrow">
-        <header className="stack">
-          <h1>{title}</h1>
-          <p className={passed ? 'good' : 'bad'} role="status">{passed ? 'Сдано' : 'Не сдано'}: без ошибок {clean} из {items.length}, нужно {need}.</p>
-        </header>
+      <main className="page">
+        <header className="page-header"><h1>{title}</h1></header>
+        <p className={passed ? 'good' : 'bad'} role="status">{passed ? 'Сдано' : 'Не сдано'}: без ошибок {clean} из {items.length}, нужно {need}.</p>
         <ul className="rows lessons">
           {items.map(({ lesson: from, step }, i) => (
             <Row

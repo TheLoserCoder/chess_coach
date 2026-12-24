@@ -57,13 +57,13 @@ const sideNames = { white: 'За белых', black: 'За чёрных', both: 
 
 const about: Record<CategoryId, [LucideIcon, string, string]> = {
   basics: [ListChecks, 'Основы', 'Идея и главные ходы. Этого хватит, чтобы играть.'],
-  traps: [Bomb, 'Ловушки', 'Куда заманить соперника и как не попасться самому. Часть линий знакома по основам.'],
+  traps: [Bomb, 'Ловушки', 'Как поймать соперника и не попасться самому. Часть линий есть в основах.'],
   puzzles: [PuzzleIcon, 'Задачи', 'Найдите удар в позициях этого дебюта.'],
   deeper: [MapIcon, 'Углубление', 'Редкие ходы и планы на партию. По желанию, в любом порядке.'],
   games: [FileText, 'Разборы', 'Партии с пояснениями.'],
   exam: [ClipboardCheck, 'Проверка', 'Линии вразброс, без стрелок и подсказок. Каждый раз новые.'],
   rivals: [Swords, 'Соперники', 'Партии с Maia: она ошибается как человек с таким рейтингом.'],
-  awards: [Trophy, 'Достижения', 'Считаются сами по урокам, проверкам и партиям, у каждой стороны свои.'],
+  awards: [Trophy, 'Достижения', 'Считаются сами, у каждой стороны свои.'],
 };
 
 const awardIcons: Record<AwardId, LucideIcon> = {
@@ -161,9 +161,9 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
     <>
       {lists}
       {id === 'puzzles' && (
-        <ul className="rows">
+        <ul className="rows lessons">
           <Row
-            media={<Dices size={24} strokeWidth={1.75} />}
+            media={<Dices size={20} strokeWidth={1.75} />}
             title="Ещё задачи на этот дебют"
             text="Из базы Lichess, под ваш рейтинг"
             action={<a className="button action" href={`${href('puzzle', course.id)}?side=${module.side}`}>Решать</a>}

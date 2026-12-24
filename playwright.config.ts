@@ -5,15 +5,21 @@ import { defineConfig, devices } from '@playwright/test';
 const channel = process.env.CI ? undefined : 'chrome';
 
 // Every project gets its own server and an empty database.
-const project = (name: string, device: string, port: number) => ({
+const project = (name: string, device: string, port: number, files: { testMatch?: string; testIgnore?: string }) => ({
   server: {
     command: 'npm start',
     url: `http://localhost:${port}`,
     env: { PORT: String(port), COACH_CLAUDE: path.resolve('tests/fake-claude.mjs'), COACH_DB: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}.db`) },
   },
-  project: { name, use: { ...devices[device], channel, baseURL: `http://localhost:${port}` } },
+  project: { name, ...files, use: { ...devices[device], channel, baseURL: `http://localhost:${port}` } },
 });
-const projects = [project('desktop', 'Desktop Chrome', 4175), project('phone', 'Pixel 7', 4176)];
+const projects = [
+  project('desktop', 'Desktop Chrome', 4175, { testIgnore: 'grid.spec.ts' }),
+  project('phone', 'Pixel 7', 4176, { testIgnore: 'grid.spec.ts' }),
+  // The look at the grid brings games of its own, which others must not meet.
+  project('grid', 'Desktop Chrome', 4177, { testMatch: 'grid.spec.ts' }),
+  project('grid-phone', 'Pixel 7', 4178, { testMatch: 'grid.spec.ts' }),
+];
 
 export default defineConfig({
   testDir: 'e2e',
