@@ -135,12 +135,17 @@ cg-board square.selected { background: rgb(60 130 60 / 0.55); }
 cg-board square.move-dest { background: radial-gradient(rgb(20 60 20 / 0.5) 22%, transparent 24%); }
 cg-board square.oc.move-dest { background: radial-gradient(transparent 0 78%, rgb(20 60 20 / 0.5) 80%); }
 cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 0 0 / 0.6) 40%, transparent 75%); }
-.cg-wrap coords { color: #3a251b; font-weight: 600; font-size: 11px; opacity: 1; }
-.cg-wrap coords.ranks { top: 0; left: 3px; }
-.cg-wrap coords.ranks coord { transform: none; }
-.cg-wrap coords.files { left: 0; bottom: 0; height: 15px; text-transform: none; }
+.board { container-type: inline-size; }
+/* A letter has the colour of the other squares. It grows with the board but stays clear of the pieces. */
+.cg-wrap coords { font-weight: 700; font-size: clamp(8px, 1.7cqw, 16px); line-height: 1.2; opacity: 1; }
+/* The library colours the digits for the right edge; here they stand at the left one. */
+.files .coord-light, .ranks .coord-dark { color: var(--dark); }
+.files .coord-dark, .ranks .coord-light { color: var(--light); }
+.cg-wrap coords.ranks { top: 0; left: 0.2em; }
+.cg-wrap coords.ranks coord { transform: none; padding-top: 0.1em; }
+.cg-wrap coords.files { left: 0; bottom: 0; height: 1em; line-height: 1; }
 .cg-wrap coords coord { flex: 1 1 0; }
-.cg-wrap coords.files coord { text-align: right; padding-right: 3px; line-height: 15px; }
+.cg-wrap coords.files coord { text-align: right; padding-right: 0.15em; }
 .toolbar { display: flex; align-items: center; height: var(--touch); margin-top: var(--space-3); padding-left: var(--bar-place); }
 .toolbar .group { display: flex; gap: var(--space-1); }
 .toolbar .group:first-child, .toolbar .group:last-child { flex: 1; }
