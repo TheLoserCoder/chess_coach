@@ -36,12 +36,36 @@ function prepare(id) {
   writeFileSync(buildStamp.file, id);
 }
 
+/** Brings the trainer's window to the front if it is open already, so that windows do not pile up. */
+function show() {
+  const title = readFileSync(path.join(root, 'index.html'), 'utf8').match(/<title>(.*?)<\/title>/)[1];
+  const script = `
+    Add-Type -Namespace Coach -Name Window -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string kind, string title);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+'@
+    $window = [Coach.Window]::FindWindow([NullString]::Value, '${title}')
+    if ($window -eq [IntPtr]::Zero) { exit 1 }
+    if ([Coach.Window]::IsIconic($window)) { [void][Coach.Window]::ShowWindow($window, 9) }
+    [void][Coach.Window]::SetForegroundWindow($window)`;
+  try {
+    // Encoded, so that neither quotes nor Cyrillic letters are lost on the way.
+    execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: 'ignore', timeout: 15_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Opens a window without tabs in the player's usual browser, so that the trainer looks like a program. */
 function open() {
   if (process.platform !== 'win32') {
     exec(`${process.platform === 'darwin' ? 'open' : 'xdg-open'} ${address}`, () => {});
     return;
   }
+  if (show()) return;
   // New versions of Windows keep the choice in UserChoiceLatest, older ones in UserChoice.
   const key = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http';
   let usual = '';

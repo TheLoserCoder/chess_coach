@@ -29,7 +29,7 @@ export const buildStamp = {
   read: () => (existsSync(stamp) ? readFileSync(stamp, 'utf8') : ''),
 };
 
-const build = buildStamp.read();
+export const build = buildStamp.read();
 const isLocal = (address) => address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
 /** Only the computer that runs the trainer may switch it off or open it to the network. */
 export const fromThisComputer = (req) => isLocal(req.socket.remoteAddress);
