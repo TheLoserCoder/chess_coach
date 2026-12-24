@@ -1,5 +1,6 @@
 import type { EngineKind } from '../lib/engine';
 import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
+import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
 import { defaultLook, type Look } from './look';
@@ -73,6 +74,12 @@ export const loadPlace = (course: string, lesson: string): Place | undefined => 
 export const savePlace = (course: string, lesson: string, step: string, spot: unknown) =>
   store('places', withPlace(loadPlaces(), course, lesson, { step, spot, time: Date.now() }));
 export const forgetPlace = (course: string, lesson: string) => store('places', withoutPlace(loadPlaces(), course, lesson));
+
+/** The game on the clock, also a finished one until the next begins. */
+export function loadMatch(): Match | null {
+  const match = read('match') as Match | null;
+  return match?.tree?.nodes?.[match.tree.current] && match.left ? match : null;
+}
 
 export function loadNick(): string {
   const stored = read('nick');

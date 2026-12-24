@@ -30,7 +30,7 @@ function Cover({ course }: { course: Course }) {
   return <MiniBoard fen={step?.fen ?? START_FEN} orientation={course.side === 'black' ? 'black' : 'white'} />;
 }
 
-function Ring({ share }: { share: number }) {
+export function Ring({ share }: { share: number }) {
   const length = 2 * Math.PI * 8;
   return (
     <svg className="ring" viewBox="0 0 20 20" role="img" aria-label={`Пройдено ${Math.round(share * 100)}%`}>
@@ -41,8 +41,7 @@ function Ring({ share }: { share: number }) {
 }
 
 /** Rows for the start screen: the next lesson and what is time to repeat. */
-export function LessonRows() {
-  const { courses } = useCourses();
+export function LessonRows({ courses }: { courses?: OpenCourse[] }) {
   if (!courses?.length) return null;
   const all = courses.map((open) => ({ ...open, ...summaryOf(open) }));
   const next = all.find((open) => open.started && open.next) ?? all.find((open) => open.next);

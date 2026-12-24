@@ -180,6 +180,14 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   }, [update]);
 
   const end = useMemo(() => outcome(node.fen), [node.fen]);
+  // The player's own game that ended on the board gets its result.
+  useEffect(() => {
+    if (!end || rival === 'none' || !node.move) return;
+    const result = end !== 'checkmate' ? '1/2-1/2' : sideToMove === 'white' ? '0-1' : '1-0';
+    // The last move may still be on its way to the database.
+    const timer = setTimeout(() => void api.finishGame(gameId.current, result).catch(() => {}), 500);
+    return () => clearTimeout(timer);
+  }, [end, rival, node, sideToMove]);
   const check = useMemo(() => new Chess(node.fen).isCheck(), [node.fen]);
   const score = finalScore(node.fen) ?? analysis?.lines[0]?.score;
 

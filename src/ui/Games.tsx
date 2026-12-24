@@ -16,6 +16,25 @@ function resultOf(game: StoredGame): readonly [string, string] {
   return (game.result === '1-0') === (game.side === 'white') ? ['1', 'good'] : ['0', 'bad'];
 }
 
+export function GameRow({ game, date }: { game: StoredGame; date: string }) {
+  const [result, tone] = resultOf(game);
+  return (
+    <Row
+      href={href('games', game.id)}
+      media={<i className={`side ${game.side}`} role="img" aria-label={game.side === 'white' ? 'Белыми' : 'Чёрными'} />}
+      title={game.opponent}
+      aside={
+        <>
+          {game.clock && <span className="muted count-text">{game.clock}</span>}
+          <span className={`num ${game.mistakes ? 'bad' : 'muted'}`} title="Ошибок в партии">{game.pending ? '…' : game.mistakes}</span>
+          <span className="muted date">{date}</span>
+          <b className={`count ${tone}`}>{result}</b>
+        </>
+      }
+    />
+  );
+}
+
 export function Games({ id }: { id?: string }) {
   const [games, setGames] = useState<StoredGame[] | null>(null);
   const [shown, setShown] = useState(50);
@@ -45,24 +64,7 @@ export function Games({ id }: { id?: string }) {
       {games?.length === 0 && <Empty text="Партий пока нет. Загрузите свои или сыграйте с Maia." />}
       {games && games.length > 0 && (
         <ul className="rows small">
-          {games.slice(0, shown).map((game) => {
-            const [result, tone] = resultOf(game);
-            return (
-              <Row
-                key={game.id}
-                href={href('games', game.id)}
-                media={<i className={`side ${game.side}`} role="img" aria-label={game.side === 'white' ? 'Белыми' : 'Чёрными'} />}
-                title={game.opponent}
-                aside={
-                  <>
-                    <span className={game.mistakes ? 'bad' : 'muted'} title="Ошибок в партии">{game.pending ? '…' : game.mistakes}</span>
-                    <span className="muted date">{day(game.playedAt)}</span>
-                    <b className={`count ${tone}`}>{result}</b>
-                  </>
-                }
-              />
-            );
-          })}
+          {games.slice(0, shown).map((game) => <GameRow key={game.id} game={game} date={day(game.playedAt)} />)}
         </ul>
       )}
       {games && games.length > shown && <button onClick={() => setShown((n) => n + 50)}>Показать ещё</button>}

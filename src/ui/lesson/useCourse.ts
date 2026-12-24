@@ -61,6 +61,12 @@ export function useCourses() {
   return { courses, error };
 }
 
+/** Sides whose main part is finished: for them the opening counts as learnt. */
+export const learntSides = ({ course, progress }: OpenCourse) =>
+  partsOf(course)
+    .filter((part) => part.core && shareDone(part.lessons.flatMap((lesson) => lesson.steps), progress) === 1)
+    .map((part) => part.side);
+
 export function summaryOf({ course, progress }: OpenCourse) {
   const main = partsOf(course).filter((part) => part.core);
   const left = lastPlace(loadPlaces(), course.id)?.lesson;

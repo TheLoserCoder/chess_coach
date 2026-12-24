@@ -1,3 +1,7 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module of the server
 import { openDatabase } from '../server/db.mjs';
@@ -54,5 +58,37 @@ describe('database', () => {
     db.addGame({ game: game('b'), moves: [move('p1', 'e2e4', true)] });
     for (const m of db.pending()) db.saveVerdict(verdict(m.id, 2));
     expect(db.answers({ keys: ['p1 w - -', 'other'] })).toEqual({ 'p1 w - -': { count: 1, averageLoss: 2 } });
+  });
+});
+
+describe('games and puzzles of the start screen', () => {
+  it('stores the result once and the time control', () => {
+    db.addGame({ game: { ...game('a'), clock: '5+0' }, moves: [move('p1')] });
+    expect(db.finishGame({ id: 'a', result: '1-0' })).toEqual({ saved: 1 });
+    expect(db.finishGame({ id: 'a', result: '0-1' })).toEqual({ saved: 0 });
+    expect(db.games()[0]).toMatchObject({ result: '1-0', clock: '5+0' });
+    expect(() => db.finishGame({ id: 'a', result: '*' })).toThrow('result');
+  });
+
+  it('adds the time control to a database made earlier', () => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'coach-')), 'coach.db');
+    const old = new DatabaseSync(file);
+    old.exec(`CREATE TABLE games (id TEXT PRIMARY KEY, source TEXT NOT NULL, playedAt TEXT NOT NULL, side TEXT NOT NULL, opponent TEXT NOT NULL, result TEXT NOT NULL);
+      INSERT INTO games VALUES ('old', 'maia', '2025-01-01', 'white', 'Maia', '*')`);
+    old.close();
+    const opened = openDatabase(file);
+    opened.addGame({ game: game('old'), moves: [move('p1')] });
+    expect(opened.games()).toHaveLength(1);
+    opened.close();
+    openDatabase(file).close();
+  });
+
+  it('rates the player by puzzles and does not repeat solved ones', () => {
+    expect(db.puzzleRuns()).toEqual({ total: 0, solved: 0, rating: 1100 });
+    expect(db.savePuzzleRun({ puzzle: 'x', rating: 1100, solved: true }, 1)).toEqual({ total: 1, solved: 1, rating: 1120 });
+    expect(db.savePuzzleRun({ puzzle: 'y', rating: 1120, solved: false }, 1)).toEqual({ total: 2, solved: 1, rating: 1100 });
+    expect(db.savePuzzleRun({ puzzle: 'mined', solved: true }, 1).rating).toBe(1100);
+    expect([...db.knownPuzzles(2)].sort()).toEqual(['mined', 'x', 'y']);
+    expect([...db.knownPuzzles(30 * DAY)].sort()).toEqual(['mined', 'x']);
   });
 });

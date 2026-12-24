@@ -73,6 +73,17 @@ describe('library', () => {
     expect(library.puzzles({ id: puzzles[0].id })).toEqual([puzzles[0]]);
     expect(library.puzzles({ theme: 'mateIn1', limit: 1 })[0].solution).toHaveLength(1);
   });
+
+  it('picks a random puzzle near the rating, of the opening and side asked for', () => {
+    const any = library.randomPuzzle({ rating: 1100 });
+    expect(Math.abs(any.rating - 1100)).toBeLessThanOrEqual(150);
+    const known = new Set(library.puzzles({ opening: 'Traxler', limit: 200 }).slice(1).map((puzzle: { id: string }) => puzzle.id));
+    const last = library.randomPuzzle({ opening: 'Italian Game: Two Knights Defense, Traxler Counterattack', side: 'black', rating: 1100, known });
+    expect(known.has(last.id)).toBe(false);
+    expect(last.side).toBe('black');
+    expect(library.randomPuzzle({ opening: 'Traxler', side: 'white' }).side).toBe('black');
+    expect(library.randomPuzzle({ opening: 'No such opening' })).toBeNull();
+  });
 });
 
 describe('server engine', () => {
