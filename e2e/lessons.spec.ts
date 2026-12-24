@@ -39,6 +39,16 @@ test('a line is shown once and then learnt by three clean runs', async ({ page }
   await expect(page.locator('.count-text')).toHaveText('2 / 2');
 });
 
+test('the arrow of the first run comes with the reason for the move', async ({ page }) => {
+  // Arrows are shown only until a line is learnt, so this course is one that no other test plays.
+  await page.goto('/#/lessons/vienna/vw-exf4');
+  await expect(page.locator('.task')).toContainText('Сделайте ход по стрелке');
+  await move(page, 'e2e4');
+  await expect(page.locator('.transcript .ply')).toHaveCount(2);
+  await expect(page.locator('.task')).toContainText('Сделайте ход по стрелке');
+  await expect(page.locator('.task')).toContainText('Конь защищает e4');
+});
+
 test('a finished line goes on as a tree of ideas', async ({ page }) => {
   await page.goto('/#/lessons/traxler/first-moves');
   await run(page);
