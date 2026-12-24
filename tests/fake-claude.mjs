@@ -1,8 +1,9 @@
 // Stands in for Claude Code in tests: speaks the same stream of JSON and moves through the same tools.
 import { createInterface } from 'node:readline';
 
+// The reader of answers gets no tools and finds a mistake in one word only.
 const servers = JSON.parse(process.argv[process.argv.indexOf('--mcp-config') + 1]);
-const { url } = servers.mcpServers.board;
+const url = servers.mcpServers.board?.url;
 const out = (event) => console.log(JSON.stringify(event));
 const tool = async (name, args = {}) => {
   const response = await fetch(url, {
@@ -18,24 +19,40 @@ const say = (text) => {
   for (const piece of text.match(/.{1,12}/gs)) out({ type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: piece } } });
 };
 
+const reply = (...sentences) => tool('reply', { sentences });
+
 for await (const line of createInterface({ input: process.stdin })) {
   const { content } = JSON.parse(line).message;
+  if (!url) {
+    const list = JSON.parse(content.slice(content.indexOf('Предложения: ') + 13));
+    say(JSON.stringify(list.filter(({ text }) => text.includes('ОГОВОРКА')).map(({ index }) => ({ index, why: 'оговорка' }))));
+    out({ type: 'result', subtype: 'success', is_error: false, result: '' });
+    continue;
+  }
   if (content.includes('Ученик ждёт вашего хода')) {
     const board = await tool('look_at_board');
     const san = board.engine[0].line[0];
     const played = await tool('play_move', { san });
-    say(played.error ?? `Мой ход ${san}.`);
+    await reply({ text: played.error ?? `Мой ход ${san}.` , claims: [{ kind: 'line', back: 1, moves: san }] });
   } else if (content.includes('стрелк')) {
     await tool('draw', { arrows: [{ from: 'g1', to: 'f3' }], squares: [{ square: 'f7', color: 'bad' }] });
-    say('Смотрите на f7.');
+    await reply({ text: 'Смотрите на f7.', claims: [{ kind: 'piece', square: 'f7', piece: 'p', side: 'black' }] });
   } else if (content.includes('поставь')) {
     await tool('set_position', { fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1' });
-    say('Поставил.');
+    await reply({ text: 'Поставил.', opinion: true });
+  } else if (content.includes('ошибись')) {
+    const wrong = { text: 'Конь g1 бьёт на e4.', claims: [{ kind: 'attacks', from: 'g1', to: 'e4' }] };
+    const right = { text: 'Конь g1 держит f3.', claims: [{ kind: 'attacks', from: 'g1', to: 'f3' }] };
+    for (let i = 0; i < 3; i++) await reply(right, wrong, { text: 'Играть надо смело.', opinion: true });
+  } else if (content.includes('оговорись')) {
+    const first = await reply({ text: 'ОГОВОРКА.', opinion: true });
+    if (first.error) await reply({ text: 'Исправлено.', opinion: true });
   } else if (content.includes('молчи')) {
     await new Promise(() => setInterval(() => {}, 1000));
   } else {
     const board = await tool('look_at_board');
-    say(`Экран: ${board.screen}. Можно сыграть 1.e4 e5 2.Nf3.`);
+    const mine = board.engine[0].line[0];
+    await reply({ text: `Экран: ${board.screen}.`, claims: [{ kind: 'piece', square: 'f7', piece: 'p', side: 'black' }] }, { text: `Можно ${mine}.`, claims: [{ kind: 'good_move', san: mine }] });
   }
   out({ type: 'result', subtype: 'success', is_error: false, result: '' });
 }

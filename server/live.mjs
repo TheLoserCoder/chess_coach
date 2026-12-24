@@ -1,6 +1,7 @@
 // The board the player has open right now. Pages report it here, and whoever teaches (Claude inside the
 // trainer or any other agent) sees it, talks about it and moves on it through the tools below.
 import { Chess } from 'chess.js';
+import { createChecker } from './claims.mjs';
 import { readFen, RequestError, splitMoves } from './chess.mjs';
 
 const KEPT = 200;
@@ -75,6 +76,9 @@ function readBoard(body) {
 }
 
 export function createLive({ analyse, library }) {
+  const checker = createChecker({ analyse, library });
+  /** What Claude inside the trainer is answering right now; see `listenTo`. */
+  let answering = null;
   const pages = new Set();
   /** Boards by page. With several open, agents from outside look at the one used last. */
   const boards = new Map();
@@ -87,6 +91,8 @@ export function createLive({ analyse, library }) {
   let nextId = 1;
   /** The position each teacher knows about, so that nobody moves in a position they have not seen. */
   const seen = new Map();
+  /** The whole board at that moment: claims are about it, even if the player has moved on since. */
+  const known = new Map();
 
   const send = (type, data = {}) => {
     const packet = `data: ${JSON.stringify({ type, ...data })}\n\n`;
@@ -172,6 +178,7 @@ export function createLive({ analyse, library }) {
     const board = await until(() => (same(boards.get(page)?.fen ?? '', fen) ? boards.get(page) : null), ANSWER_IN);
     if (!board) throw new RequestError('Доска не ответила. Возможно, в этом месте урока ходить нельзя: предложите ученику разыграть позицию в отдельной ветке.', 409);
     seen.set(who, board.fen);
+    known.set(who, board);
     return { done: true, fen: board.fen, sideToMove: sideOf(board.fen), moves: numbered(board.start, board.moves) };
   }
 
@@ -198,12 +205,28 @@ export function createLive({ analyse, library }) {
   }
 
   const string = { type: 'string' };
+  const claim = {
+    type: 'object',
+    required: ['kind'],
+    properties: {
+      kind: { type: 'string', enum: checker.names },
+      back: { type: 'integer', minimum: 0, description: 'на сколько полуходов раньше позиции на доске' },
+      moves: { type: 'string', description: 'ходы от этой позиции, SAN через пробел' },
+      san: string, from: string, to: string, square: string, behind: string, piece: string,
+      side: { type: 'string', enum: ['white', 'black'] },
+      can: { type: 'boolean' }, points: { type: 'integer' }, share: { type: 'number' }, band: { type: 'integer' },
+      better: { type: 'string', enum: ['white', 'black', 'equal'] },
+      size: { type: 'string', enum: ['small', 'clear', 'winning'] },
+    },
+  };
+  const claimHelp = `Виды: ${checker.kinds.join('; ')}.`;
   const tools = {
     look_at_board: {
       description: 'Позиция на доске ученика прямо сейчас: экран, ходы, оценка и линии Stockfish, что играют люди. Оценки всегда со стороны белых.',
       run: async (_, who) => {
         const now = shown(who);
         seen.set(who, now.fen);
+        known.set(who, now);
         return facts(now);
       },
     },
@@ -211,6 +234,28 @@ export function createLive({ analyse, library }) {
       description: 'Проверить мысль движком Stockfish. Без fen берётся позиция на доске; moves это ходы от неё (SAN через пробел), которые нужно сделать перед расчётом.',
       input: { fen: string, moves: string, lines: { type: 'integer', minimum: 1, maximum: 5 }, depth: { type: 'integer', minimum: 8, maximum: 22 } },
       run: async ({ fen, moves, lines = 3, depth = 16 }, who) => analyse({ fen: reach({ fen, moves }, who), lines, depth }),
+    },
+    check_claims: {
+      description: `Сверить утверждения с доской и движком, прежде чем говорить. ${claimHelp}`,
+      input: { claims: { type: 'array', items: claim } },
+      required: ['claims'],
+      run: async ({ claims = [] }, who) => ({ results: await checker.check(claims.slice(0, 30), (known.get(who) ?? shown(who)).fens) }),
+    },
+    reply: {
+      inside: true,
+      description: `Ответ ученику. Другого способа ему ответить нет. Каждое предложение отдельно: text и claims, на которых оно держится. Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Общие советы без проверяемых фактов: opinion: true, ученик увидит их как мнение тренера. Если что-то неверно, ответ вернётся с причинами: исправьте или уберите фразу. ${claimHelp}`,
+      input: {
+        sentences: {
+          type: 'array',
+          items: { type: 'object', required: ['text'], properties: { text: string, opinion: { type: 'boolean' }, claims: { type: 'array', items: claim }, paragraph: { type: 'boolean', description: 'начать новый абзац' } } },
+        },
+      },
+      required: ['sentences'],
+      run: async ({ sentences }, who) => {
+        if (!answering) throw new RequestError('Сейчас ученик ничего не спрашивал', 409);
+        if (!Array.isArray(sentences) || !sentences.length) throw new RequestError('Нужны sentences');
+        return answering(sentences.slice(0, 40), known.get(who) ?? { fens: [], moves: [] });
+      },
     },
     popular_moves: {
       description: 'Какие ходы чаще делают живые люди и чем кончаются партии (Lichess, первые 12 ходов). band: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100.',
@@ -291,16 +336,19 @@ export function createLive({ analyse, library }) {
       input: { seconds: { type: 'integer', minimum: 1, maximum: 100 }, after: { type: 'integer' } },
       run: async ({ seconds = 50, after }, who) => {
         const from = Number.isInteger(after) ? after : messages.at(-1)?.id ?? 0;
-        const known = seen.get(who) ?? boardOf(who)?.fen;
+        const before = seen.get(who) ?? boardOf(who)?.fen;
         const words = () => messages.filter((message) => message.id > from && message.role === 'player').map(({ id, text: said }) => ({ id, text: said }));
         const ready = () => {
           const board = boardOf(who);
-          return (board && (!known || !same(board.fen, known))) || words().length > 0;
+          return (board && (!before || !same(board.fen, before))) || words().length > 0;
         };
         const news = await until(ready, Math.min(100, Math.max(1, Number(seconds) || 50)) * 1000);
         if (!news) return { nothing: true };
         const board = boardOf(who);
-        if (board) seen.set(who, board.fen);
+        if (board) {
+          seen.set(who, board.fen);
+          known.set(who, board);
+        }
         return { messages: words(), board: board && { screen: board.title, fen: board.fen, sideToMove: sideOf(board.fen), youPlay: board.side, moves: numbered(board.start, board.moves) } };
       },
     },
@@ -322,8 +370,14 @@ export function createLive({ analyse, library }) {
     say,
     send,
     call,
-    /** The teacher has been told about this position. */
-    told: (who, fen) => seen.set(who, fen),
+    review: checker.review,
+    /** The teacher has been told about this board. */
+    told(who, at) {
+      seen.set(who, at.fen);
+      known.set(who, at);
+    },
+    /** Where the sentences of `reply` go until the answer is over. */
+    listenTo: (listener) => void (answering = listener),
     /** Removes a message that came to nothing. */
     drop(id) {
       messages = messages.filter((message) => message.id !== id);
@@ -371,7 +425,7 @@ export function createLive({ analyse, library }) {
         case 'ping': return answer({});
         case 'tools/list':
           return answer({
-            tools: Object.entries(tools).filter(([, tool]) => !tool.outside || who === 'outside').map(([name, { description, input = {}, required = [] }]) => ({
+            tools: Object.entries(tools).filter(([, tool]) => (who === 'outside' ? !tool.inside : !tool.outside)).map(([name, { description, input = {}, required = [] }]) => ({
               name, description, inputSchema: { type: 'object', properties: input, required },
             })),
           });

@@ -1,0 +1,205 @@
+// Checks what a teacher is about to say. Every sentence about the position carries claims that can be
+// compared with the board and with Stockfish; the rest is an opinion and is shown as one.
+import { Chess } from 'chess.js';
+import { RequestError, splitMoves } from './chess.mjs';
+
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const LETTER = { p: 'пешка', n: 'конь', b: 'слон', r: 'ладья', q: 'ферзь', k: 'король' };
+const COLOR = { w: 'white', b: 'black' };
+const TOKEN = /(?<![\w-])(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)(?![\w-])/g;
+const NUMBER = /\d+\s*%|[+−-]\d+[.,]\d|\d+[.,]\d+/;
+
+const bare = (san) => String(san).replace(/^\d+\.+\s*/, '').replace(/[+#!?]/g, '');
+const chance = (win, side) => (side === 'white' ? win : 100 - win);
+const turnOf = (chess) => COLOR[chess.turn()];
+const fail = (why) => ({ ok: false, why });
+const good = { ok: true };
+const verdict = (ok, why) => (ok ? good : fail(why));
+
+/** The same position with the other side to move. Null when that is impossible. */
+function passed(fen) {
+  const fields = fen.split(' ');
+  fields[1] = fields[1] === 'w' ? 'b' : 'w';
+  fields[3] = '-';
+  try {
+    return new Chess(fields.join(' ')).fen();
+  } catch {
+    return null;
+  }
+}
+
+export function createChecker({ analyse, library }) {
+  const depth = 16;
+  const winAt = async (fen, moves) => (await analyse({ fen, depth, lines: 1, ...(moves ? { moves } : {}) })).lines[0].win;
+
+  /** Each kind gets the position of the claim. */
+  const kinds = {
+    piece: {
+      about: 'на поле square стоит фигура piece (p n b r q k) стороны side',
+      run: ({ square, piece, side }, chess) => {
+        const found = chess.get(square);
+        return verdict(found && found.type === String(piece).toLowerCase() && COLOR[found.color] === side, found ? `на ${square} стоит ${LETTER[found.type]}, сторона ${COLOR[found.color]}` : `поле ${square} пустое`);
+      },
+    },
+    attacks: {
+      about: 'фигура с поля from нападает на поле to или держит его',
+      run: ({ from, to }, chess) => {
+        const piece = chess.get(from);
+        if (!piece) return fail(`поле ${from} пустое`);
+        return verdict(chess.attackers(to, piece.color).includes(from), `${LETTER[piece.type]} ${from} не достаёт до ${to}`);
+      },
+    },
+    hanging: {
+      about: 'фигура на square под боем и не защищена',
+      run: ({ square }, chess) => {
+        const piece = chess.get(square);
+        if (!piece) return fail(`поле ${square} пустое`);
+        const enemy = piece.color === 'w' ? 'b' : 'w';
+        if (!chess.attackers(square, enemy).length) return fail(`на ${square} никто не нападает`);
+        const by = chess.attackers(square, piece.color);
+        return verdict(!by.length, `${square} защищено с ${by.join(', ')}`);
+      },
+    },
+    pinned: {
+      about: 'фигура на square связана: за ней на поле behind стоит более ценная фигура',
+      run: ({ square, behind }, chess) => {
+        const piece = chess.get(square);
+        const rear = chess.get(behind);
+        if (!piece || !rear || piece.color !== rear.color) return fail('на square и behind должны стоять фигуры одного цвета');
+        const enemy = piece.color === 'w' ? 'b' : 'w';
+        const before = chess.attackers(behind, enemy);
+        const without = new Chess(chess.fen());
+        without.remove(square);
+        const opened = without.attackers(behind, enemy).filter((from) => !before.includes(from));
+        return verdict(opened.length > 0, `если убрать фигуру с ${square}, на ${behind} никто не нападёт`);
+      },
+    },
+    can_castle: {
+      about: 'у стороны side ещё есть право на рокировку (can: false, если права уже нет)',
+      run: ({ side, can = true }, chess) => {
+        const rights = chess.getCastlingRights(side === 'white' ? 'w' : 'b');
+        const has = rights.k || rights.q;
+        return verdict(has === can, has ? 'право на рокировку есть' : 'права на рокировку нет');
+      },
+    },
+    line: { about: 'ходы moves возможны (проверяется сама линия)', run: () => good },
+    check: { about: 'после moves королю стороны, которая ходит, объявлен шах', run: (_, chess) => verdict(chess.isCheck(), 'шаха нет') },
+    mate: { about: 'после moves на доске мат', run: (_, chess) => verdict(chess.isCheckmate(), 'мата нет') },
+    material: {
+      about: 'за moves сторона side выиграла points очков материала (пешка 1, конь и слон 3, ладья 5, ферзь 9; минус, если отдала)',
+      run: ({ side, points }, chess, base) => {
+        const balance = (game) => game.board().flat().filter(Boolean).reduce((sum, { type, color }) => sum + (COLOR[color] === side ? 1 : -1) * VALUE[type], 0);
+        const real = balance(chess) - balance(base);
+        return verdict(real === Number(points), `на самом деле ${real}`);
+      },
+    },
+    score: {
+      about: 'оценка движка после moves: better white, black или equal; size: small, clear или winning',
+      run: async ({ better, size }, chess) => {
+        const win = await winAt(chess.fen());
+        if (better === 'equal') return verdict(win >= 40 && win <= 60, `шансы белых ${win}%`);
+        const own = chance(win, better);
+        const [low, high] = { small: [52, 72], clear: [62, 88], winning: [80, 100] }[size] ?? [52, 100];
+        return verdict(own >= low && own <= high, `шансы белых ${win}%`);
+      },
+    },
+    good_move: {
+      about: 'san один из лучших ходов в позиции после moves',
+      run: async ({ san }, chess) => {
+        const side = turnOf(chess);
+        const loss = chance(await winAt(chess.fen()), side) - chance(await winAt(chess.fen(), [bare(san)]), side);
+        return verdict(loss <= 4, `ход теряет ${Math.round(loss)}% шансов`);
+      },
+    },
+    bad_move: {
+      about: 'san в позиции после moves это ошибка: теряет не меньше 8% шансов',
+      run: async ({ san }, chess) => {
+        const side = turnOf(chess);
+        const loss = chance(await winAt(chess.fen()), side) - chance(await winAt(chess.fen(), [bare(san)]), side);
+        return verdict(loss >= 8, `ход теряет только ${Math.round(Math.max(0, loss))}% шансов`);
+      },
+    },
+    threat: {
+      about: 'сторона, которая сейчас не ходит, грозит ходом san: если дать ей ещё один ход, она заметно выиграет',
+      run: async ({ san }, chess) => {
+        const other = passed(chess.fen());
+        if (!other || chess.isCheck()) return fail('так угрозу не проверить: сначала нужно ответить на шах');
+        const side = turnOf(new Chess(other));
+        const now = chance(await winAt(chess.fen()), side);
+        const then = chance(await winAt(other, [bare(san)]), side);
+        return verdict(then - now >= 8, `этот ход прибавил бы только ${Math.round(then - now)}% шансов`);
+      },
+    },
+    people: {
+      about: 'san играют примерно share процентов людей в позиции после moves (можно band)',
+      run: async ({ san, share, band }, chess) => {
+        const { games, moves } = (await library()).position({ fen: chess.fen(), band });
+        if (games < 10) return fail('партий слишком мало для статистики');
+        const real = moves.find((move) => bare(move.san) === bare(san))?.share ?? 0;
+        return verdict(Math.abs(real - Number(share)) <= 5, `на самом деле ${real}%`);
+      },
+    },
+  };
+
+  async function checkOne(claim, fens) {
+    const kind = Object.hasOwn(kinds, claim?.kind) ? kinds[claim.kind] : null;
+    if (!kind) return fail(`нет вида ${claim?.kind}`);
+    const back = Math.max(0, Math.trunc(Number(claim.back)) || 0);
+    if (back >= fens.length) return fail(`назад можно не больше чем на ${fens.length - 1}`);
+    const base = new Chess(fens[fens.length - 1 - back]);
+    const chess = new Chess(base.fen());
+    try {
+      for (const san of splitMoves(claim.moves)) chess.move(san);
+    } catch {
+      return fail(`линия ${claim.moves} невозможна`);
+    }
+    try {
+      return await kind.run(claim, chess, base);
+    } catch (error) {
+      return fail(error instanceof RequestError ? error.message : `не проверить: ${error.message}`);
+    }
+  }
+
+  const check = async (claims, fens) => {
+    const results = [];
+    for (const claim of claims) results.push({ claim, ...(await checkOne(claim, fens)) });
+    return results;
+  };
+
+  /** Moves and squares that the claims speak about. */
+  function covered(claims) {
+    const known = new Set();
+    for (const { moves, san, from, to, square, behind } of claims) {
+      for (const move of [...splitMoves(moves), san].filter(Boolean).map(bare)) {
+        known.add(move);
+        const squares = move.match(/[a-h][1-8]/g);
+        if (squares) known.add(squares.at(-1));
+      }
+      for (const name of [from, to, square, behind]) if (name) known.add(name);
+    }
+    return known;
+  }
+
+  return {
+    check,
+    kinds: Object.entries(kinds).map(([name, { about }]) => `${name}: ${about}`),
+    names: Object.keys(kinds),
+    /** What is wrong with each sentence, or nothing. `played` are the moves of the game itself. */
+    async review(sentences, { fens, moves: played }) {
+      const problems = [];
+      for (const [index, sentence] of sentences.entries()) {
+        const wrong = [];
+        const claims = Array.isArray(sentence.claims) ? sentence.claims : [];
+        const known = covered(claims);
+        for (const san of played) known.add(bare(san));
+        const loose = [...new Set(String(sentence.text ?? '').match(TOKEN) ?? [])].filter((token) => !known.has(token));
+        if (loose.length) wrong.push(`${loose.join(', ')}: нет в claims этого предложения, поэтому не проверено`);
+        if (!claims.length && !sentence.opinion) wrong.push('нет claims; если это мнение, поставьте opinion: true');
+        if (!claims.length && NUMBER.test(sentence.text)) wrong.push('число без проверки');
+        for (const { claim, ok, why } of await check(claims, fens)) if (!ok) wrong.push(`${JSON.stringify(claim)} неверно: ${why}`);
+        if (wrong.length) problems.push({ index, text: sentence.text, wrong });
+      }
+      return problems;
+    },
+  };
+}

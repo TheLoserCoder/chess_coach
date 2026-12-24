@@ -30,6 +30,19 @@ test('Claude sees a game, draws, and plays one side of it', async ({ page }) => 
   await expect(page.locator('.move')).toHaveCount(0);
 });
 
+test('a wrong claim never reaches the player and an opinion is marked', async ({ page }) => {
+  await page.goto('/#/play');
+  await openTutor(page);
+  await ask(page, 'ошибись');
+  const last = page.locator('.message.claude').last();
+  await expect(last).toContainText('держит f3', { timeout: 20_000 });
+  await expect(last).not.toContainText('e4');
+  await expect(last).toContainText('Мнение тренера: Играть надо смело.');
+  await ask(page, 'оговорись');
+  await expect(last).toContainText('Исправлено.', { timeout: 20_000 });
+  await expect(page.locator('.chat')).not.toContainText('ОГОВОРКА');
+});
+
 test('a lesson waits while its position is played out with Claude', async ({ page }) => {
   await page.goto('/#/lessons/traxler');
   await page.locator('.lessons .row-link').first().click();

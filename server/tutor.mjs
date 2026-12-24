@@ -6,10 +6,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { RequestError } from './chess.mjs';
+import { onBoard } from './live.mjs';
 
 const IDLE = 20 * 60_000;
 const SILENT = 3 * 60_000;
-const REDRAW = 80;
+const ATTEMPTS = 3;
+
+const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; предложения противоречат друг другу; слово лишено смысла. Мнения (opinion) не должны содержать проверяемых фактов о позиции. Стиль не оценивайте.
+Каждый раз отвечайте только JSON-массивом неверных предложений: [{"index": 0, "why": "коротко, что неверно"}]. Если всё верно: []`;
 const WHO = 'tutor';
 
 const RULES = `Вы шахматный тренер внутри тренажёра. Вы видите доску ученика и можете ходить на ней, рисовать стрелки и ставить позиции.
@@ -26,6 +30,8 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 - Цвета стрелок и полей: good зелёный, other синий, bad красный.
 - Числа движка переводите в смысл: что под боем, какая фигура стоит плохо, где король. Поле score со стороны белых, в сотых долях пешки.
 - Если видно, что ученик решает задачу или вспоминает линию, не называйте решение сразу: сначала подсказка, ответ только по прямой просьбе.
+- Отвечайте только через reply. Обычный текст ученик не видит. Не упоминайте проверку и мнение словами: это покажет тренажёр.
+- Каждое предложение держится на claims, и они должны говорить ровно то же, что слова: та же фигура, то же поле, та же сторона. Что нельзя проверить (стиль, трудность для человека, общий план), пометьте opinion: true и не называйте там ходов и полей.
 - Служебные слова (FEN, JSON, имена инструментов, поля данных) ученику не показывайте.
 
 Когда вы играете за одну из сторон (youPlay):
@@ -59,8 +65,22 @@ const explain = (reason) => {
   return `Claude не ответил: ${reason}`;
 };
 
+/** Sentences as a text; opinions stand apart under their own name. */
+export function compose(sentences) {
+  const paragraphs = [];
+  let last = null;
+  for (const { text, opinion = false, paragraph } of sentences) {
+    const words = String(text ?? '').trim();
+    if (!words) continue;
+    if (!last || paragraph || last.opinion !== opinion) paragraphs.push((last = { opinion, words: [] }));
+    last.words.push(words);
+  }
+  return paragraphs.map(({ opinion, words }) => `${opinion ? '*Мнение тренера:* ' : ''}${words.join(' ')}`).join('\n\n');
+}
+
 export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MODEL ?? 'opus', find = findClaude }) {
   let running = null;
+  let reviewer = null;
   let busy = false;
   let idle;
 
@@ -70,17 +90,18 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     live.send('tutor', state());
   };
 
-  function start(port) {
+  function start(port, system = RULES) {
     const file = find();
     if (!file) throw new RequestError('На этом компьютере нет Claude Code. Установите его с claude.com/claude-code и войдите в свой аккаунт.', 409);
     mkdirSync(folder, { recursive: true });
-    const servers = { mcpServers: { board: { type: 'http', url: `http://127.0.0.1:${port}/api/mcp?who=${WHO}` } } };
+    // The reader gets no tools at all.
+    const servers = { mcpServers: { ...(system === RULES ? { board: { type: 'http', url: `http://127.0.0.1:${port}/api/mcp?who=${WHO}` } } : {}) } };
     // Tests put a script in place of the program.
     const script = file.endsWith('.mjs');
     const child = spawn(script ? process.execPath : file, [
       ...(script ? [file] : []),
       '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
-      '--model', model, '--effort', 'low', '--system-prompt', RULES,
+      '--model', model, '--effort', 'low', '--system-prompt', system,
       '--tools', '', '--mcp-config', JSON.stringify(servers), '--strict-mcp-config', '--allowedTools', 'mcp__board',
       '--permission-prompts', 'none', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence',
     ], { cwd: folder, env: cleanEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
@@ -98,6 +119,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     child.stdin.on('error', () => {});
     const ended = (reason) => {
       if (running === self) running = null;
+      if (reviewer === self) reviewer = null;
       self.fail?.(new Error(reason));
     };
     child.on('error', (error) => ended(error.message));
@@ -107,13 +129,13 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
 
   function stop() {
     clearTimeout(idle);
-    const old = running;
-    running = null;
-    old?.child.kill();
+    const old = [running, reviewer];
+    running = reviewer = null;
+    for (const self of old) self?.child.kill();
   }
 
-  /** Sends one message and passes on the text of the answer as it grows. */
-  function exchange(self, content, onText) {
+  /** Sends one message and waits for the end of the answer. */
+  function exchange(self, content) {
     return new Promise((resolve, reject) => {
       let silence;
       const finish = (done, value) => {
@@ -125,7 +147,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
         clearTimeout(silence);
         silence = setTimeout(() => {
           const { fail } = self;
-          if (running === self) stop();
+          if (running === self || reviewer === self) stop();
           fail?.(new Error('слишком долго нет ответа'));
         }, SILENT);
       };
@@ -138,7 +160,6 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
         if (part?.type === 'content_block_start' && part.content_block?.type === 'text') blocks.push('');
         if (part?.type === 'content_block_delta' && part.delta?.type === 'text_delta') {
           blocks[blocks.length - 1] += part.delta.text;
-          onText(blocks.map((block) => block.trim()).filter(Boolean).join('\n\n'));
         }
         if (event.type !== 'result') return;
         const words = blocks.map((block) => block.trim()).filter(Boolean).join('\n\n');
@@ -169,7 +190,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
   async function reply(request, port, message) {
     const board = live.board();
     const facts = board ? await live.facts(board) : null;
-    if (board) live.told(WHO, board.fen);
+    if (board) live.told(WHO, board);
     running ??= start(port);
     const self = running;
     const parts = [];
@@ -181,21 +202,52 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     }
     parts.push(facts ? `Доска ученика:\n${JSON.stringify(facts)}` : 'Доска у ученика сейчас не открыта.');
     parts.push(request ? `Ученик пишет: ${request}` : 'Ученик ждёт вашего хода. Сделайте ход и коротко скажите о нём.');
-    let sent = 0;
-    const show = (words, pending) => {
-      Object.assign(message, { text: words, pending });
-      // The text grows many times a second, the page does not need every letter.
-      if (pending && Date.now() - sent < REDRAW) return;
-      sent = Date.now();
-      live.send('update', { id: message.id, text: words, pending });
-    };
-    let said = await exchange(self, parts.join('\n\n'), (words) => show(words, true));
-    if (!request && !facts?.over && myTurn() && live.board()?.fen === board?.fen) {
-      const first = said;
-      said = await exchange(self, 'Ход на доске ещё не сделан. Сделайте его через play_move.', (words) => show([first, words].filter(Boolean).join('\n\n'), true));
-      said = [first, said].filter(Boolean).join('\n\n');
+    let accepted = null;
+    let tries = 0;
+    const phase = (checking) => live.send('update', { id: message.id, text: '', pending: true, checking });
+    live.listenTo(async (sentences, at) => {
+      if (accepted) throw new RequestError('Ответ уже показан ученику. Закончите.', 409);
+      tries++;
+      phase(true);
+      let problems = await live.review(sentences, at);
+      if (!problems.length) problems = await reread(sentences, at, port);
+      if (!problems.length) {
+        accepted = sentences;
+        return { shown: true };
+      }
+      if (tries >= ATTEMPTS) {
+        // What could not be put right is left out.
+        const wrong = new Set(problems.map(({ index }) => index));
+        accepted = sentences.filter((_, index) => !wrong.has(index));
+        return { shown: true, leftOut: [...wrong] };
+      }
+      phase(false);
+      throw new RequestError(`Ответ не показан. Исправьте или уберите эти предложения и пришлите весь ответ заново: ${JSON.stringify(problems)}`, 422);
+    });
+    try {
+      await exchange(self, parts.join('\n\n'));
+      if (!request && !facts?.over && myTurn() && live.board()?.fen === board?.fen) await exchange(self, 'Ход на доске ещё не сделан. Сделайте его через play_move, затем ответьте через reply.');
+      if (!accepted) await exchange(self, 'Ученик ещё не получил ответа. Отправьте его через reply.');
+    } finally {
+      live.listenTo(null);
     }
-    show(said, false);
+    const words = compose(accepted ?? []) || 'Ответ не прошёл проверку по доске и движку, поэтому я его не показываю. Спросите иначе или посмотрите линии движка.';
+    live.send('update', Object.assign(message, { text: words, pending: false }));
+  }
+
+  /** A second pair of eyes for slips of the tongue that the claims themselves do not show. */
+  async function reread(sentences, at, port) {
+    const self = (reviewer ??= start(port, REVIEWER));
+    const fen = at.fens?.at(-1);
+    const list = sentences.map(({ text, opinion, claims }, index) => ({ index, text, ...(opinion ? { opinion } : {}), claims }));
+    const said = await exchange(self, `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nПредложения: ${JSON.stringify(list)}`);
+    let found;
+    try {
+      found = JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));
+    } catch {
+      throw new Error('проверка ответа не удалась');
+    }
+    return found.filter(({ index }) => sentences[index]).map(({ index, why }) => ({ index, text: sentences[index].text, wrong: [String(why)] }));
   }
 
   return {

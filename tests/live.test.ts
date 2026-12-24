@@ -3,6 +3,8 @@ import os from 'node:os';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
+import { createChecker } from '../server/claims.mjs';
+// @ts-expect-error plain JS module
 import { createLive, onBoard } from '../server/live.mjs';
 // @ts-expect-error plain JS module
 import { createTutor } from '../server/tutor.mjs';
@@ -138,5 +140,40 @@ describe('Claude in the trainer', () => {
     const { live, tutor } = make();
     openPage(live, [], 'black');
     expect(() => tutor.ask({ text: '', page: 'p' }, 1)).toThrow('не Claude');
+  });
+});
+
+describe('claims about a position', () => {
+  const fen = 'r1bqk2r/pppp1Npp/2n2n2/4p3/2B1P3/8/PPPP1bPP/RNBQ1K1R b kq - 1 6';
+  const { check, review } = createChecker({ analyse, library });
+  const holds = async (claim: object) => (await check([claim], [fen]))[0].ok;
+
+  it('compares them with the board', async () => {
+    expect(await holds({ kind: 'attacks', from: 'f7', to: 'h8' })).toBe(true);
+    expect(await holds({ kind: 'attacks', from: 'f7', to: 'f2' })).toBe(false);
+    expect(await holds({ kind: 'can_castle', side: 'white', can: false })).toBe(true);
+    expect(await holds({ kind: 'can_castle', side: 'white' })).toBe(false);
+    expect(await holds({ kind: 'piece', square: 'c4', piece: 'b', side: 'white' })).toBe(true);
+    expect(await holds({ kind: 'hanging', square: 'f2' })).toBe(true);
+    expect(await holds({ kind: 'material', moves: 'Qe7 Nxh8', side: 'white', points: 5 })).toBe(true);
+    expect(await holds({ kind: 'line', moves: 'Qe7 Qh8' })).toBe(false);
+    expect(await holds({ kind: 'nonsense' })).toBe(false);
+  });
+
+  it('sees a pin', async () => {
+    const pin = 'rnbqk1nr/pppp1ppp/8/4p3/1b1P4/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 3';
+    expect((await check([{ kind: 'pinned', square: 'c3', behind: 'e1' }], [pin]))[0].ok).toBe(true);
+    expect((await check([{ kind: 'pinned', square: 'c1', behind: 'e1' }], [pin]))[0].ok).toBe(false);
+  });
+
+  it('wants every move and number to be backed', async () => {
+    const at = { fens: [fen], moves: [] };
+    const attack = { kind: 'attacks', from: 'f7', to: 'd8' };
+    expect(await review([{ text: 'Конь f7 бьёт d8.', claims: [attack] }], at)).toEqual([]);
+    expect(await review([{ text: 'Конь g5 бьёт d8.', claims: [attack] }], at)).toHaveLength(1);
+    expect(await review([{ text: 'Сильно Qe7.', opinion: true }], at)).toHaveLength(1);
+    expect(await review([{ text: 'Так побеждают в 70% партий.', opinion: true }], at)).toHaveLength(1);
+    expect(await review([{ text: 'Король в опасности.' }], at)).toHaveLength(1);
+    expect(await review([{ text: 'Атакуйте смело.', opinion: true }], at)).toEqual([]);
   });
 });

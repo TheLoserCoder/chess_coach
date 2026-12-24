@@ -18,9 +18,9 @@ const questions = ['Объясните позицию', 'Почему после
 const pointer: Pointer = { point: tutor.point, play: tutor.follow };
 
 function Words({ message }: { message: Message }) {
-  const { fen, line, text } = message;
+  const { fen, line, text, checking } = message;
   const reader = useMemo(() => (fen ? createReader(line, fen) : undefined), [fen, line]);
-  if (!text) return <p className="muted">Думает…</p>;
+  if (!text) return <p className="muted">{checking ? 'Сверяет ответ с доской и движком…' : 'Думает…'}</p>;
   return <Prose text={text} reader={reader} />;
 }
 

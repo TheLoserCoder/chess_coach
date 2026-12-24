@@ -15,6 +15,8 @@ export interface Message {
   fen: string | null;
   line: string[];
   pending?: boolean;
+  /** The answer is written and is being compared with the board. */
+  checking?: boolean;
 }
 
 /** What a screen tells about its game. All of it is optional: the board itself reports its position. */
@@ -181,7 +183,7 @@ function receive(event: Event) {
       set({ messages: [...state.messages, event.message] });
       break;
     case 'update':
-      set({ messages: state.messages.map((message) => (message.id === event.id ? { ...message, text: event.text, pending: event.pending } : message)) });
+      set({ messages: state.messages.map((message) => (message.id === event.id ? { ...message, text: event.text, pending: event.pending, checking: event.checking } : message)) });
       break;
     case 'dropped':
       set({ messages: state.messages.filter((message) => message.id !== event.id) });
