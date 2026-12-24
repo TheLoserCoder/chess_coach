@@ -1,3 +1,6 @@
+import { createContext } from 'react';
+import type { BoardArrow } from './Arrows';
+
 export type Texture = 'none' | 'walnut' | 'rosewood' | 'oak' | 'marble' | 'granite' | 'leather' | 'linen';
 export type PieceSet = 'classic' | 'merida' | 'modern' | 'wood';
 
@@ -9,11 +12,22 @@ export interface BoardLook {
   texture: Texture;
 }
 
+export interface ArrowLook {
+  /** Over the pieces or under them. */
+  over: boolean;
+  digits: boolean;
+  /** Both in percent; 100 is the usual width of the shaft. */
+  width: number;
+  opacity: number;
+  colors: Record<BoardArrow['tone'], string>;
+}
+
 export interface Look {
   board: BoardLook;
   /** The player's own colours: they stay here while another board is tried on. */
   own: BoardLook | null;
   pieces: PieceSet;
+  arrows: ArrowLook;
 }
 
 export const BOARDS: [string, BoardLook][] = [
@@ -50,7 +64,18 @@ export const PIECES: [PieceSet, string][] = [
   ['wood', 'Дерево'],
 ];
 
-export const defaultLook: Look = { board: BOARDS[0][1], own: null, pieces: 'classic' };
+export const defaultArrows: ArrowLook = {
+  over: true,
+  digits: true,
+  width: 100,
+  opacity: 62,
+  colors: { good: '#2f7d32', other: '#2c5d8f', bad: '#b3261e', people: '#7a3f9c', text: '#0a8f9c' },
+};
+
+export const defaultLook: Look = { board: BOARDS[0][1], own: null, pieces: 'classic', arrows: defaultArrows };
+
+/** What the arrows cannot take from a variable of the styles: their shape and place. */
+export const ArrowContext = createContext(defaultArrows);
 
 export const sameBoard = (a: BoardLook, b: BoardLook) =>
   a.light === b.light && a.dark === b.dark && a.last === b.last && a.texture === b.texture;
@@ -76,9 +101,14 @@ export function pieceVariables(set: PieceSet): Variables {
   return variables;
 }
 
+const arrowVariables = ({ colors, opacity }: ArrowLook): Variables => ({
+  ...Object.fromEntries(Object.entries(colors).map(([tone, color]) => [`--arrow-${tone}`, color])),
+  '--arrow-opacity': String(opacity / 100),
+});
+
 /** Every board on every screen takes its colours and pieces from the root element. */
 export function applyLook(look: Look): void {
-  for (const [name, value] of Object.entries({ ...boardVariables(look.board), ...pieceVariables(look.pieces) })) {
+  for (const [name, value] of Object.entries({ ...boardVariables(look.board), ...pieceVariables(look.pieces), ...arrowVariables(look.arrows) })) {
     document.documentElement.style.setProperty(name, value);
   }
 }
