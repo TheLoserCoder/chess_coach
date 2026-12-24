@@ -8,8 +8,8 @@ import { analyse } from './stockfish.mjs';
 
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const SQUARE = /^[a-h][1-8]$/;
-/** Stages of learning: ideas, main moves, puzzles, unusual moves, plans, model games, play against Maia. */
-const KINDS = ['article', 'opening', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
+/** Stages of learning: ideas, main moves, traps, puzzles, unusual moves, plans, model games, play against Maia. */
+const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
 const SIDES = ['white', 'black'];
 /** Fields of each step type besides the common ones. */
 const FIELDS = {
@@ -28,6 +28,7 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 class Reader {
   errors = [];
   ids = new Set();
+  used = [];
 
   fail(where, text) {
     this.errors.push({ path: where, text });
@@ -260,6 +261,13 @@ class Reader {
     });
   }
 
+  /** Steps of other lessons. They may stand further on in the course, so they are looked up at the end. */
+  uses(source, where) {
+    const ids = [...new Set(this.strings(source, 'uses', where))];
+    this.used.push(...ids.map((id, i) => ({ id, at: `${where}.uses[${i}]` })));
+    return ids.length ? ids : undefined;
+  }
+
   course(input, puzzles) {
     const lessons = new Set();
     this.only(input, 'course', ['id', 'title', 'summary', 'side', 'tags', 'openings', 'sections', 'updatedAt', 'check']);
@@ -276,7 +284,7 @@ class Reader {
         kind: this.oneOf(section, 'kind', at, KINDS, true),
         side: this.oneOf(section, 'side', at, SIDES),
         lessons: this.group(section, 'lessons', at, (lesson, where, lessonId) => {
-          this.only(lesson, where, ['id', 'title', 'summary', 'steps']);
+          this.only(lesson, where, ['id', 'title', 'summary', 'steps', 'uses']);
           if (lessons.has(lessonId)) this.fail(`${where}.id`, `Урок ${lessonId} уже есть в другом разделе`);
           lessons.add(lessonId);
           return {
@@ -284,6 +292,7 @@ class Reader {
             title: this.text(lesson, 'title', where, true),
             summary: this.text(lesson, 'summary', where),
             steps: this.list(lesson, 'steps', where).map((step, i) => this.step(step, `${where}.steps[${i}]`, puzzles)),
+            uses: this.uses(lesson, where),
           };
         }),
       })),
@@ -296,6 +305,7 @@ export function readCourse(input, puzzles = () => null) {
   if (!isObject(input)) throw new RequestError('Нужен объект курса');
   const reader = new Reader();
   const course = reader.course(input, puzzles);
+  for (const { id, at } of reader.used) if (!reader.ids.has(id)) reader.fail(at, `Нет шага ${id}`);
   // Drops empty fields, so a saved course reads back exactly the same.
   return { course: JSON.parse(JSON.stringify(course)), errors: reader.errors };
 }

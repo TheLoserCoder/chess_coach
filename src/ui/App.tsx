@@ -6,7 +6,9 @@ import { Games } from './Games';
 import { IconButton } from './kit';
 import { Lessons } from './Lessons';
 import { applyLook, ArrowContext } from './look';
+import { Match } from './Match';
 import { Play } from './Play';
+import { Puzzle } from './Puzzle';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
 import { SettingsWindow } from './SettingsWindow';
@@ -17,7 +19,7 @@ import { Today } from './Today';
 import { Training } from './Training';
 
 const sections = [
-  ['', 'Сегодня', House],
+  ['', 'Главная', House],
   ['lessons', 'Уроки', BookOpen],
   ['play', 'Игра', ChessKnight],
   ['sandbox', 'Песочница', FlaskConical],
@@ -39,14 +41,16 @@ export function App() {
   const section = path[0] ?? '';
   const view = () => {
     switch (section) {
-      case 'lessons': return <Lessons path={path.slice(1)} settings={settings} change={change} />;
+      case 'lessons': return <Lessons path={path.slice(1)} query={query} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
+      case 'match': return <Match settings={settings} change={change} />;
+      case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
       case 'sandbox': return <Sandbox settings={settings} change={change} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats kind={path[1]} />;
       case 'train': return <Training key={path[1]} kind={path[1]} />;
-      default: return <Today />;
+      default: return <Today settings={settings} change={change} />;
     }
   };
   return (
@@ -55,7 +59,7 @@ export function App() {
         <nav aria-label="Разделы">
           {sections.map(([key, name, Icon]) => (
             // On a phone the library is reached from «Партии».
-            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
+            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle') ? 'page' : undefined}>
               <Icon size={22} strokeWidth={1.75} />
               <span>{name}</span>
             </a>

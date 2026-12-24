@@ -71,7 +71,7 @@ test('walks through an annotated game and solves a puzzle', async ({ page }) => 
 
 test('categories can be added, filtered and renamed', async ({ page }) => {
   await page.goto('/#/lessons');
-  await page.getByRole('button', { name: 'Категории курса' }).first().click();
+  await page.getByRole('button', { name: 'Категории модуля' }).first().click();
   await page.getByLabel('Новая категория').fill('Любимое');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
@@ -113,7 +113,7 @@ test('library opens a famous game and finds others by opening', async ({ page })
 });
 
 test('moves in a text are shown and played, and an own move silences the lesson', async ({ page }) => {
-  await page.goto('/#/lessons/traxler');
+  await page.goto('/#/lessons/traxler?side=black&part=basics');
   await page.locator('.lessons a').first().click();
   const text = page.locator('.panel-body .prose');
   await expect(text.first()).toBeVisible();
@@ -149,7 +149,7 @@ test('moves in a text are shown and played, and an own move silences the lesson'
 });
 
 test('the pieces of a lesson stay on the board between steps', async ({ page }) => {
-  await page.goto('/#/lessons/traxler');
+  await page.goto('/#/lessons/traxler?side=black&part=basics');
   await page.locator('a[href*="#/lessons/traxler/"]').first().click();
   await expect(page.locator('.bar b')).toBeVisible({ timeout: 30_000 });
   await page.locator('cg-board').evaluate((board) => ((board as HTMLElement).dataset.kept = 'yes'));
@@ -212,7 +212,7 @@ test('an annotated game opens on the move it was left at', async ({ page }) => {
 });
 
 test('a course has a side for White and one for Black', async ({ page }) => {
-  await page.goto('/#/lessons/traxler');
+  await page.goto('/#/lessons/traxler?side=black&part=basics');
   await expect(page.getByRole('link', { name: /Бросаем f7/ })).toBeVisible();
   await page.getByRole('button', { name: 'За белых' }).click();
   await expect(page.getByRole('link', { name: /Бросаем f7/ })).toHaveCount(0);
