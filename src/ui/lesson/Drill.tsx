@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
@@ -45,8 +45,9 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
 
   const [orientation, setOrientation] = useState(player);
   const [left] = useState(() => frame.spot as DrillSpot | undefined);
-  // The first run shows every move; the next ones are from memory.
-  const [guided, setGuided] = useState(left?.guided ?? (line && !exam && !frame.progress?.tries));
+  // A step opened in its lesson teaches first, also when it was learnt before; the next runs, and what is due, are from memory.
+  const known = !!frame.progress?.tries;
+  const [guided, setGuided] = useState(left?.guided ?? (line && !exam && !(frame.review && known)));
   const [at, setAt] = useState(() => matching(moves, left?.moves));
   const [help, setHelp] = useState(left?.help ?? 0);
   const [mistakes, setMistakes] = useState(left?.mistakes ?? 0);
@@ -138,10 +139,10 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idea, ways, done]);
 
-  const restart = () => {
+  const restart = (withReasons: boolean) => {
     leave();
     setWalked(none);
-    setGuided(false);
+    setGuided(withReasons);
     setAt(0);
     setHelp(0);
     setMistakes(0);
@@ -166,14 +167,14 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     if (uci === expected.uci || (!line && at === moves.length - 1 && new Chess(node.fen).isCheckmate())) return advance();
 
     const tried = { fen: node.fen, uci };
-    const known = expected.wrong?.[san];
+    const why = expected.wrong?.[san];
     if (expected.accept?.includes(san)) {
       return setWrong({ ...tried, text: `${san} тоже хороший ход, но здесь учим другой.`, tone: 'muted', checking: false });
     }
-    if (known) {
+    if (why) {
       setMistakes((n) => n + 1);
       play('wrong', ANSWER_AFTER);
-      return setWrong({ ...tried, text: `${san}: ${known}`, tone: 'bad', checking: false });
+      return setWrong({ ...tried, text: `${san}: ${why}`, tone: 'bad', checking: false });
     }
     setWrong({ ...tried, text: 'Проверяю…', tone: 'muted', checking: true });
     let text = `${san} не тот ход.`;
@@ -222,15 +223,20 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     // The arrow comes with its reason, so that the move is understood before it is made.
     if (shown && expected.comment) return <><p>Сделайте ход по стрелке.</p><p>{inline(expected.comment, story.reader(moves.slice(0, at + 1), at + 1))}</p></>;
     if (words.length) return words.map((text, i) => <p key={i}>{inline(text, story.reader(moves, at))}</p>);
-    return <p>{guided ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `Ваш ход за ${color}.`}</p>;
+    return <p>{guided ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `По памяти: ваш ход за ${color}.`}</p>;
   };
+  // Both ways through a line stay at hand: with arrows and reasons, or from memory.
+  const other = !line || exam || wrong || away ? undefined
+    : !guided ? <button onClick={() => restart(true)}><BookOpen size={18} />С объяснениями</button>
+    : known && !done ? <button onClick={() => restart(false)}><RotateCcw size={18} />По памяти</button>
+    : undefined;
 
   const action = away
     ? <button className="primary" onClick={leave}><Undo2 size={18} />К уроку</button>
     : wrong
     ? <button className="primary" onClick={back} disabled={wrong.checking}><RotateCcw size={18} />Вернуть</button>
     : done && !exam && (guided || !learnt)
-      ? <button className="primary" onClick={restart}><RotateCcw size={18} />{guided ? 'По памяти' : 'Ещё раз'}</button>
+      ? <button className="primary" onClick={() => restart(false)}><RotateCcw size={18} />{guided ? 'По памяти' : 'Ещё раз'}</button>
       : undefined;
   return (
     <BoardScreen
@@ -252,7 +258,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
         />
       }
       tools={[
-        exam ? null : <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong && !away} />,
+        exam ? null : <IconButton icon={RotateCcw} label="Начать заново" onClick={() => restart(guided && !done)} disabled={at === 0 && !wrong && !away} />,
         done && !exam && ways.length > 0 ? (
           <>
             <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => stepBy(-1)} disabled={!away && !walked.length} />
@@ -281,7 +287,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
             )}
           </div>
         )}
-        <div className="task" role="status">{status()}</div>
+        <div className="task"><div role="status">{status()}</div>{other}</div>
         {at === 0 && <StoryLine story={story} />}
         {step.text && !exam && at === 0 && <Prose text={step.text} reader={story.reader()} />}
         {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}

@@ -15,6 +15,8 @@ export interface Frame {
   lesson: Lesson;
   /** A test: one run from memory, no words about the line and nothing that gives the answer away. */
   exam?: boolean;
+  /** Repeating what is due: a learnt line starts from memory. */
+  review?: boolean;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
   header: ReactNode;

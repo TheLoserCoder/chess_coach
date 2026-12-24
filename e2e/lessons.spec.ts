@@ -49,6 +49,23 @@ test('the arrow of the first run comes with the reason for the move', async ({ p
   await expect(page.locator('.task')).toContainText('Конь защищает e4');
 });
 
+test('a learnt step teaches again when it is opened, and both ways through it stay at hand', async ({ page }) => {
+  for (let i = 0; i < 2; i++) {
+    await page.request.post('/api/course-progress', { data: { course: 'scholars-mate', lesson: 'defend', step: 'm-bc4', mistakes: 0, repeat: 2 } });
+  }
+  await page.goto('/#/lessons/scholars-mate/defend');
+  const task = page.locator('.task');
+  await expect(task).toContainText('Сделайте ход по стрелке');
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await expect(page.locator('.count-text')).toHaveText('2 / 3');
+  await expect(task).toContainText('Сделайте ход по стрелке');
+  await expect(task).toContainText('Занимаем центр');
+  await task.getByRole('button', { name: 'По памяти' }).click();
+  await expect(task).toContainText('По памяти: ваш ход за чёрных');
+  await task.getByRole('button', { name: 'С объяснениями' }).click();
+  await expect(task).toContainText('Занимаем центр');
+});
+
 test('a finished line goes on as a tree of ideas', async ({ page }) => {
   await page.goto('/#/lessons/traxler/first-moves');
   await run(page);
@@ -346,7 +363,7 @@ test('going back shows the step before as it was left, also in the lesson before
 });
 
 test('a closed window opens on the same move of the same step', async ({ page }) => {
-  // After the first try a line is played from memory, and every run counts.
+  // Only runs from memory count.
   await page.request.post('/api/course-progress', { data: { course: 'traxler', lesson: 'first-moves', step: 'm-start', mistakes: 1, repeat: 3 } });
   const { request } = page;
   const runs = async () => {
@@ -355,6 +372,7 @@ test('a closed window opens on the same move of the same step', async ({ page })
   };
   const before = await runs();
   await page.goto('/#/lessons/traxler/first-moves');
+  await page.getByRole('button', { name: 'По памяти' }).click();
   await expect(page.locator('.transcript .ply')).toHaveCount(1);
   await move(page, line[0], 'black');
   await expect(page.locator('.transcript .ply')).toHaveCount(3);

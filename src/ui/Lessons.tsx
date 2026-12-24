@@ -345,6 +345,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         change={change}
         home={home}
         list={hasList(lessonId)}
+        review={review}
         next={found?.next && href('lessons', id, found.next.id)}
         previous={found?.previous}
       />
