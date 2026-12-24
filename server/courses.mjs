@@ -14,8 +14,8 @@ const SIDES = ['white', 'black'];
 /** Fields of each step type besides the common ones. */
 const FIELDS = {
   text: ['fen', 'orientation', 'shapes'],
-  line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves'],
-  puzzle: ['puzzle', 'fen', 'solution', 'hints', 'wrong', 'explain', 'rating', 'source'],
+  line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves', 'next'],
+  puzzle: ['puzzle', 'fen', 'solution', 'hints', 'wrong', 'explain', 'next', 'rating', 'source'],
   play: ['fen', 'side', 'rating', 'goal'],
 };
 const COLORS = ['good', 'other', 'bad'];
@@ -173,6 +173,13 @@ class Reader {
     return result;
   }
 
+  /** The tree of ideas after the last move. */
+  next(input, fen, where) {
+    if (input.next === undefined || !fen) return undefined;
+    const moves = this.moves(fen, input.next, `${where}.next`);
+    return moves.length ? moves : undefined;
+  }
+
   step(input, where, puzzles) {
     if (!isObject(input)) return void this.fail(where, 'Нужен объект');
     const id = input.id === undefined ? `s-${randomBytes(4).toString('hex')}` : this.slug(input, where);
@@ -191,6 +198,8 @@ class Reader {
       const repeat = play && (this.number(input, 'repeat', where, 1, 10) ?? 3);
       const moves = this.moves(start, input.moves, `${where}.moves`);
       if (!moves.length) this.fail(`${where}.moves`, 'Нужен хотя бы один ход');
+      const next = this.next(input, moves.at(-1)?.fen, where);
+      if (next && !play) this.fail(`${where}.next`, 'Продолжение бывает у линии с play; без play пишите ходы в moves');
       let game;
       if (isObject(input.game)) {
         const at = `${where}.game`;
@@ -199,7 +208,7 @@ class Reader {
         game.year = this.number(input.game, 'year', at, 1000, 3000);
         if (game.url && !/^https:\/\//.test(game.url)) this.fail(`${at}.url`, 'Нужна ссылка https://');
       }
-      return { ...base, fen: start, orientation: orientation ?? play ?? 'white', play, repeat, game, shapes: this.shapes(input, where), moves };
+      return { ...base, fen: start, orientation: orientation ?? play ?? 'white', play, repeat, game, shapes: this.shapes(input, where), moves, next };
     }
     if (type === 'puzzle') {
       const ready = input.puzzle === undefined ? null : puzzles(input.puzzle);
@@ -324,6 +333,15 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
           if (loss < MISTAKE / 2) report(san, `Ход назван неверным, но теряет только ${Math.round(loss)}% шансов.`);
         }
       };
+      /** The tree of ideas is only shown, so nothing but the course's own side is judged in it. */
+      const explore = async (start, moves, side) => {
+        let fen = start;
+        for (const move of moves) {
+          if (side === (fen.split(' ')[1] === 'w' ? 'white' : 'black')) await judge(fen, move.san, move.risky);
+          for (const variation of move.variations ?? []) await explore(fen, variation, side);
+          fen = move.fen;
+        }
+      };
       if (step.type === 'line') {
         const side = step.play ?? (step.game ? 'none' : course.side);
         let fen = step.fen;
@@ -336,6 +354,7 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
           await refute(fen, move.wrong);
           fen = move.fen;
         }
+        await explore(fen, step.next ?? [], step.play);
       }
       if (step.type === 'puzzle') {
         const chess = new Chess(step.fen);
@@ -348,6 +367,7 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
           chess.move(san);
         }
         await refute(step.fen, step.wrong);
+        await explore(chess.fen(), step.next ?? [], step.fen.split(' ')[1] === 'w' ? 'white' : 'black');
       }
     }
   }
