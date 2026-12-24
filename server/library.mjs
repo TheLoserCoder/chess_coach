@@ -247,18 +247,16 @@ function createLibrary(db) {
           where.push(`openings LIKE ? ESCAPE '\\'`);
           args.push(tagOf(name));
         }
-        if (side) {
-          where.push('fen LIKE ?');
-          args.push(`% ${side === 'white' ? 'b' : 'w'} %`);
-        }
         return all(`SELECT id FROM puzzles INDEXED BY puzzles_search WHERE ${where.join(' AND ')} ORDER BY random() LIMIT 1000`, ...args);
       };
+      // The side is not in the index, so it is looked up one puzzle at a time. The stored position is one move earlier.
+      const fits = ({ id }) => !side || all('SELECT fen FROM puzzles WHERE id = ?', id)[0].fen.split(' ')[1] === (side === 'white' ? 'b' : 'w');
       let old;
       for (const span of [150, 400, 3000]) {
         const list = pick(span);
-        const fresh = list.find(({ id }) => !known.has(id));
+        const fresh = list.find((row) => !known.has(row.id) && fits(row));
         if (fresh) return this.puzzles({ id: fresh.id })[0];
-        old ??= list[0];
+        old ??= list.find(fits);
       }
       if (old) return this.puzzles({ id: old.id })[0];
       // Some openings have puzzles for one side only.

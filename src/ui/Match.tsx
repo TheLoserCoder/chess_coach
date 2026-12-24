@@ -5,7 +5,7 @@ import type { Side } from '../lib/course';
 import { sideOf } from '../lib/lesson';
 import { afterMove, clockText, flagged, isTicking, nameOf, newMatch, other, paceOf, pathOf, thinkTime, winFor, type Ending, type Match as Game } from '../lib/match';
 import { moveSquares, pickHumanMove } from '../lib/maia';
-import { currentNode, goBack, goForward, goTo, playMove, type MoveInput } from '../lib/tree';
+import { currentNode, goBack, goForward, goTo, outcome, playMove, type MoveInput } from '../lib/tree';
 import { analyst } from './analyst';
 import { api } from './api';
 import { Board } from './Board';
@@ -97,6 +97,10 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     };
   }, []);
 
+  useEffect(() => {
+    if (!start.end && !currentNode(start.tree).parent) playSound('start');
+  }, [start]);
+
   const stored = useRef<Promise<unknown>>(Promise.resolve());
   const play = useCallback((input: MoveInput) => {
     const mover = sideOf(currentNode(match.tree).fen);
@@ -135,8 +139,8 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     stored.current = stored.current.then(() => api.finishGame(match.id, over)).then(() => analyst.wake(), (error) => setProblem(`Результат не сохранён: ${error.message}`));
   }, [over, match.id]);
   useEffect(() => {
-    // Moves on the board have sounds of their own.
-    if (end && end !== start.end && (end.by === 'time' || end.by === 'resign')) {
+    // A mate or a stalemate on the board has sounded with its move.
+    if (end && end !== start.end && !outcome(node.fen)) {
       playSound(end.result === '1/2-1/2' ? 'draw' : end.result === winFor(side) ? 'victory' : 'defeat');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

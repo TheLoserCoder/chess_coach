@@ -11,6 +11,7 @@ import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
+import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
 
 const REPLY_AFTER = 400;
@@ -95,7 +96,10 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
   }, [wrong]);
 
   useEffect(() => {
-    if (done) api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
+    if (!done) return;
+    // A mate has a sound of its own.
+    if (!shown && !new Chess(board.fen).isCheckmate()) play('correct', ANSWER_AFTER);
+    api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
     // Once, when the last move is on the board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -114,6 +118,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
       return setAt(uci === expected.uci ? at + 1 : moves.length);
     }
     setClean(false);
+    play('wrong', ANSWER_AFTER);
     setWrong({ fen: node.fen, uci, san });
     setMessage(`${san} не решает. Ищите дальше.`);
   };
