@@ -337,6 +337,15 @@ img.mini { background: none; }
 .message { overflow-wrap: anywhere; }
 .message.player { justify-self: end; max-width: 88%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--raised); white-space: pre-wrap; }
 .message.error { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); }
+/* Claude is thinking: light runs over the words and the dots light up in turn. */
+.thinking { color: var(--muted); }
+.thinking span { background: linear-gradient(90deg, var(--muted) 40%, var(--ink) 50%, var(--muted) 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 2.4s linear infinite; }
+.thinking i { font-style: normal; animation: dot 1.4s ease-in-out infinite; }
+.thinking i:nth-of-type(2) { animation-delay: 0.2s; }
+.thinking i:nth-of-type(3) { animation-delay: 0.4s; }
+.writing > .prose > :last-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
+@keyframes shine { to { background-position: 0 0; } }
+@keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
 .ask { flex: 1; }
 .branch-moves { flex: none; display: flex; max-height: 116px; }
 

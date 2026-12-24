@@ -39,8 +39,9 @@ const { body } = await fetch(`${base}/live/events?page=${page}`);
       if (!packet.startsWith('data:')) continue;
       const event = JSON.parse(packet.slice(5));
       if (event.type === 'update') {
-        if (event.text && !first) first = seconds();
-        text = event.text;
+        const said = event.message.text;
+        if (said && !first) first = seconds();
+        if (said) text = said;
       }
       if (event.type === 'message' && event.message.role === 'error') text = `ОШИБКА: ${event.message.text}`;
       if (event.type === 'tutor' && !event.busy) done?.();
@@ -49,7 +50,7 @@ const { body } = await fetch(`${base}/live/events?page=${page}`);
 })();
 
 for (const { start: from = start, moves = [], text: question } of QUESTIONS) {
-  await call('PUT', '/live/board', { page, title: 'Обычная партия', start: from, moves, side: null, rating: 1100 });
+  await call('PUT', '/live/board', { page, title: 'Обычная партия', start: from, moves, side: null, rating: 1100, talking: true });
   // The player looks at the board before asking.
   await new Promise((resolve) => setTimeout(resolve, 4000));
   asked = performance.now();

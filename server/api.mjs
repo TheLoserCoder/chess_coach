@@ -102,7 +102,11 @@ const routes = {
   'GET /api/training': (_, query) => db().training({ kind: query.get('kind') }),
   'POST /api/training': (body) => db().saveTraining(body),
   'POST /api/answers': (body) => db().answers(body),
-  'PUT /api/live/board': (body) => live.show(body),
+  'PUT /api/live/board': (body, _, __, req) => {
+    const shown = live.show(body);
+    if (body.talking) tutor.prepare(body.page, req.socket.localPort);
+    return shown;
+  },
   'DELETE /api/live/board/:page': (_, __, { page }) => live.hide(page),
   'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { build, tutor: tutor.state() }),
   'POST /api/live/tools/:name': (body, _, { name }) => live.call(name, body),

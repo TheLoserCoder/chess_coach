@@ -7,7 +7,8 @@ import { createChecker } from '../server/claims.mjs';
 // @ts-expect-error plain JS module
 import { createLive, onBoard } from '../server/live.mjs';
 // @ts-expect-error plain JS module
-import { createTutor } from '../server/tutor.mjs';
+import { createCollector, createTutor } from '../server/tutor.mjs';
+import { wholeWords } from '../src/ui/tutor/useTyped';
 
 const start = new Chess().fen();
 const analyse = async ({ fen }: { fen: string }) => ({ fen, lines: [{ san: [new Chess(fen).moves()[0]], score: { cp: 20 }, win: 52 }] });
@@ -141,6 +142,35 @@ describe('Claude in the trainer', () => {
     openPage(live, [], 'black');
     expect(() => tutor.ask({ text: '', page: 'p' }, 1)).toThrow('не Claude');
   });
+});
+
+describe('an answer that is still being written', () => {
+  it('gives each sentence as soon as it is complete', () => {
+    const collect = createCollector();
+    expect(collect('Вот ответ:\n{"text": "Скобка } и \\"кавычка\\"", "cla')).toEqual([]);
+    expect(collect('ims": [{"kind": "line"}]}\n{"te')).toEqual([{ text: 'Скобка } и "кавычка"', claims: [{ kind: 'line' }] }]);
+    expect(collect('xt": "Второе"} {сломано} {"sentences": [{"text": "Третье"}]}')).toEqual([{ text: 'Второе' }, { text: 'Третье' }]);
+  });
+
+  it('is never cut inside a word or a phrase in italics', () => {
+    const text = 'Сначала 4.Ng5 и\n\n*Мнение тренера:* смело';
+    expect(text.slice(0, wholeWords(text, 11))).toBe('Сначала');
+    expect(text.slice(0, wholeWords(text, 27))).toBe('Сначала 4.Ng5 и\n\n');
+    expect(wholeWords(text, 99)).toBe(text.length);
+  });
+
+  it('shows what is checked while the rest is not ready, and never what is wrong', async () => {
+    const live = createLive({ analyse, library });
+    const { events } = openPage(live);
+    const tutor = createTutor({ live, folder: os.tmpdir(), find: () => path.resolve('tests/fake-claude.mjs') });
+    tutor.ask({ text: 'ошибись', page: 'p' }, 1);
+    await expect.poll(() => tutor.state().busy, { timeout: 10_000 }).toBe(false);
+    tutor.stop();
+    const texts = events.filter(({ type }) => type === 'update').map(({ message }) => message as { text?: string; pending?: boolean }).filter(({ text }) => text);
+    expect(texts[0].text).toBe('Конь g1 держит f3.');
+    expect(texts.at(-1)!.text).toBe('Конь g1 держит f3.\n\n*Мнение тренера:* Играть надо смело.');
+    expect(live.messages().at(-1)).toMatchObject({ role: 'claude', pending: false });
+  }, 15_000);
 });
 
 describe('claims about a position', () => {
