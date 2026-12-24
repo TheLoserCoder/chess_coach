@@ -258,7 +258,7 @@
                   "san": "Nxc2+",
                   "uci": "d4c2",
                   "fen": "r1bqkb1r/pppp1p1p/5np1/4p3/2B1P3/3P2Q1/PPn2PPP/RNB1K1NR w KQkq - 0 7",
-                  "comment": "Вилка: король и ладья.",
+                  "comment": "Вилка: под боем король и ладья.",
                   "shapes": [
                     {
                       "from": "c2",
@@ -1631,14 +1631,14 @@
                   "san": "c3",
                   "uci": "c2c3",
                   "fen": "r1bq1b1r/p1pp1k1p/5np1/1p2p3/3nP3/2PQ4/PP1P1PPP/RNB1K1NR b KQ - 0 9",
-                  "comment": "Гонят коня.",
+                  "comment": "Соперник гонит коня.",
                   "variations": [
                     [
                       {
                         "san": "Nf3",
                         "uci": "g1f3",
                         "fen": "r1bq1b1r/p1pp1k1p/5np1/1p2p3/3nP3/3Q1N2/PPPP1PPP/RNB1K2R b KQ - 1 9",
-                        "comment": "Предлагают размен."
+                        "comment": "Соперник предлагает размен."
                       },
                       {
                         "san": "Nxf3+",
@@ -5657,7 +5657,7 @@
                   "san": "c3",
                   "uci": "c2c3",
                   "fen": "r1bqkb1r/ppp2p1p/6p1/3pp3/3nn3/1BPQ3N/PP1P1PPP/RNB1K2R b KQkq - 0 8",
-                  "comment": "Гонят коня.",
+                  "comment": "Соперник гонит коня.",
                   "variations": [
                     [
                       {
@@ -6042,7 +6042,7 @@
                       "color": "good"
                     }
                   ],
-                  "hint": "Ферзь на d3."
+                  "hint": "Какое поле здесь лучшее для ферзя?"
                 },
                 {
                   "san": "exd5",
@@ -6296,7 +6296,7 @@
                   "san": "c3",
                   "uci": "c2c3",
                   "fen": "r1bqkb1r/pppp1p1p/6p1/4p3/2Bnn3/2P5/PP3PPP/RNBQK1NR b KQkq - 0 7",
-                  "comment": "Гонят коня."
+                  "comment": "Соперник гонит коня."
                 },
                 {
                   "san": "d5",
@@ -7497,7 +7497,7 @@
                         "san": "Bd6",
                         "uci": "e7d6",
                         "fen": "r1bqr1k1/ppp2ppp/2nb1n2/3P4/2B2Q2/3P4/PPP2PPP/RNBK2NR w - - 3 9",
-                        "comment": "Гоним ферзя.",
+                        "comment": "Прогоняем ферзя.",
                         "shapes": [
                           {
                             "from": "d6",
@@ -8215,7 +8215,7 @@
                   "san": "Nxa1",
                   "uci": "c2a1",
                   "fen": "r1b1kb1r/ppppq2p/5nP1/4p3/2B4Q/8/PP1P1PPP/nNBK2NR w kq - 0 10",
-                  "comment": "Лишняя ладья.",
+                  "comment": "У нас лишняя ладья.",
                   "hint": "Берём."
                 }
               ],
@@ -9340,7 +9340,7 @@
                       "color": "good"
                     }
                   ],
-                  "hint": "Ферзь на d3."
+                  "hint": "Какое поле здесь лучшее для ферзя?"
                 }
               ]
             },
@@ -10038,7 +10038,7 @@
                   "san": "h6",
                   "uci": "h7h6",
                   "fen": "r1bq1bkr/pppp2p1/2n2n1p/4p1N1/4P3/2P5/PP1P1PPP/RNBQK2R w KQ - 0 7",
-                  "comment": "Гоним коня.",
+                  "comment": "Прогоняем коня.",
                   "shapes": [
                     {
                       "from": "h6",
@@ -10292,7 +10292,7 @@
                   "san": "c3",
                   "uci": "c2c3",
                   "fen": "r1bqkb1r/ppp2ppp/8/3pp3/2BnN3/2P5/PP1P1PPP/R1BQK1NR b KQkq - 0 7",
-                  "comment": "Гонят коня.",
+                  "comment": "Соперник гонит коня.",
                   "variations": [
                     [
                       {
@@ -15261,7 +15261,7 @@
                         "san": "Nh5",
                         "uci": "f6h5",
                         "fen": "r2qkb1r/ppp2p1p/2np2p1/4p2n/2B1P1b1/2N3Q1/PPPPNPPP/R1B1K2R w KQkq - 4 8",
-                        "comment": "Гонят ферзя."
+                        "comment": "Соперник гонит ферзя."
                       },
                       {
                         "san": "Qxg4",
@@ -15520,7 +15520,7 @@
                         "san": "g6",
                         "uci": "g7g6",
                         "fen": "r1b1kb1r/ppppnp1p/2n2qp1/4p2Q/2B1P3/2N2N2/PPPP1PPP/R1B1K2R w KQkq - 0 6",
-                        "comment": "Гонят ферзя."
+                        "comment": "Соперник гонит ферзя."
                       },
                       {
                         "san": "Qg5",
@@ -15666,7 +15666,7 @@
                   "san": "Nf6",
                   "uci": "g8f6",
                   "fen": "r1b1kb1r/ppppqppp/2n2n2/4p2Q/2B1P3/2N5/PPPP1PPP/R1B1K1NR w KQkq - 6 5",
-                  "comment": "Гонят ферзя."
+                  "comment": "Соперник гонит ферзя."
                 },
                 {
                   "san": "Qd1",
