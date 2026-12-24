@@ -11,17 +11,23 @@ import { isRare, Popular, useStats } from '../Popular';
 import { loadSettings } from '../storage';
 import { useMaia } from '../useMaia';
 import { sideToMove, tutor, useTutor, type Message, type Side } from './store';
+import { useTyped } from './useTyped';
 import { Chess } from 'chess.js';
 
 const sides = [['none', 'Нет'], ['white', 'Белые'], ['black', 'Чёрные']] as const;
 const questions = ['Объясните позицию', 'Почему последний ход такой?', 'Какой здесь план?', 'Подскажите, но не ход'];
 const pointer: Pointer = { point: tutor.point, play: tutor.follow };
 
+const steps = { look: 'Смотрит на доску', think: 'Думает', count: 'Считает варианты', check: 'Сверяет с доской и движком' };
+
 function Words({ message }: { message: Message }) {
-  const { fen, line, text, checking } = message;
+  const { fen, line, text, pending, step = 'think' } = message;
   const reader = useMemo(() => (fen ? createReader(line, fen) : undefined), [fen, line]);
-  if (!text) return <p className="muted">{checking ? 'Сверяет ответ с доской и движком…' : 'Думает…'}</p>;
-  return <Prose text={text} reader={reader} />;
+  const typed = useTyped(text, !!pending);
+  // Finding the moves in a text takes time, so it is done once a word and not once a frame.
+  const words = useMemo(() => <Prose text={typed} reader={reader} />, [typed, reader]);
+  if (!typed) return <p className="thinking"><span key={step}>{steps[step]}</span><i>.</i><i>.</i><i>.</i></p>;
+  return <div className={pending || typed !== text ? 'writing' : undefined}>{words}</div>;
 }
 
 function Chat() {
@@ -31,18 +37,34 @@ function Chat() {
   const error = useTutor((state) => state.error);
   const side = useTutor((state) => state.side);
   const fen = useTutor((state) => state.fen);
-  const end = useRef<HTMLDivElement>(null);
-  const length = messages.at(-1)?.text.length;
+  const chat = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  // The end of the conversation stays in sight while it grows, unless the player has scrolled up to read.
   // scrollIntoView would also scroll the page and pull the board away on a phone.
   useEffect(() => {
-    const body = end.current?.closest('.panel-body');
+    const body = chat.current?.closest('.panel-body');
+    if (!body) return;
+    const scrolled = () => void (follow.current = body.scrollHeight - body.scrollTop - body.clientHeight < 40);
+    const grown = new ResizeObserver(() => {
+      if (follow.current) body.scrollTop = body.scrollHeight;
+    });
+    body.addEventListener('scroll', scrolled, { passive: true });
+    grown.observe(chat.current!);
+    return () => {
+      body.removeEventListener('scroll', scrolled);
+      grown.disconnect();
+    };
+  }, []);
+  // A new question brings the player back to the end.
+  useEffect(() => {
+    const body = chat.current?.closest('.panel-body');
     if (body && messages.length) body.scrollTop = body.scrollHeight;
-  }, [messages.length, length]);
+  }, [messages.length]);
 
   const waiting = !!side && !!fen && sideToMove(fen) === side && !finalScore(fen) && !busy;
   return (
     <PointerContext value={pointer}>
-      <div className="chat" role="log" aria-label="Разговор с Claude">
+      <div ref={chat} className="chat" role="log" aria-label="Разговор с Claude" aria-busy={busy}>
         {!available && (
           <p className="muted">На компьютере с тренажёром не найден Claude Code. Установите его с claude.com/claude-code и войдите в свой аккаунт. Статистика ходов работает и без него.</p>
         )}
@@ -59,7 +81,6 @@ function Chat() {
         ))}
         {error && <p className="error" role="alert">{error}</p>}
         {waiting && available && messages.length > 0 && <button onClick={tutor.retry}><RotateCcw size={18} strokeWidth={1.75} />Попросить ход</button>}
-        <div ref={end} />
       </div>
     </PointerContext>
   );

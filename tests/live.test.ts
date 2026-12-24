@@ -7,7 +7,8 @@ import { createChecker } from '../server/claims.mjs';
 // @ts-expect-error plain JS module
 import { createLive, onBoard } from '../server/live.mjs';
 // @ts-expect-error plain JS module
-import { createTutor } from '../server/tutor.mjs';
+import { createCollector, createTutor } from '../server/tutor.mjs';
+import { wholeWords } from '../src/ui/tutor/useTyped';
 
 const start = new Chess().fen();
 const analyse = async ({ fen }: { fen: string }) => ({ fen, lines: [{ san: [new Chess(fen).moves()[0]], score: { cp: 20 }, win: 52 }] });
@@ -143,6 +144,52 @@ describe('Claude in the trainer', () => {
   });
 });
 
+describe('an answer that is still being written', () => {
+  it('gives each sentence as soon as it is complete', () => {
+    const collect = createCollector();
+    expect(collect('Вот ответ:\n{"text": "Скобка } и \\"кавычка\\"", "cla')).toEqual([]);
+    expect(collect('ims": [{"kind": "line"}]}\n{"te')).toEqual([{ text: 'Скобка } и "кавычка"', claims: [{ kind: 'line' }] }]);
+    expect(collect('xt": "Второе"} {сломано} {"sentences": [{"text": "Третье"}]}')).toEqual([{ text: 'Второе' }, { text: 'Третье' }]);
+    expect(collect('\n{"text": "лишняя " кавычка"}\n{"text": "Целое"}')).toEqual([{ text: 'Целое' }]);
+  });
+
+  it('is never cut inside a word or a phrase in italics', () => {
+    const text = 'Сначала 4.Ng5 и\n\n*Мнение тренера:* смело';
+    expect(text.slice(0, wholeWords(text, 11))).toBe('Сначала');
+    expect(text.slice(0, wholeWords(text, 27))).toBe('Сначала 4.Ng5 и\n\n');
+    expect(wholeWords(text, 99)).toBe(text.length);
+  });
+
+  const ask = (text: string) => {
+    const live = createLive({ analyse, library });
+    const { events } = openPage(live);
+    const tutor = createTutor({ live, folder: os.tmpdir(), find: () => path.resolve('tests/fake-claude.mjs') });
+    tutor.ask({ text, page: 'p' }, 1);
+    return { live, tutor, events };
+  };
+
+  it('is shown up to the sentence that is not ready', async () => {
+    const { live, tutor } = ask('начни и молчи');
+    await expect.poll(() => live.messages().at(-1), { timeout: 10_000 }).toMatchObject({ text: '*Мнение тренера:* Начало.', pending: true });
+    expect(tutor.state().busy).toBe(true);
+    // What has been shown stays when the answer is broken off.
+    tutor.interrupt();
+    await expect.poll(() => tutor.state().busy).toBe(false);
+    expect(live.messages().at(-1)).toMatchObject({ text: '*Мнение тренера:* Начало.', pending: false });
+  }, 15_000);
+
+  it('never shows what is wrong and never takes a word back', async () => {
+    const { live, tutor, events } = ask('ошибись');
+    await expect.poll(() => tutor.state().busy, { timeout: 10_000 }).toBe(false);
+    tutor.stop();
+    const last = live.messages().at(-1);
+    expect(last).toMatchObject({ text: 'Конь g1 держит f3.\n\n*Мнение тренера:* Играть надо смело.', pending: false });
+    const texts = events.filter(({ type }) => type === 'update').flatMap(({ message }) => (message as { text?: string }).text ?? []);
+    expect(texts.length).toBeGreaterThan(0);
+    for (const text of texts) expect(last.text.startsWith(text)).toBe(true);
+  }, 15_000);
+});
+
 describe('claims about a position', () => {
   const fen = 'r1bqk2r/pppp1Npp/2n2n2/4p3/2B1P3/8/PPPP1bPP/RNBQ1K1R b kq - 1 6';
   const { check, review } = createChecker({ analyse, library });
@@ -186,6 +233,20 @@ describe('claims about a position', () => {
     expect(await review([{ text: 'Ферзь уходит Qe7.', claims }], at)).toEqual([]);
   });
 
+  it('judges a move by the lines it stands in', async () => {
+    // Alone the move looks bad, next to the others it is the best one.
+    const fickle = async ({ moves }: { moves?: string[] }) => ({ lines: moves ? [{ san: moves, win: 45 }] : [{ san: ['Qe7'], win: 30 }, { san: ['Qf6'], win: 33 }] });
+    const checker = createChecker({ analyse: fickle, library });
+    const results = await checker.check([{ kind: 'best_move', san: 'Qe7' }, { kind: 'good_move', san: 'Qf6' }, { kind: 'good_move', san: 'a6' }], [fen]);
+    expect(results.map(({ ok }: { ok: boolean }) => ok)).toEqual([true, true, false]);
+  });
+
+  it('lets a line that loses material speak for giving it up', async () => {
+    const at = { fens: ['r1bqk2r/ppp2p1p/5np1/2bP4/4p3/1BPnQ3/PP1P1PPP/RNB2KNR w kq - 2 11'], moves: [] };
+    expect(await review([{ text: 'После Qxc5 Nxc5 вы отдаёте ферзя.', claims: [{ kind: 'line', moves: 'Qxc5 Nxc5' }] }], at)).toEqual([]);
+    expect(await review([{ text: 'Ходом Ba4+ вы отдаёте слона.', claims: [{ kind: 'line', moves: 'Ba4+' }] }], at)).toHaveLength(1);
+  });
+
   it('sees a pin', async () => {
     const pin = 'rnbqk1nr/pppp1ppp/8/4p3/1b1P4/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 3';
     expect((await check([{ kind: 'pinned', square: 'c3', behind: 'e1' }], [pin]))[0].ok).toBe(true);
@@ -197,6 +258,9 @@ describe('claims about a position', () => {
     const attack = { kind: 'attacks', from: 'f7', to: 'd8' };
     expect(await review([{ text: 'Конь f7 бьёт d8.', claims: [attack] }], at)).toEqual([]);
     expect(await review([{ text: 'Конь g5 бьёт d8.', claims: [attack] }], at)).toHaveLength(1);
+    // A piece named where it stands needs no claim of its own.
+    expect(await review([{ text: 'Конь f7 бьёт ферзя на d8, а слон c4 помогает.', claims: [attack] }], at)).toEqual([]);
+    expect(await review([{ text: 'Конь f7 бьёт d8, а конь c4 помогает.', claims: [attack] }], at)).toHaveLength(1);
     expect(await review([{ text: 'Сильно Qe7.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Так побеждают в 70% партий.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Король в опасности.' }], at)).toHaveLength(1);

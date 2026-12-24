@@ -9,6 +9,9 @@ const COLOR = { w: 'white', b: 'black' };
 const TOKEN = /(?<![\w-])(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)(?![\w-])/g;
 const NUMBER = /\d+\s*%|[+−-]\d+[.,]\d|\d+[.,]\d+/;
 
+const PIECE = { пешк: 'p', кон: 'n', слон: 'b', ладь: 'r', ладе: 'r', ладей: 'r', ферз: 'q', корол: 'k' };
+const NAMED = /(пешк|кон|слон|ладей|ладь|ладе|ферз|корол)[а-яё]*\s+(?:(?:на|с|со)\s+)?([a-h][1-8])(?![\w-])/gi;
+
 /** Strong words and the claims that can back them; any one of the listed kinds is enough. */
 const WORDS = [
   [/главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i, ['people', 'statistics']],
@@ -26,6 +29,9 @@ const fail = (why) => ({ ok: false, why });
 const good = { ok: true };
 const verdict = (ok, why) => (ok ? good : fail(why));
 
+/** Points of material that `side` has more than the other one. */
+const balance = (chess, side) => chess.board().flat().filter(Boolean).reduce((sum, { type, color }) => sum + (COLOR[color] === side ? 1 : -1) * VALUE[type], 0);
+
 /** The same position with the other side to move. Null when that is impossible. */
 function passed(fen) {
   const fields = fen.split(' ');
@@ -42,6 +48,18 @@ export function createChecker({ analyse, library, statistics }) {
   const depth = 18;
   // Three lines even where one is asked for: looking at a single line, the engine can miss a sacrifice for many depths.
   const winAt = async (fen, moves) => (await analyse({ fen, depth, ...(moves ? { moves } : { lines: 4 }) })).lines[0].win;
+
+  /**
+   * The best line and the chances after `san` for the side to move. A move that stands among the best lines
+   * is judged by them: looked at alone, the same move can get quite another score at the same depth.
+   */
+  const compare = async (chess, san) => {
+    const fen = chess.fen();
+    const side = turnOf(chess);
+    const { lines } = await analyse({ fen, depth, lines: 4 });
+    const own = lines.find((line) => line.san[0] && bare(line.san[0]) === bare(san))?.win ?? (await winAt(fen, [bare(san)]));
+    return { best: lines[0], loss: chance(lines[0].win, side) - chance(own, side) };
+  };
 
   /** Each kind gets the position of the claim. */
   const kinds = {
@@ -99,13 +117,12 @@ export function createChecker({ analyse, library, statistics }) {
     material: {
       about: 'за moves сторона side выиграла points очков материала (пешка 1, конь и слон 3, ладья 5, ферзь 9; минус, если отдала)',
       run: ({ side, points }, chess, base) => {
-        const balance = (game) => game.board().flat().filter(Boolean).reduce((sum, { type, color }) => sum + (COLOR[color] === side ? 1 : -1) * VALUE[type], 0);
-        const real = balance(chess) - balance(base);
+        const real = balance(chess, side) - balance(base, side);
         return verdict(real === Number(points), `на самом деле ${real}`);
       },
     },
     score: {
-      about: 'оценка движка после moves: better white, black или equal; size: small, clear или winning',
+      about: 'оценка движка после moves: better white, black или equal; size: small (шансы 52–64%), clear (60–88%) или winning (от 80%)',
       run: async ({ better, size }, chess) => {
         const win = await winAt(chess.fen());
         if (better === 'equal') return verdict(win >= 40 && win <= 60, `шансы белых ${win}%`);
@@ -117,25 +134,21 @@ export function createChecker({ analyse, library, statistics }) {
     good_move: {
       about: 'san один из лучших ходов в позиции после moves',
       run: async ({ san }, chess) => {
-        const side = turnOf(chess);
-        const loss = chance(await winAt(chess.fen()), side) - chance(await winAt(chess.fen(), [bare(san)]), side);
+        const { loss } = await compare(chess, san);
         return verdict(loss <= 4, `ход теряет ${Math.round(loss)}% шансов`);
       },
     },
     best_move: {
       about: 'san сильнейший ход в позиции после moves',
       run: async ({ san }, chess) => {
-        const side = turnOf(chess);
-        const best = (await analyse({ fen: chess.fen(), depth, lines: 4 })).lines[0];
-        const own = await winAt(chess.fen(), [bare(san)]);
-        return verdict(chance(best.win, side) - chance(own, side) <= 2, `сильнее ${best.san[0]}`);
+        const { best, loss } = await compare(chess, san);
+        return verdict(loss <= 2, `сильнее ${best.san[0]}`);
       },
     },
     bad_move: {
       about: 'san в позиции после moves это ошибка: теряет не меньше 8% шансов',
       run: async ({ san }, chess) => {
-        const side = turnOf(chess);
-        const loss = chance(await winAt(chess.fen()), side) - chance(await winAt(chess.fen(), [bare(san)]), side);
+        const { loss } = await compare(chess, san);
         return verdict(loss >= 8, `ход теряет только ${Math.round(Math.max(0, loss))}% шансов`);
       },
     },
@@ -219,45 +232,50 @@ export function createChecker({ analyse, library, statistics }) {
     }
   }
 
-  const check = async (claims, fens) => {
-    const results = [];
-    for (const claim of claims) results.push({ claim, ...(await checkOne(claim, fens)) });
-    return results;
-  };
+  const check = (claims, fens) => Promise.all(claims.map(async (claim) => ({ claim, ...(await checkOne(claim, fens)) })));
 
   /**
    * Every line of the claims with the position at its end, for the one who reads the answer again:
    * an attack from the start of a line may be gone at its end, and a reply left out may be the best one.
    */
   async function evidence(sentences, fens, describe) {
-    const seen = new Map();
+    const lines = new Map();
     for (const { claims = [] } of sentences) {
       for (const { moves, san, back } of claims) {
-        const chess = new Chess(fens[fens.length - 1 - (Number(back) || 0)] ?? fens[0]);
+        const from = fens[fens.length - 1 - (Number(back) || 0)] ?? fens[0];
         const line = [...splitMoves(moves), ...(san ? [san] : [])].map(bare);
-        const key = `${chess.fen()} ${line.join(' ')}`;
-        if (!line.length || seen.has(key) || seen.size >= 8) continue;
-        const costly = [];
-        try {
-          for (const move of line) {
-            const side = turnOf(chess);
-            // Quicker than a claim: this only points the reader at what to look at.
-            const best = (await analyse({ fen: chess.fen(), depth: 12, lines: 3 })).lines[0];
-            const own = chance(best.win, side) - chance((await analyse({ fen: chess.fen(), depth: 12, moves: [move] })).lines[0].win, side);
-            if (own >= 8) costly.push(`${move} теряет ${Math.round(own)}%, лучше ${best.san[0]}`);
-            chess.move(move);
-          }
-        } catch {
-          continue;
-        }
-        const end = (await analyse({ fen: chess.fen(), depth: 14, lines: 2 })).lines;
-        seen.set(key, {
-          line: line.join(' '), ...(back ? { back } : {}), mistakes: costly, fen: chess.fen(), board: describe(chess.fen()),
-          next: end.map((item) => ({ line: item.san.slice(0, 6).join(' '), whiteWinChance: item.win })),
-        });
+        const key = `${from} ${line.join(' ')}`;
+        if (line.length && lines.size < 8) lines.set(key, { from, line, back });
       }
     }
-    return [...seen.values()];
+    const found = await Promise.all([...lines.values()].map(async ({ from, line, back }) => {
+      const chess = new Chess(from);
+      const steps = [];
+      try {
+        for (const move of line) {
+          steps.push({ move, fen: chess.fen(), side: turnOf(chess) });
+          chess.move(move);
+        }
+      } catch {
+        return null;
+      }
+      const [end, ...costs] = await Promise.all([
+        analyse({ fen: chess.fen(), depth: 14, lines: 2 }),
+        // Quicker than a claim: this only points the reader at what to look at.
+        ...steps.map(async ({ move, fen, side }) => {
+          const { lines: top } = await analyse({ fen, depth: 12, lines: 3 });
+          const best = top[0];
+          const own = top.find(({ san }) => san[0] && bare(san[0]) === move) ?? (await analyse({ fen, depth: 12, moves: [move] })).lines[0];
+          const loss = chance(best.win, side) - chance(own.win, side);
+          return loss >= 8 ? `${move} теряет ${Math.round(loss)}%, лучше ${best.san[0]}` : null;
+        }),
+      ]);
+      return {
+        line: line.join(' '), ...(back ? { back } : {}), mistakes: costs.filter(Boolean), fen: chess.fen(), board: describe(chess.fen()),
+        next: end.lines.map((item) => ({ line: item.san.slice(0, 6).join(' '), whiteWinChance: item.win })),
+      };
+    }));
+    return found.filter(Boolean);
   }
 
   /** Moves and squares that the claims speak about. */
@@ -274,9 +292,31 @@ export function createChecker({ analyse, library, statistics }) {
     return known;
   }
 
+  /** Whether a line of these claims ends with one side having given up more than it got. */
+  const givesUp = (claims, fens) => claims.some(({ moves, san, back }) => {
+    const from = fens[fens.length - 1 - (Number(back) || 0)];
+    if (!from) return false;
+    const chess = new Chess(from);
+    const before = balance(chess, 'white');
+    try {
+      for (const move of [...splitMoves(moves), ...(san ? [san] : [])]) chess.move(bare(move));
+    } catch {
+      return false;
+    }
+    return Math.abs(balance(chess, 'white') - before) >= 2;
+  });
+
+  /** Squares named together with the piece that really stands there, as in «ферзь на e3». */
+  function standing(text, fen) {
+    if (!fen) return [];
+    const chess = new Chess(fen);
+    return [...text.matchAll(NAMED)].filter(([, name, square]) => chess.get(square)?.type === PIECE[name.toLowerCase()]).map(([, , square]) => square);
+  }
+
   return {
     check,
     evidence,
+    wordHelp: 'Некоторые слова требуют своего вида claim: «чаще всего», «главный вариант», «на практике» people или statistics; «сильнее всего», «лучший ход» best_move; «единственный» only_move; «перевес», «преимущество», «компенсация» score; «жертва», «отдаёт» offers или material; «связан» pinned.',
     kinds: Object.entries(kinds).map(([name, { about }]) => `${name}: ${about}`),
     names: Object.keys(kinds),
     /** What is wrong with each sentence, or nothing. `played` are the moves of the game itself. */
@@ -287,13 +327,14 @@ export function createChecker({ analyse, library, statistics }) {
         const claims = Array.isArray(sentence.claims) ? sentence.claims : [];
         const known = covered(claims);
         for (const san of played) known.add(bare(san));
+        for (const square of standing(String(sentence.text ?? ''), fens.at(-1))) known.add(square);
         const loose = [...new Set(String(sentence.text ?? '').match(TOKEN) ?? [])].filter((token) => !known.has(token));
         if (loose.length) wrong.push(`${loose.join(', ')}: нет в claims этого предложения, поэтому не проверено`);
         if (!claims.length && !sentence.opinion) wrong.push('нет claims; если это мнение, поставьте opinion: true');
         if (!claims.length && NUMBER.test(sentence.text)) wrong.push('число без проверки');
         for (const [words, needed] of WORDS) {
           const said = words.exec(sentence.text);
-          if (said && !claims.some(({ kind }) => needed.includes(kind))) wrong.push(`«${said[0]}» держится на claim ${needed.join(' или ')}, а его здесь нет`);
+          if (said && !claims.some(({ kind }) => needed.includes(kind)) && !(needed.includes('material') && givesUp(claims, fens))) wrong.push(`«${said[0]}» держится на claim ${needed.join(' или ')}, а его здесь нет`);
         }
         for (const { claim, ok, why } of await check(claims, fens)) if (!ok) wrong.push(`${JSON.stringify(claim)} неверно: ${why}`);
         if (wrong.length) problems.push({ index, text: sentence.text, wrong });

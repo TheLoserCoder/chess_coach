@@ -67,8 +67,6 @@ function readBoard(body) {
 /** `statistics` reads the player's own history: `report` and `moves` of stats.mjs with a filter. */
 export function createLive({ analyse, library, statistics }) {
   const checker = createChecker({ analyse, library, statistics });
-  /** What Claude inside the trainer is answering right now; see `listenTo`. */
-  let answering = null;
   const pages = new Set();
   /** Boards by page. With several open, agents from outside look at the one used last. */
   const boards = new Map();
@@ -131,10 +129,10 @@ export function createLive({ analyse, library, statistics }) {
   async function facts(at, lines = 4) {
     const { fen, start, moves, fens } = at;
     const { opening, games, moves: popular } = await library().then((lib) => lib.position({ fen }));
-    const here = await analyse({ fen, depth: 18, lines });
+    // Both positions are searched at the same time.
+    const [here, before] = await Promise.all([analyse({ fen, depth: 18, lines }), moves.length ? analyse({ fen: fens.at(-2), depth: 18, lines: 4 }) : null]);
     let lastMove = null;
     if (moves.length) {
-      const before = await analyse({ fen: fens.at(-2), depth: 18, lines: 4 });
       const sign = sideOf(fens.at(-2)) === 'white' ? 1 : -1;
       lastMove = {
         san: moves.at(-1),
@@ -233,26 +231,12 @@ export function createLive({ analyse, library, statistics }) {
       run: async ({ fen, moves, lines = 3, depth = 16 }, who) => analyse({ fen: reach({ fen, moves }, who), lines, depth }),
     },
     check_claims: {
+      // The sentences of Claude inside the trainer are checked without asking.
+      outside: true,
       description: `Сверить утверждения с доской и движком, прежде чем говорить. ${claimHelp}`,
       input: { claims: { type: 'array', items: claim } },
       required: ['claims'],
       run: async ({ claims = [] }, who) => ({ results: await checker.check(claims.slice(0, 30), (known.get(who) ?? shown(who)).fens) }),
-    },
-    reply: {
-      inside: true,
-      description: `Ответ ученику. Другого способа ему ответить нет. Каждое предложение отдельно: text и claims, на которых оно держится. Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Общие советы без проверяемых фактов: opinion: true, ученик увидит их как мнение тренера. Одно предложение это одна мысль: не склеивайте несколько утверждений. Если что-то неверно, ответ вернётся с причинами: пришлите только исправленные предложения с replace (номер неверного), остальные уже приняты; пустой text убирает предложение. ${claimHelp}`,
-      input: {
-        sentences: {
-          type: 'array',
-          items: { type: 'object', required: ['text'], properties: { text: string, opinion: { type: 'boolean' }, claims: { type: 'array', items: claim }, paragraph: { type: 'boolean', description: 'начать новый абзац' }, replace: { type: 'integer', description: 'номер предложения, вместо которого это' } } },
-        },
-      },
-      required: ['sentences'],
-      run: async ({ sentences }, who) => {
-        if (!answering) throw new RequestError('Сейчас ученик ничего не спрашивал', 409);
-        if (!Array.isArray(sentences) || !sentences.length) throw new RequestError('Нужны sentences');
-        return answering(sentences.slice(0, 40), known.get(who) ?? { fens: [], moves: [] });
-      },
     },
     popular_moves: {
       description: 'Какие ходы чаще делают живые люди и чем кончаются партии (Lichess, первые 12 ходов). band: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100.',
@@ -384,8 +368,10 @@ export function createLive({ analyse, library, statistics }) {
       seen.set(who, at.fen);
       known.set(who, at);
     },
-    /** Where the sentences of `reply` go until the answer is over. */
-    listenTo: (listener) => void (answering = listener),
+    /** The board a teacher has seen last, for the claims about it. */
+    known: (who) => known.get(who) ?? { fens: [], moves: [] },
+    /** What a claim may say, for the teacher's instructions. */
+    claimHelp: `${claimHelp} Поля: ${Object.keys(claim.properties).join(', ')}. back: на сколько полуходов раньше позиции на доске; moves: ходы от этой позиции, SAN через пробел; side: white или black. ${checker.wordHelp}`,
     /** Removes a message that came to nothing. */
     drop(id) {
       messages = messages.filter((message) => message.id !== id);
@@ -433,7 +419,7 @@ export function createLive({ analyse, library, statistics }) {
         case 'ping': return answer({});
         case 'tools/list':
           return answer({
-            tools: Object.entries(tools).filter(([, tool]) => (who === 'outside' ? !tool.inside : !tool.outside)).map(([name, { description, input = {}, required = [] }]) => ({
+            tools: Object.entries(tools).filter(([, tool]) => who === 'outside' || !tool.outside).map(([name, { description, input = {}, required = [] }]) => ({
               name, description, inputSchema: { type: 'object', properties: input, required },
             })),
           });
