@@ -210,3 +210,12 @@ test('an annotated game opens on the move it was left at', async ({ page }) => {
   const now = await reopen(page);
   await expect(now.locator('.transcript .current')).toHaveText(current, { useInnerText: true });
 });
+
+test('a course has a side for White and one for Black', async ({ page }) => {
+  await page.goto('/#/lessons/traxler');
+  await expect(page.getByRole('link', { name: /Бросаем f7/ })).toBeVisible();
+  await page.getByRole('button', { name: 'За белых' }).click();
+  await expect(page.getByRole('link', { name: /Бросаем f7/ })).toHaveCount(0);
+  await page.getByRole('link', { name: /Берём слоном/ }).click();
+  await expect(page.locator('.panel')).toContainText('Не попадаться на вилку');
+});

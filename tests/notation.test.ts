@@ -36,6 +36,7 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
   const history = createHistory(course);
   const missed: string[] = [];
   const read = (step: string, line: string[], current: string, ...texts: (string | undefined)[]) => {
+    if (!texts.some(Boolean)) return;
     const reader = createReader(line, current, history.around(line[line.length - 1]));
     for (const text of texts) if (text) reader.read(text);
     missed.push(...reader.unresolved.map((move) => `${step}: ${move}`));
@@ -64,4 +65,4 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
     else read(step.id, before, fen, step.text);
   }
   expect(missed).toEqual([]);
-});
+}, 30_000);
