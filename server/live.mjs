@@ -144,7 +144,7 @@ export function createLive({ analyse, library }) {
     const here = await analyse({ fen, depth: 16, lines });
     let lastMove = null;
     if (moves.length) {
-      const before = await analyse({ fen: fens.at(-2), depth: 16, lines: 1 });
+      const before = await analyse({ fen: fens.at(-2), depth: 16, lines: 3 });
       const sign = sideOf(fens.at(-2)) === 'white' ? 1 : -1;
       lastMove = {
         san: moves.at(-1),

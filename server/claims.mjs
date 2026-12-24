@@ -40,7 +40,8 @@ function passed(fen) {
 
 export function createChecker({ analyse, library }) {
   const depth = 16;
-  const winAt = async (fen, moves) => (await analyse({ fen, depth, lines: 1, ...(moves ? { moves } : {}) })).lines[0].win;
+  // Three lines even where one is asked for: looking at a single line, the engine can miss a sacrifice for many depths.
+  const winAt = async (fen, moves) => (await analyse({ fen, depth, ...(moves ? { moves } : { lines: 3 }) })).lines[0].win;
 
   /** Each kind gets the position of the claim. */
   const kinds = {
@@ -109,7 +110,7 @@ export function createChecker({ analyse, library }) {
         const win = await winAt(chess.fen());
         if (better === 'equal') return verdict(win >= 40 && win <= 60, `шансы белых ${win}%`);
         const own = chance(win, better);
-        const [low, high] = { small: [52, 72], clear: [62, 88], winning: [80, 100] }[size] ?? [52, 100];
+        const [low, high] = { small: [52, 64], clear: [60, 88], winning: [80, 100] }[size] ?? [52, 100];
         return verdict(own >= low && own <= high, `шансы белых ${win}%`);
       },
     },
@@ -125,9 +126,9 @@ export function createChecker({ analyse, library }) {
       about: 'san сильнейший ход в позиции после moves',
       run: async ({ san }, chess) => {
         const side = turnOf(chess);
-        const best = (await analyse({ fen: chess.fen(), depth: 18, lines: 1 })).lines[0];
-        const own = (await analyse({ fen: chess.fen(), depth: 18, moves: [bare(san)] })).lines[0];
-        return verdict(chance(best.win, side) - chance(own.win, side) <= 1.5, `сильнее ${best.san[0]}`);
+        const best = (await analyse({ fen: chess.fen(), depth, lines: 3 })).lines[0];
+        const own = await winAt(chess.fen(), [bare(san)]);
+        return verdict(chance(best.win, side) - chance(own, side) <= 2, `сильнее ${best.san[0]}`);
       },
     },
     bad_move: {
@@ -220,7 +221,7 @@ export function createChecker({ analyse, library }) {
           for (const move of line) {
             const side = turnOf(chess);
             // Quicker than a claim: this only points the reader at what to look at.
-            const best = (await analyse({ fen: chess.fen(), depth: 12, lines: 1 })).lines[0];
+            const best = (await analyse({ fen: chess.fen(), depth: 12, lines: 3 })).lines[0];
             const own = chance(best.win, side) - chance((await analyse({ fen: chess.fen(), depth: 12, moves: [move] })).lines[0].win, side);
             if (own >= 8) costly.push(`${move} теряет ${Math.round(own)}%, лучше ${best.san[0]}`);
             chess.move(move);
