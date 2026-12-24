@@ -3,7 +3,9 @@ import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
 import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
-import type { SoundSet } from './sound';
+import { defaultLook, type Look } from './look';
+import type { Preset } from './presets';
+import type { SoundLook } from './sound';
 import { read, store } from './sync';
 
 export interface Assists {
@@ -16,7 +18,7 @@ export interface Assists {
   branch: boolean;
 }
 
-export interface Settings {
+export interface Settings extends SoundLook {
   orientation: 'white' | 'black';
   assists: Assists;
   engine: EngineKind | 'auto';
@@ -26,8 +28,10 @@ export interface Settings {
   opponent: 'none' | 'white' | 'black';
   /** Maia avoids what the player already answers well. */
   awkward: boolean;
-  soundSet: SoundSet;
   muted: boolean;
+  look: Look;
+  /** Boards and sounds the player saved under a name. */
+  presets: Preset[];
 }
 
 export const allAssists: Assists = { bar: true, arrows: true, review: true, people: false, branch: true };
@@ -41,6 +45,10 @@ const defaults: Settings = {
   awkward: false,
   soundSet: 'wood',
   muted: false,
+  sounds: {},
+  volume: 100,
+  look: defaultLook,
+  presets: [],
 };
 
 export { store as save };
@@ -58,7 +66,7 @@ export function loadSandbox(): Setup {
 
 export function loadSettings(): Settings {
   const stored = read('settings') as Partial<Settings> | null;
-  return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists } };
+  return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists }, look: { ...defaultLook, ...stored?.look } };
 }
 
 export const loadPlaces = (): Places => (read('places') as Places | null) ?? {};

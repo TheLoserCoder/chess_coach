@@ -11,7 +11,7 @@ import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
-import type { Settings } from './storage';
+import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
 
 const REPLY_AFTER = 400;
@@ -26,7 +26,7 @@ interface Task {
 }
 
 /** Puzzles from the library one after another: any, or only from the openings already learnt. */
-export function Puzzle({ learnt, settings }: { learnt: boolean; settings: Settings }) {
+export function Puzzle({ learnt }: { learnt: boolean }) {
   const { courses, error } = useCourses();
   const [task, setTask] = useState<Task>();
   const [problem, setProblem] = useState('');
@@ -54,10 +54,10 @@ export function Puzzle({ learnt, settings }: { learnt: boolean; settings: Settin
   if (problem || (learnt && error)) {
     return <main className="page"><Empty text={problem || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
   }
-  return task ? <Solve key={task.puzzle.id} task={task} next={next} settings={settings} /> : <main className="page" />;
+  return task ? <Solve key={task.puzzle.id} task={task} next={next} /> : <main className="page" />;
 }
 
-function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Task; next: () => void; settings: Settings }) {
+function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: () => void }) {
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
   const [at, setAt] = useState(0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
@@ -83,11 +83,11 @@ function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Ta
   useEffect(() => {
     if (done || mine) return;
     const timer = setTimeout(() => {
-      sound(settings, expected, at % 2 === 0);
+      sound(expected, at % 2 === 0);
       setAt(at + 1);
     }, shown ? 2 * REPLY_AFTER : REPLY_AFTER);
     return () => clearTimeout(timer);
-  }, [at, done, mine, shown, expected, settings]);
+  }, [at, done, mine, shown, expected]);
   useEffect(() => {
     if (!wrong) return;
     const timer = setTimeout(() => setWrong(null), BACK_AFTER);
@@ -95,7 +95,10 @@ function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Ta
   }, [wrong]);
 
   useEffect(() => {
-    if (done) api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
+    if (!done) return;
+    // A mate has a sound of its own.
+    if (!shown && !new Chess(board.fen).isCheckmate()) play('correct', ANSWER_AFTER);
+    api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
     // Once, when the last move is on the board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -105,7 +108,7 @@ function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Ta
     if (!played || !expected) return;
     const node = currentNode(played);
     const { san, uci } = node.move!;
-    sound(settings, { san, fen: node.fen });
+    sound({ san, fen: node.fen });
     setHint(false);
     // Any mate is as good as the one in the solution.
     if (uci === expected.uci || new Chess(node.fen).isCheckmate()) {
@@ -114,6 +117,7 @@ function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Ta
       return setAt(uci === expected.uci ? at + 1 : moves.length);
     }
     setClean(false);
+    play('wrong', ANSWER_AFTER);
     setWrong({ fen: node.fen, uci, san });
     setMessage(`${san} не решает. Ищите дальше.`);
   };

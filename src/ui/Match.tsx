@@ -5,7 +5,7 @@ import type { Side } from '../lib/course';
 import { sideOf } from '../lib/lesson';
 import { afterMove, clockText, flagged, isTicking, nameOf, newMatch, other, paceOf, pathOf, thinkTime, winFor, type Ending, type Match as Game } from '../lib/match';
 import { moveSquares, pickHumanMove } from '../lib/maia';
-import { currentNode, goBack, goForward, goTo, playMove, type MoveInput } from '../lib/tree';
+import { currentNode, goBack, goForward, goTo, outcome, playMove, type MoveInput } from '../lib/tree';
 import { analyst } from './analyst';
 import { api } from './api';
 import { Board } from './Board';
@@ -15,7 +15,7 @@ import { sound, squares } from './lesson/frame';
 import { MoveList } from './MoveList';
 import type { SettingsProps } from './Play';
 import { go } from './router';
-import { playSound } from './sound';
+import { play as playSound } from './sound';
 import { loadMatch, makeId, newGameId, save } from './storage';
 import { useMaia } from './useMaia';
 
@@ -42,7 +42,7 @@ export function Match(props: SettingsProps) {
   return <Table key={stored.id} start={stored} again={again} {...props} />;
 }
 
-function Table({ start, again, settings, change }: { start: Game; again: () => void } & SettingsProps) {
+function Table({ start, again, change }: { start: Game; again: () => void } & SettingsProps) {
   const [match, setMatch] = useState(start);
   // A game that was left waits until the player is back at the board.
   const [paused, setPaused] = useState(() => isTicking(start));
@@ -97,6 +97,10 @@ function Table({ start, again, settings, change }: { start: Game; again: () => v
     };
   }, []);
 
+  useEffect(() => {
+    if (!start.end && !currentNode(start.tree).parent) playSound('start');
+  }, [start]);
+
   const stored = useRef<Promise<unknown>>(Promise.resolve());
   const play = useCallback((input: MoveInput) => {
     const mover = sideOf(currentNode(match.tree).fen);
@@ -106,7 +110,7 @@ function Table({ start, again, settings, change }: { start: Game; again: () => v
     if (isTicking(match) && match.left[mover] <= time) return setMatch(flagged(match, mover));
     const before = currentNode(match.tree).fen;
     const { fen, move } = currentNode(played);
-    sound(settings, { san: move!.san, fen }, mover === side);
+    sound({ san: move!.san, fen }, mover === side);
     setView(null);
     setMatch(afterMove(match, played, mover, time));
     if (mover !== side) return;
@@ -117,7 +121,7 @@ function Table({ start, again, settings, change }: { start: Game; again: () => v
     stored.current = stored.current
       .then(() => api.addGame(game, [{ fen: before, uci: move!.uci, san: move!.san, after: fen, assisted: false }]))
       .catch((error) => setProblem(`Ход не сохранён: ${error.message}`));
-  }, [match, settings, side, rating, control]);
+  }, [match, side, rating, control]);
 
   useEffect(() => {
     if (mine || end || paused || !prediction) return;
@@ -135,9 +139,9 @@ function Table({ start, again, settings, change }: { start: Game; again: () => v
     stored.current = stored.current.then(() => api.finishGame(match.id, over)).then(() => analyst.wake(), (error) => setProblem(`Результат не сохранён: ${error.message}`));
   }, [over, match.id]);
   useEffect(() => {
-    // Moves on the board have sounds of their own.
-    if (end && end !== start.end && !settings.muted && (end.by === 'time' || end.by === 'resign')) {
-      void playSound(settings.soundSet, end.result === '1/2-1/2' ? 'draw' : end.result === winFor(side) ? 'victory' : 'defeat');
+    // A mate or a stalemate on the board has sounded with its move.
+    if (end && end !== start.end && !outcome(node.fen)) {
+      playSound(end.result === '1/2-1/2' ? 'draw' : end.result === winFor(side) ? 'victory' : 'defeat');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [end]);

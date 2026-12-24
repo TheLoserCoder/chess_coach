@@ -166,11 +166,17 @@ const branchFrom = (start: string, moves: string[] = []): GameTree => {
 
 type Event = { type: string; page?: string } & Record<string, never>;
 
+/** The build this window was loaded from. */
+let build: string | undefined;
+
 function receive(event: Event) {
   if (event.page && event.page !== page) return;
   const now = () => currentNode((state.branch ?? screen?.tree)!);
   switch (event.type) {
     case 'hello':
+      // The trainer was updated and started again behind this window.
+      if (build !== undefined && build !== event.build) location.reload();
+      build = event.build as string;
       set({ messages: event.messages, connected: true, ...(event.tutor as object) });
       sent = '';
       refresh();

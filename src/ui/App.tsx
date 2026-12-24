@@ -1,16 +1,18 @@
 import { BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { analyst } from './analyst';
 import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
 import { Lessons } from './Lessons';
+import { applyLook } from './look';
 import { Match } from './Match';
 import { Play } from './Play';
 import { Puzzle } from './Puzzle';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
-import { SettingsView } from './SettingsView';
+import { SettingsWindow } from './SettingsWindow';
+import { tuneSound } from './sound';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
 import { Today } from './Today';
@@ -29,8 +31,11 @@ const sections = [
 export function App() {
   const { path, query } = useRoute();
   const [settings, setSettings] = useState(loadSettings);
+  const [tuning, setTuning] = useState(false);
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
+  useLayoutEffect(() => applyLook(settings.look), [settings.look]);
+  useLayoutEffect(() => tuneSound(settings), [settings]);
   useEffect(() => void analyst.wake(), []);
 
   const section = path[0] ?? '';
@@ -39,13 +44,12 @@ export function App() {
       case 'lessons': return <Lessons path={path.slice(1)} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
       case 'match': return <Match settings={settings} change={change} />;
-      case 'puzzle': return <Puzzle key={path[1]} learnt={path[1] === 'openings'} settings={settings} />;
+      case 'puzzle': return <Puzzle key={path[1]} learnt={path[1] === 'openings'} />;
       case 'sandbox': return <Sandbox settings={settings} change={change} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats kind={path[1]} />;
-      case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
-      case 'settings': return <SettingsView settings={settings} change={change} />;
+      case 'train': return <Training key={path[1]} kind={path[1]} />;
       default: return <Today settings={settings} change={change} />;
     }
   };
@@ -65,11 +69,10 @@ export function App() {
           label={settings.muted ? 'Включить звук' : 'Выключить звук'}
           onClick={() => change({ muted: !settings.muted })}
         />
-        <a className="gear" href="#/settings" title="Настройки" aria-label="Настройки" aria-current={section === 'settings' ? 'page' : undefined}>
-          <Gear size={22} strokeWidth={1.75} />
-        </a>
+        <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
       </nav>
       {view()}
+      {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
     </div>
   );
 }
