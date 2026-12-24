@@ -121,6 +121,10 @@ export interface Course {
   side: Side | 'both';
   /** The shelf of the lessons page. Without it the app guesses from the tags. */
   group?: 'defences' | 'gambits' | 'ideas' | 'players' | 'endgame';
+  /** Related courses share one module: «Сицилианская защита». Each is one of its variants. */
+  family?: string;
+  /** The short name of the course within its family: «Дракон». */
+  variant?: string;
   tags: string[];
   openings: string[];
   sections: Section[];

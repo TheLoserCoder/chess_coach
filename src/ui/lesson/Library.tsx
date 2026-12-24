@@ -1,12 +1,11 @@
 import { BookOpen, Crown, FunnelX, Lightbulb, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, UserRound, type LucideIcon } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import type { Course } from '../../lib/course';
-import { firstMoveOf, GROUPS, groupOf, matches, themesOf, type GroupId, type ShelfFilter, type StateId } from '../../lib/shelf';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Empty, IconButton, Meter, Popover } from '../kit';
 import { href, replace } from '../router';
 import { Cover } from './Cover';
-import { summaryOf, useCourses } from './useCourse';
+import { summaryOf, useCourses, type OpenCourse } from './useCourse';
 
 type SavedTags = Record<string, string[]>;
 
@@ -94,6 +93,38 @@ function Chips({ label, options, chosen, possible, onToggle, extra }: ChipsProps
   );
 }
 
+type Item = OpenCourse & ReturnType<typeof summaryOf> & { tags: string[] };
+
+interface ModuleCardProps {
+  module: ShelfModule<Item>;
+  /** Variants that fit the filters. */
+  fit: Item[];
+  all: string[];
+  onTags: (module: ShelfModule, before: string[], after: string[]) => void;
+}
+
+function ModuleCard({ module, fit, all, onTags }: ModuleCardProps) {
+  const { title, items } = module;
+  const { course } = fit.find((item) => item.started && item.share < 1) ?? fit[0];
+  const share = items.reduce((sum, item) => sum + item.share, 0) / items.length;
+  const tags = [...new Set(items.flatMap((item) => item.tags))];
+  return (
+    <article className="card">
+      <a href={href('lessons', course.id)}>
+        <Cover course={course} />
+        <h3>{title}</h3>
+        <p className="muted">{items.length > 1 ? `Варианты: ${items.map((item) => item.course.variant).join(', ')}` : course.summary}</p>
+      </a>
+      <div className="card-foot">
+        <Meter share={share} label={`Пройдено ${Math.round(share * 100)}%`} />
+        <Popover label={`Теги модуля «${title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
+          {() => <TagPicker chosen={tags} all={all} onChange={(next) => onTags(module, tags, next)} />}
+        </Popover>
+      </div>
+    </article>
+  );
+}
+
 export function Library({ query }: { query: URLSearchParams }) {
   const { courses, error } = useCourses();
   const [saved, setSaved] = useState<SavedTags>();
@@ -106,10 +137,11 @@ export function Library({ query }: { query: URLSearchParams }) {
     lastAddress = addressOf(query);
   }, [query]);
 
-  const tagsOf = (course: Course) => saved?.[course.id] ?? course.tags;
-  const items = (courses ?? [])
-    .map((item) => ({ ...item, ...summaryOf(item), tags: tagsOf(item.course) }))
-    .sort((a, b) => a.course.title.localeCompare(b.course.title, 'ru'));
+  const items = useMemo(
+    () => (courses ?? []).map((item) => ({ ...item, ...summaryOf(item), tags: saved?.[item.course.id] ?? item.course.tags })),
+    [courses, saved],
+  );
+  const modules = useMemo(() => modulesOf(items), [items]);
   const names = [...new Set(items.flatMap((item) => themesOf(item.tags)))].sort((a, b) => a.localeCompare(b, 'ru'));
   const moves = [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse();
 
@@ -123,8 +155,9 @@ export function Library({ query }: { query: URLSearchParams }) {
     // A tag that was removed since then must not hide everything.
     themes: query.getAll('tag').filter((name) => names.includes(name)),
   } satisfies ShelfFilter;
-  const count = (change: ShelfFilter) => items.filter((item) => matches(item, { ...filter, ...change })).length;
-  const shown = items.filter((item) => matches(item, filter));
+  const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length;
+  // A family stays whole when some of its variants fit; the card leads to one of these.
+  const shown = modules.map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
   const used = [filter.side, filter.move, filter.state, ...filter.themes].filter(Boolean).length;
 
   const withValue = (key: string, value: string | string[]) => {
@@ -144,6 +177,12 @@ export function Library({ query }: { query: URLSearchParams }) {
   const assign = (id: string, list: string[]) => {
     setSaved((all) => ({ ...all, [id]: list }));
     api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
+  };
+  /** Tags of a family are those of its variants together; a change goes to every variant. */
+  const retag = ({ items: variants }: ShelfModule, before: string[], after: string[]) => {
+    for (const { course, tags } of variants) {
+      assign(course.id, [...new Set([...tags.filter((name) => !before.includes(name) || after.includes(name)), ...after.filter((name) => !before.includes(name))])]);
+    }
   };
   const rename = (from: string, to: string) => {
     for (const { course, tags } of items) {
@@ -203,26 +242,12 @@ export function Library({ query }: { query: URLSearchParams }) {
           <div className="module-part">
             {!shown.length && <Empty text="Ничего не нашлось." />}
             {GROUPS.map((id) => {
-              const list = shown.filter((item) => groupOf(item.course) === id);
+              const list = shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id));
               return list.length > 0 && (
                 <section key={id} aria-label={groups[id][2]}>
                   <h2>{groups[id][2]}</h2>
                   <div className="cards">
-                    {list.map(({ course, tags, share }) => (
-                      <article className="card" key={course.id}>
-                        <a href={href('lessons', course.id)}>
-                          <Cover course={course} />
-                          <h3>{course.title}</h3>
-                          <p className="muted">{course.summary}</p>
-                        </a>
-                        <div className="card-foot">
-                          <Meter share={share} label={`Пройдено ${Math.round(share * 100)}%`} />
-                          <Popover label={`Теги модуля «${course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
-                            {() => <TagPicker chosen={tags} all={names} onChange={(next) => assign(course.id, next)} />}
-                          </Popover>
-                        </div>
-                      </article>
-                    ))}
+                    {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTags={retag} />)}
                   </div>
                 </section>
               );

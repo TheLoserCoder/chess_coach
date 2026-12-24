@@ -31,6 +31,27 @@ export interface ShelfItem {
   due: number;
 }
 
+export interface ShelfModule<T extends ShelfItem = ShelfItem> {
+  title: string;
+  /** One course, or all the variants of a family. */
+  items: T[];
+}
+
+/** One module for every family and for every course without one. */
+export function modulesOf<T extends ShelfItem>(items: T[]): ShelfModule<T>[] {
+  const modules = new Map<string, ShelfModule<T>>();
+  for (const item of items) {
+    const { id, family, title } = item.course;
+    const key = family ? `family:${family}` : id;
+    const module = modules.get(key) ?? { title: family ?? title, items: [] };
+    module.items.push(item);
+    modules.set(key, module);
+  }
+  const byName = (a: string, b: string) => a.localeCompare(b, 'ru');
+  for (const module of modules.values()) module.items.sort((a, b) => byName(a.course.variant ?? '', b.course.variant ?? ''));
+  return [...modules.values()].sort((a, b) => byName(a.title, b.title));
+}
+
 export interface ShelfFilter {
   text?: string;
   group?: string;
@@ -61,6 +82,6 @@ export function matches(item: ShelfItem, { text = '', group, side, move, state, 
   if (!themes.every((theme) => tags.includes(theme))) return false;
   const words = plain(text).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const all = plain([course.title, course.summary, ...course.tags, ...tags, ...course.openings, ...allLessons(course).map((lesson) => lesson.title)].join('\n'));
+  const all = plain([course.title, course.family ?? '', course.variant ?? '', course.summary, ...course.tags, ...tags, ...course.openings, ...allLessons(course).map((lesson) => lesson.title)].join('\n'));
   return words.every((word) => all.includes(word));
 }

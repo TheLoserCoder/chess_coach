@@ -92,6 +92,13 @@ describe('course storage', () => {
     expect(await courses.list()).toEqual([]);
   });
 
+  it('wants a family and a variant together', () => {
+    const paths = (extra: object) => readCourse({ ...course(), ...extra }).errors.map(({ path: at }: { path: string }) => at);
+    expect(paths({ family: 'Сицилианская защита', variant: 'Дракон' })).toEqual([]);
+    expect(paths({ family: 'Сицилианская защита' })).toEqual(['course.variant']);
+    expect(paths({ variant: 'Дракон' })).toEqual(['course.family']);
+  });
+
   it.each(readdirSync('content/courses'))('ships %s complete', async (name) => {
     const saved = JSON.parse(await readFile(path.join('content/courses', name), 'utf8'));
     const { course: again, errors } = readCourse(saved);

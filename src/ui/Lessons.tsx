@@ -10,7 +10,7 @@ import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
 import { Stage } from './lesson/Stage';
-import { summaryOf, useCourse, type OpenCourse } from './lesson/useCourse';
+import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
 
 const REVIEW = '~review';
@@ -178,6 +178,7 @@ function CategoryView({ open, module, category, due, next }: { open: OpenCourse;
 function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams }) {
   const { course, progress } = open;
   const { next, due, started } = summaryOf(open);
+  const family = useFamily(course);
   const sides = useMemo(() => moduleOf(course), [course]);
   // The module opens on the side and category the player is learning now.
   const place = next && findLesson(sides, next.id);
@@ -193,7 +194,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
       <header className="course-header">
         <Cover course={course} />
         <div>
-          <h1>{course.title}</h1>
+          <h1>{course.family ?? course.title}</h1>
           <p className="muted">{course.summary}</p>
           <div className="filters">
             {next && <a className="button action primary" href={href('lessons', course.id, next.id)}><Play size={18} strokeWidth={1.75} />{started ? 'Продолжить' : 'Начать'}</a>}
@@ -201,6 +202,14 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
           </div>
         </div>
       </header>
+      {family.length > 1 && (
+        <Choice
+          label="Вариант"
+          value={course.id}
+          options={family.map((item) => [item.id, item.variant!] as const)}
+          onChange={(id) => go(addressOf(id, side, category.id))}
+        />
+      )}
       <div className="module">
         <div className="module-side">
           {sides.length > 1 && <Choice label="Сторона" value={side} options={sides.map((item) => [item.side, sideNames[item.side]] as const)} onChange={(value) => go(addressOf(course.id, value, category.id))} />}
@@ -236,6 +245,8 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   const { course, progress, error, save } = useCourse(id);
   const sides = useMemo(() => (course ? moduleOf(course) : []), [course]);
   if (!course || !progress) {
+    const early = lessonId ? undefined : lastSeen(id);
+    if (early && !error) return <Contents open={early} query={query} />;
     return <main className="page">{error && <Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} />}</main>;
   }
   if (!lessonId) return <Contents open={{ course, progress }} query={query} />;

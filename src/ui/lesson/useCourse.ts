@@ -11,9 +11,30 @@ export interface OpenCourse {
   progress: ProgressMap;
 }
 
+/** Courses as they were last seen: a module is drawn from here at once, while its fresh copy is on the way. */
+const seen = new Map<string, OpenCourse>();
+export const lastSeen = (id: string) => seen.get(id);
+
+let summaries: CourseSummary[] = [];
+async function list() {
+  summaries = await api.courses();
+  return summaries;
+}
+
+/** All the variants of the family of a course, the course itself included; empty without a family. */
+export function useFamily({ family }: Course) {
+  const [all, setAll] = useState(summaries);
+  useEffect(() => {
+    if (family) list().then(setAll, () => undefined);
+  }, [family]);
+  return family ? all.filter((item) => item.family === family).sort((a, b) => a.variant!.localeCompare(b.variant!, 'ru')) : [];
+}
+
 async function open(id: string): Promise<OpenCourse> {
   const [course, rows] = await Promise.all([api.course(id), api.courseProgress(id)]);
-  return { course: expand(course), progress: Object.fromEntries(rows.map((row) => [row.step, row])) };
+  const loaded = { course: expand(course), progress: Object.fromEntries(rows.map((row) => [row.step, row])) };
+  seen.set(id, loaded);
+  return loaded;
 }
 
 export function useCourse(id: string) {
@@ -51,8 +72,7 @@ export function useCourses() {
   const [error, setError] = useState('');
   useEffect(() => {
     const load = async () => {
-      const list: CourseSummary[] = await api.courses();
-      const all = await Promise.all(list.map(({ id }) => open(id)));
+      const all = await Promise.all((await list()).map(({ id }) => open(id)));
       const touched = ({ course, progress }: OpenCourse) =>
         Math.max(lastPlace(loadPlaces(), course.id)?.time ?? 0, ...Object.values(progress).map((row) => row.at));
       setCourses(all.sort((a, b) => touched(b) - touched(a)));
