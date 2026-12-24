@@ -73,11 +73,14 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   }, [mine, end, walking, prediction, node]);
 
   const won = end === 'checkmate' && !mine;
-  const enough = !!end || (!rival && own >= ENOUGH);
+  // Against a bare king the task is to mate: ten moves or a stalemate are not enough.
+  const bare = !(step.side === 'white' ? /[pnbrq]/ : /[PNBRQ]/).test(step.fen.split(' ')[0]);
+  const strict = rival || bare;
+  const enough = !!end || (!strict && own >= ENOUGH);
   const [over] = useState(enough);
   useEffect(() => {
     if (!enough || (rival && over && game === left?.game)) return;
-    void frame.save(rival && !won ? 1 : 0);
+    void frame.save(strict && !won ? 1 : 0);
     if (result) stored.current = stored.current.then(() => api.finishGame(game, result.result)).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enough]);
