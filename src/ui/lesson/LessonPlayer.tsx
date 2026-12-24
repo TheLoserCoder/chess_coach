@@ -72,14 +72,13 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     if (items.every(({ step }) => progress[step.id]?.done && !isRival(step))) forgetPlace(course.id, id);
   };
   const endOf = (step: Step) => (progress[step.id]?.done ? endOfStep(step) : undefined);
-  /** Opens a step as it was left; a finished one that was not opened in this visit, at its end. */
-  const open = (to: number) => {
-    const { step } = items[to];
-    if (to !== index && !spots.has(step.id)) spots.set(step.id, endOf(step));
-    setIndex(to);
-  };
+  /** To the step before as it was left; a finished one that was not opened in this visit, at its end. A step picked from the list starts anew. */
   const back = () => {
-    if (index) return open(index - 1);
+    if (index) {
+      const { step } = items[index - 1];
+      if (!spots.has(step.id)) spots.set(step.id, endOf(step));
+      return setIndex(index - 1);
+    }
     const step = previous!.steps.at(-1)!;
     savePlace(course.id, previous!.id, step.id, endOf(step));
     go(href('lessons', course.id, previous!.id));
@@ -127,7 +126,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         <h2 className="crop">{title}</h2>
         {listed || !several ? <span className="muted count-text">{count}</span> : (
           <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
-            {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); open(to); }} />}
+            {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />}
           </Popover>
         )}
         <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
@@ -146,7 +145,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
       {side(!branch && (
         <>
           <h2>Разделы урока</h2>
-          <StepList items={items} index={index} progress={progress} open={open} />
+          <StepList items={items} index={index} progress={progress} open={setIndex} />
         </>
       ))}
       {step.type === 'play' ? <Sparring key={step.id} step={step} frame={frame} />
