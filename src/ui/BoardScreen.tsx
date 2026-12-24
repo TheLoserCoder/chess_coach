@@ -27,7 +27,7 @@ interface Props {
 /** Five characters fit in the bar: from a pawn ten up the tenths do not matter. */
 const short = (score: Score) => ('cp' in score && Math.abs(score.cp) >= 1000 ? `${score.cp > 0 ? '+' : '−'}${Math.round(Math.abs(score.cp) / 100)}` : formatScore(score));
 
-/** The balance of the game: how much is White's, a line in the middle and the number at the stronger side's end. */
+/** The balance of the game: how much is White's, a line in the middle and the number next to it, on the stronger side's half. */
 export function Bar({ score, orientation }: { score?: Score | null; orientation: 'white' | 'black' }) {
   const share = score ? winPercent(score) / 100 : 0.5;
   const white = share >= 0.5;
