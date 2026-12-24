@@ -17,6 +17,7 @@ import { MoveList } from './MoveList';
 import type { SettingsProps } from './Play';
 import { playSound, soundOf } from './sound';
 import { loadSandbox, save } from './storage';
+import { useScreen, useTutor } from './tutor/store';
 import { useEngine } from './useEngine';
 import { useLast } from './useLast';
 
@@ -38,6 +39,13 @@ export function Sandbox({ settings, change }: SettingsProps) {
   const fen = setupFen(setup);
   const node = tree && currentNode(tree);
   const shownFen = node?.fen ?? fen;
+  // Before the first move the pieces that stand on the board are the whole game.
+  const game = useMemo(() => tree ?? (problem ? undefined : createTree(fen)), [tree, problem, fen]);
+  useScreen({ title: 'Песочница', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
+  const claude = useTutor((state) => state.side);
+  useEffect(() => {
+    if (claude) setOrientation(claude === 'white' ? 'black' : 'white');
+  }, [claude]);
   const playable = !!node || !problem;
   const end = useMemo(() => (playable ? outcome(shownFen) : null), [playable, shownFen]);
 

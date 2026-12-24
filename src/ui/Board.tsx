@@ -4,6 +4,7 @@ import type { Dests, Key } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrows, type BoardArrow, type BoardMark } from './Arrows';
+import { useOnBoard } from './tutor/store';
 import { legalDests, needsPromotion, type MoveInput } from '../lib/tree';
 
 interface Props {
@@ -32,6 +33,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
+  const drawn = useOnBoard(fen, lastMove?.join(''), orientation);
   const color = fen.split(' ')[1] === 'w' ? 'white' : 'black';
   const dests = useMemo(() => legalDests(fen) as Dests, [fen]);
 
@@ -90,7 +92,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
   return (
     <div className="board">
       <div ref={host} className="cg-host" />
-      <Arrows arrows={arrows} marks={marks} orientation={orientation} occupied={occupied} />
+      <Arrows arrows={[...arrows, ...drawn.arrows]} marks={[...(marks ?? []), ...drawn.marks]} orientation={orientation} occupied={occupied} />
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Превращение пешки" onClick={() => choose()}>
           <div className="promotion-row">
