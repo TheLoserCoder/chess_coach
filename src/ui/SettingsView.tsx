@@ -3,35 +3,61 @@ import { useEffect, useState } from 'react';
 import { RATINGS } from '../lib/maia';
 import { api, type AppInfo } from './api';
 import { Choice } from './kit';
+import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
-import { playSound } from './sound';
+import { knownSet, playSound, SOUND_SETS, type Sound } from './sound';
 
 export function SettingsView({ settings, change }: SettingsProps) {
   return (
     <main className="page narrow">
       <h1>Настройки</h1>
-      <div className="settings">
-        <span>Stockfish</span>
-        <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
-        <span>Звук ходов</span>
-        <Choice
-          label="Звук ходов"
-          value={settings.soundSet === 'drops' ? 'drops' : 'wood'}
-          options={[['wood', 'Дерево'], ['drops', 'Капли']]}
-          onChange={(soundSet) => {
-            change({ soundSet, muted: false });
-            void playSound(soundSet, 'capture');
-          }}
-        />
-        <label htmlFor="rating">Рейтинг Maia</label>
-        <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
-          {RATINGS.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-      </div>
+      <LookSettings look={settings.look} change={(part) => change({ look: { ...settings.look, ...part } })} />
+      <SoundSettings settings={settings} change={change} />
+      <section>
+        <h2>Движки</h2>
+        <div className="settings">
+          <span>Stockfish</span>
+          <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
+          <label htmlFor="rating">Рейтинг Maia</label>
+          <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
+            {RATINGS.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </div>
+      </section>
       <Device />
     </main>
+  );
+}
+
+const SAMPLES: [Sound, string][] = [['move', 'Ход'], ['capture', 'Взятие'], ['check', 'Шах'], ['victory', 'Победа'], ['defeat', 'Поражение'], ['draw', 'Ничья']];
+
+function SoundSettings({ settings, change }: SettingsProps) {
+  const current = knownSet(settings.soundSet);
+  return (
+    <section>
+      <h2>Звуки</h2>
+      <div className="filters" role="group" aria-label="Набор звуков">
+        {SOUND_SETS.map(([id, name]) => (
+          <button
+            key={id}
+            className="chip"
+            aria-pressed={current === id}
+            onClick={() => {
+              change({ soundSet: id, muted: false });
+              void playSound(id, 'move');
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="filters" role="group" aria-label="Послушать">
+        <span className="muted">Послушать</span>
+        {SAMPLES.map(([sound, name]) => <button key={sound} onClick={() => void playSound(current, sound)}>{name}</button>)}
+      </div>
+    </section>
   );
 }
 

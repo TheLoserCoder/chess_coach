@@ -1,6 +1,7 @@
 import type { EngineKind } from '../lib/engine';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
+import { defaultLook, type Look } from './look';
 import type { SoundSet } from './sound';
 import { read, store } from './sync';
 
@@ -24,6 +25,7 @@ export interface Settings {
   awkward: boolean;
   soundSet: SoundSet;
   muted: boolean;
+  look: Look;
 }
 
 export const allAssists: Assists = { bar: true, arrows: true, review: true, people: false };
@@ -37,6 +39,7 @@ const defaults: Settings = {
   awkward: false,
   soundSet: 'wood',
   muted: false,
+  look: defaultLook,
 };
 
 export { store as save };
@@ -54,7 +57,7 @@ export function loadSandbox(): Setup {
 
 export function loadSettings(): Settings {
   const stored = read('settings') as Partial<Settings> | null;
-  return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists } };
+  return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists }, look: { ...defaultLook, ...stored?.look } };
 }
 
 export function loadNick(): string {

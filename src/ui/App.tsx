@@ -1,10 +1,11 @@
 import { BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { analyst } from './analyst';
 import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
 import { Lessons } from './Lessons';
+import { applyLook } from './look';
 import { Play } from './Play';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
@@ -29,6 +30,7 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
+  useLayoutEffect(() => applyLook(settings.look), [settings.look]);
   useEffect(() => void analyst.wake(), []);
 
   const section = path[0] ?? '';
