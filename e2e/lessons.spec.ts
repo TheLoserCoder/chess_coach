@@ -34,6 +34,8 @@ test('a line is shown once and then learnt by three clean runs', async ({ page }
   }
   await expect(page.locator('.task')).toContainText('Линия выучена');
   await page.reload();
+  await expect(page.locator('.task')).toContainText('Линия выучена');
+  await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(page.locator('.count-text')).toHaveText('2 / 2');
 });
 
@@ -112,7 +114,7 @@ test('library opens a famous game and finds others by opening', async ({ page })
 
 test('moves in a text are shown and played, and an own move silences the lesson', async ({ page }) => {
   await page.goto('/#/lessons/traxler');
-  await page.locator('a[href*="#/lessons/traxler/"]').first().click();
+  await page.locator('.lessons a').first().click();
   const text = page.locator('.panel-body .prose');
   await expect(text.first()).toBeVisible();
   const link = text.locator('.move-link').first();
@@ -129,6 +131,19 @@ test('moves in a text are shown and played, and an own move silences the lesson'
   await move(page, 'h7h6', 'black');
   await expect(page.locator('.panel')).toContainText('Объяснения вернутся');
   await expect(text).toHaveCount(0);
+
+  // There the engine shows its moves, judges the last one, and can be switched off.
+  await expect(page.locator('.review')).toContainText('h6');
+  await expect(page.locator('.lines button').first()).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+  await expect(page.locator('.review')).not.toHaveClass(/pending/, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Подсказки движка' }).click();
+  await expect(page.locator('.lines, .review')).toHaveCount(0);
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Подсказки движка' }).click();
+  await page.locator('.lines button').first().click();
+  await expect(page.locator('.transcript .ply')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Назад по ходам' }).click();
   await page.getByRole('button', { name: 'Назад по ходам' }).click();
   await expect(text.first()).toBeVisible();
 });
@@ -142,4 +157,56 @@ test('the pieces of a lesson stay on the board between steps', async ({ page }) 
   await expect(page.locator('cg-board')).toHaveAttribute('data-kept', 'yes');
   await page.getByRole('button', { name: 'Градусник' }).click();
   await expect(page.locator('.bar')).toBeHidden();
+});
+
+/** Closes the window and opens the trainer anew, as its shortcut does. */
+async function reopen(page: Page) {
+  const next = await page.context().newPage();
+  await page.close();
+  await next.goto('/');
+  return next;
+}
+
+test('a closed window opens on the same move of the same step', async ({ page }) => {
+  // After the first try a line is played from memory, and every run counts.
+  await page.request.post('/api/course-progress', { data: { course: 'traxler', lesson: 'first-moves', step: 'm-start', mistakes: 1, repeat: 3 } });
+  const { request } = page;
+  const runs = async () => {
+    const rows: { step: string; tries: number }[] = await (await request.get('/api/course-progress?course=traxler')).json();
+    return rows.find((row) => row.step === 'm-start')!.tries;
+  };
+  const before = await runs();
+  await page.goto('/#/lessons/traxler/first-moves');
+  await expect(page.locator('.transcript .ply')).toHaveCount(1);
+  await move(page, line[0], 'black');
+  await expect(page.locator('.transcript .ply')).toHaveCount(3);
+  let now = await reopen(page);
+  await expect(now.locator('.transcript .ply')).toHaveCount(3);
+
+  // The end of a run and the way into the tree of ideas stay too, and the run is counted once.
+  await run(now, 1);
+  await expect.poll(runs).toBe(before + 1);
+  await now.locator('.ahead').getByRole('button', { name: '♔g1' }).click();
+  now = await reopen(now);
+  await expect(now.locator('.ahead .current')).toContainText('Король прячется');
+  expect(await runs()).toBe(before + 1);
+
+  // Going to a step by hand is remembered, even though the first one is not finished.
+  await now.getByRole('button', { name: 'Дальше' }).click();
+  await expect(now.locator('.count-text')).toHaveText('2 / 2');
+  now = await reopen(now);
+  await expect(now.locator('.count-text')).toHaveText('2 / 2');
+
+  // From the start screen the lesson goes on from there as well.
+  await now.goto('/#/');
+  await now.getByRole('link', { name: 'Продолжить' }).click();
+  await expect(now.locator('.count-text')).toHaveText('2 / 2');
+});
+
+test('an annotated game opens on the move it was left at', async ({ page }) => {
+  await page.goto('/#/lessons/traxler/game-queen');
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Следующий ход' }).click();
+  const current = await page.locator('.transcript .current').innerText();
+  const now = await reopen(page);
+  await expect(now.locator('.transcript .current')).toHaveText(current, { useInnerText: true });
 });

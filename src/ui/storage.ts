@@ -1,4 +1,5 @@
 import type { EngineKind } from '../lib/engine';
+import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
 import { defaultLook, type Look } from './look';
@@ -11,6 +12,8 @@ export interface Assists {
   review: boolean;
   /** Arrows of the moves people play. */
   people: boolean;
+  /** The engine's help on the player's own line inside a lesson. */
+  branch: boolean;
 }
 
 export interface Settings {
@@ -28,7 +31,7 @@ export interface Settings {
   look: Look;
 }
 
-export const allAssists: Assists = { bar: true, arrows: true, review: true, people: false };
+export const allAssists: Assists = { bar: true, arrows: true, review: true, people: false, branch: true };
 
 const defaults: Settings = {
   orientation: 'white',
@@ -59,6 +62,12 @@ export function loadSettings(): Settings {
   const stored = read('settings') as Partial<Settings> | null;
   return { ...defaults, ...stored, assists: { ...allAssists, ...stored?.assists }, look: { ...defaultLook, ...stored?.look } };
 }
+
+export const loadPlaces = (): Places => (read('places') as Places | null) ?? {};
+export const loadPlace = (course: string, lesson: string): Place | undefined => loadPlaces()[course]?.[lesson];
+export const savePlace = (course: string, lesson: string, step: string, spot: unknown) =>
+  store('places', withPlace(loadPlaces(), course, lesson, { step, spot, time: Date.now() }));
+export const forgetPlace = (course: string, lesson: string) => store('places', withoutPlace(loadPlaces(), course, lesson));
 
 export function loadNick(): string {
   const stored = read('nick');

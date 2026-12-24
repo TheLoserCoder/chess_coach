@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 /** Days until a solved position comes back. */
 const intervals = [1, 3, 7, 21, 60];
 
-const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'network'];
+const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'network'];
 
 const schema = `
   PRAGMA journal_mode = WAL;

@@ -35,9 +35,18 @@ export function shareDone(steps: Step[], progress: ProgressMap): number {
   return steps.length ? steps.filter((step) => progress[step.id]?.done).length / steps.length : 0;
 }
 
-/** The first lesson with something left to do, the main part before the rest. */
-export const nextLesson = (course: Course, progress: ProgressMap): Lesson | undefined =>
-  partsOf(course).flatMap((part) => part.lessons).find((lesson) => shareDone(lesson.steps, progress) < 1);
+/**
+ * The lesson to go on with: the one after the lesson worked on last, then what is left before it in the same part,
+ * then the rest of the course. New steps in old lessons must not throw the player back.
+ */
+export function nextLesson(course: Course, progress: ProgressMap): Lesson | undefined {
+  const parts = partsOf(course).map((part) => part.lessons);
+  const touched = (lesson: Lesson) => Math.max(0, ...lesson.steps.map((step) => progress[step.id]?.at ?? 0));
+  const last = parts.flat().reduce<Lesson | undefined>((best, lesson) => (touched(lesson) > (best ? touched(best) : 0) ? lesson : best), undefined);
+  const part = parts.find((lessons) => last && lessons.includes(last)) ?? [];
+  const after = part.slice(last && part.indexOf(last));
+  return [...after, ...part, ...parts.flat()].find((lesson) => shareDone(lesson.steps, progress) < 1);
+}
 
 /** Where to open a lesson: its first unfinished step, or the start if everything is done. */
 export const firstOpen = (steps: Step[], progress: ProgressMap): number =>

@@ -21,6 +21,14 @@ describe('lesson progress', () => {
     expect(nextLesson(course, { a: done('a', 0), p: done('p', 0) })).toBe(two);
     expect(firstOpen(one.steps, { a: done('a', 0), p: done('p', 0) })).toBe(0);
   });
+  test('goes on after the lesson worked on last, not from new steps in old ones', () => {
+    const lessons = ['a', 'b', 'c', 'd'].map((id) => ({ id, title: '', steps: [text(`${id}1`), text(`${id}2`)] }));
+    const long = { ...course, sections: [{ ...course.sections[0], lessons }] };
+    const at = (step: string, time: number) => ({ ...done(step, 0), at: time });
+    const progress = { a1: at('a1', 1), b1: at('b1', 2), b2: at('b2', 3), c1: at('c1', 4), c2: at('c2', 5) };
+    expect(nextLesson(long, progress)?.id).toBe('d');
+    expect(nextLesson(long, { ...progress, d1: at('d1', 6), d2: at('d2', 7) })?.id).toBe('a');
+  });
   test('puts the idea and the main moves before everything else', () => {
     const [section] = course.sections;
     const deeper = { ...section, id: 'd', kind: 'offbeat' as const, lessons: [{ id: 'three', title: '', steps: [text('d')] }] };

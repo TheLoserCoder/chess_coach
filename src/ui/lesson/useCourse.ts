@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Course, CourseSummary } from '../../lib/course';
-import { dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
+import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
+import { lastPlace } from '../../lib/place';
 import { api } from '../api';
+import { loadPlaces } from '../storage';
 
 export interface OpenCourse {
   course: Course;
@@ -50,7 +52,8 @@ export function useCourses() {
     const load = async () => {
       const list: CourseSummary[] = await api.courses();
       const all = await Promise.all(list.map(({ id }) => open(id)));
-      const touched = ({ progress }: OpenCourse) => Math.max(0, ...Object.values(progress).map((row) => row.at));
+      const touched = ({ course, progress }: OpenCourse) =>
+        Math.max(lastPlace(loadPlaces(), course.id)?.time ?? 0, ...Object.values(progress).map((row) => row.at));
       setCourses(all.sort((a, b) => touched(b) - touched(a)));
     };
     load().catch((reason) => setError(reason.message));
@@ -60,11 +63,13 @@ export function useCourses() {
 
 export function summaryOf({ course, progress }: OpenCourse) {
   const [main] = partsOf(course);
+  const left = lastPlace(loadPlaces(), course.id)?.lesson;
   return {
     /** Of the main part: going deeper is optional. */
     share: shareDone(main?.lessons.flatMap((lesson) => lesson.steps) ?? [], progress),
-    started: Object.keys(progress).length > 0,
-    next: nextLesson(course, progress),
+    started: !!left || Object.keys(progress).length > 0,
+    /** The lesson that was left open, or the one after the last finished. */
+    next: allLessons(course).find((lesson) => lesson.id === left) ?? nextLesson(course, progress),
     due: dueItems(course, progress).length,
   };
 }

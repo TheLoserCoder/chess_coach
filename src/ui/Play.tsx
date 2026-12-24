@@ -16,11 +16,12 @@ import { analyst } from './analyst';
 import { api } from './api';
 import type { BoardArrow } from './Arrows';
 import { Board } from './Board';
-import { EngineLines } from './EngineLines';
+import { engineArrows, EngineLines } from './EngineLines';
 import { useLast } from './useLast';
 import { BoardScreen } from './BoardScreen';
 import { Choice, IconButton, Popover, useToast } from './kit';
 import { MoveList } from './MoveList';
+import { MoveReview } from './MoveReview';
 import { go } from './router';
 import { playSound, soundOf } from './sound';
 import { loadGameId, loadTree, newGameId, save, type Assists, type Settings } from './storage';
@@ -181,9 +182,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   const arrows = useMemo<BoardArrow[]>(() => {
     if (end || hint === 1) return [];
     if (hint >= 2 && best) return [{ uci: best, tone: 'good', main: true }];
-    const engine: BoardArrow[] = !assists.arrows || !analysis ? [] : analysis.lines.map((line, i) =>
-      i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) },
-    );
+    const engine = assists.arrows ? engineArrows(analysis) : [];
     if (!assists.people || !prediction) return engine;
     // With people's moves on the board the engine keeps only its best one. Labels are shares in percent.
     const people: BoardArrow[] = prediction.moves
@@ -329,27 +328,21 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       {tab === 'review' && (
         <>
           {assists.review && (
-            <section className={`review ${review?.verdict ?? 'pending'}`} aria-live="polite">
-              {reviewed.move ? (
-                <h2>
-                  {figurine(reviewed.move.san)}
-                  <span>{review ? review.title : status.state === 'ready' ? 'Проверяю…' : 'Жду движок…'}</span>
-                  {review?.better && (
-                    <IconButton
-                      icon={RotateCcw}
-                      label="Переиграть с подсказкой"
-                      onClick={() => {
-                        undo();
-                        setHint(1);
-                      }}
-                    />
-                  )}
-                </h2>
-              ) : (
-                <p className="muted">Сделайте ход за любую сторону</p>
+            <MoveReview
+              san={reviewed.move?.san}
+              review={review}
+              status={status}
+              action={review?.better && (
+                <IconButton
+                  icon={RotateCcw}
+                  label="Переиграть с подсказкой"
+                  onClick={() => {
+                    undo();
+                    setHint(1);
+                  }}
+                />
               )}
-              {review && <p>{figurine(review.text)}</p>}
-            </section>
+            />
           )}
           <MoveList tree={tree} onSelect={(id) => update((t) => goTo(t, id))} />
         </>

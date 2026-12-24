@@ -1,0 +1,63 @@
+import type { CourseMove } from './course';
+
+/** The run of a drill that was on the board. Moves are kept, not counts, because a course may change between two visits. */
+export interface DrillSpot {
+  moves: string[];
+  guided: boolean;
+  help: number;
+  mistakes: number;
+  /** The finished run is already in the progress. */
+  counted: boolean;
+  /** The way into the tree «Что дальше». */
+  walked: string[];
+}
+
+/** The move of a line or of one of its side lines the reader stopped at. */
+export interface ReadingSpot {
+  path: string[];
+  at: number;
+}
+
+/** Where a lesson was left. Steps are found by id, so new steps in a course do not shift the place. */
+export interface Place {
+  step: string;
+  /** What the step itself keeps. */
+  spot?: unknown;
+  time: number;
+}
+
+/** Places by course and lesson. */
+export type Places = Record<string, Record<string, Place>>;
+
+/** Older places are forgotten: the list goes to the other devices as a whole. */
+const KEPT = 12;
+
+export const ucis = (moves: CourseMove[]): string[] => moves.map((move) => move.uci);
+
+/** How many moves from the start are still the same. */
+export function matching(moves: CourseMove[], played: string[] = []): number {
+  const differs = played.findIndex((uci, i) => moves[i]?.uci !== uci);
+  return differs < 0 ? played.length : differs;
+}
+
+/** The way in a tree with exactly these moves. */
+export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
+  played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
+
+export function withPlace(places: Places, course: string, lesson: string, place: Place): Places {
+  const old = places[course]?.[lesson];
+  if (old?.step === place.step && JSON.stringify(old.spot) === JSON.stringify(place.spot)) return places;
+  const lessons = Object.entries({ ...places[course], [lesson]: place }).sort(([, a], [, b]) => b.time - a.time);
+  return { ...places, [course]: Object.fromEntries(lessons.slice(0, KEPT)) };
+}
+
+export function withoutPlace(places: Places, course: string, lesson: string): Places {
+  const { [lesson]: _, ...rest } = places[course] ?? {};
+  return { ...places, [course]: rest };
+}
+
+/** The lesson left last, with its time. */
+export function lastPlace(places: Places, course: string): { lesson: string; time: number } | undefined {
+  const [last] = Object.entries(places[course] ?? {}).filter(([lesson]) => !lesson.startsWith('~')).sort(([, a], [, b]) => b.time - a.time);
+  return last && { lesson: last[0], time: last[1].time };
+}
