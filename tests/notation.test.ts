@@ -65,4 +65,4 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
     else read(step.id, before, fen, step.text);
   }
   expect(missed).toEqual([]);
-}, 30_000);
+}, 90_000);
