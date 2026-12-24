@@ -1,6 +1,6 @@
 // Courses made by agents. Ready ones are in content/courses, the ones added through the API are in data/courses.
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Chess } from 'chess.js';
 import { readFen, RequestError, splitMoves } from './chess.mjs';
@@ -20,6 +20,7 @@ const FIELDS = {
   play: ['fen', 'side', 'rating', 'goal'],
 };
 const COLORS = ['good', 'other', 'bad'];
+const START_FEN = new Chess().fen();
 /** Winning chances lost, in percent. The analyst counts a mistake from the same number. */
 const MISTAKE = 10;
 
@@ -389,6 +390,19 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
   return { depth, positions, issues };
 }
 
+/** The position on the card of a course: the first one that is not the start of a game. */
+const coverOf = (steps) => steps.find((step) => step.fen && step.fen !== START_FEN)?.fen;
+
+/** What lists need of a course: its lessons and the kinds of their steps, without texts and moves. A tenth of the whole or less. */
+export function outlineOf({ check, sections, ...course }) {
+  const step = ({ id, type, play, fen, side }) => ({ id, type, play, ...(type === 'play' && { fen, side }) });
+  return {
+    ...course,
+    cover: coverOf(sections.flatMap((section) => section.lessons.flatMap((lesson) => lesson.steps))),
+    sections: sections.map((section) => ({ ...section, lessons: section.lessons.map((lesson) => ({ ...lesson, steps: lesson.steps.map(step) })) })),
+  };
+}
+
 export function openCourses({ ready, own, puzzles }) {
   const fileOf = (folder, id) => {
     if (!ID.test(id)) throw new RequestError('Неверный id курса');
@@ -409,6 +423,27 @@ export function openCourses({ ready, own, puzzles }) {
     const course = (await read(own, id)) ?? (await read(ready, id));
     if (!course) throw new RequestError('Нет такого курса', 404);
     return course;
+  }
+
+  /** Outlines by file. A file is read again only after it has changed. */
+  const outlines = new Map();
+  async function outline(folder, id) {
+    const file = fileOf(folder, id);
+    const { mtimeMs, size } = await stat(file);
+    const known = outlines.get(file);
+    if (known?.mtimeMs === mtimeMs && known.size === size) return known;
+    const course = JSON.parse(await readFile(file, 'utf8'));
+    const fresh = { mtimeMs, size, checked: Boolean(course.check), course: outlineOf(course) };
+    outlines.set(file, fresh);
+    return fresh;
+  }
+  /** The outlines of all courses; a course of the player's own hides the built-in one with the same id. */
+  async function all() {
+    const [mine, built] = await Promise.all([idsIn(own), idsIn(ready)]);
+    return Promise.all([
+      ...mine.map(async (id) => ({ ...(await outline(own, id)), builtIn: false })),
+      ...built.filter((id) => !mine.includes(id)).map(async (id) => ({ ...(await outline(ready, id)), builtIn: true })),
+    ]);
   }
 
   async function write(course) {
@@ -445,15 +480,16 @@ export function openCourses({ ready, own, puzzles }) {
     save: (id, input) => inTurn(() => store(id, input)),
 
     async list() {
-      const [mine, built] = await Promise.all([idsIn(own), idsIn(ready)]);
-      const courses = await Promise.all([...new Set([...mine, ...built])].map(async (id) => ({ ...(await get(id)), builtIn: !mine.includes(id) })));
-      return courses
-        .map(({ sections, check, ...course }) => {
+      return (await all())
+        .map(({ course: { sections, cover, ...course }, checked, builtIn }) => {
           const lessons = sections.flatMap((section) => section.lessons);
-          return { ...course, lessons: lessons.length, steps: lessons.reduce((n, lesson) => n + lesson.steps.length, 0), checked: Boolean(check) };
+          return { ...course, builtIn, lessons: lessons.length, steps: lessons.reduce((n, lesson) => n + lesson.steps.length, 0), checked };
         })
         .sort((a, b) => a.title.localeCompare(b.title, 'ru'));
     },
+
+    /** Every course as an outline, for the lists of the trainer. */
+    outlines: async () => (await all()).map(({ course }) => course),
 
     /** Adds a lesson to a section or replaces the lesson with the same id. */
     saveLesson: (id, sectionId, lessonId, lesson) =>

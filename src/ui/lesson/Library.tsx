@@ -2,8 +2,10 @@ import { BookOpen, Crown, FunnelX, Lightbulb, Pencil, Plus, Search, Shield, Slid
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type StateId } from '../../lib/shelf';
 import { api } from '../api';
+import { Bone } from '../bones';
 import { Empty, IconButton, Meter, Popover } from '../kit';
 import { href, replace } from '../router';
+import { useLoaded, useShape } from '../useLoaded';
 import { Cover } from './Cover';
 import { summaryOf, useCourses, type OpenCourse } from './useCourse';
 
@@ -95,6 +97,33 @@ function Chips({ label, options, chosen, possible, onToggle, extra }: ChipsProps
 
 type Item = OpenCourse & ReturnType<typeof summaryOf> & { tags: string[] };
 
+const aboutOf = (items: Item[], { summary } = items[0].course) => (items.length > 1 ? `Варианты: ${items.map((item) => item.course.variant).join(', ')}` : summary);
+
+/** The cards as they stood under an address. */
+interface ShelfShape {
+  address: string;
+  groups: { id: GroupId; cards: { title: string; text: string }[] }[];
+}
+const usualCards = Array.from({ length: 4 }, () => ({ title: 'Название модуля', text: 'Две строки о том, чему учит этот модуль и для кого он' }));
+const usualShelf: ShelfShape = { address: '', groups: [{ id: 'defences', cards: usualCards }, { id: 'gambits', cards: usualCards }] };
+
+function CardBones({ shape }: { shape: ShelfShape }) {
+  return (
+    <div className="module-part" aria-hidden="true">
+      {shape.groups.map(({ id, cards }) => (
+        <section key={id}>
+          <h2>{groups[id][2]}</h2>
+          <div className="cards">
+            {cards.map(({ title, text }, i) => (
+              <div key={i} className="card"><i className="bone mini-place" /><h3><Bone text={title} /></h3><p><Bone text={text} /></p><div className="card-foot" /></div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 interface ModuleCardProps {
   module: ShelfModule<Item>;
   /** Variants that fit the filters. */
@@ -113,7 +142,7 @@ function ModuleCard({ module, fit, all, onTags }: ModuleCardProps) {
       <a href={href('lessons', course.id)}>
         <Cover course={course} />
         <h3>{title}</h3>
-        <p className="muted">{items.length > 1 ? `Варианты: ${items.map((item) => item.course.variant).join(', ')}` : course.summary}</p>
+        <p className="muted">{aboutOf(items, course)}</p>
       </a>
       <div className="card-foot">
         <Meter share={share} label={`Пройдено ${Math.round(share * 100)}%`} />
@@ -127,23 +156,25 @@ function ModuleCard({ module, fit, all, onTags }: ModuleCardProps) {
 
 export function Library({ query }: { query: URLSearchParams }) {
   const { courses, error } = useCourses();
-  const [saved, setSaved] = useState<SavedTags>();
+  const { data: loaded, error: noTags } = useLoaded('categories', api.categories);
+  /** Changed here, on top of what came from the server. */
+  const [changed, setChanged] = useState<SavedTags>({});
+  const saved = useMemo(() => loaded && { ...loaded, ...changed }, [loaded, changed]);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState('');
-  useEffect(() => {
-    api.categories().then(setSaved, (reason) => setProblem(reason.message));
-  }, []);
   useEffect(() => {
     lastAddress = addressOf(query);
   }, [query]);
 
   const items = useMemo(
-    () => (courses ?? []).map((item) => ({ ...item, ...summaryOf(item), tags: saved?.[item.course.id] ?? item.course.tags })),
+    () => (saved ? courses ?? [] : []).map((item) => ({ ...item, ...summaryOf(item), tags: saved![item.course.id] ?? item.course.tags })),
     [courses, saved],
   );
   const modules = useMemo(() => modulesOf(items), [items]);
-  const names = [...new Set(items.flatMap((item) => themesOf(item.tags)))].sort((a, b) => a.localeCompare(b, 'ru'));
-  const moves = [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse();
+  const ready = !!courses && !!saved;
+  // Until the courses come, the filters are those of the last time.
+  const names = useShape('shelf-tags', ready ? [...new Set(items.flatMap((item) => themesOf(item.tags)))].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
+  const moves = useShape('shelf-moves', ready ? [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
 
   const one = (key: string) => query.get(key) ?? '';
   const filter = {
@@ -158,6 +189,11 @@ export function Library({ query }: { query: URLSearchParams }) {
   const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length;
   // A family stays whole when some of its variants fit; the card leads to one of these.
   const shown = modules.map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
+  const address = addressOf(query);
+  const last = useShape<ShelfShape>('shelf', ready ? {
+    address,
+    groups: GROUPS.map((id) => ({ id, cards: shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id)).map(({ title, items: variants }) => ({ title, text: aboutOf(variants) })) })).filter(({ cards }) => cards.length),
+  } : undefined, usualShelf);
   const used = [filter.side, filter.move, filter.state, ...filter.themes].filter(Boolean).length;
 
   const withValue = (key: string, value: string | string[]) => {
@@ -175,7 +211,7 @@ export function Library({ query }: { query: URLSearchParams }) {
   const withTheme = (name: string) => (filter.themes.includes(name) ? filter.themes.filter((item) => item !== name) : [...filter.themes, name]);
 
   const assign = (id: string, list: string[]) => {
-    setSaved((all) => ({ ...all, [id]: list }));
+    setChanged((all) => ({ ...all, [id]: list }));
     api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
   };
   /** Tags of a family are those of its variants together; a change goes to every variant. */
@@ -194,9 +230,9 @@ export function Library({ query }: { query: URLSearchParams }) {
   return (
     <main className="page">
       <header className="page-header"><h1>Уроки</h1></header>
-      {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
+      {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}
       {courses?.length === 0 && <Empty text="Модулей пока нет." />}
-      {items.length > 0 && saved && (
+      {(!ready || items.length > 0) && (
         <div className="module">
           <div className="module-side shelf-side">
             <div className="shelf-search">
@@ -216,7 +252,7 @@ export function Library({ query }: { query: URLSearchParams }) {
                   <a key={name} href={addressOf(withValue('group', id ?? ''))} aria-current={filter.group === id ? 'true' : undefined}>
                     <Icon size={20} strokeWidth={1.75} />
                     <span>{name}</span>
-                    <span className="count-text">{count({ group: id })}</span>
+                    <span className="count-text">{ready ? count({ group: id }) : <Bone text="0" />}</span>
                   </a>
                 );
               })}
@@ -239,7 +275,7 @@ export function Library({ query }: { query: URLSearchParams }) {
               />
             </div>
           </div>
-          <div className="module-part">
+          {ready ? <div className="module-part" key="ready">
             {!shown.length && <Empty text="Ничего не нашлось." />}
             {GROUPS.map((id) => {
               const list = shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id));
@@ -252,7 +288,7 @@ export function Library({ query }: { query: URLSearchParams }) {
                 </section>
               );
             })}
-          </div>
+          </div> : <CardBones shape={last.address === address ? last : usualShelf} />}
         </div>
       )}
     </main>

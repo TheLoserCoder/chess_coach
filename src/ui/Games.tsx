@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { readGames } from '../lib/games';
 import { rebuildGame } from '../lib/rebuild';
 import { api, type StoredGame } from './api';
+import { BoneRows, usualRows } from './bones';
 import { Choice, Empty, Row } from './kit';
 import { go, href } from './router';
 import { loadNick, newGameId, save } from './storage';
+import { useLoaded, useShape } from './useLoaded';
 
 const sites = [['chess.com', 'Chess.com'], ['lichess', 'Lichess'], ['pgn', 'PGN']] as const;
 const day = (iso: string) => new Date(iso).toLocaleDateString('ru', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -35,11 +37,10 @@ export function GameRow({ game, date }: { game: StoredGame; date: string }) {
 }
 
 export function Games({ id }: { id?: string }) {
-  const [games, setGames] = useState<StoredGame[] | null>(null);
+  const { data: games, error: noGames, refresh } = useLoaded('games', api.games);
+  const rows = useShape('games', games && Math.min(games.length, 50), 12);
   const [shown, setShown] = useState(50);
   const [error, setError] = useState('');
-  const refresh = useCallback(() => api.games().then(setGames, (reason) => setError(reason.message)), []);
-  useEffect(() => void refresh(), [refresh]);
 
   // An address with a game opens it on the board.
   useEffect(() => {
@@ -58,8 +59,9 @@ export function Games({ id }: { id?: string }) {
         <h1>Мои партии</h1>
         <a className="button" href="#/library">Библиотека</a>
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
+      {(error || noGames) && <p className="error" role="alert">{error || noGames}</p>}
       <AddGames onAdded={refresh} />
+      {!games && <BoneRows className="small" rows={usualRows(rows)} />}
       {games?.length === 0 && <Empty text="Партий пока нет. Загрузите свои или сыграйте с Maia." />}
       {games && games.length > 0 && (
         <ul className="rows small">

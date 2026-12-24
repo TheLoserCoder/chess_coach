@@ -54,6 +54,21 @@ describe('course format', () => {
   });
 });
 
+describe('outlines', () => {
+  it('keep lessons and kinds of steps, leave out texts and moves, and follow changes', async () => {
+    const courses = await store();
+    const input = course({ id: 'why', type: 'text', text: 'Долгий текст' }, { id: 'main', type: 'line', play: 'black', moves: '1. d4 d5' }, { id: 'spar', type: 'play', fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1', side: 'black', rating: 1100, goal: 'Победите' });
+    await courses.save('demo', input);
+    const [outline] = await courses.outlines();
+    const { fen } = (input.sections[0].lessons[0].steps as { fen?: string }[])[2];
+    expect(outline).toMatchObject({ id: 'demo', cover: fen });
+    expect(outline.sections[0].lessons[0].steps).toEqual([{ id: 'why', type: 'text' }, { id: 'main', type: 'line', play: 'black' }, { id: 'spar', type: 'play', fen, side: 'black' }]);
+    await courses.save('demo', { ...input, title: 'Другое название' });
+    expect((await courses.outlines())[0].title).toBe('Другое название');
+    expect((await courses.list())[0]).toMatchObject({ title: 'Другое название', lessons: 1, steps: 3, builtIn: false });
+  });
+});
+
 describe('engine check', () => {
   // Black's best move is always c5 (50%), any other move leaves White with 70%.
   const engine = async ({ fen, moves }: { fen: string; moves?: string[] }) => {

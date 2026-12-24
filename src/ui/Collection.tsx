@@ -2,9 +2,11 @@ import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createTree, goTo, playMove, type GameTree } from '../lib/tree';
 import { api, type LibraryGame } from './api';
+import { BoneRows, usualRows } from './bones';
 import { Choice, Empty, Row } from './kit';
 import { go } from './router';
 import { newGameId, save } from './storage';
+import { useLoaded } from './useLoaded';
 
 const PAGE = 30;
 const levels = [['', 'Любой'], ['0', '<1300'], ['1', '1300+'], ['2', '1700+'], ['3', '2100+']] as const;
@@ -52,21 +54,19 @@ export function Collection() {
 
 /** Games worth knowing: attacks and sacrifices of great players. */
 function Famous() {
-  const [games, setGames] = useState<FamousGame[]>([]);
+  const { data: games } = useLoaded('famous', async () => (await import('../../content/famous.json')).default as FamousGame[]);
   const [query, setQuery] = useState('');
-  useEffect(() => {
-    void import('../../content/famous.json').then((file) => setGames(file.default as FamousGame[]));
-  }, []);
   const text = query.trim().toLowerCase();
-  const shown = games.filter((game) => [game.title, game.white, game.black, game.year].join(' ').toLowerCase().includes(text));
+  const shown = games?.filter((game) => [game.title, game.white, game.black, game.year].join(' ').toLowerCase().includes(text));
   return (
     <>
       <div className="search">
         <Search size={20} strokeWidth={1.75} />
         <input type="search" aria-label="Игрок" placeholder="Игрок: Таль, Нежметдинов, Морфи" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
-      {games.length > 0 && shown.length === 0 && <Empty text="Такой партии здесь пока нет." />}
-      <ul className="rows small wrap">
+      {shown?.length === 0 && <Empty text="Такой партии здесь пока нет." />}
+      {!shown && <BoneRows className="small wrap" rows={usualRows(PAGE)} />}
+      {shown && <ul className="rows small wrap">
         {shown.map((game) => (
           <Row
             key={game.moves}
@@ -82,7 +82,7 @@ function Famous() {
             }
           />
         ))}
-      </ul>
+      </ul>}
     </>
   );
 }
@@ -94,8 +94,6 @@ function Lichess() {
   const [opening, setOpening] = useState('');
   const [band, setBand] = useState<(typeof levels)[number][0]>('');
   const [winner, setWinner] = useState<(typeof winners)[number][0]>('');
-  const [games, setGames] = useState<LibraryGame[]>();
-  const [more, setMore] = useState(false);
   const [error, setError] = useState('');
 
   // The list of openings follows the typing after a short pause.
@@ -112,21 +110,14 @@ function Lichess() {
     };
   }, [query, opening]);
 
-  const load = async (offset: number) => {
-    const list = await api.libraryGames({ opening, band, winner, limit: String(PAGE), offset: String(offset) });
-    setMore(list.length === PAGE);
-    return list;
-  };
-  useEffect(() => {
-    let current = true;
-    setGames(undefined);
-    load(0).then((list) => current && setGames(list), (reason) => current && setError(reason.message));
-    return () => {
-      current = false;
-    };
-    // `load` depends only on these three.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opening, band, winner]);
+  const key = `library ${band} ${winner} ${opening}`;
+  const load = (offset: number) => api.libraryGames({ opening, band, winner, limit: String(PAGE), offset: String(offset) });
+  const { data: first, stale, error: noGames } = useLoaded(key, () => load(0));
+  /** What «Показать ещё» has added to the first page of this search. */
+  const [added, setAdded] = useState<{ key: string; list: LibraryGame[] }>({ key, list: [] });
+  const rest = added.key === key ? added.list : [];
+  const games = first && [...first, ...rest];
+  const more = !!games?.length && games.length % PAGE === 0 && !stale;
 
   const choose = (name: string) => {
     setOpening(name);
@@ -135,7 +126,7 @@ function Lichess() {
   };
   return (
     <>
-      {error && <p className="error" role="alert">{error}</p>}
+      {(error || noGames) && <p className="error" role="alert">{error || noGames}</p>}
       <section className="stack">
         <form className="search" role="search" onSubmit={(event) => { event.preventDefault(); choose(names[0] ?? query.trim()); }}>
           <Search size={20} strokeWidth={1.75} />
@@ -160,9 +151,10 @@ function Lichess() {
           <Choice label="Кто победил" value={winner} options={winners} onChange={setWinner} />
         </div>
       </section>
+      {!games && <BoneRows className="small wrap" rows={usualRows(PAGE)} />}
       {games?.length === 0 && <Empty text="Таких партий в базе нет." />}
       {games && games.length > 0 && (
-        <ul className="rows small wrap">
+        <ul className={`rows small wrap${stale ? ' stale-list' : ''}`}>
           {games.map((game) => (
             <Row
               key={game.id}
@@ -180,7 +172,7 @@ function Lichess() {
           ))}
         </ul>
       )}
-      {games && more && <button onClick={() => load(games.length).then((list) => setGames([...games, ...list]), (reason) => setError(reason.message))}>Показать ещё</button>}
+      {games && more && <button onClick={() => load(games.length).then((list) => setAdded({ key, list: [...rest, ...list] }), (reason) => setError(reason.message))}>Показать ещё</button>}
       <p className="muted">Партии игроков Lichess за сентябрь 2025, лицензия CC0. Имён в базе нет, только рейтинги.</p>
     </>
   );

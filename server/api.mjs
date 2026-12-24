@@ -75,6 +75,7 @@ const routes = {
   'POST /api/library/mine': async (body) => (await library()).mine(body),
   'POST /api/engine': (body) => analyse(body),
   'GET /api/courses': () => courses.list(),
+  'GET /api/shelf': async () => ({ courses: await courses.outlines(), progress: db().courseProgress({}) }),
   'POST /api/courses/validate': (body) => courses.validate(body),
   'GET /api/courses/:id': (_, __, { id }) => courses.get(id),
   'PUT /api/courses/:id': (body, _, { id }) => courses.save(id, body),

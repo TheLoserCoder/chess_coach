@@ -8,6 +8,7 @@ import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
 import { SoundSettings } from './SoundSettings';
+import { useLoaded, useShape } from './useLoaded';
 
 const TABS = [['look', 'Доска и фигуры', LayoutGrid], ['arrows', 'Стрелки', MoveUpRight], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
 
@@ -86,12 +87,13 @@ function QrCode({ text }: { text: string }) {
 
 /** Phones and switching the trainer off: only on the computer it runs on. */
 function Device() {
-  const [info, setInfo] = useState<AppInfo | null>(null);
+  const { data, error: noInfo, refresh } = useLoaded('app', api.app);
+  // Until the answer comes the sections stand in their places; only this computer has them.
+  const info = useShape<AppInfo>('app', data, { here: ['localhost', '127.0.0.1'].includes(location.hostname), network: false, addresses: [] });
   const [error, setError] = useState('');
   const [stopped, setStopped] = useState(false);
-  const run = (request: Promise<AppInfo>) => request.then((next) => { setInfo(next); setError(''); }, (reason: Error) => setError(reason.message));
-  useEffect(() => void run(api.app()), []);
-  if (!info?.here) return error ? <p className="muted">{error}</p> : null;
+  const run = (request: Promise<AppInfo>) => request.then(() => { setError(''); return refresh(); }, (reason: Error) => setError(reason.message));
+  if (!info.here) return noInfo ? <p className="muted">{noInfo}</p> : null;
   if (stopped) return <p>Тренажёр выключен. Окно можно закрыть.</p>;
   return (
     <>

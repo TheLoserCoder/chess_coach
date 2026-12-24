@@ -8,6 +8,7 @@ import { analyst } from './analyst';
 import { api, type TrainingMove } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
+import { BoneBoard } from './bones';
 import { Empty, IconButton } from './kit';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play, soundOf } from './sound';
@@ -49,13 +50,12 @@ export function Training({ kind }: { kind?: string }) {
     title: 'Задача из ошибок ученика',
     note: move ? `Ученик ищет ход сильнее того, что сделал в партии. Позиция задачи: ${move.fen}. В партии было ${move.san}, сильнее ${move.bestLine}.` : undefined,
   });
+  if (!task && !message) return <BoneBoard />;
   if (!move) {
     const summary = score.total ? `Решено с первого раза: ${score.solved} из ${score.total}.` : '';
     return (
       <main className="page">
-        {(task || message) && (
-          <Empty text={message || `${summary} Пока всё. Позиции вернутся позже, чтобы закрепиться.`} action={<a className="button primary" href="#/stats">К ошибкам</a>} />
-        )}
+        <Empty text={message || `${summary} Пока всё. Позиции вернутся позже, чтобы закрепиться.`} action={<a className="button primary" href="#/stats">К ошибкам</a>} />
       </main>
     );
   }

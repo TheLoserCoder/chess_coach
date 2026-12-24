@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Course, CourseSummary } from '../../lib/course';
+import type { Course, StepProgress } from '../../lib/course';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
 import { expand } from '../../lib/module';
 import { lastPlace } from '../../lib/place';
@@ -11,28 +11,48 @@ export interface OpenCourse {
   progress: ProgressMap;
 }
 
-/** Courses as they were last seen: a module is drawn from here at once, while its fresh copy is on the way. */
+/**
+ * Courses as they were last seen, whole ones and outlines: the lists and a module are drawn from here at once,
+ * while the fresh data is on the way.
+ */
 const seen = new Map<string, OpenCourse>();
 export const lastSeen = (id: string) => seen.get(id);
 
-let summaries: CourseSummary[] = [];
-async function list() {
-  summaries = await api.courses();
-  return summaries;
+/** Whether `seen` holds every course. */
+let complete = false;
+
+const byStep = (rows: StepProgress[]): ProgressMap => Object.fromEntries(rows.map((row) => [row.step, row]));
+
+/** The one worked on last comes first. */
+function shelf(): OpenCourse[] {
+  const places = loadPlaces();
+  const touched = ({ course, progress }: OpenCourse) =>
+    Math.max(lastPlace(places, course.id)?.time ?? 0, ...Object.values(progress).map((row) => row.at));
+  return [...seen.values()]
+    .map((open) => [open, touched(open)] as const)
+    .sort(([a, x], [b, y]) => y - x || a.course.title.localeCompare(b.course.title, 'ru'))
+    .map(([open]) => open);
 }
 
-/** All the variants of the family of a course, the course itself included; empty without a family. */
-export function useFamily({ family }: Course) {
-  const [all, setAll] = useState(summaries);
-  useEffect(() => {
-    if (family) list().then(setAll, () => undefined);
-  }, [family]);
-  return family ? all.filter((item) => item.family === family).sort((a, b) => a.variant!.localeCompare(b.variant!, 'ru')) : [];
+async function loadShelf(): Promise<OpenCourse[]> {
+  const { courses, progress } = await api.shelf();
+  const rows = Map.groupBy(progress, (row) => row.course);
+  seen.clear();
+  for (const course of courses) seen.set(course.id, { course: expand(course), progress: byStep(rows.get(course.id) ?? []) });
+  complete = true;
+  return shelf();
+}
+
+/** All the variants of the family of a course, the course itself included; empty without a family, `undefined` until they are known. */
+export function useFamily({ family }: Course): Course[] | undefined {
+  const { courses, error } = useCourses(!!family);
+  if (!family || error) return [];
+  return courses?.map(({ course }) => course).filter((item) => item.family === family).sort((a, b) => a.variant!.localeCompare(b.variant!, 'ru'));
 }
 
 async function open(id: string): Promise<OpenCourse> {
   const [course, rows] = await Promise.all([api.course(id), api.courseProgress(id)]);
-  const loaded = { course: expand(course), progress: Object.fromEntries(rows.map((row) => [row.step, row])) };
+  const loaded = { course: expand(course), progress: byStep(rows) };
   seen.set(id, loaded);
   return loaded;
 }
@@ -54,7 +74,11 @@ export function useCourse(id: string) {
     async ({ lesson, step }: Item, mistakes: number, repeat = 1) => {
       try {
         const row = await api.saveCourseProgress({ course: id, lesson: lesson.id, step: step.id, mistakes, repeat });
-        setData((all) => all && { ...all, progress: { ...all.progress, [step.id]: row } });
+        const add = (all: OpenCourse) => ({ ...all, progress: { ...all.progress, [step.id]: row } });
+        setData((all) => all && add(all));
+        // The lists must not show the old progress when the player comes back to them.
+        const known = seen.get(id);
+        if (known) seen.set(id, add(known));
         return row;
       } catch (reason) {
         setError(`Прогресс не сохранён: ${(reason as Error).message}`);
@@ -66,19 +90,18 @@ export function useCourse(id: string) {
   return { ...data, error, save };
 }
 
-/** Every course with its progress; the one worked on last comes first. */
-export function useCourses() {
-  const [courses, setCourses] = useState<OpenCourse[]>();
+/** Every course as an outline with its progress; the one worked on last comes first. Known at once after the first time. */
+export function useCourses(wanted = true) {
+  const [courses, setCourses] = useState(() => (complete ? shelf() : undefined));
   const [error, setError] = useState('');
   useEffect(() => {
-    const load = async () => {
-      const all = await Promise.all((await list()).map(({ id }) => open(id)));
-      const touched = ({ course, progress }: OpenCourse) =>
-        Math.max(lastPlace(loadPlaces(), course.id)?.time ?? 0, ...Object.values(progress).map((row) => row.at));
-      setCourses(all.sort((a, b) => touched(b) - touched(a)));
+    if (!wanted) return;
+    let current = true;
+    loadShelf().then((all) => current && setCourses(all), (reason) => current && setError(reason.message));
+    return () => {
+      current = false;
     };
-    load().catch((reason) => setError(reason.message));
-  }, []);
+  }, [wanted]);
   return { courses, error };
 }
 
