@@ -44,6 +44,8 @@ test('a wrong claim never reaches the player and an opinion is marked', async ({
 });
 
 test('a lesson waits while its position is played out with Claude', async ({ page }) => {
+  // Other tests go through this course too; here it always opens at its first step, with Black to move.
+  await page.route('**/api/course-progress**', (route) => route.fulfill({ json: [] }));
   await page.goto('/#/lessons/traxler');
   await page.locator('.lessons .row-link').first().click();
   await expect(page.locator('cg-board')).toBeVisible();
