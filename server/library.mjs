@@ -1,5 +1,6 @@
 // The offline library: opening statistics, sample games and puzzles from the Lichess open database (CC0).
-// The packed file is in content/, scripts/build-library.py makes it.
+// The packed file is in content/, scripts/build-library.py makes it. Files in content/packs/ add more games and
+// puzzles of single openings, scripts/build-packs.py makes them.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -14,6 +15,10 @@ import { analyse } from './stockfish.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packed = path.join(root, 'content', 'library.db.br');
+const packFolder = path.join(root, 'content', 'packs');
+/** Change it together with addPacks, so that old copies are made again. */
+const LAYOUT = '2';
+const decompress = promisify(brotliDecompress);
 
 /** The same function is in scripts/build-library.py. */
 export function positionHash(fen) {
@@ -21,15 +26,56 @@ export function positionHash(fen) {
   return createHash('sha256').update(key).digest().readUIntBE(0, 6);
 }
 
+/** Games behind a list of moves in the packed form. */
+const countGames = (moves) =>
+  moves.split(';').reduce((sum, entry) => sum + entry.split(' ').slice(1).join('/').split('/').reduce((n, cell) => n + (Number(cell) || 0), 0), 0);
+
+/** Adds packs to a freshly unpacked library. A position keeps the statistics that rest on more games. */
+export function addPacks(db, texts) {
+  const old = db.prepare('SELECT moves FROM positions WHERE hash = ?');
+  const position = db.prepare('INSERT OR REPLACE INTO positions VALUES (?, ?)');
+  const game = db.prepare('INSERT OR IGNORE INTO games VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const puzzle = db.prepare('INSERT OR IGNORE INTO puzzles VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const packs = {};
+  db.exec('BEGIN');
+  for (const text of texts) {
+    for (const line of text.split('\n')) {
+      const [kind, ...row] = line.split('\t');
+      if (kind === 'M') packs[row[0]] = Number(row[1]);
+      else if (kind === 'G') game.run(...row);
+      else if (kind === 'Z') puzzle.run(...row);
+      else if (kind === 'P') {
+        const known = old.get(Number(row[0]));
+        if (!known || countGames(known.moves) < Number(row[1])) position.run(Number(row[0]), row[2]);
+      }
+    }
+  }
+  const meta = db.prepare('INSERT OR REPLACE INTO meta VALUES (?, ?)');
+  meta.run('packs', JSON.stringify(packs));
+  for (const table of ['positions', 'games', 'puzzles']) meta.run(table, String(db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n));
+  // Has everything a search looks at, already in the order of the answer.
+  db.exec('CREATE INDEX puzzles_search ON puzzles (rating, id, openings, themes); DROP INDEX IF EXISTS puzzles_rating');
+  db.exec('COMMIT');
+}
+
 /** Unpacks the library next to the player's data. The name depends on the content, so an update replaces it. */
 async function unpack(folder) {
-  const data = await readFile(packed);
-  const name = `library-${createHash('sha256').update(data).digest('hex').slice(0, 12)}.db`;
+  const names = (await readdir(packFolder).catch(() => [])).filter((name) => name.endsWith('.txt.br')).sort();
+  const [data, ...packs] = await Promise.all([packed, ...names.map((name) => path.join(packFolder, name))].map((file) => readFile(file)));
+  const hash = createHash('sha256').update(data);
+  for (const pack of packs) hash.update(pack);
+  hash.update(LAYOUT);
+  const name = `library-${hash.digest('hex').slice(0, 12)}.db`;
   const file = path.join(folder, name);
   if (existsSync(file)) return file;
   await mkdir(folder, { recursive: true });
   const part = `${file}.${process.pid}.part`;
-  await writeFile(part, await promisify(brotliDecompress)(data));
+  await writeFile(part, await decompress(data));
+  const db = new DatabaseSync(part);
+  // The file can always be made again, so there is no need to protect it from a power cut.
+  db.exec('PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF');
+  addPacks(db, (await Promise.all(packs.map((pack) => decompress(pack)))).map(String));
+  db.close();
   await rename(part, file);
   for (const old of await readdir(folder)) {
     if (/^library-[0-9a-f]{12}\.db$/.test(old) && old !== name) await rm(path.join(folder, old), { force: true }).catch(() => {});
@@ -121,12 +167,14 @@ function createLibrary(db) {
 
   /** `moves` is the start of the game, `winner` is white or black. */
   function games({ opening: name = '', moves: start, band, winner, maxPlies, limit, offset }) {
-    const where = [`opening LIKE ? ESCAPE '\\'`];
-    const args = [`%${like(name)}%`];
+    const where = ['1'];
+    const args = [];
     const add = (sql, value) => {
       where.push(sql);
       args.push(value);
     };
+    // Names are matched in the index, so only the games of this opening are read.
+    if (name) add(`opening IN (SELECT DISTINCT opening FROM games WHERE opening LIKE ? ESCAPE '\\')`, `%${like(name)}%`);
     const line = splitMoves(start).join(' ');
     if (line) add(`moves || ' ' LIKE ? ESCAPE '\\'`, `${like(line)} %`);
     if (readBand(band) !== null) add('band = ?', readBand(band));
@@ -152,7 +200,9 @@ function createLibrary(db) {
     games,
 
     puzzles({ id, opening: name, theme, min, max, side, limit, offset }) {
-      const where = ['rating BETWEEN ? AND ?'];
+      // Puzzles found by the engine have no rating and are stored with 0.
+      // The plus signs make SQLite walk the index in order and stop at the limit instead of sorting everything.
+      const where = ['(+rating = 0 OR +rating BETWEEN ? AND ?)'];
       const args = [Number(min) || 0, Number(max) || 9999];
       const add = (sql, value) => {
         where.push(sql);
@@ -165,21 +215,22 @@ function createLibrary(db) {
       // The stored position is one move earlier, so the other side is to move there.
       if (side) add('fen LIKE ?', `% ${side === 'white' ? 'b' : 'w'} %`);
       return all(
-        `SELECT * FROM puzzles WHERE ${where.join(' AND ')} ORDER BY rating, id LIMIT ? OFFSET ?`,
+        `SELECT * FROM puzzles ${id ? '' : 'INDEXED BY puzzles_search'} WHERE ${where.join(' AND ')} ORDER BY rating, id LIMIT ? OFFSET ?`,
         ...args, limited(limit, 200, 20), offsetOf(offset),
-      ).map(({ game, fen, moves: line, themes, openings, ...puzzle }) => {
+      ).map(({ game, fen, moves: line, themes, openings, rating, ...puzzle }) => {
         const chess = new Chess(fen);
         const [first, ...solution] = line.split(' ');
         const before = playUci(chess, first);
         return {
           ...puzzle,
+          rating: rating || undefined,
           fen: chess.fen(),
           lastMove: before.san,
           side: chess.turn() === 'w' ? 'white' : 'black',
           solution: solution.map((uci) => playUci(chess, uci).san),
           themes: themes.split(' ').filter(Boolean),
           openings: openings.split(' ').filter(Boolean),
-          url: `https://lichess.org/training/${puzzle.id}`,
+          url: rating ? `https://lichess.org/training/${puzzle.id}` : `https://lichess.org/${game}`,
           game: `https://lichess.org/${game}`,
         };
       });
