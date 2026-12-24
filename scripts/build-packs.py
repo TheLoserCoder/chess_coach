@@ -58,6 +58,10 @@ PACKS = {
     "queens-gambit": (r"d4 d5 c4", "^Queens_Gambit"),
     "albin": (r"d4 d5 c4 e5", "Albin"),
     "catalan": (r"d4 (Nf6 c4 e6 g3|Nf6 c4 e6 Nf3 d5 g3|d5 c4 e6 g3|d5 c4 e6 Nf3 Nf6 g3)", "^Catalan"),
+    "vienna": (r"e4 e5 Nc3", "^Vienna_Game"),
+    "budapest": (r"d4 Nf6 c4 e5", "Budapest"),
+    "stafford": (r"e4 e5 Nf3 Nf6 Nxe5 Nc6", "Stafford"),
+    "evans": (r"e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Evans_Gambit"),
 }
 
 
