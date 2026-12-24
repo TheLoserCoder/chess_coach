@@ -9,8 +9,7 @@ import { api, type TrainingMove } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
-import { playSound, soundOf } from './sound';
-import type { Settings } from './storage';
+import { ANSWER_AFTER, play, soundOf } from './sound';
 import { useScreen } from './tutor/store';
 
 /** A move that loses less than this also solves the task. */
@@ -19,7 +18,7 @@ const ACCEPTED_LOSS = 4;
 type Stage = 'think' | 'checking' | 'retry' | 'solved' | 'shown';
 
 /** The player's own mistakes as tasks: find a better move than the one played. */
-export function Training({ kind, settings }: { kind?: string; settings: Settings }) {
+export function Training({ kind }: { kind?: string }) {
   const filter = isMistakeKind(kind) ? kind : undefined;
   const [task, setTask] = useState<{ left: number; move: TrainingMove | null } | null>(null);
   const [fen, setFen] = useState('');
@@ -74,7 +73,7 @@ export function Training({ kind, settings }: { kind?: string; settings: Settings
     if (!played) return;
     const node = currentNode(played);
     const { san, uci } = node.move!;
-    if (!settings.muted) void playSound(settings.soundSet, soundOf(san, outcome(node.fen), false));
+    play(soundOf(san, outcome(node.fen), false));
     setFen(node.fen);
     setStage('checking');
     setMessage('Проверяю…');
@@ -88,10 +87,12 @@ export function Training({ kind, settings }: { kind?: string; settings: Settings
       }
       if (loss < ACCEPTED_LOSS) {
         setStage('solved');
+        play('correct', ANSWER_AFTER);
         setMessage(`Верно. ${move.bestLine}`);
         await finish(!failed && hint < 2);
       } else {
         setFailed(true);
+        play('wrong', ANSWER_AFTER);
         setStage('retry');
         setMessage(uci === move.uci ? `${san} уже был в партии. Поищите другое.` : `${san} слабее. Есть ход лучше.`);
       }

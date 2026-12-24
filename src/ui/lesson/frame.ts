@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Course, Lesson, Shape, StepProgress } from '../../lib/course';
 import type { BoardArrow, BoardMark } from '../Arrows';
-import { playSound, soundOf } from '../sound';
+import { play, soundOf } from '../sound';
 import type { Settings } from '../storage';
 import { outcome } from '../../lib/tree';
 
@@ -27,8 +27,8 @@ export interface Frame {
   save: (mistakes: number, repeat?: number) => Promise<StepProgress | undefined>;
 }
 
-export function sound(settings: Settings, move: { san: string; fen: string }, own = true) {
-  if (!settings.muted) void playSound(settings.soundSet, soundOf(move.san, outcome(move.fen), !own));
+export function sound(move: { san: string; fen: string }, own = true) {
+  play(soundOf(move.san, outcome(move.fen), !own));
 }
 
 export const squares = (uci?: string): [string, string] | undefined => (uci ? [uci.slice(0, 2), uci.slice(2, 4)] : undefined);

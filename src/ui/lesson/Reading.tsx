@@ -40,7 +40,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
 
   const show = (next: number, line = path) => {
     if (next < 0 || next > line.length) return;
-    if (next === at + 1) sound(frame.settings, line[next - 1]);
+    if (next === at + 1) sound(line[next - 1]);
     setPath(line);
     setAt(next);
   };
