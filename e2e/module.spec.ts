@@ -3,7 +3,8 @@ import { move } from './helpers';
 import { createTree, playMove } from '../src/lib/tree';
 
 test('a module opens by categories, and a trap lesson closes back to its own one', async ({ page }) => {
-  await page.goto('/#/lessons/traxler');
+  // The side is named: another test may have just left this course on the other one.
+  await page.goto('/#/lessons/traxler?side=black&part=basics');
   const parts = page.getByRole('list', { name: 'Категории модуля' });
   await expect(parts.getByRole('link')).toHaveText([/Основы/, /Ловушки/, /Задачи/, /Углубление/, /Разборы/, /Проверка/, /Соперники/, /Достижения/]);
   await parts.getByRole('link', { name: /Ловушки/ }).click();

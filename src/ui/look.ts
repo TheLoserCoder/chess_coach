@@ -106,9 +106,20 @@ const arrowVariables = ({ colors, opacity }: ArrowLook): Variables => ({
   '--arrow-opacity': String(opacity / 100),
 });
 
+let shown = defaultLook;
+const listeners = new Set<() => void>();
+/** The look on the screen now, for what is drawn outside the styles. */
+export const shownLook = () => shown;
+export const onLook = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
 /** Every board on every screen takes its colours and pieces from the root element. */
 export function applyLook(look: Look): void {
   for (const [name, value] of Object.entries({ ...boardVariables(look.board), ...pieceVariables(look.pieces), ...arrowVariables(look.arrows) })) {
     document.documentElement.style.setProperty(name, value);
   }
+  shown = look;
+  listeners.forEach((listener) => listener());
 }
