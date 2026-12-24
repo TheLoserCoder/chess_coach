@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAnalyst } from './analyst.mjs';
-import { app, fromThisComputer } from './app.mjs';
+import { app, build, fromThisComputer } from './app.mjs';
 import { openCourses } from './courses.mjs';
 import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
@@ -95,7 +95,7 @@ const routes = {
   'POST /api/answers': (body) => db().answers(body),
   'PUT /api/live/board': (body) => live.show(body),
   'DELETE /api/live/board/:page': (_, __, { page }) => live.hide(page),
-  'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { tutor: tutor.state() }),
+  'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { build, tutor: tutor.state() }),
   'POST /api/live/tools/:name': (body, _, { name }) => live.call(name, body),
   'POST /api/tutor/ask': (body, _, __, req) => tutor.ask(body, req.socket.localPort),
   'POST /api/tutor/stop': () => tutor.interrupt(),
