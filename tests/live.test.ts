@@ -186,6 +186,7 @@ describe('claims about a position', () => {
     expect(await review([{ text: 'Сильно Qe7.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Так побеждают в 70% партий.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Король в опасности.' }], at)).toHaveLength(1);
+    expect(await review([{ text: 'Такие гамбиты на практике срабатывают.', opinion: true }], at)).toHaveLength(1);
     expect(await review([{ text: 'Атакуйте смело.', opinion: true }], at)).toEqual([]);
   });
 });

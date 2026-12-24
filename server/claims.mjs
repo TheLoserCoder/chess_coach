@@ -9,6 +9,9 @@ const COLOR = { w: 'white', b: 'black' };
 const TOKEN = /(?<![\w-])(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)(?![\w-])/g;
 const NUMBER = /\d+\s*%|[+−-]\d+[.,]\d|\d+[.,]\d+/;
 
+/** Words about what people do: only the statistics can back them. */
+const HABIT = /главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i;
+
 const bare = (san) => String(san).replace(/^\d+\.+\s*/, '').replace(/[+#!?]/g, '');
 const chance = (win, side) => (side === 'white' ? win : 100 - win);
 const turnOf = (chess) => COLOR[chess.turn()];
@@ -193,20 +196,21 @@ export function createChecker({ analyse, library }) {
         const chess = new Chess(fens[fens.length - 1 - (Number(back) || 0)] ?? fens[0]);
         const line = [...splitMoves(moves), ...(san ? [san] : [])].map(bare);
         const key = `${chess.fen()} ${line.join(' ')}`;
-        if (!line.length || seen.has(key) || seen.size >= 12) continue;
+        if (!line.length || seen.has(key) || seen.size >= 8) continue;
         const costly = [];
         try {
           for (const move of line) {
             const side = turnOf(chess);
-            const best = (await analyse({ fen: chess.fen(), depth, lines: 1 })).lines[0];
-            const own = chance(best.win, side) - chance(await winAt(chess.fen(), [move]), side);
+            // Quicker than a claim: this only points the reader at what to look at.
+            const best = (await analyse({ fen: chess.fen(), depth: 12, lines: 1 })).lines[0];
+            const own = chance(best.win, side) - chance((await analyse({ fen: chess.fen(), depth: 12, moves: [move] })).lines[0].win, side);
             if (own >= 8) costly.push(`${move} теряет ${Math.round(own)}%, лучше ${best.san[0]}`);
             chess.move(move);
           }
         } catch {
           continue;
         }
-        const end = (await analyse({ fen: chess.fen(), depth, lines: 2 })).lines;
+        const end = (await analyse({ fen: chess.fen(), depth: 14, lines: 2 })).lines;
         seen.set(key, {
           line: line.join(' '), ...(back ? { back } : {}), mistakes: costly, fen: chess.fen(), board: describe(chess.fen()),
           next: end.map((item) => ({ line: item.san.slice(0, 6).join(' '), whiteWinChance: item.win })),
@@ -247,6 +251,7 @@ export function createChecker({ analyse, library }) {
         if (loose.length) wrong.push(`${loose.join(', ')}: нет в claims этого предложения, поэтому не проверено`);
         if (!claims.length && !sentence.opinion) wrong.push('нет claims; если это мнение, поставьте opinion: true');
         if (!claims.length && NUMBER.test(sentence.text)) wrong.push('число без проверки');
+        if (HABIT.test(sentence.text) && !claims.some(({ kind }) => kind === 'people')) wrong.push('сказано, что люди играют чаще или что бывает на практике: нужен claim people на каждый такой ход, иначе скажите «по движку» или уберите');
         for (const { claim, ok, why } of await check(claims, fens)) if (!ok) wrong.push(`${JSON.stringify(claim)} неверно: ${why}`);
         if (wrong.length) problems.push({ index, text: sentence.text, wrong });
       }
