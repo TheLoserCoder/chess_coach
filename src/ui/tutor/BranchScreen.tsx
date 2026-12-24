@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
 import { Board } from '../Board';
 import { Bar } from '../BoardScreen';
 import { IconButton } from '../kit';
-import { playSound, soundOf } from '../sound';
+import { play, soundOf } from '../sound';
 import { loadSettings } from '../storage';
 import { useEngine } from '../useEngine';
 import { useLast } from '../useLast';
@@ -32,16 +32,16 @@ export function BranchScreen({ tree }: { tree: GameTree }) {
 
   const heard = useRef(tree.current);
   useEffect(() => {
-    if (node.move && node.parent === heard.current && !settings.muted) {
-      void playSound(settings.soundSet, soundOf(node.move.san, end, !!side && sideToMove(node.fen) !== side));
+    if (node.move && node.parent === heard.current) {
+      play(soundOf(node.move.san, end, !!side && sideToMove(node.fen) !== side));
     }
     heard.current = tree.current;
-  }, [tree.current, node, end, side, settings]);
+  }, [tree.current, node, end, side]);
 
   // The lesson underneath listens to the same keys, so this one goes first and keeps them.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || (event.target as HTMLElement).closest('input, textarea, select')) return;
+      if (document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey || (event.target as HTMLElement).closest('input, textarea, select')) return;
       const action = { ArrowLeft: goBack, ArrowRight: goForward }[event.key];
       if (!action) return;
       event.preventDefault();

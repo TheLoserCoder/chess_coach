@@ -23,7 +23,7 @@ import { Choice, IconButton, Popover, useToast } from './kit';
 import { MoveList } from './MoveList';
 import { MoveReview } from './MoveReview';
 import { go } from './router';
-import { playSound, soundOf } from './sound';
+import { play as playSound, soundOf } from './sound';
 import { loadGameId, loadTree, newGameId, save, type Assists, type Settings } from './storage';
 import { REVIEW_DEPTH, useEngine } from './useEngine';
 import { isRare, Popular, useStats } from './Popular';
@@ -217,14 +217,15 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   const heard = useRef(tree.current);
   useEffect(() => {
     if (node.move && node.parent === heard.current) {
-      if (!settings.muted) void playSound(settings.soundSet, soundOf(node.move.san, end, rival !== 'none' && sideToMove !== rival));
+      playSound(soundOf(node.move.san, end, rival !== 'none' && sideToMove !== rival));
     }
     heard.current = tree.current;
-  }, [tree.current, node, end, rival, sideToMove, settings.muted, settings.soundSet]);
+  }, [tree.current, node, end, rival, sideToMove]);
 
   const toggle = (key: keyof Assists) => change({ assists: { ...assists, [key]: !assists[key] } });
   const restart = (next: GameTree) => {
     gameId.current = newGameId();
+    playSound('start');
     update(() => next);
   };
 

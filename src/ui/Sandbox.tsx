@@ -15,7 +15,7 @@ import { EngineLines } from './EngineLines';
 import { Choice, IconButton, useToast } from './kit';
 import { MoveList } from './MoveList';
 import type { SettingsProps } from './Play';
-import { playSound, soundOf } from './sound';
+import { play as playSound, soundOf } from './sound';
 import { loadSandbox, save } from './storage';
 import { useScreen, useTutor } from './tutor/store';
 import { useEngine } from './useEngine';
@@ -71,7 +71,7 @@ export function Sandbox({ settings, change }: SettingsProps) {
     const played = playMove(tree ?? createTree(fen), move);
     if (!played) return;
     const next = currentNode(played);
-    if (!settings.muted) void playSound(settings.soundSet, soundOf(next.move!.san, outcome(next.fen), false));
+    playSound(soundOf(next.move!.san, outcome(next.fen), false));
     setTree(played);
   };
   const paste = (text: string) => {
