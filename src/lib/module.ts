@@ -100,7 +100,7 @@ export function findLesson(sides: ModuleSide[], id: string) {
     if (rival >= 0) return { side, category: 'rivals' as const, lesson: rivals[rival], next: rivals[rival + 1] };
     for (const { id: category, lessons } of categories) {
       const at = lessons.findIndex((lesson) => lesson.id === id);
-      if (at >= 0) return { side, category, lesson: lessons[at], next: lessons[at + 1] };
+      if (at >= 0) return { side, category, lesson: lessons[at], next: lessons[at + 1], previous: lessons[at - 1] };
     }
   }
   return undefined;

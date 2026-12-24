@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { readGames } from '../lib/games';
 import { rebuildGame } from '../lib/rebuild';
 import { api, type StoredGame } from './api';
-import { BoneRows, usualRows } from './bones';
+import { BoneEmpty, BoneRows, usualRows } from './bones';
 import { Choice, Empty, Row } from './kit';
 import { go, href } from './router';
 import { loadNick, newGameId, save } from './storage';
@@ -36,6 +36,8 @@ export function GameRow({ game, date }: { game: StoredGame; date: string }) {
   );
 }
 
+const NO_GAMES = 'Партий пока нет. Загрузите свои или сыграйте с Maia.';
+
 export function Games({ id }: { id?: string }) {
   const { data: games, error: noGames, refresh } = useLoaded('games', api.games);
   const rows = useShape('games', games && Math.min(games.length, 50), 12);
@@ -61,8 +63,8 @@ export function Games({ id }: { id?: string }) {
       </header>
       {(error || noGames) && <p className="error" role="alert">{error || noGames}</p>}
       <AddGames onAdded={refresh} />
-      {!games && <BoneRows className="small" rows={usualRows(rows)} />}
-      {games?.length === 0 && <Empty text="Партий пока нет. Загрузите свои или сыграйте с Maia." />}
+      {!games && (rows ? <BoneRows className="small" rows={usualRows(rows)} /> : <BoneEmpty text={NO_GAMES} />)}
+      {games?.length === 0 && <Empty text={NO_GAMES} />}
       {games && games.length > 0 && (
         <ul className="rows small">
           {games.slice(0, shown).map((game) => <GameRow key={game.id} game={game} date={day(game.playedAt)} />)}

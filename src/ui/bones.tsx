@@ -45,6 +45,16 @@ export function BoneRows({ rows, className = '', action = false, asideClass = 'c
   );
 }
 
+/** The words on an empty page, with a button under them where there is one. */
+export function BoneEmpty({ text, action = false }: { text: string; action?: boolean }) {
+  return (
+    <div className="empty" aria-hidden="true">
+      <p><Bone text={text} /></p>
+      {action && <i className="bone button action" />}
+    </div>
+  );
+}
+
 /** Small boards with two lines under each, and with a third one where there is something to say. */
 export function BoneExamples({ abouts }: { abouts: string[] }) {
   return (
