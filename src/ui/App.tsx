@@ -5,7 +5,7 @@ import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
 import { Lessons } from './Lessons';
-import { applyLook } from './look';
+import { applyLook, ArrowContext } from './look';
 import { Play } from './Play';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
@@ -50,25 +50,27 @@ export function App() {
     }
   };
   return (
-    <div className="app">
-      <nav aria-label="Разделы">
-        {sections.map(([key, name, Icon]) => (
-          // On a phone the library is reached from «Партии».
-          <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
-            <Icon size={22} strokeWidth={1.75} />
-            <span>{name}</span>
-          </a>
-        ))}
-        <span className="gap" />
-        <IconButton
-          icon={settings.muted ? VolumeX : Volume2}
-          label={settings.muted ? 'Включить звук' : 'Выключить звук'}
-          onClick={() => change({ muted: !settings.muted })}
-        />
-        <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
-      </nav>
-      {view()}
-      {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
-    </div>
+    <ArrowContext value={settings.look.arrows}>
+      <div className="app">
+        <nav aria-label="Разделы">
+          {sections.map(([key, name, Icon]) => (
+            // On a phone the library is reached from «Партии».
+            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') ? 'page' : undefined}>
+              <Icon size={22} strokeWidth={1.75} />
+              <span>{name}</span>
+            </a>
+          ))}
+          <span className="gap" />
+          <IconButton
+            icon={settings.muted ? VolumeX : Volume2}
+            label={settings.muted ? 'Включить звук' : 'Выключить звук'}
+            onClick={() => change({ muted: !settings.muted })}
+          />
+          <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
+        </nav>
+        {view()}
+        {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
+      </div>
+    </ArrowContext>
   );
 }

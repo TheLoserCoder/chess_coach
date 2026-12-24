@@ -5,14 +5,14 @@ interface Props {
   label: string;
   value: string;
   /** Colours one click away. */
-  swatches: string[];
+  swatches: readonly string[];
   onChange: (value: string) => void;
 }
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** A field of shades, a strip of hues, a code to type and ready colours. */
-export function ColorPicker({ label, value, swatches, onChange }: Props) {
+function ColorPicker({ label, value, swatches, onChange }: Props) {
   // Grey has no hue and black no saturation, so the place of the handles is kept apart from the colour.
   const [hsv, setHsv] = useState(() => toHsv(value));
   const [text, setText] = useState(value);
@@ -96,6 +96,32 @@ export function ColorPicker({ label, value, swatches, onChange }: Props) {
           {swatches.map((hex) => <button key={hex} type="button" aria-label={hex} title={hex} aria-pressed={hex === value} style={{ background: hex }} onClick={() => pick(hex)} />)}
         </div>
       </div>
+    </div>
+  );
+}
+
+interface ColorsProps<Key extends string> {
+  /** Key, name and ready colours. */
+  list: readonly (readonly [Key, string, readonly string[]])[];
+  value: Record<Key, string>;
+  onChange: (key: Key, color: string) => void;
+}
+
+/** Several colours in a list, one of them open for picking. */
+export function Colors<Key extends string>({ list, value, onChange }: ColorsProps<Key>) {
+  const [open, setOpen] = useState<Key | null>(null);
+  return (
+    <div className="colors">
+      {list.map(([key, name, swatches]) => (
+        <div key={key}>
+          <button className="color" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}>
+            <i style={{ background: value[key] }} />
+            <span>{name}</span>
+            <span className="muted num">{value[key]}</span>
+          </button>
+          {open === key && <ColorPicker label={name} value={value[key]} swatches={swatches} onChange={(color) => onChange(key, color)} />}
+        </div>
+      ))}
     </div>
   );
 }

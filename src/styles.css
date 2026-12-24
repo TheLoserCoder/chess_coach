@@ -391,6 +391,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .qr { width: 176px; background: #fff; border-radius: var(--space-2); }
 
 @media (max-width: 1199px) { .settings-window[open] { grid-template-columns: 208px minmax(0, 1fr) 352px; } }
+@media (max-width: 1199px) { .pairs .thumb { width: 36px; height: 36px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
   :root { --control: 44px; --eval: 20px; }

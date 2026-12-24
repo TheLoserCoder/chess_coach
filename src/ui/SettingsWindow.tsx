@@ -1,14 +1,15 @@
-import { LayoutGrid, SlidersHorizontal, Volume2, X } from 'lucide-react';
+import { LayoutGrid, MoveUpRight, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
 import { api, type AppInfo } from './api';
+import { ArrowSettings } from './ArrowSettings';
 import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
 import { SoundSettings } from './SoundSettings';
 
-const TABS = [['look', 'Доска и фигуры', LayoutGrid], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
+const TABS = [['look', 'Доска и фигуры', LayoutGrid], ['arrows', 'Стрелки', MoveUpRight], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
 
 /** A window over the open screen, so that a lesson or a game stays where it was. */
 export function SettingsWindow({ settings, change, close }: SettingsProps & { close: () => void }) {
@@ -44,6 +45,7 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
       <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
       <div className="settings-body" role="tabpanel">
         {tab === 'look' && <LookSettings settings={settings} change={change} />}
+        {tab === 'arrows' && <ArrowSettings settings={settings} change={change} />}
         {tab === 'sound' && <SoundSettings settings={settings} change={change} />}
         {tab === 'trainer' && (
           <div className="trainer">

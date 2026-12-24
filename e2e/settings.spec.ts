@@ -38,6 +38,31 @@ test('the board, its own colours and the pieces are chosen in the settings', asy
   await expect(page.locator('.files .coord-light').first()).toHaveCSS('color', 'rgb(18, 52, 86)');
 });
 
+test('arrows are tuned on their own sample and changed on the board', async ({ page }) => {
+  await page.goto('/#/play');
+  await open(page, 'Стрелки');
+  const sample = page.locator('.preview');
+  await expect(sample.locator('.arrows text')).toHaveText(['2', '3', '34']);
+  await page.getByRole('group', { name: 'Цифры' }).getByRole('button', { name: 'Нет' }).click();
+  await expect(sample.locator('.arrows text')).toHaveCount(0);
+  await expect(sample.locator('.arrows.over polygon')).toHaveCount(6);
+  await page.getByRole('group', { name: 'Над фигурами' }).getByRole('button', { name: 'Нет' }).click();
+  await expect(sample.locator('.arrows.over polygon')).toHaveCount(0);
+  const thin = await sample.locator('polygon.good').getAttribute('points');
+  await page.getByLabel('Толщина').fill('200');
+  expect(await sample.locator('polygon.good').getAttribute('points')).not.toBe(thin);
+  await page.getByRole('button', { name: /Лучший ход/ }).click();
+  await page.getByLabel('Лучший ход: код цвета').fill('#c77700');
+  await expect(sample.locator('polygon.good')).toHaveCSS('fill', 'rgb(199, 119, 0)');
+
+  await page.reload();
+  expect(await variable(page, '--arrow-good')).toBe('#c77700');
+  await open(page, 'Стрелки');
+  await page.getByRole('button', { name: 'Вернуть обычные стрелки' }).click();
+  await expect(sample.locator('.arrows.over polygon')).toHaveCount(6);
+  expect(await variable(page, '--arrow-good')).toBe('#2f7d32');
+});
+
 test('a colour is picked by pointer and by keys', async ({ page }) => {
   await page.goto('/');
   await open(page);
