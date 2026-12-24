@@ -40,12 +40,12 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const moves = useMemo(() => (step.type === 'line' ? step.moves : puzzleMoves(step)), [step]);
   const player = step.type === 'line' ? step.play! : sideOf(step.fen);
   const repeat = step.type === 'line' ? step.repeat ?? 3 : 1;
-  const { save, settings } = frame;
+  const { save, settings, exam = false } = frame;
 
   const [orientation, setOrientation] = useState(player);
   const [left] = useState(() => frame.spot as DrillSpot | undefined);
   // The first run shows every move; the next ones are from memory.
-  const [guided, setGuided] = useState(left?.guided ?? (line && !frame.progress?.tries));
+  const [guided, setGuided] = useState(left?.guided ?? (line && !exam && !frame.progress?.tries));
   const [at, setAt] = useState(() => matching(moves, left?.moves));
   const [help, setHelp] = useState(left?.help ?? 0);
   const [mistakes, setMistakes] = useState(left?.mistakes ?? 0);
@@ -76,7 +76,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   });
   const { away } = aside;
 
-  const texts = step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
+  const texts = exam ? [] : step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
   // Hints go from words to the piece and then to the move itself.
   const marked = mine && help === texts.length + 1;
   const shown = mine && (guided || help >= texts.length + 2);
@@ -199,7 +199,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const hint = () => {
     // Words are free; showing the piece or the move means the run is not from memory.
     if (help === texts.length) setMistakes((n) => n + 1);
-    setHelp(help + 1);
+    setHelp(exam ? 2 : help + 1);
   };
 
   const streak = Math.min(repeat, (saved ?? frame.progress)?.streak ?? 0);
@@ -208,6 +208,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
     if (wrong) return <p className={wrong.tone}><MoveText text={wrong.text} reader={story.reader([...moves.slice(0, at), wrong], at + 1)} /></p>;
+    if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{mistakes ? 'Были ошибки.' : 'Верно, без ошибок.'}</p>;
     if (done && guided) return <p>Теперь то же самое по памяти.</p>;
     if (done && step.type === 'puzzle') return <p className="good">{mistakes ? 'Решено, но с помощью. Задача вернётся.' : 'Решено.'}</p>;
     if (done) {
@@ -224,13 +225,14 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     ? <button className="primary" onClick={leave}><Undo2 size={18} />К уроку</button>
     : wrong
     ? <button className="primary" onClick={back} disabled={wrong.checking}><RotateCcw size={18} />Вернуть</button>
-    : done && (guided || !learnt)
+    : done && !exam && (guided || !learnt)
       ? <button className="primary" onClick={restart}><RotateCcw size={18} />{guided ? 'По памяти' : 'Ещё раз'}</button>
       : undefined;
   return (
     <BoardScreen
       orientation={orientation}
       staged
+      alone={exam}
       board={
         <StageBoard
           scene={frame.scene}
@@ -246,14 +248,14 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
         />
       }
       tools={[
-        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong && !away} />,
-        done && ways.length > 0 ? (
+        exam ? null : <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong && !away} />,
+        done && !exam && ways.length > 0 ? (
           <>
             <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => stepBy(-1)} disabled={!away && !walked.length} />
             <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => stepBy(1)} disabled={away ? away.at === away.moves.length : !ahead.length} />
           </>
         ) : (
-          <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
+          <IconButton icon={Lightbulb} label={exam ? 'Показать ход' : 'Подсказка'} onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
         ),
         <>
           {away?.own && <HelpButton frame={frame} />}
@@ -265,7 +267,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
       footer={frame.footer(action)}
     >
       <AsidePanel aside={aside} frame={frame}>
-        {(step.title || line) && (
+        {(step.title || line) && !exam && (
           <div className="step-title">
             <h2><MoveText text={step.title ?? 'Линия'} reader={story.reader()} /></h2>
             {line && (
@@ -277,10 +279,10 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
         )}
         <div className="task" role="status">{status()}</div>
         {at === 0 && <StoryLine story={story} />}
-        {step.text && at === 0 && <Prose text={step.text} reader={story.reader()} />}
+        {step.text && !exam && at === 0 && <Prose text={step.text} reader={story.reader()} />}
         {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}
         {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} reader={story.reader()} />}
-        {done && step.next && (
+        {done && !exam && step.next && (
           <section className="ahead">
             <h3>Что дальше</h3>
             <Transcript

@@ -31,7 +31,7 @@ test('finds typical mistakes in imported games and turns them into tasks', async
 
   // A stored game opens on the board with the opponent's moves restored.
   await page.goto('/#/games');
-  await page.locator('.rows a').first().click();
+  await page.locator('.rows a', { hasText: 'opponent' }).first().click();
   await expect(page.locator('.move')).toHaveText(['f3', 'e5', 'g4']);
   expect(errors).toEqual([]);
 });

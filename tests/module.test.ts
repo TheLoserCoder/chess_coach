@@ -1,0 +1,57 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import type { Course, StepProgress } from '../src/lib/course';
+import { allLessons, dueItems } from '../src/lib/lesson';
+import { awardsOf, countOf, draw, expand, findLesson, moduleOf, RIVALS, toPass } from '../src/lib/module';
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const line = (id: string) => ({ id, type: 'line' as const, fen: START, orientation: 'white' as const, play: 'white' as const, moves: [] });
+const course = expand({
+  id: 'c', title: '', summary: '', side: 'black', tags: [], openings: [],
+  sections: [
+    { id: 'o', title: '', kind: 'opening', lessons: [{ id: 'main', title: '', steps: ['a', 'b', 'c', 'd', 'e'].map(line) }] },
+    { id: 't', title: '', kind: 'traps', lessons: [{ id: 'trap', title: '', steps: [{ id: 'x', type: 'text', text: '' }], uses: ['b'] }] },
+    { id: 'p', title: '', kind: 'practice', lessons: [{ id: 'spar', title: '', steps: [{ id: 's', type: 'play', fen: START, side: 'black', rating: 1100, goal: '' }] }] },
+    { id: 'w', title: '', kind: 'article', side: 'white', lessons: [{ id: 'white', title: '', steps: [{ id: 'y', type: 'text', text: '' }] }] },
+  ],
+} satisfies Course);
+const done = (...steps: string[]) => Object.fromEntries(steps.map((step) => [step, { step, lesson: 'main', done: 1, due: 0, at: 1 } as StepProgress]));
+
+describe('a module', () => {
+  const [black, white] = moduleOf(course);
+  test('sorts lessons into categories for each side and leaves out empty ones', () => {
+    expect([black.side, white.side]).toEqual(['black', 'white']);
+    expect(black.categories.map(({ id }) => id)).toEqual(['basics', 'traps', 'exam', 'rivals', 'awards']);
+    expect(white.categories.map(({ id }) => id)).toEqual(['basics', 'awards']);
+  });
+  test('shares the progress of a repeated step and asks for it once', () => {
+    const progress = done('b', 'x');
+    const traps = black.categories.find(({ id }) => id === 'traps')!;
+    expect(traps.lessons[0].steps.map(({ id }) => id)).toEqual(['x', 'b']);
+    expect(countOf(black, traps, progress)).toEqual([1, 1]);
+    expect(dueItems(course, progress).map(({ lesson, step }) => [lesson.id, step.id])).toEqual([['main', 'b']]);
+  });
+  test('makes exams of different lines and opponents from the start of the opening', () => {
+    expect(black.exams.map(({ lesson }) => lesson.id)).toEqual(['~exam-basics-black']);
+    expect(new Set(draw(black.exams[0]).map(({ step }) => step.id)).size).toBe(5);
+    expect([5, 10].map(toPass)).toEqual([4, 8]);
+    expect(black.rivals.map(({ steps }) => (steps[0].type === 'play' ? [steps[0].rating, steps[0].side, steps[0].fen] : null))).toEqual(RIVALS.map((rating) => [rating, 'black', START]));
+    expect(findLesson(moduleOf(course), '~rival-black-800')).toMatchObject({ category: 'rivals', next: { id: '~rival-black-1100' } });
+    expect(findLesson(moduleOf(course), 'nothing')).toBeUndefined();
+  });
+  test('counts achievements from the progress', () => {
+    const got = (progress: Record<string, StepProgress>) => awardsOf(black, progress).filter(({ have, need }) => have >= need).map(({ id }) => id);
+    expect(got({})).toEqual([]);
+    expect(got(done('a', 'b', 'c', 'd', 'e'))).toEqual(['first', 'basics', 'memory']);
+    expect(got(done('x', 'b', '~exam-basics-black', ...RIVALS.map((rating) => `~rival-black-${rating}`)))).toEqual(['first', 'traps', 'exam', 'rivals']);
+  });
+});
+
+const ready = readdirSync('content/courses').map((file) => JSON.parse(readFileSync(`content/courses/${file}`, 'utf8')) as Course);
+test.each(ready.map((item) => [item.title, item] as const))('«%s» has traps, exams and opponents for both sides', (_, item) => {
+  for (const side of moduleOf(expand(item))) {
+    expect(side.categories.map(({ id }) => id)).toEqual(expect.arrayContaining(['basics', 'traps', 'puzzles', 'exam', 'rivals', 'awards']));
+    expect(side.rivals).toHaveLength(RIVALS.length);
+  }
+  for (const lesson of allLessons(item)) expect(lesson.steps.length, lesson.id).toBeGreaterThan(0);
+});
