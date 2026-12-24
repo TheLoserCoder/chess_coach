@@ -10,7 +10,7 @@ export interface NewMove {
 
 export interface NewGame {
   id: string;
-  source: 'maia' | 'import';
+  source: 'maia' | 'import' | 'task' | 'puzzle';
   playedAt: string;
   side: 'white' | 'black';
   opponent: string;

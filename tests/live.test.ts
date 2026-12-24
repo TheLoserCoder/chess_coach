@@ -204,3 +204,27 @@ describe('claims about a position', () => {
     expect(await review([{ text: 'Атакуйте смело.', opinion: true }], at)).toEqual([]);
   });
 });
+
+describe('the player\'s statistics', () => {
+  const statistics = {
+    report: () => ({ total: { games: 12, tempo: 4 }, patterns: [{ kind: 'left-hanging', count: 7 }, { kind: 'lost-tempo', count: 4 }] }),
+    moves: (query: object) => ({ total: 0, moves: [], query }),
+  };
+  it('backs words about habits, also with no board open', async () => {
+    const { check, review } = createChecker({ analyse, library, statistics });
+    const results = await check([
+      { kind: 'statistics', name: 'left-hanging', value: 7, most: true },
+      { kind: 'statistics', name: 'tempo', value: 5 },
+      { kind: 'statistics', name: 'lost-tempo', most: true },
+      { kind: 'statistics', name: 'nonsense', value: 1 },
+    ], []);
+    expect(results.map(({ ok }: { ok: boolean }) => ok)).toEqual([true, false, false, false]);
+    const text = 'Чаще всего вы оставляете фигуру без защиты.';
+    expect(await review([{ text, claims: [{ kind: 'statistics', name: 'left-hanging', most: true }] }], { fens: [], moves: [] })).toEqual([]);
+  });
+  it('is open to agents', async () => {
+    const live = createLive({ analyse, library, statistics });
+    expect(await live.call('player_statistics', {})).toMatchObject({ total: { games: 12 } });
+    expect(await live.call('player_mistakes', { color: 'white' })).toMatchObject({ query: { kind: 'mistake', color: 'white' } });
+  });
+});

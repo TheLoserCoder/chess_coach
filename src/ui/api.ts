@@ -1,8 +1,8 @@
 import type { Course, CourseSummary, StepProgress } from '../lib/course';
 import type { NewGame, NewMove } from '../lib/games';
-import type { MistakeKind, Verdict } from '../lib/mistakes';
+import type { MistakeKind } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
-import type { MoveRow } from '../lib/report';
+import type { MoveRow, Report, StatsQuery } from '../lib/report';
 
 export type TrainingMove = Pick<MoveRow, 'id' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
 
@@ -62,9 +62,8 @@ export const api = {
   games: () => call<StoredGame[]>('games'),
   gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
   progress: () => call<{ total: number; done: number }>('progress'),
-  pending: () => call<{ id: number; fen: string; uci: string; after: string }[]>('pending'),
-  saveVerdict: (id: number, verdict: Verdict) => call('verdict', { id, ...verdict }),
-  moves: () => call<MoveRow[]>('moves'),
+  stats: (query: StatsQuery = {}) => call<Report>(`stats?${new URLSearchParams(query)}`),
+  moves: (query: StatsQuery & { limit?: string }) => call<{ total: number; moves: MoveRow[] }>(`moves?${new URLSearchParams(query)}`),
   training: (kind?: MistakeKind) => call<{ left: number; move: TrainingMove | null }>(`training${kind ? `?kind=${kind}` : ''}`),
   saveTraining: (id: number, solved: boolean) => call('training', { id, solved }),
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),

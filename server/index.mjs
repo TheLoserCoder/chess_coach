@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import { handleApi, networkAllowed } from './api.mjs';
+import { handleApi, judgeMoves, networkAllowed } from './api.mjs';
 import { app, port, root } from './app.mjs';
 import { contentType, isolationHeaders, safeJoin, sharedFile } from './engine-files.mjs';
 
@@ -54,5 +54,6 @@ server.on('error', (error) => {
 server.listen(port, '127.0.0.1', async () => {
   console.log(`Тренажёр: http://localhost:${port}`);
   await app.start(answer, process.argv.includes('--lan') || networkAllowed());
+  judgeMoves();
   for (const address of (await app.about()).addresses) console.log(`Телефон:  ${address}`);
 });

@@ -1,6 +1,5 @@
 import { BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { analyst } from './analyst';
 import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
@@ -29,7 +28,6 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
-  useEffect(() => void analyst.wake(), []);
 
   const section = path[0] ?? '';
   const view = () => {
@@ -39,7 +37,7 @@ export function App() {
       case 'sandbox': return <Sandbox settings={settings} change={change} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
-      case 'stats': return <Stats kind={path[1]} />;
+      case 'stats': return <Stats view={path[1]} query={query} />;
       case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
       case 'settings': return <SettingsView settings={settings} change={change} />;
       default: return <Today />;

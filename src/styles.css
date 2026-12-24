@@ -66,6 +66,7 @@ nav a span { display: none; }
 .page.narrow { grid-template-columns: minmax(0, 680px); }
 .page > section, .part > section, .stack { display: grid; gap: var(--space-3); }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--control); }
+button.back, button.back:hover:not(:disabled) { min-height: 0; padding: 0; border: 0; background: none; }
 .back { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-2); height: 24px; margin-bottom: calc(var(--space-4) * -1); color: var(--muted); text-decoration: none; }
 .empty { display: grid; justify-items: start; gap: var(--space-4); }
 .page > .part { gap: var(--space-6); }
@@ -108,9 +109,34 @@ button.row-link, button.row-link:hover:not(:disabled) { justify-content: flex-st
 .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--space-6); }
 .example { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); text-decoration: none; }
 .example .mini { grid-column: 1 / -1; }
-.numbers { display: flex; gap: var(--space-8); }
+.example .about { grid-column: 1 / -1; }
+.numbers { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
 .numbers dt { color: var(--muted); }
 .numbers dd { font-size: 24px; line-height: 32px; font-variant-numeric: tabular-nums; }
+.numbers .aside-link { margin-left: var(--space-3); font-size: 15px; }
+
+/* Statistics */
+nav.page-tabs { flex-direction: row; align-items: stretch; gap: var(--space-6); padding: 0; border-right: 0; }
+nav.page-tabs a, nav.page-tabs a:hover, nav.page-tabs a[aria-current] { display: inline-flex; flex: none; width: auto; height: 100%; border-radius: 0; background: none; font-size: 15px; line-height: 24px; }
+nav.page-tabs a[aria-current] { color: var(--ink); }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { height: var(--control); padding: 0 var(--space-2); border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; }
+.table th:first-child { padding-left: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table thead { color: var(--muted); }
+.table .num { text-align: right; }
+.table tbody tr:hover { background: var(--panel); }
+.table .side { margin-right: var(--space-1); }
+.chart { position: relative; display: flex; align-items: stretch; gap: 2px; height: 144px; padding-top: var(--space-6); border-bottom: 1px solid var(--line); }
+.chart-top { position: absolute; top: 0; left: 0; font-size: 13px; line-height: 20px; }
+.chart a { position: relative; flex: 1; max-width: 48px; display: flex; align-items: flex-end; justify-content: center; }
+.chart i { width: 100%; max-width: 24px; min-height: 1px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--warn); }
+.chart a:hover i, .chart a:focus-visible i { background: var(--ink); }
+.chart .tip { display: none; position: absolute; z-index: 1; bottom: calc(100% + var(--space-1)); left: 0; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--raised); white-space: nowrap; }
+.chart a:nth-last-child(-n + 8):nth-child(n + 8) .tip { left: auto; right: 0; }
+.chart .tip b { margin-right: var(--space-2); }
+.chart a:hover .tip, .chart a:focus-visible .tip { display: block; }
+.chart-ends { display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; }
 
 /* Board screen: every zone has a size of its own, so nothing moves during a move. */
 .board-screen { --bar-place: calc(var(--eval) + var(--space-2)); --size: round(down, min(100dvh - 104px, 100vw - var(--bar) - var(--side) - var(--bar-place) - 72px), 8px); display: grid; grid-template-columns: calc(var(--size) + var(--bar-place)) var(--side); justify-content: center; align-content: center; gap: var(--space-6); padding: var(--space-6); }
@@ -336,6 +362,8 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
   .row.wrap .meter { display: none; }
   .row.wrap > .action { margin-left: var(--row); }
   .rows .date { width: auto; }
+  nav.page-tabs { gap: var(--space-4); border-top: 0; overflow-x: auto; scrollbar-width: none; }
+  .table .part { display: none; }
   .cards, .examples { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: var(--space-4); }
   .card { padding: var(--space-3); }
   .course-header { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); align-items: start; }

@@ -11,7 +11,7 @@ const NUMBER = /\d+\s*%|[+−-]\d+[.,]\d|\d+[.,]\d+/;
 
 /** Strong words and the claims that can back them; any one of the listed kinds is enough. */
 const WORDS = [
-  [/главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i, ['people']],
+  [/главн\S* (?:лини|вариант|ответ|ход)|основн\S* (?:лини|вариант|ответ|ход)|чаще всего|чаще игра|популярн|на практике|в практической партии/i, ['people', 'statistics']],
   [/(?:сильнее|лучше) всего|сам\S+ сильн|сильнейш|лучший ход|лучшим ходом/i, ['best_move', 'only_move']],
   [/единственн/i, ['only_move']],
   [/перевес|преимуществ|шансы равны|равенств|компенс/i, ['score']],
@@ -38,7 +38,7 @@ function passed(fen) {
   }
 }
 
-export function createChecker({ analyse, library }) {
+export function createChecker({ analyse, library, statistics }) {
   const depth = 18;
   // Three lines even where one is asked for: looking at a single line, the engine can miss a sacrifice for many depths.
   const winAt = async (fen, moves) => (await analyse({ fen, depth, ...(moves ? { moves } : { lines: 4 }) })).lines[0].win;
@@ -168,6 +168,20 @@ export function createChecker({ analyse, library }) {
         return verdict(then - now >= 8, `этот ход прибавил бы только ${Math.round(then - now)}% шансов`);
       },
     },
+    statistics: {
+      about: 'в статистике ошибок ученика число name (поле из total или вид ошибки из patterns) равно value; filter тот же, что в player_statistics; most: true значит, что этот вид ошибки самый частый',
+      /** It is about the player's history, not about the board. */
+      anywhere: true,
+      run: ({ name, value, filter, most }) => {
+        const { total, patterns } = statistics.report(filter);
+        const count = (kind) => patterns.find((pattern) => pattern.kind === kind)?.count;
+        const real = Object.hasOwn(total, name) ? total[name] : count(name);
+        if (real === undefined) return fail(`в статистике нет ${name}`);
+        if (value === undefined && !most) return fail('нужно value или most');
+        if (value !== undefined && Math.abs(real - Number(value)) > 0.05) return fail(`на самом деле ${real}`);
+        return verdict(!most || patterns.every((pattern) => pattern.count <= real) && count(name) === real, 'это не самый частый вид ошибок');
+      },
+    },
     people: {
       about: 'san играют примерно share процентов людей в позиции после moves (можно band)',
       run: async ({ san, share, band }, chess) => {
@@ -182,6 +196,13 @@ export function createChecker({ analyse, library }) {
   async function checkOne(claim, fens) {
     const kind = Object.hasOwn(kinds, claim?.kind) ? kinds[claim.kind] : null;
     if (!kind) return fail(`нет вида ${claim?.kind}`);
+    if (kind.anywhere) {
+      try {
+        return kind.run(claim);
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
     const back = Math.max(0, Math.trunc(Number(claim.back)) || 0);
     if (back >= fens.length) return fail(`назад можно не больше чем на ${fens.length - 1}`);
     const base = new Chess(fens[fens.length - 1 - back]);

@@ -1,22 +1,21 @@
 import { ChessKnight, RotateCw } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { buildReport } from '../lib/report';
+import { useEffect, useState } from 'react';
 import { advice } from './advice';
 import { api } from './api';
 import { Row } from './kit';
 import { LessonRows } from './Lessons';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
-import { useMoves } from './useReport';
+import { useReport } from './useReport';
 
 /** The start screen: what to do now, one step per row. */
 export function Today() {
-  const { rows, error } = useMoves();
+  const { report, waiting, error } = useReport();
   const [due, setDue] = useState<number | null>(null);
   useEffect(() => {
     api.training().then((task) => setDue(task.left), () => setDue(null));
-  }, [rows]);
-  const weak = useMemo(() => (rows ? buildReport(rows).patterns[0] : undefined), [rows]);
+  }, [report]);
+  const weak = report?.patterns[0];
 
   return (
     <main className="page narrow">
@@ -47,7 +46,7 @@ export function Today() {
           action={<a className="button action" href="#/play">К доске</a>}
         />
       </ul>
-      {rows?.length === 0 && (
+      {report?.total.moves === 0 && !waiting && (
         <p className="muted">Чтобы я нашёл ваши слабые места, <a href="#/games">загрузите свои партии</a>.</p>
       )}
     </main>

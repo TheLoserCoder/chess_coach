@@ -2,7 +2,7 @@
 // trainer or any other agent) sees it, talks about it and moves on it through the tools below.
 import { Chess } from 'chess.js';
 import { createChecker } from './claims.mjs';
-import { readFen, RequestError, splitMoves } from './chess.mjs';
+import { numbered, readFen, RequestError, splitMoves } from './chess.mjs';
 
 const KEPT = 200;
 const ANSWER_IN = 6000;
@@ -11,17 +11,6 @@ const COLORS = ['good', 'other', 'bad'];
 const sideOf = (fen) => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
 const same = (a, b) => a.split(' ').slice(0, 4).join(' ') === b.split(' ').slice(0, 4).join(' ');
 const text = (value, limit) => String(value ?? '').slice(0, limit);
-
-/** «1.e4 e5 2.Nf3» from a position and SAN moves. */
-export function numbered(start, sans) {
-  let [, turn, , , , number] = start.split(' ');
-  return sans.map((san, i) => {
-    const label = turn === 'w' ? `${number}.` : i === 0 ? `${number}...` : '';
-    if (turn === 'b') number++;
-    turn = turn === 'w' ? 'b' : 'w';
-    return label + san;
-  }).join(' ');
-}
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
@@ -75,8 +64,9 @@ function readBoard(body) {
   };
 }
 
-export function createLive({ analyse, library }) {
-  const checker = createChecker({ analyse, library });
+/** `statistics` reads the player's own history: `report` and `moves` of stats.mjs with a filter. */
+export function createLive({ analyse, library, statistics }) {
+  const checker = createChecker({ analyse, library, statistics });
   /** What Claude inside the trainer is answering right now; see `listenTo`. */
   let answering = null;
   const pages = new Set();
@@ -205,6 +195,12 @@ export function createLive({ analyse, library }) {
   }
 
   const string = { type: 'string' };
+  const filter = {
+    from: { ...string, description: 'с какого дня, 2026-12-24' }, to: string,
+    source: { type: 'string', enum: ['games', 'maia', 'import', 'tasks', 'all'] },
+    color: { type: 'string', enum: ['white', 'black'] }, phase: { type: 'string', enum: ['opening', 'middlegame', 'endgame'] },
+    kind: string, game: string, opening: string,
+  };
   const claim = {
     type: 'object',
     required: ['kind'],
@@ -217,6 +213,7 @@ export function createLive({ analyse, library }) {
       can: { type: 'boolean' }, points: { type: 'integer' }, share: { type: 'number' }, band: { type: 'integer' },
       better: { type: 'string', enum: ['white', 'black', 'equal'] },
       size: { type: 'string', enum: ['small', 'clear', 'winning'] },
+      name: string, value: { type: 'number' }, most: { type: 'boolean' }, filter: { type: 'object', properties: filter },
     },
   };
   const claimHelp = `Виды: ${checker.kinds.join('; ')}.`;
@@ -261,6 +258,16 @@ export function createLive({ analyse, library }) {
       description: 'Какие ходы чаще делают живые люди и чем кончаются партии (Lichess, первые 12 ходов). band: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100.',
       input: { fen: string, moves: string, band: { type: 'integer', minimum: 0, maximum: 3 } },
       run: async ({ fen, moves, band }, who) => (await library()).position({ fen: reach({ fen, moves }, who), band }),
+    },
+    player_statistics: {
+      description: 'Постоянная статистика ошибок ученика по его собственным ходам без подсказок: зевки (blunders), упущенные возможности (missed), потерянные темпы (tempo), позиционные ошибки (position), сколько ошибок соперника использовано, виды ошибок с примерами. by добавляет разбивку по дням, неделям, партиям, дебютам. rate это ошибок на 100 ходов.',
+      input: { ...filter, by: { type: 'string', enum: ['day', 'week', 'month', 'game', 'opening', 'opponent', 'phase', 'color'] } },
+      run: async (query) => statistics.report(query),
+    },
+    player_mistakes: {
+      description: 'Сами ходы ученика из статистики, последние первыми: позиция, ход, что было сильнее, чем наказывают. kind: вид ошибки, mistake (все ошибки) или chance (не использовал ошибку соперника).',
+      input: { ...filter, limit: { type: 'integer', minimum: 1, maximum: 50 }, offset: { type: 'integer', minimum: 0 } },
+      run: async (query) => statistics.moves({ kind: 'mistake', limit: 10, ...query }),
     },
     play_move: {
       description: 'Сделать ход на доске ученика. san: ход в латинской нотации, например Nxf7+.',
