@@ -78,13 +78,16 @@ nav a span { display: none; }
 .rows { border-bottom: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: var(--space-4); min-height: var(--row); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .row-link { flex: 1; display: flex; align-items: center; gap: var(--space-4); text-decoration: none; }
-button.row-link, button.row-link:hover:not(:disabled) { justify-content: flex-start; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; }
-.row:has(.row-link:hover) { background: var(--panel); }
+button.row-link { justify-content: flex-start; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; }
+button.row-link:hover:not(:disabled) { background: none; }
+/* The highlight reaches past the text on both sides, and the text stays in line with the headings. */
+.row:has(.row-link:hover) { background: var(--panel); box-shadow: calc(-1 * var(--space-3)) 0 var(--panel), var(--space-3) 0 var(--panel); }
+.rows.small .row:has(.row-link:hover) { box-shadow: none; }
 .row .media { display: grid; place-items: center; flex: none; width: var(--media); height: var(--media); color: var(--muted); }
 .row .text { flex: 1; display: grid; }
 .row .text > strong { font-weight: 600; }
 .row .count { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex: none; width: 64px; font-size: 17px; font-variant-numeric: tabular-nums; }
-.rows.small .row { min-height: var(--control); padding: 0; }
+.rows.small .row { min-height: var(--control); padding: 0 var(--space-3); }
 .rows.small .row-link { min-height: var(--control); }
 .rows.small .media { width: 20px; height: 20px; }
 .rows.small .text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
