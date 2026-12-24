@@ -19,7 +19,8 @@ test('a game started in one browser goes on in another', async ({ page, browser 
 });
 
 test('phones can be let in from the settings', async ({ page }) => {
-  await page.goto('/#/settings');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Настройки' }).click();
   await page.getByRole('button', { name: 'Есть' }).click();
   const { addresses } = await (await page.request.get('/api/app')).json();
   expect(addresses.length).toBeGreaterThan(0);

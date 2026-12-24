@@ -29,7 +29,7 @@ export function LookSettings({ look, change }: Props) {
   );
   return (
     <section>
-      <h2>Доска и фигуры</h2>
+      <h3>Доска и фигуры</h3>
       <div className="look">
         <div className="preview">
           <MiniBoard fen={SAMPLE} />
@@ -58,7 +58,7 @@ export function LookSettings({ look, change }: Props) {
           </div>
         </div>
       </div>
-      <h3>Свои цвета</h3>
+      <h4>Свои цвета</h4>
       <div className="settings">
         {color('light', 'Светлые клетки')}
         {color('dark', 'Тёмные клетки')}

@@ -1,33 +1,54 @@
+import { X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
 import { api, type AppInfo } from './api';
-import { Choice } from './kit';
+import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
 import { knownSet, playSound, SOUND_SETS, type Sound } from './sound';
 
-export function SettingsView({ settings, change }: SettingsProps) {
+/** A window over the open screen, so that a lesson or a game stays where it was and shows every change at once. */
+export function SettingsWindow({ settings, change, close }: SettingsProps & { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+    // The arrow keys must not turn the moves of the game behind the window. The window itself needs only the browser's own keys.
+    const mute = (event: KeyboardEvent) => event.stopImmediatePropagation();
+    window.addEventListener('keydown', mute, true);
+    return () => window.removeEventListener('keydown', mute, true);
+  }, []);
   return (
-    <main className="page narrow">
-      <h1>Настройки</h1>
-      <LookSettings look={settings.look} change={(part) => change({ look: { ...settings.look, ...part } })} />
-      <SoundSettings settings={settings} change={change} />
-      <section>
-        <h2>Движки</h2>
-        <div className="settings">
-          <span>Stockfish</span>
-          <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
-          <label htmlFor="rating">Рейтинг Maia</label>
-          <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
-            {RATINGS.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </div>
-      </section>
-      <Device />
-    </main>
+    <dialog
+      ref={dialog}
+      className="settings-window"
+      aria-labelledby="settings-title"
+      onClose={close}
+      onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+    >
+      <header>
+        <h2 id="settings-title">Настройки</h2>
+        <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
+      </header>
+      <div className="settings-body">
+        <LookSettings look={settings.look} change={(part) => change({ look: { ...settings.look, ...part } })} />
+        <SoundSettings settings={settings} change={change} />
+        <section>
+          <h3>Движки</h3>
+          <div className="settings">
+            <span>Stockfish</span>
+            <Choice label="Stockfish" value={settings.engine} options={[['auto', 'Сам'], ['full', 'Полный'], ['lite', 'Лёгкий']]} onChange={(engine) => change({ engine })} />
+            <label htmlFor="rating">Рейтинг Maia</label>
+            <select id="rating" value={settings.rating} onChange={(e) => change({ rating: Number(e.target.value) })}>
+              {RATINGS.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </div>
+        </section>
+        <Device />
+      </div>
+    </dialog>
   );
 }
 
@@ -37,7 +58,7 @@ function SoundSettings({ settings, change }: SettingsProps) {
   const current = knownSet(settings.soundSet);
   return (
     <section>
-      <h2>Звуки</h2>
+      <h3>Звуки</h3>
       <div className="filters" role="group" aria-label="Набор звуков">
         {SOUND_SETS.map(([id, name]) => (
           <button
@@ -87,7 +108,7 @@ function Device() {
   return (
     <>
       <section>
-        <h2>Телефон и планшет</h2>
+        <h3>Телефон и планшет</h3>
         <div className="settings">
           <span>Доступ по домашней сети</span>
           <Choice label="Доступ по домашней сети" value={info.network ? 'on' : 'off'} options={[['off', 'Нет'], ['on', 'Есть']]} onChange={(value) => run(api.setNetwork(value === 'on'))} />
@@ -108,7 +129,7 @@ function Device() {
         )}
       </section>
       <section>
-        <h2>Работа в фоне</h2>
+        <h3>Работа в фоне</h3>
         <p className="muted">Тренажёр работает, даже если закрыть окно. После перезагрузки компьютера запустите его снова.</p>
         <button onClick={() => api.stopApp().then(() => setStopped(true), (reason: Error) => setError(reason.message))}>Выключить тренажёр</button>
       </section>

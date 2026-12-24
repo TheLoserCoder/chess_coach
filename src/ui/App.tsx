@@ -9,7 +9,7 @@ import { applyLook } from './look';
 import { Play } from './Play';
 import { useRoute } from './router';
 import { Sandbox } from './Sandbox';
-import { SettingsView } from './SettingsView';
+import { SettingsWindow } from './SettingsWindow';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
 import { Today } from './Today';
@@ -28,6 +28,7 @@ const sections = [
 export function App() {
   const { path, query } = useRoute();
   const [settings, setSettings] = useState(loadSettings);
+  const [tuning, setTuning] = useState(false);
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
   useLayoutEffect(() => applyLook(settings.look), [settings.look]);
@@ -43,7 +44,6 @@ export function App() {
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats kind={path[1]} />;
       case 'train': return <Training key={path[1]} kind={path[1]} settings={settings} />;
-      case 'settings': return <SettingsView settings={settings} change={change} />;
       default: return <Today />;
     }
   };
@@ -63,11 +63,10 @@ export function App() {
           label={settings.muted ? 'Включить звук' : 'Выключить звук'}
           onClick={() => change({ muted: !settings.muted })}
         />
-        <a className="gear" href="#/settings" title="Настройки" aria-label="Настройки" aria-current={section === 'settings' ? 'page' : undefined}>
-          <Gear size={22} strokeWidth={1.75} />
-        </a>
+        <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
       </nav>
       {view()}
+      {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
     </div>
   );
 }
