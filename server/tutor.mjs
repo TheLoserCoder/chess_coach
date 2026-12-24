@@ -303,12 +303,17 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     };
     const examine = async (item) => {
       const { sentence, at, index } = item;
-      // Both at once: what the reader says does not matter if a claim is wrong.
-      const reading = read(item);
-      reading.catch(() => {});
-      const found = await live.review([sentence], at);
-      mark(`предложение ${index}: факты сверены${found.length ? `, неверно: ${JSON.stringify(found[0].wrong)}` : ''}`);
-      const wrong = found.length ? found[0].wrong : await reading;
+      const claims = live.review([sentence], at).then((found) => {
+        const wrong = found[0]?.wrong ?? [];
+        mark(`предложение ${index}: факты сверены${wrong.length ? `, неверно: ${JSON.stringify(wrong)}` : ''}`);
+        return wrong;
+      });
+      // Both at once: one objection is enough to send the sentence back, but showing it takes the consent of both.
+      const wrong = await new Promise((resolve, reject) => {
+        const checks = [claims, read(item)];
+        for (const check of checks) check.then((found) => found.length && resolve(found), reject);
+        Promise.all(checks).then(() => resolve([]), reject);
+      });
       if (draft[index] !== item) return;
       item.problems = wrong;
       reveal();
