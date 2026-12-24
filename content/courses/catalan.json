@@ -96,7 +96,8 @@
                     "Nf6",
                     "c6",
                     "e6"
-                  ]
+                  ],
+                  "comment": "Занимаем место в центре."
                 },
                 {
                   "san": "c4",
@@ -112,7 +113,8 @@
                     "dxc4",
                     "Nf6",
                     "Nc6"
-                  ]
+                  ],
+                  "comment": "Поддерживаем пешку d5."
                 },
                 {
                   "san": "Nf3",
@@ -128,7 +130,8 @@
                     "Bb4+",
                     "Nd7",
                     "Be7"
-                  ]
+                  ],
+                  "comment": "Развиваем коня: он смотрит на d5 и e4."
                 },
                 {
                   "san": "g3",
@@ -791,7 +794,8 @@
                       {
                         "san": "b5",
                         "uci": "b7b5",
-                        "fen": "rnbqkb1r/2p2ppp/p3pn2/1p6/Q1pP4/5NP1/PP2PPBP/RNB1K2R w KQkq - 0 7"
+                        "fen": "rnbqkb1r/2p2ppp/p3pn2/1p6/Q1pP4/5NP1/PP2PPBP/RNB1K2R w KQkq - 0 7",
+                        "comment": "Защищаем пешку c4."
                       }
                     ],
                     [
@@ -1182,7 +1186,8 @@
                       {
                         "san": "Bb7",
                         "uci": "c8b7",
-                        "fen": "rn1qkb1r/pb3ppp/2p1pn2/1p6/3P4/1Q3NP1/PP2PP1P/RNB1KB1R w KQkq - 2 8"
+                        "fen": "rn1qkb1r/pb3ppp/2p1pn2/1p6/3P4/1Q3NP1/PP2PP1P/RNB1KB1R w KQkq - 2 8",
+                        "comment": "Слон встаёт против слона g2."
                       }
                     ],
                     [
@@ -1236,7 +1241,8 @@
                     "c6",
                     "e6",
                     "d6"
-                  ]
+                  ],
+                  "comment": "Конь не пускает пешку на e4."
                 },
                 {
                   "san": "c4",
@@ -1252,7 +1258,8 @@
                     "g6",
                     "Nc6",
                     "d5"
-                  ]
+                  ],
+                  "comment": "Готовим ход ...d5."
                 },
                 {
                   "san": "g3",
@@ -1483,7 +1490,8 @@
                 {
                   "san": "c6",
                   "uci": "c7c6",
-                  "fen": "rnbqkb1r/pp3ppp/2p1pn2/8/Q1pP4/6P1/PP2PPBP/RNB1K1NR w KQkq - 0 6"
+                  "fen": "rnbqkb1r/pp3ppp/2p1pn2/8/Q1pP4/6P1/PP2PPBP/RNB1K1NR w KQkq - 0 6",
+                  "comment": "Закрываемся от шаха пешкой и готовим ...b5."
                 },
                 {
                   "san": "Qxc4",
@@ -1612,7 +1620,7 @@
                       "color": "good"
                     }
                   ],
-                  "hint": "Закройтесь с темпом."
+                  "hint": "Как закрыться от шаха и напасть на ферзя?"
                 },
                 {
                   "san": "Qc2",
@@ -3805,7 +3813,8 @@
                     "Nf3",
                     "c4",
                     "e3"
-                  ]
+                  ],
+                  "comment": "Занимаем центр ферзевой пешкой."
                 },
                 {
                   "san": "d5",
@@ -3876,7 +3885,7 @@
                   "san": "Bg2",
                   "uci": "f1g2",
                   "fen": "rnbqk2r/ppp1bppp/4pn2/3p4/2PP4/5NP1/PP2PPBP/RNBQK2R b KQkq - 2 5",
-                  "hint": "Какую фигуру поставить против слона g2?",
+                  "hint": "На какую диагональ поставить слона?",
                   "accept": [
                     "Nc3"
                   ],
@@ -4640,7 +4649,7 @@
                       "color": "good"
                     }
                   ],
-                  "hint": "Какую фигуру поставить против слона g2?",
+                  "hint": "На какую диагональ поставить слона?",
                   "accept": [
                     "a3",
                     "Bf4"
@@ -4943,7 +4952,7 @@
                   "san": "Bg2",
                   "uci": "f1g2",
                   "fen": "rnbq1rk1/ppp2ppp/4pn2/3p4/2PP4/5NP1/PP1NPPBP/R2QK2R b KQ - 2 7",
-                  "hint": "Какую фигуру поставить против слона g2?",
+                  "hint": "На какую диагональ поставить слона?",
                   "accept": [
                     "Qc2",
                     "Rc1",
@@ -5033,7 +5042,7 @@
                   "san": "Bg2",
                   "uci": "f1g2",
                   "fen": "r1bqkb1r/ppp2ppp/2n1pn2/3p4/2PP4/5NP1/PP2PPBP/RNBQK2R b KQkq - 2 5",
-                  "hint": "Какую фигуру поставить против слона g2?",
+                  "hint": "На какую диагональ поставить слона?",
                   "accept": [
                     "Nbd2",
                     "Nc3",
