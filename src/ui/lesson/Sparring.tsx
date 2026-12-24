@@ -6,7 +6,6 @@ import { isRival } from '../../lib/module';
 import { endOf } from '../../lib/match';
 import { moveSquares, pickHumanMove } from '../../lib/maia';
 import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
-import { analyst } from '../analyst';
 import { api } from '../api';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
@@ -60,7 +59,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
         { id: game, source: 'maia', playedAt: new Date().toISOString(), side: step.side, opponent: `Maia-3 ${step.rating}`, result: '*' },
         [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted: false }],
       ))
-      .then(() => analyst.wake(), () => {});
+      .catch(() => {});
   };
 
   const walking = useWalking();

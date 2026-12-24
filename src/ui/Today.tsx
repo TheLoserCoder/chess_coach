@@ -4,7 +4,6 @@ import type { Lesson } from '../lib/course';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
 import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
 import { RATINGS } from '../lib/maia';
-import { buildReport } from '../lib/report';
 import { currentNode } from '../lib/tree';
 import { api, type PuzzleRuns, type StoredGame } from './api';
 import { GameRow } from './Games';
@@ -14,7 +13,7 @@ import { learntSides, useCourses, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
 import { go, href } from './router';
 import { loadMatch, loadPlaces, makeId, save } from './storage';
-import { useMoves } from './useReport';
+import { useReport } from './useReport';
 
 const HISTORY = 5;
 const sides = [['white', 'Белые'], ['random', 'Случайно'], ['black', 'Чёрные']] as const;
@@ -52,8 +51,7 @@ function Figure({ to, name, value, text }: { to: string; name: string; value: Re
 }
 
 function Figures({ games, courses, puzzles }: { games?: StoredGame[]; courses?: OpenCourse[]; puzzles?: PuzzleRuns }) {
-  const { rows } = useMoves();
-  const report = useMemo(() => rows && buildReport(rows), [rows]);
+  const total = useReport().report?.total;
   const finished = games?.filter((game) => game.result !== '*') ?? [];
   const won = finished.filter((game) => game.result === winFor(game.side)).length;
   const drawn = finished.filter((game) => game.result === '1/2-1/2').length;
@@ -66,8 +64,8 @@ function Figures({ games, courses, puzzles }: { games?: StoredGame[]; courses?: 
       <Figure
         to="#/stats"
         name="Ошибки"
-        value={report?.moves ? ((100 * report.mistakes) / report.moves).toFixed(1).replace('.', ',') : '–'}
-        text={report?.moves ? 'на 100 ходов' : 'Пока нет ходов'}
+        value={total?.moves ? total.rate.toFixed(1).replace('.', ',') : '–'}
+        text={total?.moves ? 'на 100 ходов' : 'Пока нет ходов'}
       />
     </div>
   );

@@ -11,6 +11,7 @@ import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
+import { recordAttempt } from './record';
 import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
 
@@ -110,6 +111,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
     const node = currentNode(played);
     const { san, uci } = node.move!;
     sound({ san, fen: node.fen });
+    recordAttempt('puzzle', fen, node, hint);
     setHint(false);
     // Any mate is as good as the one in the solution.
     if (uci === expected.uci || new Chess(node.fen).isCheckmate()) {

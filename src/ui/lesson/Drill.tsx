@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
 import { matching, ucis, wayOf, type DrillSpot } from '../../lib/place';
-import { judgeMove } from '../../lib/mistakes';
+import { lossOf } from '../../lib/mistakes';
 import { createTree, currentNode, playMove, type MoveInput } from '../../lib/tree';
 import { numbered, pvToSan } from '../../lib/uci';
 import { analyst } from '../analyst';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
+import { recordAttempt } from '../record';
 import { ANSWER_AFTER, play } from '../sound';
 import { AsidePanel, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
@@ -161,6 +162,7 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     const node = currentNode(played);
     const { san, uci } = node.move!;
     sound({ san, fen: node.fen });
+    if (!line) recordAttempt('puzzle', fen, node, help > 0);
     if (uci === expected.uci || (!line && at === moves.length - 1 && new Chess(node.fen).isCheckmate())) return advance();
 
     const tried = { fen: node.fen, uci };
@@ -178,11 +180,11 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
     let tone: Wrong['tone'] = 'bad';
     try {
       const [before, after] = [await analyst.analyse(fen), await analyst.analyse(node.fen)];
-      const verdict = before && judgeMove(before, uci, node.fen, after ?? undefined);
-      if (verdict && verdict.loss < GOOD_ENOUGH) {
+      const loss = before && lossOf(before, uci, node.fen, after ?? undefined);
+      if (loss !== null && loss < GOOD_ENOUGH) {
         tone = 'muted';
         text = `${san} движок тоже одобряет, но здесь учим другой ход.`;
-      } else if (verdict && after?.lines[0]) {
+      } else if (loss !== null && after?.lines[0]) {
         text = `${san} слабее: соперник ответит ${numbered(node.fen, pvToSan(node.fen, after.lines[0].pv, 3))}.`;
       }
     } catch {

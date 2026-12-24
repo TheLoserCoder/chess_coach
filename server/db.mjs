@@ -1,7 +1,8 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { RequestError } from './chess.mjs';
+import { INACCURACY, RULES } from './judge.mjs';
 
 const DAY = 86_400_000;
 /** Days until a solved position comes back. */
@@ -38,23 +39,46 @@ const schema = `
   );
   CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
-  CREATE INDEX IF NOT EXISTS moves_pending ON moves (id) WHERE loss IS NULL;
 `;
+
+/** Columns added after the first version. Older databases get them here and keep everything they have. */
+const added = {
+  games: { clock: 'TEXT', opening: 'TEXT' },
+  moves: {
+    at: 'TEXT', chanceBefore: 'REAL', chanceAfter: 'REAL', gift: 'REAL', detail: 'TEXT',
+    book: 'INTEGER NOT NULL DEFAULT 0', rules: 'INTEGER NOT NULL DEFAULT 0',
+  },
+};
+
+function upgrade(db, file) {
+  const missing = Object.entries(added).flatMap(([table, columns]) => {
+    const known = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map(({ name }) => name));
+    return Object.entries(columns).filter(([name]) => !known.has(name)).map(([name, type]) => `ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+  });
+  if (!missing.length) return;
+  // The history cannot be made again, so a copy stays next to it.
+  const copy = `${file}.before-statistics`;
+  if (file !== ':memory:' && db.prepare('SELECT 1 FROM moves LIMIT 1').get() && !existsSync(copy)) db.prepare('VACUUM INTO ?').run(copy);
+  db.exec(`BEGIN; ${missing.join('; ')}; UPDATE moves SET at = (SELECT playedAt FROM games WHERE id = gameId) WHERE at IS NULL; COMMIT`);
+}
+
+/** Only mistakes from games come back as tasks: the others are tasks already. */
+const FROM_GAMES = "('maia', 'import')";
 
 export function openDatabase(file) {
   if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(schema);
+  upgrade(db, file);
+  db.exec('CREATE INDEX IF NOT EXISTS moves_rules ON moves (rules); DROP INDEX IF EXISTS moves_pending');
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
-  // Columns that came later: a database made earlier gets them here.
-  if (!all('PRAGMA table_info(games)').some(({ name }) => name === 'clock')) db.exec('ALTER TABLE games ADD COLUMN clock TEXT');
 
   return {
     close: () => db.close(),
 
     /** Adds a game or new moves of a known one. The first answer in a position counts, not a replay. */
-    addGame({ game, moves }) {
+    addGame({ game, moves }, now = new Date().toISOString()) {
       db.exec('BEGIN');
       try {
         run(
@@ -66,11 +90,13 @@ export function openDatabase(file) {
           const key = move.fen.split(' ').slice(0, 4).join(' ');
           added += Number(
             run(
-              'INSERT OR IGNORE INTO moves (gameId, key, fen, uci, san, after, assisted) VALUES (?, ?, ?, ?, ?, ?, ?)',
-              game.id, key, move.fen, move.uci, move.san, move.after, move.assisted ? 1 : 0,
+              'INSERT OR IGNORE INTO moves (gameId, key, fen, uci, san, after, assisted, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+              game.id, key, move.fen, move.uci, move.san, move.after, move.assisted ? 1 : 0, game.source === 'import' ? game.playedAt : now,
             ).changes,
           );
         }
+        // The opening may have a longer name now.
+        if (added) run('UPDATE games SET opening = NULL WHERE id = ?', game.id);
         db.exec('COMMIT');
         return { added };
       } catch (error) {
@@ -87,28 +113,45 @@ export function openDatabase(file) {
 
     games: () =>
       all(`SELECT g.id, g.playedAt, g.side, g.opponent, g.result, g.clock, count(m.kind) AS mistakes, sum(m.loss IS NULL) AS pending
-           FROM games g JOIN moves m ON m.gameId = g.id GROUP BY g.id ORDER BY g.playedAt DESC`),
+           FROM games g JOIN moves m ON m.gameId = g.id
+           WHERE g.source IN ${FROM_GAMES} GROUP BY g.id ORDER BY g.playedAt DESC`),
 
     gameMoves: (id) => all('SELECT fen, uci FROM moves WHERE gameId = ? ORDER BY id', id),
 
-    progress: () => all('SELECT count(*) AS total, count(loss) AS done FROM moves')[0],
+    progress: () => all('SELECT count(*) AS total, coalesce(sum(rules >= ?), 0) AS done FROM moves', RULES)[0],
 
-    /** Fresh games first: they matter more to the player. */
-    pending: () =>
-      all(`SELECT m.id, m.fen, m.uci, m.after FROM moves m JOIN games g ON g.id = m.gameId
-           WHERE m.loss IS NULL ORDER BY g.playedAt DESC, m.id LIMIT 20`),
+    /** The next move to judge. Those without any verdict come first, then those judged by older rules; fresh games before old ones. */
+    nextPending: (except = []) =>
+      all(
+        `SELECT m.id, m.gameId, m.fen, m.uci, m.san, m.after FROM moves m JOIN games g ON g.id = m.gameId
+         WHERE m.rules < ? AND m.id NOT IN (SELECT value FROM json_each(?))
+         ORDER BY m.loss IS NOT NULL, g.playedAt DESC, m.gameId, m.id LIMIT 1`,
+        RULES, JSON.stringify(except),
+      )[0] ?? null,
 
-    saveVerdict({ id, loss, kind, phase, best, bestLine, replyLine }, now = Date.now()) {
+    gamePath: (id) => all('SELECT id, fen, uci, after, chanceAfter FROM moves WHERE gameId = ? ORDER BY id', id),
+
+    unnamedGames: () => all('SELECT id FROM games g WHERE opening IS NULL AND EXISTS (SELECT 1 FROM moves WHERE gameId = g.id)'),
+    nameOpening: (id, name) => void run('UPDATE games SET opening = ? WHERE id = ?', name, id),
+
+    saveVerdict({ id, loss, kind, detail = null, book = 0, phase, chanceBefore = null, chanceAfter = null, gift = null, best, bestLine, replyLine }, now = Date.now()) {
       run(
-        'UPDATE moves SET loss = ?, kind = ?, phase = ?, best = ?, bestLine = ?, replyLine = ?, due = ? WHERE id = ? AND loss IS NULL',
-        loss, kind, phase, best, bestLine, replyLine, kind ? now : null, id,
+        `UPDATE moves SET loss = ?, kind = ?, detail = ?, book = ?, phase = ?, chanceBefore = ?, chanceAfter = ?, gift = ?,
+           best = ?, bestLine = ?, replyLine = ?, rules = ?,
+           due = CASE WHEN ? AND gameId IN (SELECT id FROM games WHERE source IN ${FROM_GAMES}) THEN coalesce(due, ?) END
+         WHERE id = ?`,
+        loss, kind, detail, book, phase, chanceBefore, chanceAfter, gift, best, bestLine, replyLine, RULES,
+        // A cheaper slip has no clearly better move to look for.
+        kind && loss >= INACCURACY ? 1 : 0, now, id,
       );
       return {};
     },
 
+    /** All judged moves with their games, the oldest first; stats.mjs counts them. */
     moves: () =>
-      all(`SELECT m.id, m.gameId, g.playedAt, m.fen, m.uci, m.san, m.loss, m.kind, m.phase, m.best, m.bestLine, m.replyLine, m.solved
-           FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY g.playedAt, m.id`),
+      all(`SELECT m.id, m.gameId, g.source, g.side, g.opponent, g.result, g.opening, m.at, m.assisted, m.fen, m.uci, m.san, m.after,
+             m.loss, m.kind, m.detail, m.book, m.phase, m.chanceBefore, m.chanceAfter, m.gift, m.best, m.bestLine, m.replyLine, m.solved
+           FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY m.at, m.id`),
 
     /** Next own mistake to solve, the most costly first. */
     training: ({ kind }, now = Date.now()) => {

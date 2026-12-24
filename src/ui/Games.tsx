@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { readGames } from '../lib/games';
 import { rebuildGame } from '../lib/rebuild';
-import { analyst } from './analyst';
 import { api, type StoredGame } from './api';
 import { Choice, Empty, Row } from './kit';
 import { go, href } from './router';
@@ -95,7 +94,6 @@ function AddGames({ onAdded }: { onAdded: () => void }) {
           ? `Новых: ${added}. Уже были: ${games.length - added}. Пропущено: ${skipped}.`
           : `Партий игрока ${nick} не нашлось. Проверьте ник и сайт.`,
       );
-      void analyst.wake();
       onAdded();
     } catch (reason) {
       setMessage((reason as Error).message);

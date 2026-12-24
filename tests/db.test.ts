@@ -1,5 +1,5 @@
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import os, { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -16,18 +16,30 @@ beforeEach(() => {
   db = openDatabase(':memory:');
 });
 
+type Pending = { id: number; uci: string; fen: string };
+/** Gives every waiting move a verdict and returns the moves. */
+function judgeAll(lossOf: (move: Pending) => number, now?: number): Pending[] {
+  const judged = [];
+  for (let next: Pending = db.nextPending(); next; next = db.nextPending()) {
+    db.saveVerdict(verdict(next.id, lossOf(next)), now);
+    judged.push(next);
+  }
+  return judged;
+}
+
 describe('database', () => {
   it('keeps only the first answer in a position of one game', () => {
     expect(db.addGame({ game: game('a'), moves: [move('p1'), move('p2')] })).toEqual({ added: 2 });
     expect(db.addGame({ game: game('a'), moves: [move('p1', 'a2a4')] })).toEqual({ added: 0 });
-    expect(db.pending().map((m: { uci: string }) => m.uci)).toEqual(['e2e4', 'e2e4']);
     expect(db.progress()).toMatchObject({ total: 2, done: 0 });
+    expect(judgeAll(() => 0).map((m) => m.uci)).toEqual(['e2e4', 'e2e4']);
+    expect(db.progress()).toMatchObject({ total: 2, done: 2 });
   });
 
   it('brings a mistake back later after each success and soon after a failure', () => {
     db.addGame({ game: game('a'), moves: [move('p1')] });
     db.addGame({ game: game('b'), moves: [move('p1'), move('good')] });
-    for (const m of db.pending()) db.saveVerdict(verdict(m.id, m.fen.startsWith('p1') ? 30 : 1), 0);
+    judgeAll((m) => (m.fen.startsWith('p1') ? 30 : 1), 0);
     const first = db.training({}, 1);
     expect(first.left).toBe(1);
     db.saveTraining({ id: first.move.id, solved: true }, 1);
@@ -38,6 +50,33 @@ describe('database', () => {
     db.saveTraining({ id: first.move.id, solved: false }, 5 * DAY);
     expect(db.training({ kind: 'plan' }, 5 * DAY + 600_000).left).toBe(1);
     expect(db.training({ kind: 'missed-mate' }, 5 * DAY + 600_000).move).toBeNull();
+  });
+
+  it('takes over a database of the first version with everything in it', () => {
+    const folder = mkdtempSync(path.join(os.tmpdir(), 'coach-'));
+    const file = path.join(folder, 'coach.db');
+    const old = new DatabaseSync(file);
+    old.exec(`
+      CREATE TABLE games (id TEXT PRIMARY KEY, source TEXT NOT NULL, playedAt TEXT NOT NULL, side TEXT NOT NULL, opponent TEXT NOT NULL, result TEXT NOT NULL);
+      CREATE TABLE moves (id INTEGER PRIMARY KEY, gameId TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+        key TEXT NOT NULL, fen TEXT NOT NULL, uci TEXT NOT NULL, san TEXT NOT NULL, after TEXT NOT NULL,
+        assisted INTEGER NOT NULL, loss REAL, kind TEXT, phase TEXT, best TEXT, bestLine TEXT, replyLine TEXT,
+        solved INTEGER NOT NULL DEFAULT 0, due INTEGER, UNIQUE (gameId, fen));
+      INSERT INTO games VALUES ('a', 'import', '2026-01-01T00:00:00Z', 'white', 'x', '1-0');
+      INSERT INTO moves VALUES (1, 'a', 'k', 'f w - - 0 1', 'e2e4', 'e4', 'x', 0, 20, 'plan', 'opening', 'd2d4', '1.d4', '', 2, 777);`);
+    old.close();
+    const next = openDatabase(file);
+    // The old verdict stays visible until the new one is ready; solved tasks keep their place.
+    expect(next.moves()).toMatchObject([{ loss: 20, at: '2026-01-01T00:00:00Z' }]);
+    expect(next.progress()).toEqual({ total: 1, done: 0 });
+    next.saveVerdict(verdict(1, 25));
+    expect(next.moves()).toMatchObject([{ loss: 25, solved: 2 }]);
+    expect(next.training({}, 776).left).toBe(0);
+    expect(next.training({}, 777).left).toBe(1);
+    next.close();
+    expect(existsSync(`${file}.before-statistics`)).toBe(true);
+    openDatabase(file).close();
+    rmSync(folder, { recursive: true });
   });
 
   it('repeats a course line until it is learnt, then after growing pauses', () => {
@@ -56,7 +95,7 @@ describe('database', () => {
   it('counts only answers given without hints', () => {
     db.addGame({ game: game('a'), moves: [move('p1')] });
     db.addGame({ game: game('b'), moves: [move('p1', 'e2e4', true)] });
-    for (const m of db.pending()) db.saveVerdict(verdict(m.id, 2));
+    judgeAll(() => 2);
     expect(db.answers({ keys: ['p1 w - -', 'other'] })).toEqual({ 'p1 w - -': { count: 1, averageLoss: 2 } });
   });
 });

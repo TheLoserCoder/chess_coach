@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAnalyst } from './analyst.mjs';
 import { app, build, fromThisComputer } from './app.mjs';
 import { openCourses } from './courses.mjs';
 import { RequestError } from './chess.mjs';
@@ -9,7 +10,8 @@ import { fetchGames } from './fetch-games.mjs';
 import { openLibrary } from './library.mjs';
 import { createLive } from './live.mjs';
 import { maiaDir } from './maia.mjs';
-import { analyse } from './stockfish.mjs';
+import { moves, report } from './stats.mjs';
+import { analyse, analyseQuietly } from './stockfish.mjs';
 import { createTutor } from './tutor.mjs';
 
 const MAX_BODY = 5_000_000;
@@ -26,8 +28,15 @@ const courses = openCourses({
     return (id) => puzzles({ id: String(id) })[0];
   },
 });
-const live = createLive({ analyse, library });
+const statistics = { report: (query) => report(db().moves(), query), moves: (query) => moves(db().moves(), query) };
+const live = createLive({ analyse, library, statistics });
 const tutor = createTutor({ live, folder: path.join(maiaDir, 'claude') });
+let analyst;
+/** Goes on judging the player's moves. The server calls it at its start, every new move calls it again. */
+export function judgeMoves() {
+  analyst ??= createAnalyst({ db: db(), analyse: analyseQuietly, courses, library });
+  return void analyst.wake();
+}
 /** Whether the player let phones connect the last time. */
 export const networkAllowed = () => db().state().network?.value === true;
 
@@ -78,14 +87,17 @@ const routes = {
   'POST /api/course-categories': (body) => db().saveCategories(body),
   'GET /api/state': () => db().state(),
   'PUT /api/state/:key': (body, _, { key }) => db().saveState(key, body),
-  'POST /api/games': (body) => db().addGame(body),
+  'POST /api/games': (body) => {
+    const answer = db().addGame(body);
+    if (answer.added) judgeMoves();
+    return answer;
+  },
   'POST /api/games/finish': (body) => db().finishGame(body),
   'GET /api/games': () => db().games(),
   'GET /api/game': (_, query) => db().gameMoves(query.get('id')),
   'GET /api/progress': () => db().progress(),
-  'GET /api/pending': () => db().pending(),
-  'POST /api/verdict': (body) => db().saveVerdict(body),
-  'GET /api/moves': () => db().moves(),
+  'GET /api/stats': (_, query) => statistics.report(params(query)),
+  'GET /api/moves': (_, query) => statistics.moves(params(query)),
   'GET /api/training': (_, query) => db().training({ kind: query.get('kind') }),
   'POST /api/training': (body) => db().saveTraining(body),
   'POST /api/answers': (body) => db().answers(body),

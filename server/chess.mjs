@@ -29,3 +29,14 @@ export function toSan(fen, moves) {
   const chess = new Chess(fen);
   return moves.map((uci) => playUci(chess, uci).san);
 }
+
+/** «1.e4 e5 2.Nf3» from a position and SAN moves. */
+export function numbered(start, sans) {
+  let [, turn, , , , number] = start.split(' ');
+  return sans.map((san, i) => {
+    const label = turn === 'w' ? `${number}.` : i === 0 ? `${number}...` : '';
+    if (turn === 'b') number++;
+    turn = turn === 'w' ? 'b' : 'w';
+    return label + san;
+  }).join(' ');
+}

@@ -45,6 +45,8 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   const [toast, setNotice] = useToast();
   const gameId = useRef('');
   gameId.current ||= loadGameId();
+  /** The game in which the player has been told that moves with hints are kept apart. */
+  const warned = useRef('');
 
   useEffect(() => save('tree', tree), [tree]);
 
@@ -113,7 +115,11 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     play(move);
     if (!played) return;
     const next = currentNode(played);
-    const assisted = hint > 0 || assists.arrows || tab === 'engine';
+    const assisted = hint > 0 || assists.arrows || assists.people || tab === 'engine';
+    if (assisted && warned.current !== gameId.current) {
+      warned.current = gameId.current;
+      setNotice('Ход с подсказкой хранится отдельно. В статистику ошибок идут ходы без стрелок и линий движка.');
+    }
     const game = {
       id: gameId.current,
       source: 'maia' as const,
@@ -124,7 +130,6 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     } as const;
     api
       .addGame(game, [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted }])
-      .then(() => analyst.wake())
       .catch((error) => setNotice(`Ход не попал к аналитику: ${error.message}`));
   };
 

@@ -1,6 +1,6 @@
 import { ArrowRight, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { judgeMove } from '../lib/mistakes';
+import { lossOf } from '../lib/mistakes';
 import { createTree, currentNode, outcome, playMove, type MoveInput } from '../lib/tree';
 import { figurine } from '../lib/uci';
 import { advice, isMistakeKind } from './advice';
@@ -9,6 +9,7 @@ import { api, type TrainingMove } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
+import { recordAttempt } from './record';
 import { ANSWER_AFTER, play, soundOf } from './sound';
 import { useScreen } from './tutor/store';
 
@@ -74,16 +75,16 @@ export function Training({ kind }: { kind?: string }) {
     const node = currentNode(played);
     const { san, uci } = node.move!;
     play(soundOf(san, outcome(node.fen), false));
+    recordAttempt('task', move.fen, node, hint > 0);
     setFen(node.fen);
     setStage('checking');
     setMessage('Проверяю…');
     try {
-      let loss = 0;
+      let loss: number | null = 0;
       if (uci !== move.best) {
         const [before, after] = [await analyst.analyse(move.fen), await analyst.analyse(node.fen)];
-        const verdict = before && judgeMove(before, uci, node.fen, after ?? undefined);
-        if (!verdict) throw new Error('Движок не ответил, попробуйте ещё раз');
-        loss = verdict.loss;
+        loss = before && lossOf(before, uci, node.fen, after ?? undefined);
+        if (loss === null) throw new Error('Движок не ответил, попробуйте ещё раз');
       }
       if (loss < ACCEPTED_LOSS) {
         setStage('solved');

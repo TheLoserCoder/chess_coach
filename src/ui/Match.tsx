@@ -6,7 +6,6 @@ import { sideOf } from '../lib/lesson';
 import { afterMove, clockText, flagged, isTicking, nameOf, newMatch, other, paceOf, pathOf, thinkTime, winFor, type Ending, type Match as Game } from '../lib/match';
 import { moveSquares, pickHumanMove } from '../lib/maia';
 import { currentNode, goBack, goForward, goTo, outcome, playMove, type MoveInput } from '../lib/tree';
-import { analyst } from './analyst';
 import { api } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
@@ -132,11 +131,10 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match, mine, end, paused, prediction]);
 
-  // Moves are judged only now, so that the engine does not slow the game down.
   const over = end?.result;
   useEffect(() => {
     if (!over) return;
-    stored.current = stored.current.then(() => api.finishGame(match.id, over)).then(() => analyst.wake(), (error) => setProblem(`Результат не сохранён: ${error.message}`));
+    stored.current = stored.current.then(() => api.finishGame(match.id, over)).catch((error) => setProblem(`Результат не сохранён: ${error.message}`));
   }, [over, match.id]);
   useEffect(() => {
     // A mate or a stalemate on the board has sounded with its move.
