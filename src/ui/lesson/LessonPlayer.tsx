@@ -11,6 +11,7 @@ import { describe } from '../tutor/describe';
 import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
+import { Learn } from './Learn';
 import { Reading } from './Reading';
 import { Sparring } from './Sparring';
 import { StepList } from './StepList';
@@ -140,7 +141,6 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     footer,
   };
   const { step } = item;
-  const drill = step.type === 'puzzle' || (step.type === 'line' && step.play);
   return (
     <>
       {side(!branch && (
@@ -150,7 +150,8 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         </>
       ))}
       {step.type === 'play' ? <Sparring key={step.id} step={step} frame={frame} />
-        : drill ? <Drill key={step.id} step={step} frame={frame} />
+        : step.type === 'puzzle' ? <Drill key={step.id} step={step} frame={frame} />
+        : step.type === 'line' && step.play ? <Learn key={step.id} step={step} frame={frame} />
         : <Reading key={step.id} step={step} frame={frame} />}
     </>
   );

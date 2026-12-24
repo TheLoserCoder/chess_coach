@@ -1,4 +1,4 @@
-import { ArrowUpDown, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpDown, RotateCcw, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
 import { pathsOf } from '../../lib/lesson';
@@ -12,13 +12,14 @@ import { MoveText } from './MoveText';
 import { Prose } from './Prose';
 import { StageBoard } from './Stage';
 import { Transcript } from './Transcript';
+import { StepTitle } from './StepTitle';
 import { StoryLine } from './StoryLine';
 import { same, useAside, useKeep, useStory } from './useAside';
 
 const noMoves: CourseMove[] = [];
 
-/** An article or an annotated line: the reader walks through the moves. */
-export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Frame }) {
+/** An article or an annotated line: the reader walks through the moves. With `onRepeat` the line is shown to be repeated next: its moves appear one by one. */
+export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; frame: Frame; onRepeat?: () => void }) {
   const start = step.fen ?? START_FEN;
   const main = step.type === 'line' ? step.moves : noMoves;
   const [left] = useState(() => {
@@ -31,7 +32,8 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
   });
   const [path, setPath] = useState(left.path);
   const [at, setAt] = useState(left.at);
-  const [orientation, setOrientation] = useState(step.orientation ?? 'white');
+  const [seen, setSeen] = useState(left.at);
+  const [orientation, setOrientation] = useState((step.type === 'line' && step.play) || step.orientation || 'white');
   useKeep(frame, { path: ucis(path), at } satisfies ReadingSpot);
   const move = path[at - 1];
   const fen = move?.fen ?? start;
@@ -43,12 +45,14 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
     if (next === at + 1) sound(line[next - 1]);
     setPath(line);
     setAt(next);
+    setSeen(Math.max(seen, next));
   };
   const aside = useAside(frame, fen, (target) => {
     const index = [start, ...main.map((item) => item.fen)].findIndex((item) => same(item, target));
     if (index < 0) return false;
     setPath(main);
     setAt(index);
+    setSeen(Math.max(seen, index));
     return true;
   });
   const { away } = aside;
@@ -64,7 +68,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
   const read = at === main.length && path === main;
   const { save, progress } = frame;
   useEffect(() => {
-    if (read && !progress?.done) void save(0);
+    if (read && !onRepeat && !progress?.done) void save(0);
     // Saving changes the progress, which must not start another save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [read]);
@@ -82,6 +86,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const repeat = step.type === 'line' ? step.repeat ?? 3 : 0;
   const game = step.type === 'line' ? step.game : undefined;
   const players = game && [game.white, game.black].filter(Boolean).join(' – ');
   const more = main.length > 0 && !(at === path.length && path === main);
@@ -102,7 +107,8 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
         />
       }
       tools={[
-        frame.barButton,
+        // While a line is learnt the button stands where the repeating has it.
+        onRepeat ? null : frame.barButton,
         away ? (
           <>
             <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => aside.step(-1)} />
@@ -118,6 +124,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
         ),
         <>
           {away?.own && <HelpButton frame={frame} />}
+          {onRepeat && frame.barButton}
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}
@@ -129,11 +136,21 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
           <button className="primary" onClick={forward}>
             {at === path.length ? 'К началу линии' : 'Следующий ход'}<ChevronRight size={18} />
           </button>
-        ) : undefined,
+        ) : onRepeat && (
+          <button className="primary" onClick={onRepeat}><RotateCcw size={18} />Повторить самому</button>
+        ),
       )}
     >
       <AsidePanel aside={aside} frame={frame}>
-        {step.title && <h2><MoveText text={step.title} reader={story.reader()} /></h2>}
+        {onRepeat && step.type === 'line'
+          ? <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={{ clean: Math.min(repeat, progress?.streak ?? 0), of: repeat }} />
+          : step.title && <h2><MoveText text={step.title} reader={story.reader()} /></h2>}
+        {onRepeat && (
+          <div className="task">
+            <p role="status">{read ? 'Теперь повторите эти ходы сами.' : 'Сначала посмотрите ходы с объяснениями, потом повторите их сами.'}</p>
+            {!!progress?.tries && !read && <button onClick={onRepeat}><RotateCcw size={18} />Повторить самому</button>}
+          </div>
+        )}
         {game && (
           <p className="muted">
             {[players, game.event, game.year, game.result].filter(Boolean).join(', ')}
@@ -143,7 +160,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
         <StoryLine story={story} />
         {step.text && <Prose text={step.text} reader={story.reader()} />}
         {main.length > 0 && (
-          <Transcript start={start} moves={main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
+          <Transcript start={start} moves={onRepeat ? main.slice(0, seen) : main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
         )}
       </AsidePanel>
     </BoardScreen>
