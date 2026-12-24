@@ -1,0 +1,170 @@
+import { Chess } from 'chess.js';
+import { ArrowRight, Eye, FlaskConical, Lightbulb } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { PuzzleStep } from '../lib/course';
+import { puzzleMoves } from '../lib/lesson';
+import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
+import { figurine, numbered } from '../lib/uci';
+import { api, type LibraryPuzzle, type PuzzleRuns } from './api';
+import { Board } from './Board';
+import { BoardScreen } from './BoardScreen';
+import { Empty, IconButton } from './kit';
+import { sound, squares } from './lesson/frame';
+import { passed, useCourses } from './lesson/useCourse';
+import type { Settings } from './storage';
+import { useScreen } from './tutor/store';
+
+const REPLY_AFTER = 400;
+/** The wrong move stays in sight for a moment and goes back by itself. */
+const BACK_AFTER = 700;
+
+interface Task {
+  puzzle: LibraryPuzzle;
+  /** The course whose opening it is from. */
+  course?: string;
+  opening?: string;
+}
+
+/** Puzzles from the library one after another: any, or only from the openings already learnt. */
+export function Puzzle({ learnt, settings }: { learnt: boolean; settings: Settings }) {
+  const { courses, error } = useCourses();
+  const [task, setTask] = useState<Task>();
+  const [problem, setProblem] = useState('');
+  const openings = useMemo(
+    // Any other puzzle does not wait for the courses, and must not change when they arrive.
+    () => (learnt ? courses : undefined)?.filter(passed).flatMap(({ course }) => course.openings.map((opening) => ({ opening, course }))),
+    [learnt, courses],
+  );
+
+  const next = useCallback(async () => {
+    try {
+      if (!learnt) return setTask({ puzzle: await api.puzzle({}) });
+      if (!openings) return;
+      const from = openings[Math.floor(Math.random() * openings.length)];
+      if (!from) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основу курса.');
+      const { side, title } = from.course;
+      const puzzle = await api.puzzle({ opening: from.opening, ...(side !== 'both' && { side }) });
+      setTask({ puzzle, course: title, opening: from.opening });
+    } catch (reason) {
+      setProblem((reason as Error).message);
+    }
+  }, [learnt, openings]);
+  useEffect(() => void next(), [next]);
+
+  if (problem || (learnt && error)) {
+    return <main className="page"><Empty text={problem || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
+  }
+  return task ? <Solve key={task.puzzle.id} task={task} next={next} settings={settings} /> : <main className="page" />;
+}
+
+function Solve({ task: { puzzle, course, opening }, next, settings }: { task: Task; next: () => void; settings: Settings }) {
+  const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
+  const [at, setAt] = useState(0);
+  const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
+  /** A mate other than the one in the solution. */
+  const [mate, setMate] = useState<{ fen: string; uci: string } | null>(null);
+  const [message, setMessage] = useState('');
+  const [hint, setHint] = useState(false);
+  /** Solved without mistakes and hints so far. */
+  const [clean, setClean] = useState(true);
+  const [shown, setShown] = useState(false);
+  const [runs, setRuns] = useState<PuzzleRuns>();
+
+  const fen = moves[at - 1]?.fen ?? puzzle.fen;
+  const expected = moves[at];
+  const done = !expected;
+  const mine = !done && at % 2 === 0 && !shown;
+  const board = wrong ?? mate ?? { fen, uci: moves[at - 1]?.uci };
+  const line = numbered(puzzle.fen, puzzle.solution);
+
+  useScreen({ title: 'Задача из библиотеки', note: done ? undefined : `Ученик решает задачу, ответ ему не говорить. Решение: ${line}.` });
+
+  // The opponent's replies, and the whole solution when the player asked for it.
+  useEffect(() => {
+    if (done || mine) return;
+    const timer = setTimeout(() => {
+      sound(settings, expected, at % 2 === 0);
+      setAt(at + 1);
+    }, shown ? 2 * REPLY_AFTER : REPLY_AFTER);
+    return () => clearTimeout(timer);
+  }, [at, done, mine, shown, expected, settings]);
+  useEffect(() => {
+    if (!wrong) return;
+    const timer = setTimeout(() => setWrong(null), BACK_AFTER);
+    return () => clearTimeout(timer);
+  }, [wrong]);
+
+  useEffect(() => {
+    if (done) api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
+    // Once, when the last move is on the board.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+
+  const answer = (input: MoveInput) => {
+    const played = playMove(createTree(fen), input);
+    if (!played || !expected) return;
+    const node = currentNode(played);
+    const { san, uci } = node.move!;
+    sound(settings, { san, fen: node.fen });
+    setHint(false);
+    // Any mate is as good as the one in the solution.
+    if (uci === expected.uci || new Chess(node.fen).isCheckmate()) {
+      setMessage('');
+      if (uci !== expected.uci) setMate({ fen: node.fen, uci });
+      return setAt(uci === expected.uci ? at + 1 : moves.length);
+    }
+    setClean(false);
+    setWrong({ fen: node.fen, uci, san });
+    setMessage(`${san} не решает. Ищите дальше.`);
+  };
+  const help = () => {
+    setHint(true);
+    setClean(false);
+  };
+  const show = () => {
+    setShown(true);
+    setClean(false);
+    setWrong(null);
+    setMessage('');
+  };
+
+  const verdict = done && !message ? (clean ? 'Решено.' : shown ? 'Решение показано.' : 'Решено не с первого раза.') : message;
+  return (
+    <BoardScreen
+      orientation={puzzle.side}
+      board={
+        <Board
+          fen={board.fen}
+          lastMove={squares(board.uci)}
+          check={new Chess(board.fen).isCheck()}
+          orientation={puzzle.side}
+          marked={hint && mine && !wrong ? expected.uci.slice(0, 2) : undefined}
+          onMove={answer}
+          locked={!mine || !!wrong}
+        />
+      }
+      tools={[
+        null,
+        <>
+          <IconButton icon={Lightbulb} label="Показать фигуру" onClick={help} disabled={!mine || hint} />
+          <IconButton icon={Eye} label="Показать решение" onClick={show} disabled={done || shown} />
+        </>,
+        null,
+      ]}
+      header={<><h2 className="crop">{course ?? 'Случайная задача'}</h2>{done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
+      footer={
+        <>
+          <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><FlaskConical size={18} />На доску</a>
+          <span className="gap" />
+          {done && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
+        </>
+      }
+    >
+      <p>{puzzle.side === 'white' ? 'Ход белых' : 'Ход чёрных'}. Найдите лучший ход.</p>
+      <div className="task" role="status"><p className={done ? (clean ? 'good' : 'muted') : wrong || message ? 'bad' : 'muted'}>{verdict ? figurine(verdict) : 'Сделайте ход на доске.'}</p></div>
+      {done && <p>{figurine(line)}</p>}
+      {runs && <p className="muted">Ваш рейтинг в задачах: {runs.rating}. Решено {runs.solved} из {runs.total}.</p>}
+      {done && <p><a className="muted" href={puzzle.url} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
+    </BoardScreen>
+  );
+}

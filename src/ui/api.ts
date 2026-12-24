@@ -25,8 +25,27 @@ export interface StoredGame {
   side: 'white' | 'black';
   opponent: string;
   result: string;
+  clock: string | null;
   mistakes: number;
   pending: number;
+}
+
+/** A puzzle from the offline library. The solution starts with the player's move. */
+export interface LibraryPuzzle {
+  id: string;
+  /** Missing for puzzles the engine found. */
+  rating?: number;
+  fen: string;
+  side: 'white' | 'black';
+  solution: string[];
+  openings: string[];
+  url: string;
+}
+
+export interface PuzzleRuns {
+  total: number;
+  solved: number;
+  rating: number;
 }
 
 /** What people played in a position, from the offline library. */
@@ -59,6 +78,7 @@ export const api = {
   setNetwork: (on: boolean) => call<AppInfo>('app/network', { on }),
   stopApp: () => call('app/stop', {}),
   addGame: (game: NewGame, moves: NewMove[]) => call<{ added: number }>('games', { game, moves }),
+  finishGame: (id: string, result: string) => call('games/finish', { id, result }),
   games: () => call<StoredGame[]>('games'),
   gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
   progress: () => call<{ total: number; done: number }>('progress'),
@@ -67,6 +87,9 @@ export const api = {
   moves: () => call<MoveRow[]>('moves'),
   training: (kind?: MistakeKind) => call<{ left: number; move: TrainingMove | null }>(`training${kind ? `?kind=${kind}` : ''}`),
   saveTraining: (id: number, solved: boolean) => call('training', { id, solved }),
+  puzzle: (query: Record<string, string>) => call<LibraryPuzzle>(`puzzle?${new URLSearchParams(query)}`),
+  puzzleRuns: () => call<PuzzleRuns>('puzzle-runs'),
+  savePuzzleRun: (run: { puzzle: string; rating?: number; opening?: string; solved: boolean }) => call<PuzzleRuns>('puzzle-runs', run),
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),
   courses: () => call<CourseSummary[]>('courses'),
   course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),

@@ -15,6 +15,8 @@ export interface NewGame {
   side: 'white' | 'black';
   opponent: string;
   result: string;
+  /** Time control, such as «5+0». */
+  clock?: string;
 }
 
 /** Splits a file with many games into single PGNs. */
