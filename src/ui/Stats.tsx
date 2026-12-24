@@ -1,10 +1,10 @@
-import { ArrowLeft, Minus, Target, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Minus, SlidersHorizontal, Target, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ENOUGH_GAMES, type Group, type MoveRow, type Pattern, type Report, type StatsQuery } from '../lib/report';
 import { figurine } from '../lib/uci';
 import { advice, details, isMistakeKind, phaseNames } from './advice';
 import { api } from './api';
-import { Choice, Empty, Meter, Row } from './kit';
+import { Choice, Empty, Meter, Popover, Row } from './kit';
 import { MiniBoard } from './MiniBoard';
 import { href } from './router';
 import { useReport } from './useReport';
@@ -65,6 +65,8 @@ function Overview({ view }: { view: string }) {
   if (error) return <main className="page"><p className="error" role="alert">{error}</p></main>;
   if (!report) return <main className="page" />;
   const { total, groups } = report;
+  const name = (options: readonly (readonly [string, string])[], value: string) => options.find(([key]) => key === value)![1];
+  const chosen = [name(sources, source), phase !== 'all' && name(phases, phase), color !== 'all' && name(colors, color)].filter(Boolean).join(', ').toLowerCase();
   return (
     <main className="page">
       <header className="page-header">
@@ -76,9 +78,15 @@ function Overview({ view }: { view: string }) {
       </nav>
       <div className="filters">
         <Choice label="Период" value={period} options={periods} onChange={setPeriod} />
-        <Choice label="Что считать" value={source} options={sources} onChange={setSource} />
-        <Choice label="Часть партии" value={phase} options={phases} onChange={setPhase} />
-        <Choice label="Цвет" value={color} options={colors} onChange={setColor} />
+        <Popover label="Что считать" className="chip" trigger={<><SlidersHorizontal size={16} strokeWidth={1.75} />Ходы: {chosen}</>}>
+          {() => (
+            <div className="stack">
+              <Choice label="Откуда ходы" value={source} options={sources} onChange={setSource} />
+              <Choice label="Часть партии" value={phase} options={phases} onChange={setPhase} />
+              <Choice label="Цвет" value={color} options={colors} onChange={setColor} />
+            </div>
+          )}
+        </Popover>
       </div>
       {total.moves === 0 ? <Nothing report={report} waiting={waiting} /> : (
         <>

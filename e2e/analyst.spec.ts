@@ -19,6 +19,18 @@ test('finds typical mistakes in imported games and turns them into tasks', async
   await page.getByText('Пропускаете мат').click();
   await expect(page.locator('.example')).toHaveCount(2);
 
+  await page.getByRole('button', { name: 'Назад' }).click();
+
+  // The same moves by date and by game.
+  await page.getByRole('link', { name: 'По датам' }).click();
+  await expect(page.locator('.table tbody tr')).toHaveCount(2);
+  await page.getByRole('link', { name: 'По партиям' }).click();
+  await page.locator('.table tbody a').first().click();
+  await expect(page.getByRole('heading', { name: 'Партия: opponent' })).toBeVisible();
+  await expect(page.locator('.example')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto('/#/stats/allowed-mate');
+
   await page.getByRole('link', { name: 'Тренировать' }).click();
   await expect(page.getByText('Найдите ход сильнее')).toBeVisible();
   await move(page, 'g2g4');
