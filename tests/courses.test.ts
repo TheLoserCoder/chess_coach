@@ -31,6 +31,14 @@ describe('course format', () => {
     expect(readCourse(first)).toEqual({ course: first, errors: [] });
   });
 
+  it('repeats steps of other lessons by id', () => {
+    const input = course({ id: 'a', type: 'text', text: 'a' });
+    const twin = (...uses: string[]) => ({ ...input, sections: [{ id: 'traps', title: 'Ловушки', kind: 'traps', lessons: [{ id: 'two', title: 'Урок', steps: [], uses }] }, ...input.sections] });
+    expect(readCourse(twin('a')).errors).toEqual([]);
+    expect(readCourse(twin('a')).course.sections[0].lessons[0].uses).toEqual(['a']);
+    expect(readCourse(twin('b')).errors.map((error: { path: string }) => error.path)).toEqual(['course.sections[0].lessons[0].uses[0]']);
+  });
+
   it('names the place of every mistake', () => {
     expect(paths({ type: 'line', moves: ['e4', 'Ke3', 'd4'] })).toEqual(['steps[0].moves[1].san']);
     expect(paths({ type: 'line', moves: [{ san: 'e4', coment: 'опечатка' }] })).toEqual(['steps[0].moves[0].coment']);

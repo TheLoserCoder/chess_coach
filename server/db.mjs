@@ -8,7 +8,10 @@ const DAY = 86_400_000;
 /** Days until a solved position comes back. */
 const intervals = [1, 3, 7, 21, 60];
 
-const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'network'];
+/** The player's puzzle rating before the first puzzle, if the settings name none. */
+const FIRST_RATING = 1100;
+
+const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'network'];
 
 const schema = `
   PRAGMA journal_mode = WAL;
@@ -31,13 +34,16 @@ const schema = `
     PRIMARY KEY (course, step)
   );
   CREATE TABLE IF NOT EXISTS course_categories (course TEXT PRIMARY KEY, names TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS puzzle_runs (
+    id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
 `;
 
 /** Columns added after the first version. Older databases get them here and keep everything they have. */
 const added = {
-  games: { opening: 'TEXT' },
+  games: { clock: 'TEXT', opening: 'TEXT' },
   moves: {
     at: 'TEXT', chanceBefore: 'REAL', chanceAfter: 'REAL', gift: 'REAL', detail: 'TEXT',
     book: 'INTEGER NOT NULL DEFAULT 0', rules: 'INTEGER NOT NULL DEFAULT 0',
@@ -75,7 +81,10 @@ export function openDatabase(file) {
     addGame({ game, moves }, now = new Date().toISOString()) {
       db.exec('BEGIN');
       try {
-        run('INSERT OR IGNORE INTO games (id, source, playedAt, side, opponent, result) VALUES (?, ?, ?, ?, ?, ?)', game.id, game.source, game.playedAt, game.side, game.opponent, game.result);
+        run(
+          'INSERT OR IGNORE INTO games (id, source, playedAt, side, opponent, result, clock) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          game.id, game.source, game.playedAt, game.side, game.opponent, game.result, game.clock ?? null,
+        );
         let added = 0;
         for (const move of moves) {
           const key = move.fen.split(' ').slice(0, 4).join(' ');
@@ -96,8 +105,14 @@ export function openDatabase(file) {
       }
     },
 
+    /** The result comes when the game is over; a known one stays. */
+    finishGame({ id, result }) {
+      if (!['1-0', '0-1', '1/2-1/2'].includes(result)) throw new RequestError('result: 1-0, 0-1 или 1/2-1/2');
+      return { saved: Number(run("UPDATE games SET result = ? WHERE id = ? AND result = '*'", result, id).changes) };
+    },
+
     games: () =>
-      all(`SELECT g.id, g.playedAt, g.side, g.opponent, g.result, count(m.kind) AS mistakes, sum(m.loss IS NULL) AS pending
+      all(`SELECT g.id, g.playedAt, g.side, g.opponent, g.result, g.clock, count(m.kind) AS mistakes, sum(m.loss IS NULL) AS pending
            FROM games g JOIN moves m ON m.gameId = g.id
            WHERE g.source IN ${FROM_GAMES} GROUP BY g.id ORDER BY g.playedAt DESC`),
 
@@ -161,6 +176,27 @@ export function openDatabase(file) {
       run('UPDATE moves SET solved = ?, due = ? WHERE key = ? AND due IS NOT NULL', streak, due, move.key);
       return {};
     },
+
+    /** Library puzzles: what has been solved and the player's rating in them, counted like a chess rating. */
+    puzzleRuns() {
+      const start = all("SELECT value FROM state WHERE key = 'settings'")[0];
+      let rating = (start && JSON.parse(start.value).rating) || FIRST_RATING;
+      const runs = all('SELECT rating, solved FROM puzzle_runs ORDER BY id');
+      runs.filter((row) => row.rating).forEach((row, i) => {
+        const expected = 1 / (1 + 10 ** ((row.rating - rating) / 400));
+        rating += (i < 20 ? 40 : 20) * (row.solved - expected);
+      });
+      return { total: runs.length, solved: runs.filter((row) => row.solved).length, rating: Math.round(rating) };
+    },
+
+    savePuzzleRun({ puzzle, rating, opening, solved }, now = Date.now()) {
+      if (typeof puzzle !== 'string') throw new RequestError('Нужно поле puzzle');
+      run('INSERT INTO puzzle_runs (puzzle, rating, opening, solved, at) VALUES (?, ?, ?, ?, ?)', puzzle, rating ?? null, opening ?? null, solved ? 1 : 0, now);
+      return this.puzzleRuns();
+    },
+
+    /** Puzzles that need not come again: solved ones, and any from the last week. */
+    knownPuzzles: (now = Date.now()) => new Set(all('SELECT puzzle FROM puzzle_runs WHERE solved = 1 OR at > ?', now - 7 * DAY).map((row) => row.puzzle)),
 
     courseProgress: ({ course }) =>
       all(`SELECT * FROM course_progress ${course ? 'WHERE course = ?' : ''} ORDER BY course, at`, ...(course ? [course] : [])),

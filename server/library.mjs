@@ -97,6 +97,8 @@ export function openLibrary(folder = path.join(root, 'data')) {
 const limited = (value, high, otherwise) => Math.min(high, Math.max(1, Math.trunc(Number(value)) || otherwise));
 const offsetOf = (value) => Math.max(0, Math.trunc(Number(value)) || 0);
 const like = (text) => text.replace(/[\\%_]/g, '\\$&');
+/** Lichess writes tags as Italian_Game_Two_Knights_Defense. */
+const tagOf = (name) => `%${like(name.replace(/['’:,.]/g, '').trim().replace(/\s+/g, '_'))}%`;
 
 /** Follows the only good moves from `fen`. Null if there is no clear single solution. */
 async function solve(fen, depth) {
@@ -209,8 +211,7 @@ function createLibrary(db) {
         args.push(value);
       };
       if (id) add('id = ?', id);
-      // Lichess writes tags as Italian_Game_Two_Knights_Defense.
-      if (name) add(`openings LIKE ? ESCAPE '\\'`, `%${like(name.replace(/['’:,.]/g, '').trim().replace(/\s+/g, '_'))}%`);
+      if (name) add(`openings LIKE ? ESCAPE '\\'`, tagOf(name));
       if (theme) add(`' ' || themes || ' ' LIKE ? ESCAPE '\\'`, `% ${like(theme)} %`);
       // The stored position is one move earlier, so the other side is to move there.
       if (side) add('fen LIKE ?', `% ${side === 'white' ? 'b' : 'w'} %`);
@@ -234,6 +235,32 @@ function createLibrary(db) {
           game: `https://lichess.org/${game}`,
         };
       });
+    },
+
+    /** One puzzle at random, a new one if there is any. In an opening the solver takes `side` when it is given. */
+    randomPuzzle({ opening: name, side, rating, known = new Set() }) {
+      const around = Number(rating) || 1100;
+      const pick = (span) => {
+        const where = [name ? '(+rating = 0 OR +rating BETWEEN ? AND ?)' : 'rating BETWEEN ? AND ?'];
+        const args = [around - span, around + span];
+        if (name) {
+          where.push(`openings LIKE ? ESCAPE '\\'`);
+          args.push(tagOf(name));
+        }
+        return all(`SELECT id FROM puzzles INDEXED BY puzzles_search WHERE ${where.join(' AND ')} ORDER BY random() LIMIT 1000`, ...args);
+      };
+      // The side is not in the index, so it is looked up one puzzle at a time. The stored position is one move earlier.
+      const fits = ({ id }) => !side || all('SELECT fen FROM puzzles WHERE id = ?', id)[0].fen.split(' ')[1] === (side === 'white' ? 'b' : 'w');
+      let old;
+      for (const span of [150, 400, 3000]) {
+        const list = pick(span);
+        const fresh = list.find((row) => !known.has(row.id) && fits(row));
+        if (fresh) return this.puzzles({ id: fresh.id })[0];
+        old ??= list.find(fits);
+      }
+      if (old) return this.puzzles({ id: old.id })[0];
+      // Some openings have puzzles for one side only.
+      return side ? this.randomPuzzle({ opening: name, rating, known }) : null;
     },
 
     /** Looks for tactics in the library games themselves, for openings without ready puzzles. */

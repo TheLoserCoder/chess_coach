@@ -64,6 +64,13 @@ const routes = {
   'GET /api/library/openings': async (_, query) => (await library()).openings(params(query)),
   'GET /api/library/games': async (_, query) => (await library()).games(params(query)),
   'GET /api/library/puzzles': async (_, query) => (await library()).puzzles(params(query)),
+  'GET /api/puzzle': async (_, query) => {
+    const puzzle = (await library()).randomPuzzle({ ...params(query), rating: db().puzzleRuns().rating, known: db().knownPuzzles() });
+    if (!puzzle) throw new RequestError('Задач на этот дебют пока нет', 404);
+    return puzzle;
+  },
+  'GET /api/puzzle-runs': () => db().puzzleRuns(),
+  'POST /api/puzzle-runs': (body) => db().savePuzzleRun(body),
   'POST /api/library/traps': async (body) => (await library()).traps(body),
   'POST /api/library/mine': async (body) => (await library()).mine(body),
   'POST /api/engine': (body) => analyse(body),
@@ -85,6 +92,7 @@ const routes = {
     if (answer.added) judgeMoves();
     return answer;
   },
+  'POST /api/games/finish': (body) => db().finishGame(body),
   'GET /api/games': () => db().games(),
   'GET /api/game': (_, query) => db().gameMoves(query.get('id')),
   'GET /api/progress': () => db().progress(),

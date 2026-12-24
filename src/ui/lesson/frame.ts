@@ -13,6 +13,8 @@ export interface Frame {
   /** The button that shows and hides the evaluation bar. */
   barButton: ReactNode;
   lesson: Lesson;
+  /** A test: one run from memory, no words about the line and nothing that gives the answer away. */
+  exam?: boolean;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
   header: ReactNode;

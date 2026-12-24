@@ -23,9 +23,10 @@ test('finds typical mistakes in imported games and turns them into tasks', async
 
   // The same moves by date and by game.
   await page.getByRole('link', { name: 'По датам' }).click();
-  await expect(page.locator('.table tbody tr')).toHaveCount(2);
+  // Other tests on this server play games of their own.
+  await expect(page.locator('.table tbody tr').filter({ hasText: 'янв.' })).toHaveCount(2);
   await page.getByRole('link', { name: 'По партиям' }).click();
-  await page.locator('.table tbody a').first().click();
+  await page.locator('.table tbody a').filter({ hasText: 'opponent' }).first().click();
   await expect(page.getByRole('heading', { name: 'Партия: opponent' })).toBeVisible();
   await expect(page.locator('.example')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -43,7 +44,7 @@ test('finds typical mistakes in imported games and turns them into tasks', async
 
   // A stored game opens on the board with the opponent's moves restored.
   await page.goto('/#/games');
-  await page.locator('.rows a').first().click();
+  await page.locator('.rows a', { hasText: 'opponent' }).first().click();
   await expect(page.locator('.move')).toHaveText(['f3', 'e5', 'g4']);
   expect(errors).toEqual([]);
 });

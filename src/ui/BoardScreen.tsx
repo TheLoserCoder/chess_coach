@@ -14,6 +14,8 @@ interface Props {
   board: ReactNode;
   /** `board` brings a bar of its own. */
   staged?: boolean;
+  /** A game without help: no Claude and no moves of other people. */
+  alone?: boolean;
   /** Buttons under the board: at its left edge, in the middle and at its right edge. */
   tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
@@ -44,7 +46,7 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, staged = false, orientation, board, tools, header, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, alone = false, orientation, board, tools, header, children, footer }: Props) {
   const open = useTutor((state) => state.open);
   // The game or lesson waits underneath and goes on from the same place.
   const branch = useTutor((state) => state.branch);
@@ -61,11 +63,11 @@ export function BoardScreen({ score, bar = false, staged = false, orientation, b
         </div>
       </section>
       <aside className="panel">
-        {open ? <TutorPanel /> : (
+        {open && !alone ? <TutorPanel /> : (
           <>
             <header className="panel-header">
               {header}
-              <IconButton icon={GraduationCap} label="Claude и ходы людей" onClick={() => tutor.toggle(true)} />
+              {!alone && <IconButton icon={GraduationCap} label="Claude и ходы людей" onClick={() => tutor.toggle(true)} />}
             </header>
             <div className="panel-body">{children}</div>
             {footer && <footer className="panel-footer">{footer}</footer>}
