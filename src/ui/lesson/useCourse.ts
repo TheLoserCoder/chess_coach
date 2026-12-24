@@ -62,11 +62,11 @@ export function useCourses() {
 }
 
 export function summaryOf({ course, progress }: OpenCourse) {
-  const [main] = partsOf(course);
+  const main = partsOf(course).filter((part) => part.core);
   const left = lastPlace(loadPlaces(), course.id)?.lesson;
   return {
-    /** Of the main part: going deeper is optional. */
-    share: shareDone(main?.lessons.flatMap((lesson) => lesson.steps) ?? [], progress),
+    /** Of the main part for both sides: going deeper is optional. */
+    share: shareDone(main.flatMap((part) => part.lessons).flatMap((lesson) => lesson.steps), progress),
     started: !!left || Object.keys(progress).length > 0,
     /** The lesson that was left open, or the one after the last finished. */
     next: allLessons(course).find((lesson) => lesson.id === left) ?? nextLesson(course, progress),

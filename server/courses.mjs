@@ -255,7 +255,7 @@ class Reader {
       const id = this.slug(input, at);
       if (seen.has(id)) this.fail(`${at}.id`, `id ${id} повторяется`);
       seen.add(id);
-      if (key === 'sections') this.only(input, at, ['id', 'title', 'kind', 'lessons']);
+      if (key === 'sections') this.only(input, at, ['id', 'title', 'kind', 'side', 'lessons']);
       return read(input, at, id);
     });
   }
@@ -274,6 +274,7 @@ class Reader {
         id,
         title: this.text(section, 'title', at, true),
         kind: this.oneOf(section, 'kind', at, KINDS, true),
+        side: this.oneOf(section, 'side', at, SIDES),
         lessons: this.group(section, 'lessons', at, (lesson, where, lessonId) => {
           this.only(lesson, where, ['id', 'title', 'summary', 'steps']);
           if (lessons.has(lessonId)) this.fail(`${where}.id`, `Урок ${lessonId} уже есть в другом разделе`);
@@ -303,7 +304,7 @@ export function readCourse(input, puzzles = () => null) {
 export async function checkCourse(course, { depth = 16, lesson: only, engine = analyse } = {}) {
   const issues = [];
   let positions = 0;
-  const lessons = course.sections.flatMap((section) => section.lessons).filter((lesson) => !only || lesson.id === only);
+  const lessons = course.sections.flatMap((section) => section.lessons.map((lesson) => ({ ...lesson, side: section.side ?? course.side }))).filter((lesson) => !only || lesson.id === only);
   if (!lessons.length && only) throw new RequestError('Нет такого урока', 404);
 
   /** Winning chances of the side to move: the best move and the given one. */
@@ -343,7 +344,7 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
         }
       };
       if (step.type === 'line') {
-        const side = step.play ?? (step.game ? 'none' : course.side);
+        const side = step.play ?? (step.game ? 'none' : lesson.side);
         let fen = step.fen;
         for (const move of step.moves) {
           const turn = fen.split(' ')[1] === 'w' ? 'white' : 'black';
