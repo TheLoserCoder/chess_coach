@@ -37,6 +37,25 @@ test('a line is shown once and then learnt by three clean runs', async ({ page }
   await expect(page.locator('.count-text')).toHaveText('2 / 2');
 });
 
+test('a finished line goes on as a tree of ideas', async ({ page }) => {
+  await page.goto('/#/lessons/traxler/first-moves');
+  await run(page);
+  const ahead = page.locator('.ahead');
+  await expect(ahead.getByRole('heading', { name: 'Что дальше' })).toBeVisible();
+  await ahead.getByRole('button', { name: '♔g1' }).click();
+  await expect(ahead.locator('.current')).toContainText('Король прячется');
+  // The move of the tree can be made on the board or with the arrow keys.
+  await move(page, 'd8h4', 'black');
+  await expect(ahead.locator('.current')).toContainText('мат на f2');
+  await page.keyboard.press('ArrowLeft');
+  await expect(ahead.locator('.current')).toContainText('Король прячется');
+  // Any other move silences the lesson until its position is back.
+  await move(page, 'g7g5', 'black');
+  await expect(page.getByRole('heading', { name: 'Своя ветка' })).toBeVisible();
+  await page.getByRole('button', { name: 'К уроку' }).click();
+  await expect(ahead.locator('.current')).toContainText('Король прячется');
+});
+
 test('walks through an annotated game and solves a puzzle', async ({ page }) => {
   await page.goto('/#/lessons/traxler/game-queen');
   for (let i = 0; i < 20; i++) await page.getByRole('button', { name: 'Следующий ход' }).click();

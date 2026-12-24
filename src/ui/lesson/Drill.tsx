@@ -1,8 +1,8 @@
 import { Chess } from 'chess.js';
-import { ArrowUpDown, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { LineStep, PuzzleStep, StepProgress } from '../../lib/course';
-import { puzzleMoves, sideOf } from '../../lib/lesson';
+import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
+import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
 import { judgeMove } from '../../lib/mistakes';
 import { createTree, currentNode, playMove, type MoveInput } from '../../lib/tree';
 import { numbered, pvToSan } from '../../lib/uci';
@@ -10,18 +10,19 @@ import { analyst } from '../analyst';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { AsidePanel } from './AsidePanel';
-import { sound, squares, type Frame } from './frame';
+import { drawing, sound, squares, type Frame } from './frame';
 import { MoveText } from './MoveText';
 import { Prose } from './Prose';
 import { StageBoard, useWalking } from './Stage';
 import { StoryLine } from './StoryLine';
 import { Transcript } from './Transcript';
-import { useAside, useStory } from './useAside';
+import { same, useAside, useStory } from './useAside';
 
 /** The opponent waits this long, so that the player sees the own move land. */
 const REPLY_AFTER = 550;
 /** A move that loses less is good, only not the one being learnt. */
 const GOOD_ENOUGH = 4;
+const none: CourseMove[] = [];
 
 interface Wrong {
   fen: string;
@@ -55,8 +56,18 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   const mine = !done && sideOf(fen) === player;
   const walking = useWalking();
   const story = useStory(frame, step.fen, moves);
-  const board = wrong ?? { fen, uci: (last ?? story.last)?.uci };
-  const aside = useAside(frame, board.fen);
+  // Once the line is over, the player walks through the tree of ideas that grows from its last move.
+  const [walked, setWalked] = useState(none);
+  const ways = useMemo(() => pathsOf(step.next ?? []), [step.next]);
+  const idea = done ? walked.at(-1) : undefined;
+  const ahead = done ? ways.filter((way) => way.length === walked.length + 1 && walked.every((move, i) => move === way[i])) : [];
+  const board = wrong ?? idea ?? { fen, uci: (last ?? story.last)?.uci };
+  const aside = useAside(frame, board.fen, (target) => {
+    if (!done) return false;
+    const way = same(target, fen) ? none : ways.find((moves) => same(moves[moves.length - 1].fen, target));
+    if (way) setWalked(way);
+    return !!way;
+  });
   const { away } = aside;
 
   const texts = step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
@@ -85,8 +96,42 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
   }, [done]);
 
   const { leave } = aside;
+  const walk = (way?: CourseMove[]) => {
+    if (!way) return;
+    leave();
+    if (way.length > walked.length) sound(settings, way[way.length - 1]);
+    setWalked(way);
+  };
+  const stepBy = (by: number) => {
+    if (away) aside.step(by);
+    else walk(by > 0 ? ahead[0] : walked.length ? walked.slice(0, -1) : undefined);
+  };
+  const explore = (input: MoveInput) => {
+    const way = ahead.find((moves) => moves[moves.length - 1].uci.slice(0, 4) === input.from + input.to);
+    if (way && !away) walk(way);
+    else aside.onMove(input);
+  };
+  useEffect(() => {
+    if (!done || !ways.length) return;
+    const onKey = (event: KeyboardEvent) => {
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!by || event.ctrlKey || event.metaKey || event.altKey) return;
+      stepBy(by);
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  const ideas = useMemo(() => {
+    if (idea?.shapes) return drawing(idea.shapes);
+    return { arrows: ahead.map((way, i) => ({ uci: way[way.length - 1].uci, tone: 'other' as const, main: i === 0 })), marks: [] };
+    // `ahead` follows from the other two.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idea, ways, done]);
+
   const restart = () => {
     leave();
+    setWalked(none);
     setGuided(false);
     setAt(0);
     setHelp(0);
@@ -178,16 +223,23 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
           fen={aside.fen}
           lastMove={away ? aside.lastMove : squares(board.uci)}
           orientation={orientation}
-          arrows={[...(shown && !wrong && !away ? [{ uci: expected.uci, tone: 'good' as const, main: true }] : []), ...aside.arrows]}
-          marks={aside.marks}
+          arrows={[...(shown && !wrong && !away ? [{ uci: expected.uci, tone: 'good' as const, main: true }] : []), ...(away ? [] : ideas.arrows), ...aside.arrows]}
+          marks={[...(away ? [] : ideas.marks), ...aside.marks]}
           marked={marked && !wrong && !away ? expected.uci.slice(0, 2) : undefined}
-          onMove={away ? aside.onMove : onMove}
-          locked={!away && (!mine || !!wrong)}
+          onMove={done ? explore : away ? aside.onMove : onMove}
+          locked={!away && !done && (!mine || !!wrong)}
         />
       }
       tools={[
         <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={at === 0 && !wrong && !away} />,
-        <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong || !!away} />,
+        done && ways.length > 0 ? (
+          <>
+            <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => stepBy(-1)} disabled={!away && !walked.length} />
+            <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => stepBy(1)} disabled={away ? away.at === away.moves.length : !ahead.length} />
+          </>
+        ) : (
+          <IconButton icon={Lightbulb} label="Подсказка" onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
+        ),
         <>
           {frame.barButton}
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
@@ -210,8 +262,20 @@ export function Drill({ step, frame }: { step: LineStep | PuzzleStep; frame: Fra
         <div className="task" role="status">{status()}</div>
         {at === 0 && <StoryLine story={story} />}
         {step.text && at === 0 && <Prose text={step.text} reader={story.reader()} />}
-        {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={last} readerAt={(path) => story.reader(path, path.length)} />}
+        {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}
         {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} reader={story.reader()} />}
+        {done && step.next && (
+          <section className="ahead">
+            <h3>Что дальше</h3>
+            <Transcript
+              start={fen}
+              moves={step.next}
+              current={idea}
+              readerAt={(way) => story.reader([...moves, ...way], moves.length + way.length)}
+              onSelect={walk}
+            />
+          </section>
+        )}
         {done && step.type === 'puzzle' && step.source && <p><a className="muted" href={step.source} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
       </AsidePanel>
     </BoardScreen>

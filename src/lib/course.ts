@@ -57,6 +57,8 @@ export interface LineStep extends StepBase {
   game?: { white?: string; black?: string; event?: string; year?: number; result?: string; url?: string };
   shapes?: Shape[];
   moves: CourseMove[];
+  /** How the game goes on after the last move, with ideas: a tree to walk through once the line has been played. */
+  next?: CourseMove[];
 }
 
 export interface PuzzleStep extends StepBase {
@@ -69,6 +71,8 @@ export interface PuzzleStep extends StepBase {
   hints: string[];
   wrong?: Record<string, string>;
   explain?: string;
+  /** The same as in a line. */
+  next?: CourseMove[];
   rating?: number;
   source?: string;
 }

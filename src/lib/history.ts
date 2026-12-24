@@ -22,7 +22,7 @@ export function createHistory(course: Course) {
       before = move.fen;
     }
   };
-  for (const lesson of allLessons(course)) for (const step of lesson.steps) if (step.type === 'line') add(step.moves, step.fen);
+  for (const lesson of allLessons(course)) for (const step of lesson.steps) if (step.type === 'line') add([...step.moves, ...(step.next ?? [])], step.fen);
 
   const paths = new Map<string, Played[]>([[keyOf(START_FEN), []]]);
   for (const [key, path] of paths) {

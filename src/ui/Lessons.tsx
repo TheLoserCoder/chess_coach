@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, FileText, ListChecks, Map as MapIcon, Pencil, Play, Plus, Puzzle, RotateCw, Shuffle, Swords, Tags, Trophy, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Course, Section } from '../lib/course';
-import { allLessons, dueItems, shareDone } from '../lib/lesson';
+import { allLessons, dueItems, partsOf, shareDone } from '../lib/lesson';
 import { START_FEN } from '../lib/tree';
 import { api } from './api';
 import type { SettingsProps } from './Play';
@@ -196,46 +196,59 @@ function Contents(open: OpenCourse) {
           </div>
         </div>
       </header>
-      {course.sections.map((section) => {
-        const Icon = kinds[section.kind];
-        return (
-          <section key={section.id}>
-            <h2 className="with-icon"><Icon size={20} strokeWidth={1.75} />{section.title}</h2>
-            <ul className="rows lessons">
-              {section.lessons.map((lesson) => {
-                const share = shareDone(lesson.steps, progress);
-                const state = dueLessons.has(lesson.id)
-                  ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" />
-                  : share === 1 ? <Check className="good" size={20} aria-label="Пройден" /> : <Ring share={share} />;
-                return (
-                  <Row
-                    key={lesson.id}
-                    href={href('lessons', course.id, lesson.id)}
-                    current={lesson === next}
-                    media={state}
-                    title={lesson.title}
-                    text={lesson.summary}
-                    aside={<span className="muted count-text">{lesson.steps.length}</span>}
-                  />
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      {partsOf(course).map(({ core, sections, lessons }) => (
+        <section className="part" key={String(core)}>
+          <header>
+            <h2>{core ? 'Основа' : 'Углубление'}</h2>
+            <p className="muted">
+              {core ? 'Этого хватит, чтобы играть' : 'По желанию, в любом порядке'}
+              {`, пройдено ${lessons.filter((lesson) => shareDone(lesson.steps, progress) === 1).length} из ${lessons.length}`}
+            </p>
+          </header>
+          {sections.map((section) => {
+            const Icon = kinds[section.kind];
+            return (
+              <section key={section.id}>
+                <h3 className="with-icon"><Icon size={20} strokeWidth={1.75} />{section.title}</h3>
+                <ul className="rows lessons">
+                  {section.lessons.map((lesson) => {
+                    const share = shareDone(lesson.steps, progress);
+                    const state = dueLessons.has(lesson.id)
+                      ? <RotateCw size={20} strokeWidth={1.75} aria-label="Пора повторить" />
+                      : share === 1 ? <Check className="good" size={20} aria-label="Пройден" /> : <Ring share={share} />;
+                    return (
+                      <Row
+                        key={lesson.id}
+                        href={href('lessons', course.id, lesson.id)}
+                        current={lesson === next}
+                        media={state}
+                        title={lesson.title}
+                        text={lesson.summary}
+                        aside={<span className="muted count-text">{lesson.steps.length}</span>}
+                      />
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </section>
+      ))}
     </main>
   );
 }
 
 function CourseView({ id, lessonId, settings, change }: { id: string; lessonId?: string } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
-  const lessons = useMemo(() => (course ? allLessons(course) : []), [course]);
+  const parts = useMemo(() => (course ? partsOf(course) : []), [course]);
   if (!course || !progress) {
     return <main className="page">{error && <Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} />}</main>;
   }
   if (!lessonId) return <Contents course={course} progress={progress} />;
   const review = lessonId === REVIEW;
-  const at = lessons.findIndex((lesson) => lesson.id === lessonId);
+  // «Следующий урок» stays within its part: after the main one the course is open again.
+  const lessons = parts.find((part) => part.lessons.some((item) => item.id === lessonId))?.lessons ?? [];
+  const at = lessons.findIndex((item) => item.id === lessonId);
   const lesson = lessons[at];
   if (!lesson && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К курсу</a>} /></main>;
   const following = review ? undefined : lessons[at + 1];
