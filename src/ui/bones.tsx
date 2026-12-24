@@ -21,12 +21,14 @@ interface RowsProps {
   className?: string;
   /** The rows end with a button. */
   action?: boolean;
+  /** The rows end with the button of a menu. */
+  menu?: boolean;
   /** The class of the number at the end. */
   asideClass?: string;
 }
 
 /** A list that is on its way: the same rows as in `Row`, without data. */
-export function BoneRows({ rows, className = '', action = false, asideClass = 'count-text' }: RowsProps) {
+export function BoneRows({ rows, className = '', action = false, menu = false, asideClass = 'count-text' }: RowsProps) {
   return (
     <ul className={`rows ${className}`} aria-hidden="true">
       {rows.map(({ title, text, aside }, i) => {
@@ -39,7 +41,7 @@ export function BoneRows({ rows, className = '', action = false, asideClass = 'c
         );
         return action
           ? <li key={i} className="row wrap">{body}<i className="bone button action" /></li>
-          : <li key={i} className="row"><span className="row-link">{body}</span></li>;
+          : <li key={i} className="row"><span className="row-link">{body}</span>{menu && <i className="bone button icon-button" />}</li>;
       })}
     </ul>
   );

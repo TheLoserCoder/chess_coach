@@ -34,6 +34,9 @@ const schema = `
     PRIMARY KEY (course, step)
   );
   CREATE TABLE IF NOT EXISTS course_categories (course TEXT PRIMARY KEY, names TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS course_removed (
+    course TEXT NOT NULL, lesson TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (course, lesson)
+  );
   CREATE TABLE IF NOT EXISTS puzzle_runs (
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
   );
@@ -221,6 +224,49 @@ export function openDatabase(file) {
         course, lesson, step, complete, mistakes, streak, now, due,
       );
       return all('SELECT * FROM course_progress WHERE course = ? AND step = ?', course, step)[0];
+    },
+
+    /**
+     * Forgets the runs of the given steps, of whole courses, or with `all` of every course. Games, puzzles and
+     * the statistics of mistakes stay. The answer has the forgotten rows, so that the player can take it back.
+     */
+    resetCourseProgress({ items, all: everything }) {
+      if (everything === true) return { rows: all('DELETE FROM course_progress RETURNING *') };
+      if (!Array.isArray(items) || !items.every((item) => typeof item?.course === 'string' && (item.steps === undefined || Array.isArray(item.steps)))) {
+        throw new RequestError('Нужно all: true или items: список {course, steps}');
+      }
+      return {
+        rows: items.flatMap(({ course, steps }) => (steps
+          ? all('DELETE FROM course_progress WHERE course = ? AND step IN (SELECT value FROM json_each(?)) RETURNING *', course, JSON.stringify(steps))
+          : all('DELETE FROM course_progress WHERE course = ? RETURNING *', course))),
+      };
+    },
+
+    restoreCourseProgress({ rows }) {
+      const texts = ['course', 'lesson', 'step'];
+      const numbers = ['done', 'tries', 'mistakes', 'streak', 'at', 'due'];
+      if (!Array.isArray(rows) || !rows.every((row) => texts.every((key) => typeof row?.[key] === 'string') && numbers.every((key) => Number.isInteger(row[key])))) {
+        throw new RequestError('Нужно поле rows: строки из ответа на сброс');
+      }
+      run(
+        `INSERT OR REPLACE INTO course_progress (${[...texts, ...numbers].join(', ')})
+         SELECT ${[...texts, ...numbers].map((key) => `value ->> '${key}'`).join(', ')} FROM json_each(?)`,
+        JSON.stringify(rows),
+      );
+      return {};
+    },
+
+    /** What the player removed: a course, or one lesson of it. The files stay, because built-in courses come back with every update. */
+    removedCourses: () => all('SELECT * FROM course_removed ORDER BY at DESC, course, lesson'),
+    saveRemovedCourses({ items, removed }, now = Date.now()) {
+      if (typeof removed !== 'boolean' || !Array.isArray(items) || !items.every((item) => typeof item?.course === 'string' && ['string', 'undefined'].includes(typeof item.lesson))) {
+        throw new RequestError('Нужны removed и items: список {course, lesson}');
+      }
+      for (const { course, lesson = '' } of items) {
+        if (removed) run('INSERT OR IGNORE INTO course_removed VALUES (?, ?, ?)', course, lesson, now);
+        else run('DELETE FROM course_removed WHERE course = ? AND lesson = ?', course, lesson);
+      }
+      return {};
     },
 
     /** The player's own categories; a course without a row keeps the tags it came with. */

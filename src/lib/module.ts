@@ -1,4 +1,4 @@
-import type { Course, Lesson, PlayStep, Section, Side } from './course';
+import type { Course, Lesson, PlayStep, Removed, Section, Side } from './course';
 import { isDrill, partsOf, shareDone, type Item, type ProgressMap } from './lesson';
 
 /** A course is a module: for each side its lessons are sorted into categories. */
@@ -58,6 +58,31 @@ export function expand(course: Course): Course {
     })),
   };
 }
+
+/**
+ * An expanded course without the lessons the player removed; `undefined` when nothing is left of it.
+ * Steps other lessons took from a removed one stay there and from now on belong to the first of them.
+ */
+export function withoutRemoved(course: Course, removed: Removed[]): Course | undefined {
+  const gone = new Set(removed.filter((row) => row.course === course.id).map((row) => row.lesson));
+  if (!gone.size) return course;
+  if (gone.has('')) return undefined;
+  const sections = course.sections
+    .map((section) => ({ ...section, lessons: section.lessons.filter((lesson) => !gone.has(lesson.id)) }))
+    .filter((section) => section.lessons.length);
+  if (!sections.length) return undefined;
+  const owned = new Set(sections.flatMap(({ lessons }) => lessons.flatMap(({ steps, uses }) => steps.filter((step) => !uses?.includes(step.id)).map((step) => step.id))));
+  return {
+    ...course,
+    sections: sections.map((section) => ({
+      ...section,
+      lessons: section.lessons.map((lesson) => (lesson.uses ? { ...lesson, uses: lesson.uses.filter((id) => owned.has(id) || !owned.add(id)) } : lesson)),
+    })),
+  };
+}
+
+/** Under these ids the progress of a lesson is kept; a test has one of its own and no steps. */
+export const progressIds = ({ id, steps }: Lesson): string[] => (steps.length ? steps.map((step) => step.id) : [id]);
 
 function examsOf(side: Course['side'], categories: Category[]): Exam[] {
   const drills = (ids: CategoryId[]) => itemsOf(categories.filter(({ id }) => ids.includes(id)).flatMap(({ lessons }) => lessons)).filter(({ step }) => isDrill(step));

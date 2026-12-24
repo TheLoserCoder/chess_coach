@@ -157,3 +157,11 @@ export interface StepProgress {
   /** When to repeat the step, milliseconds. */
   due: number;
 }
+
+/** What the player removed from the lessons. */
+export interface Removed {
+  course: string;
+  /** Empty when the whole course is removed. */
+  lesson: string;
+  at: number;
+}

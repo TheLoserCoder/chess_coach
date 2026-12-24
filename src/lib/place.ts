@@ -70,6 +70,11 @@ export function withoutPlace(places: Places, course: string, lesson: string): Pl
   return { ...places, [course]: rest };
 }
 
+export function withoutCourse(places: Places, course: string): Places {
+  const { [course]: _, ...rest } = places;
+  return rest;
+}
+
 /** The lesson left last, with its time. */
 export function lastPlace(places: Places, course: string): { lesson: string; time: number } | undefined {
   const [last] = Object.entries(places[course] ?? {}).filter(([lesson]) => !lesson.startsWith('~')).sort(([, a], [, b]) => b.time - a.time);

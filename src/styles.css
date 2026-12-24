@@ -116,6 +116,7 @@ button.row-link:hover:not(:disabled) { background: none; }
 .card-foot { display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-top: var(--space-3); }
 .card-foot .meter { flex: 1; width: auto; }
 .card-foot .popover { z-index: 1; margin-right: calc(var(--space-2) * -1); }
+.card-foot .popover:not(:last-child) { margin-right: calc(var(--space-1) * -1); }
 /* An open window lies over the side panel and the buttons of the cards below. */
 .card-foot .popover:has(> .popover-window) { z-index: 3; }
 .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--gutter); }
@@ -459,6 +460,13 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .popover { position: relative; flex: none; }
 .popover-window { position: absolute; right: 0; top: calc(100% + var(--space-1)); z-index: 50; width: 320px; padding: var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); white-space: normal; }
 .panel-header > .popover:first-child .popover-window { right: auto; left: 0; }
+.popover-window:has(> .menu-list) { width: max-content; padding: var(--space-2); }
+.menu-list { display: grid; }
+.menu-list button { justify-content: flex-start; padding: 0 var(--space-3); border-color: transparent; background: none; }
+.menu-list button:hover:not(:disabled) { background: var(--panel); }
+.menu-list svg { color: var(--muted); }
+.danger { color: var(--bad); }
+.page-header > .popover:last-child, .course-header .filters > .popover, .row > .popover:last-child, .row > .icon-button:last-child { margin-right: calc(var(--space-2) * -1); }
 .popover-window form { display: grid; gap: var(--space-3); }
 .settings { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-4); align-items: center; }
 .settings > :nth-child(even) { justify-self: end; }
@@ -551,7 +559,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .inline-form input { flex: 1; }
 .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 40; padding: var(--space-3) var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-wrap: anywhere; max-height: 50%; overflow-y: auto; }
 .toast:has(button) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.toast.floating { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
+.toast.floating, .page > .toast { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
 .add-games { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .add-games p { flex: 1; }
 .add-games textarea { order: 1; }
@@ -597,6 +605,8 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .popover-window, .panel-header > .popover:first-child .popover-window { position: fixed; inset: auto 0 0 0; width: auto; padding: var(--space-6) var(--space-4) var(--space-8); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .lesson-side { display: none; }
   .popover-window:has(> .step-list) { padding: var(--space-3) var(--space-1) var(--space-6); }
+  .popover-window:has(> .menu-list) { width: auto; padding: var(--space-3) var(--space-1) var(--space-6); }
+  .menu-list button { min-height: var(--touch); }
   .step-list button { min-height: var(--control); }
   .presets .popover-window { width: auto; max-height: 56dvh; padding: var(--space-3); }
   .review { height: 116px; }

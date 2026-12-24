@@ -100,10 +100,12 @@ interface RowProps {
   aside?: ReactNode;
   /** The button at the end; give it the class «action» so that buttons stand in one column. */
   action?: ReactNode;
+  /** A button with a menu at the very end; unlike `action` it stays in the line on a phone. */
+  menu?: ReactNode;
 }
 
 /** The one row of every list. */
-export function Row({ href, onOpen, current, media, title, text, aside, action }: RowProps) {
+export function Row({ href, onOpen, current, media, title, text, aside, action, menu }: RowProps) {
   const body = (
     <>
       <span className="media">{media}</span>
@@ -115,6 +117,7 @@ export function Row({ href, onOpen, current, media, title, text, aside, action }
     <li className={`row${action ? ' wrap' : ''}`}>
       {href ? <a className="row-link" href={href} aria-current={current ? 'step' : undefined}>{body}</a> : onOpen ? <button className="row-link" onClick={onOpen}>{body}</button> : body}
       {action}
+      {menu}
     </li>
   );
 }
@@ -133,11 +136,11 @@ export function Empty({ text, action }: { text: string; action?: ReactNode }) {
 }
 
 /** A short message above the page that takes no place in it. */
-export function useToast(): [ReactNode, (text: string, undo?: () => void) => void] {
-  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+export function useToast(): [ReactNode, (text: string, undo?: () => void, time?: number) => void] {
+  const [toast, setToast] = useState<{ text: string; undo?: () => void; time: number } | null>(null);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 5000);
+    const timer = setTimeout(() => setToast(null), toast.time);
     return () => clearTimeout(timer);
   }, [toast]);
   const { text, undo } = toast ?? {};
@@ -148,6 +151,6 @@ export function useToast(): [ReactNode, (text: string, undo?: () => void) => voi
         {undo && <button onClick={() => { undo(); setToast(null); }}><Undo2 size={18} strokeWidth={1.75} />Вернуть</button>}
       </div>
     ),
-    (next, back) => setToast({ text: next, undo: back }),
+    (next, back, time = 5000) => setToast({ text: next, undo: back, time }),
   ];
 }
