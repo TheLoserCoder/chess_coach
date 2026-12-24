@@ -435,6 +435,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .settings-window > header h2 { display: flex; align-items: center; height: var(--bar); padding: 0; }
   .sections { display: flex; gap: var(--space-4); }
   .sections > button { padding: 0; border-radius: 0; }
+  .sections > button:hover:not(:disabled) { background: none; }
   .sections > [aria-selected='true'] { background: none; box-shadow: inset 0 -2px var(--accent); }
   .sections svg { display: none; }
   .settings-body { display: block; flex: 1; min-height: 0; overflow-y: auto; }
