@@ -46,6 +46,11 @@ export function reopen(): void {
 
 export const useRoute = (): Route => useSyncExternalStore(subscribe, current);
 export const href = (...path: string[]) => `#/${path.map(encodeURIComponent).join('/')}`;
+/** Changes the address without a new step in the history: for filters and search. */
+export const replace = (address: string) => {
+  history.replaceState(null, '', address);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+};
 export const go = (address: string) => {
   location.hash = address;
 };

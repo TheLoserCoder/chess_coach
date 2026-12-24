@@ -11,6 +11,7 @@ const SQUARE = /^[a-h][1-8]$/;
 /** Stages of learning: ideas, main moves, traps, puzzles, unusual moves, plans, model games, play against Maia. */
 const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
 const SIDES = ['white', 'black'];
+const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
 /** Fields of each step type besides the common ones. */
 const FIELDS = {
   text: ['fen', 'orientation', 'shapes'],
@@ -270,12 +271,13 @@ class Reader {
 
   course(input, puzzles) {
     const lessons = new Set();
-    this.only(input, 'course', ['id', 'title', 'summary', 'side', 'tags', 'openings', 'sections', 'updatedAt', 'check']);
+    this.only(input, 'course', ['id', 'title', 'summary', 'side', 'group', 'tags', 'openings', 'sections', 'updatedAt', 'check']);
     return {
       id: this.slug(input, 'course'),
       title: this.text(input, 'title', 'course', true),
       summary: this.text(input, 'summary', 'course') ?? '',
       side: this.oneOf(input, 'side', 'course', [...SIDES, 'both'], true),
+      group: this.oneOf(input, 'group', 'course', GROUPS),
       tags: this.strings(input, 'tags', 'course'),
       openings: this.strings(input, 'openings', 'course'),
       sections: this.group(input, 'sections', 'course', (section, at, id) => ({

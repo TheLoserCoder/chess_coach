@@ -1,26 +1,19 @@
-import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Pencil, Play, Plus, Puzzle as PuzzleIcon, RotateCw, Swords, Tags, Trophy, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Play, Puzzle as PuzzleIcon, RotateCw, Swords, Trophy, type LucideIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import type { Course, Lesson, StepProgress } from '../lib/course';
-import { allLessons, dueItems, shareDone, type ProgressMap } from '../lib/lesson';
+import { dueItems, shareDone, type ProgressMap } from '../lib/lesson';
 import { awardsOf, countOf, findLesson, moduleOf, toPass, type AwardId, type Category, type CategoryId, type ModuleSide } from '../lib/module';
-import { START_FEN } from '../lib/tree';
-import { api } from './api';
 import type { SettingsProps } from './Play';
-import { Choice, Empty, IconButton, Meter, Popover, Row } from './kit';
+import { Choice, Empty, Meter, Row } from './kit';
+import { Cover } from './lesson/Cover';
 import { Exam } from './lesson/Exam';
 import { LessonPlayer } from './lesson/LessonPlayer';
+import { Library, libraryAddress } from './lesson/Library';
 import { Stage } from './lesson/Stage';
-import { summaryOf, useCourse, useCourses, type OpenCourse } from './lesson/useCourse';
-import { MiniBoard } from './MiniBoard';
+import { summaryOf, useCourse, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
 
 const REVIEW = '~review';
-
-/** The first drawn position of the course is its picture. */
-function Cover({ course }: { course: Course }) {
-  const step = allLessons(course).flatMap((lesson) => lesson.steps).find((item) => item.fen && item.fen !== START_FEN);
-  return <MiniBoard fen={step?.fen ?? START_FEN} orientation={course.side === 'black' ? 'black' : 'white'} />;
-}
 
 export function Ring({ share }: { share: number }) {
   const length = 2 * Math.PI * 8;
@@ -57,115 +50,6 @@ export function LessonRows({ courses }: { courses?: OpenCourse[] }) {
         />
       ))}
     </>
-  );
-}
-
-type Categories = Record<string, string[]>;
-
-/** Which categories a course belongs to, with a field for a new one. */
-function CategoryPicker({ chosen, all, onChange }: { chosen: string[]; all: string[]; onChange: (names: string[]) => void }) {
-  const [name, setName] = useState('');
-  const add = (event: FormEvent) => {
-    event.preventDefault();
-    const clean = name.trim();
-    if (clean && !chosen.includes(clean)) onChange([...chosen, clean]);
-    setName('');
-  };
-  return (
-    <form onSubmit={add}>
-      <div className="filters">
-        {all.map((item) => (
-          <button type="button" key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onChange(chosen.includes(item) ? chosen.filter((x) => x !== item) : [...chosen, item])}>
-            {item}
-          </button>
-        ))}
-      </div>
-      <div className="inline-form">
-        <input aria-label="Новая категория" placeholder="Новая категория" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-        <IconButton icon={Plus} label="Добавить категорию" type="submit" />
-      </div>
-    </form>
-  );
-}
-
-/** Renaming to an empty name removes the category from every course. */
-function CategoryNames({ all, onRename }: { all: string[]; onRename: (from: string, to: string) => void }) {
-  return (
-    <form onSubmit={(event) => event.preventDefault()}>
-      {all.map((name) => (
-        <input
-          key={name}
-          aria-label={`Категория ${name}`}
-          defaultValue={name}
-          maxLength={40}
-          onBlur={(e) => e.target.value.trim() !== name && onRename(name, e.target.value.trim())}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
-      ))}
-      <p className="muted">Измените название или сотрите его, чтобы убрать категорию.</p>
-    </form>
-  );
-}
-
-function Library() {
-  const { courses, error } = useCourses();
-  const [saved, setSaved] = useState<Categories>();
-  const [filter, setFilter] = useState('');
-  const [problem, setProblem] = useState('');
-  useEffect(() => {
-    api.categories().then(setSaved, (reason) => setProblem(reason.message));
-  }, []);
-
-  const of = (course: Course) => saved?.[course.id] ?? course.tags;
-  const names = [...new Set((courses ?? []).flatMap(({ course }) => of(course)))].sort((a, b) => a.localeCompare(b, 'ru'));
-  const active = names.includes(filter) ? filter : '';
-  const assign = (id: string, list: string[]) => {
-    setSaved((all) => ({ ...all, [id]: list }));
-    api.saveCategories(id, list).catch((reason) => setProblem(reason.message));
-  };
-  const rename = (from: string, to: string) => {
-    for (const { course } of courses ?? []) {
-      const list = of(course);
-      if (list.includes(from)) assign(course.id, [...new Set(list.map((name) => (name === from ? to : name)).filter(Boolean))]);
-    }
-    if (active === from) setFilter(to);
-  };
-  const shown = courses?.filter(({ course }) => !active || of(course).includes(active));
-
-  return (
-    <main className="page">
-      <h1>Уроки</h1>
-      {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
-      {courses?.length === 0 && <Empty text="Модулей пока нет." />}
-      {courses && courses.length > 0 && saved && (
-        <div className="filters" role="group" aria-label="Категории">
-          <button className="chip" aria-pressed={!active} onClick={() => setFilter('')}>Все</button>
-          {names.map((name) => (
-            <button key={name} className="chip" aria-pressed={active === name} onClick={() => setFilter(name)}>{name}</button>
-          ))}
-          <Popover label="Изменить категории" className="icon-button" trigger={<Pencil size={20} strokeWidth={1.75} />}>
-            {() => <CategoryNames key={names.join('|')} all={names} onRename={rename} />}
-          </Popover>
-        </div>
-      )}
-      <div className="cards">
-        {saved && shown?.map((open) => (
-          <article className="card" key={open.course.id}>
-            <a href={href('lessons', open.course.id)}>
-              <Cover course={open.course} />
-              <h2>{open.course.title}</h2>
-              <p className="muted">{open.course.summary}</p>
-            </a>
-            <div className="card-foot">
-              <Meter share={summaryOf(open).share} label={`Пройдено ${Math.round(summaryOf(open).share * 100)}%`} />
-              <Popover label={`Категории модуля «${open.course.title}»`} className="icon-button" trigger={<Tags size={20} strokeWidth={1.75} />}>
-                {() => <CategoryPicker chosen={of(open.course)} all={names} onChange={(list) => assign(open.course.id, list)} />}
-              </Popover>
-            </div>
-          </article>
-        ))}
-      </div>
-    </main>
   );
 }
 
@@ -305,7 +189,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
   const [, title, text] = about[category.id];
   return (
     <main className="page">
-      <a className="back" href="#/lessons"><ArrowLeft size={18} />Уроки</a>
+      <a className="back" href={libraryAddress()}><ArrowLeft size={18} />Уроки</a>
       <header className="course-header">
         <Cover course={course} />
         <div>
@@ -385,5 +269,5 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
 }
 
 export function Lessons({ path: [id, lessonId], query, ...props }: SettingsProps & { path: string[]; query: URLSearchParams }) {
-  return id ? <CourseView key={id} id={id} lessonId={lessonId} query={query} {...props} /> : <Library />;
+  return id ? <CourseView key={id} id={id} lessonId={lessonId} query={query} {...props} /> : <Library query={query} />;
 }

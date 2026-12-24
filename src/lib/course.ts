@@ -119,6 +119,8 @@ export interface Course {
   title: string;
   summary: string;
   side: Side | 'both';
+  /** The shelf of the lessons page. Without it the app guesses from the tags. */
+  group?: 'defences' | 'gambits' | 'ideas' | 'players' | 'endgame';
   tags: string[];
   openings: string[];
   sections: Section[];

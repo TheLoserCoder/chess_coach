@@ -65,6 +65,7 @@ nav a span { display: none; }
 /* Pages */
 .page { overflow-y: auto; scrollbar-gutter: stable; display: grid; grid-template-columns: minmax(0, 960px); justify-content: center; align-content: start; gap: var(--space-6); padding: var(--space-6) var(--space-8) var(--space-12); }
 .page.narrow { grid-template-columns: minmax(0, 680px); }
+.page.wide { grid-template-columns: minmax(0, 1200px); }
 .page > section, .stack { display: grid; gap: var(--space-3); }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--control); }
 button.back, button.back:hover:not(:disabled) { min-height: 0; padding: 0; border: 0; background: none; }
@@ -104,6 +105,7 @@ button.row-link:hover:not(:disabled) { background: none; }
 .card > a { display: contents; text-decoration: none; }
 .card > a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); }
 .card:has(> a:hover) { background: var(--raised); }
+.card h3 { font-size: 17px; }
 .card .mini { margin-bottom: var(--space-3); }
 .card-foot { display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-top: var(--space-3); }
 .card-foot .meter { flex: 1; width: auto; }
@@ -241,7 +243,7 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .piece-button .cg-wrap { display: block; width: 100%; height: 100%; }
 .piece-button piece { position: static; display: block; width: 100%; height: 100%; background-size: cover; }
 
-.mini { position: relative; aspect-ratio: 1; width: 100%; display: block; overflow: hidden; }
+.mini { isolation: isolate; position: relative; aspect-ratio: 1; width: 100%; display: block; overflow: hidden; }
 .mini piece { position: absolute; width: 12.5%; height: 12.5%; background-size: cover; z-index: 2; }
 
 /* Panel: its text starts 16 px from the edge, icons at the edge hang out by 8 px to stand on the same line. */
@@ -352,6 +354,20 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .parts [aria-current] > svg:first-child { color: var(--accent); }
 .module-part, .module-part > section { display: grid; gap: var(--space-3); align-content: start; }
 .module-part { gap: var(--space-6); }
+.shelf-side { position: relative; z-index: 2; gap: var(--space-6); }
+.shelf-side + .module-part h2 { display: flex; align-items: center; min-height: var(--control); }
+.shelf-search { display: flex; gap: var(--space-2); }
+.shelf-search .search { flex: 1; }
+.shelf-search .narrow-only { display: none; }
+.shelf-search input::-webkit-search-cancel-button { display: none; }
+.shelf-filters { display: grid; gap: var(--space-4); }
+.shelf-filters section { display: grid; gap: var(--space-2); }
+.shelf-filters header { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.shelf-filters h2 { font-size: 15px; }
+.shelf-filters header .icon-button { margin-right: calc(var(--space-2) * -1); }
+.shelf-filters .chip { min-height: 32px; }
+.shelf-filters .popover-window { right: auto; left: 0; top: auto; bottom: calc(100% + var(--space-1)); max-height: min(480px, 60dvh); overflow-y: auto; scrollbar-width: thin; }
+@media (min-height: 880px) { .shelf-side { position: sticky; top: 0; z-index: 2; } }
 .module-part > header { min-height: var(--control); }
 .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .award { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); row-gap: var(--space-3); }
@@ -533,6 +549,13 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .parts a > span:first-of-type { flex: none; }
   .parts a > :last-child:not(:nth-child(2)) { display: none; }
   .card { padding: var(--space-3); }
+  .shelf-side { position: static; z-index: auto; gap: var(--space-4); }
+  .shelf-side .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shelf-search .narrow-only { display: inline-flex; }
+  .shelf-side + .module-part h2 { min-height: 0; }
+  .shelf-filters:not(.open) { display: none; }
+  .shelf-filters .chip { min-height: var(--control); }
+  .shelf-filters .popover-window { inset: auto 0 0 0; z-index: 50; }
   .settings-window { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
   .settings-window[open] { display: flex; flex-direction: column; }
   .settings-window > header { flex: none; gap: 0; padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
