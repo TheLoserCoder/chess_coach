@@ -39,9 +39,9 @@ function passed(fen) {
 }
 
 export function createChecker({ analyse, library }) {
-  const depth = 16;
+  const depth = 18;
   // Three lines even where one is asked for: looking at a single line, the engine can miss a sacrifice for many depths.
-  const winAt = async (fen, moves) => (await analyse({ fen, depth, ...(moves ? { moves } : { lines: 3 }) })).lines[0].win;
+  const winAt = async (fen, moves) => (await analyse({ fen, depth, ...(moves ? { moves } : { lines: 4 }) })).lines[0].win;
 
   /** Each kind gets the position of the claim. */
   const kinds = {
@@ -126,7 +126,7 @@ export function createChecker({ analyse, library }) {
       about: 'san сильнейший ход в позиции после moves',
       run: async ({ san }, chess) => {
         const side = turnOf(chess);
-        const best = (await analyse({ fen: chess.fen(), depth, lines: 3 })).lines[0];
+        const best = (await analyse({ fen: chess.fen(), depth, lines: 4 })).lines[0];
         const own = await winAt(chess.fen(), [bare(san)]);
         return verdict(chance(best.win, side) - chance(own, side) <= 2, `сильнее ${best.san[0]}`);
       },

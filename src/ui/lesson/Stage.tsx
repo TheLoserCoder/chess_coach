@@ -4,14 +4,27 @@ import { createPortal } from 'react-dom';
 import type { Course } from '../../lib/course';
 import { createHistory } from '../../lib/history';
 import { finalScore } from '../../lib/review';
+import type { Analysis } from '../../lib/uci';
 import { Board } from '../Board';
 import { Bar } from '../BoardScreen';
 import type { Settings } from '../storage';
-import { useEngine } from '../useEngine';
+import { engineArrows } from '../EngineLines';
+import { useEngine, type EngineStatus } from '../useEngine';
 import { useLast } from '../useLast';
 import { squares } from './frame';
 
-type BoardProps = Omit<ComponentProps<typeof Board>, 'check'>;
+interface BoardProps extends Omit<ComponentProps<typeof Board>, 'check'> {
+  /** The engine helps here: its arrows are drawn and `useHelp` gives its lines. It also looks at this earlier position. */
+  helpFrom?: string;
+}
+interface Help {
+  /** Of the position on the board. */
+  analysis?: Analysis;
+  /** Of the position before the last move. */
+  before?: Analysis;
+  status: EngineStatus;
+  retry: () => void;
+}
 interface Shown {
   /** Changes with the step: then the pieces walk to the new position. */
   scene: string;
@@ -24,6 +37,9 @@ const LONGEST = 1500;
 
 const StageContext = createContext<{ host: HTMLElement; show: (shown: Shown) => void } | null>(null);
 const WalkContext = createContext(false);
+const HelpContext = createContext<Help | null>(null);
+
+export const useHelp = () => useContext(HelpContext)!;
 
 /** True while the board is on its way to the position of the step. */
 export const useWalking = () => useContext(WalkContext);
@@ -65,20 +81,24 @@ export function Stage({ course, settings, children }: { course: Course; settings
 
   const passing = walk[0];
   const fen = passing?.fen ?? shown?.board.fen ?? null;
-  const { find } = useEngine(settings.assists.bar ? settings.engine : null, !passing ? fen : null, []);
-  const score = useLast(fen ? finalScore(fen) ?? find(fen)?.lines[0]?.score : undefined, course);
+  const { helpFrom, ...board } = shown?.board ?? {};
+  const { find, status, retry } = useEngine(settings.assists.bar || helpFrom ? settings.engine : null, !passing ? fen : null, helpFrom ? [helpFrom] : []);
+  const analysis = fen ? find(fen) : undefined;
+  const before = helpFrom ? find(helpFrom) : undefined;
+  const help = useMemo(() => ({ analysis, before, status, retry }), [analysis, before, status, retry]);
+  const score = useLast(fen ? finalScore(fen) ?? analysis?.lines[0]?.score : undefined, course);
   const check = useMemo(() => !!fen && new Chess(fen).isCheck(), [fen]);
 
   return (
     <StageContext value={context}>
       <WalkContext value={walk.length > 0}>
-        {children}
+        <HelpContext value={help}>{children}</HelpContext>
         {shown && createPortal(
           <>
             <Bar score={settings.assists.bar ? score : null} orientation={shown.board.orientation} />
             {passing
               ? <Board fen={passing.fen} lastMove={squares(passing.uci)} check={check} orientation={shown.board.orientation} onMove={() => {}} locked />
-              : <Board {...shown.board} check={check} />}
+              : <Board {...shown.board} {...board} arrows={helpFrom ? [...engineArrows(analysis), ...(shown.board.arrows ?? [])] : shown.board.arrows} check={check} />}
           </>,
           host,
         )}

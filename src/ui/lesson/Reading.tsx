@@ -1,17 +1,19 @@
 import { ArrowUpDown, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
+import { pathsOf } from '../../lib/lesson';
+import { matching, ucis, wayOf, type ReadingSpot } from '../../lib/place';
 import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
-import { AsidePanel } from './AsidePanel';
+import { AsidePanel, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
 import { MoveText } from './MoveText';
 import { Prose } from './Prose';
 import { StageBoard } from './Stage';
 import { Transcript } from './Transcript';
 import { StoryLine } from './StoryLine';
-import { same, useAside, useStory } from './useAside';
+import { same, useAside, useKeep, useStory } from './useAside';
 
 const noMoves: CourseMove[] = [];
 
@@ -19,9 +21,18 @@ const noMoves: CourseMove[] = [];
 export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Frame }) {
   const start = step.fen ?? START_FEN;
   const main = step.type === 'line' ? step.moves : noMoves;
-  const [path, setPath] = useState(main);
-  const [at, setAt] = useState(0);
+  const [left] = useState(() => {
+    const spot = frame.spot as ReadingSpot | undefined;
+    if (!spot) return { path: main, at: 0 };
+    const same = matching(main, spot.path);
+    if (same === spot.path.length) return { path: main, at: Math.min(spot.at, main.length) };
+    const way = wayOf(pathsOf(main), spot.path);
+    return way ? { path: way, at: Math.min(spot.at, way.length) } : { path: main, at: Math.min(spot.at, same) };
+  });
+  const [path, setPath] = useState(left.path);
+  const [at, setAt] = useState(left.at);
   const [orientation, setOrientation] = useState(step.orientation ?? 'white');
+  useKeep(frame, { path: ucis(path), at } satisfies ReadingSpot);
   const move = path[at - 1];
   const fen = move?.fen ?? start;
   const story = useStory(frame, start, main);
@@ -86,6 +97,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
           orientation={orientation}
           arrows={away ? aside.arrows : [...arrows, ...aside.arrows]}
           marks={away ? aside.marks : [...marks, ...aside.marks]}
+          helpFrom={aside.helpFrom}
           onMove={onMove}
         />
       }
@@ -104,7 +116,10 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
               <IconButton icon={ChevronLast} label="В конец" onClick={() => show(path.length)} disabled={at === path.length} />
             </>
         ),
-        <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />,
+        <>
+          {away?.own && <HelpButton frame={frame} />}
+          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
+        </>,
       ]}
       header={frame.header}
       footer={frame.footer(
@@ -117,7 +132,7 @@ export function Reading({ step, frame }: { step: TextStep | LineStep; frame: Fra
         ) : undefined,
       )}
     >
-      <AsidePanel aside={aside}>
+      <AsidePanel aside={aside} frame={frame}>
         {step.title && <h2><MoveText text={step.title} reader={story.reader()} /></h2>}
         {game && (
           <p className="muted">

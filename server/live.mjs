@@ -141,10 +141,10 @@ export function createLive({ analyse, library }) {
   async function facts(at, lines = 4) {
     const { fen, start, moves, fens } = at;
     const { opening, games, moves: popular } = await library().then((lib) => lib.position({ fen }));
-    const here = await analyse({ fen, depth: 16, lines });
+    const here = await analyse({ fen, depth: 18, lines });
     let lastMove = null;
     if (moves.length) {
-      const before = await analyse({ fen: fens.at(-2), depth: 16, lines: 3 });
+      const before = await analyse({ fen: fens.at(-2), depth: 18, lines: 4 });
       const sign = sideOf(fens.at(-2)) === 'white' ? 1 : -1;
       lastMove = {
         san: moves.at(-1),

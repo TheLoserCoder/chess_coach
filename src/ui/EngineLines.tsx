@@ -1,4 +1,5 @@
 import { figurine, formatScore, numbered, pvToSan, type Analysis } from '../lib/uci';
+import type { BoardArrow } from './Arrows';
 
 const LINES = [0, 1, 2];
 
@@ -9,6 +10,12 @@ interface Props {
   fresh: boolean;
   onPlay: (uci: string) => void;
 }
+
+/** The best move of every line; the second and the third carry their numbers. */
+export const engineArrows = (analysis?: Analysis): BoardArrow[] =>
+  (analysis?.lines ?? []).map((line, i) =>
+    i === 0 ? { uci: line.pv[0], tone: 'good', main: true } : { uci: line.pv[0], tone: 'other', label: String(i + 1) },
+  );
 
 export function EngineLines({ analysis, fresh, onPlay }: Props) {
   return (

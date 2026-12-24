@@ -1,0 +1,27 @@
+import { expect, test } from 'vitest';
+import type { CourseMove } from '../src/lib/course';
+import { lastPlace, matching, wayOf, withoutPlace, withPlace, type Places } from '../src/lib/place';
+
+const move = (uci: string): CourseMove => ({ uci, san: uci, fen: uci });
+
+test('a changed line keeps the moves that are still the same', () => {
+  const line = ['e2e4', 'e7e5', 'g1f3'].map(move);
+  expect(matching(line, undefined)).toBe(0);
+  expect(matching(line, ['e2e4', 'e7e5'])).toBe(2);
+  expect(matching(line, ['e2e4', 'c7c5'])).toBe(1);
+  expect(matching(line.slice(0, 1), ['e2e4', 'e7e5'])).toBe(1);
+  expect(wayOf([line, line.slice(0, 2)], ['e2e4', 'e7e5'])).toHaveLength(2);
+  expect(wayOf([line], ['d2d4'])).toBeUndefined();
+});
+
+test('places are kept by lesson, the newest first', () => {
+  let places: Places = {};
+  places = withPlace(places, 'c', 'one', { step: 'a', time: 1 });
+  places = withPlace(places, 'c', 'two', { step: 'b', time: 2 });
+  expect(withPlace(places, 'c', 'two', { step: 'b', time: 9 })).toBe(places);
+  expect(lastPlace(places, 'c')?.lesson).toBe('two');
+  expect(lastPlace(withPlace(places, 'c', '~review', { step: 'a', time: 3 }), 'c')?.lesson).toBe('two');
+  expect(lastPlace(withoutPlace(places, 'c', 'two'), 'c')?.lesson).toBe('one');
+  for (let i = 0; i < 30; i++) places = withPlace(places, 'c', `l${i}`, { step: 'a', time: 10 + i });
+  expect(Object.keys(places.c)).toHaveLength(12);
+});

@@ -31,6 +31,19 @@ function current(): Route {
   return last.route;
 }
 
+/** A new window opens where the last one was closed. Each device has its own last screen. */
+export function reopen(): void {
+  try {
+    const last = localStorage.getItem('address');
+    if (!location.hash && last) history.replaceState(null, '', last);
+    const keep = () => localStorage.setItem('address', location.hash);
+    window.addEventListener('hashchange', keep);
+    keep();
+  } catch {
+    // Without storage the trainer opens on its start screen.
+  }
+}
+
 export const useRoute = (): Route => useSyncExternalStore(subscribe, current);
 export const href = (...path: string[]) => `#/${path.map(encodeURIComponent).join('/')}`;
 export const go = (address: string) => {
