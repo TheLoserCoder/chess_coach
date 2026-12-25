@@ -292,7 +292,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
             trigger={
               <>
                 <Swords size={16} strokeWidth={1.75} />
-                {claude ? `Claude, ${claude === 'white' ? 'белые' : 'чёрные'}` : opponent === 'none' ? 'Без соперника' : `Maia ${rating}, ${opponent === 'white' ? 'белые' : 'чёрные'}`}
+                {claude ? `Claude, ${claude === 'white' ? 'белые' : 'чёрные'}` : opponent === 'none' ? 'Соперник: нет' : `Maia ${rating}, ${opponent === 'white' ? 'белые' : 'чёрные'}`}
                 <ChevronDown size={14} />
               </>
             }

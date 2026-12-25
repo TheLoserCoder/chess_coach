@@ -135,7 +135,7 @@ export function Sandbox({ settings, change }: SettingsProps) {
             <Swords size={18} strokeWidth={1.75} />Играть отсюда
           </a>
           <span className="gap" />
-          {!tree && <button className="primary" disabled={!playable} onClick={() => setTree(createTree(fen))}>Анализ</button>}
+          {!tree && <button className="primary" disabled={!playable} onClick={() => setTree(createTree(fen))}>Анализировать</button>}
         </>
       }
     >
@@ -178,10 +178,13 @@ export function Sandbox({ settings, change }: SettingsProps) {
             })}
           </div>
           <div className="filters">
-            <button onClick={() => edit(START_SETUP)}><RotateCcw size={18} strokeWidth={1.75} />Начальная</button>
+            <button onClick={() => edit(START_SETUP)}><RotateCcw size={18} strokeWidth={1.75} />Начальная позиция</button>
             <button onClick={() => edit({ pieces: EMPTY_BOARD })}><Trash2 size={18} strokeWidth={1.75} />Очистить</button>
           </div>
-          <input key={fen} aria-label="FEN" defaultValue={fen} spellCheck={false} onFocus={(event) => event.target.select()} onChange={(event) => readSetup(event.target.value) && paste(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && paste(event.currentTarget.value)} />
+          <label className="fen">
+            <span className="muted">FEN</span>
+            <input key={fen} defaultValue={fen} spellCheck={false} onFocus={(event) => event.target.select()} onChange={(event) => readSetup(event.target.value) && paste(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && paste(event.currentTarget.value)} />
+          </label>
         </>
       )}
       {!playable ? <p className="bad" role="alert">{problem}</p> : end ? (

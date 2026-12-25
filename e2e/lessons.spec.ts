@@ -264,14 +264,14 @@ test('sandbox sets up a position and analyses it', async ({ page }) => {
     await square(page, at);
   }
   await expect(page.locator('.lines strong').first()).toHaveText('+М1', { timeout: 30_000 });
-  await page.locator('.panel-footer').getByRole('button', { name: 'Анализ' }).click();
+  await page.locator('.panel-footer').getByRole('button', { name: 'Анализировать' }).click();
   await move(page, 'a1a8');
   await expect(page.locator('.panel')).toContainText('Мат, победили белые');
 });
 
 test('sandbox starts the game over in one click and can bring it back', async ({ page }) => {
   await page.goto('/#/sandbox');
-  await page.locator('.panel-footer').getByRole('button', { name: 'Анализ' }).click();
+  await page.locator('.panel-footer').getByRole('button', { name: 'Анализировать' }).click();
   const reset = page.getByRole('button', { name: 'Сбросить партию' });
   await expect(reset).toBeDisabled();
   await move(page, 'e2e4');
@@ -369,10 +369,10 @@ test('going back shows the step before as it was left, also in the lesson before
   await expect(played).toHaveCount(3);
   await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(step).toHaveText('3 / 7');
-  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await page.getByRole('button', { name: 'Предыдущий раздел' }).click();
   await expect(step).toHaveText('2 / 7');
   await expect(played).toHaveCount(3);
-  await page.getByRole('button', { name: 'Предыдущий шаг' }).click();
+  await page.getByRole('button', { name: 'Предыдущий раздел' }).click();
   await expect(step).toHaveText('1 / 7');
   await page.getByRole('button', { name: 'Предыдущий урок' }).click();
   await expect(page).not.toHaveURL(/c3$/);
