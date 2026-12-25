@@ -5,7 +5,7 @@ test('plays a game on the clock from the start screen and keeps its result', asy
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Главная' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Главная' })).toBeAttached();
   await page.getByRole('button', { name: 'Белые' }).click();
   await page.getByRole('button', { name: /^3\+2/ }).click();
   await expect(page.getByRole('timer')).toHaveText(['3:00', '3:00']);
@@ -54,7 +54,8 @@ test('gives a random puzzle, and one from an opening once its main part is done'
   await expect(page.getByText('Сделайте ход на доске.')).toBeVisible();
 
   await page.goto('/#/');
-  await expect(page.locator('.tile.off').getByText('Пройденный дебют')).toBeVisible();
+  // Until then the tile leads to the module that is closest to the end of its main part.
+  await expect(page.getByRole('link', { name: /Пройденный дебют/ })).toHaveAttribute('href', /^#\/lessons\//);
   // Tests share one player, and no other test learns the basics of this course for Black.
   const course = await (await page.request.get('/api/courses/scholars-mate')).json();
   for (const section of course.sections.filter((s: { kind: string; side?: string }) => s.side !== 'white' && ['article', 'opening'].includes(s.kind))) {
