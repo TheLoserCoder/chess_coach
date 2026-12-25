@@ -168,7 +168,7 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 .home-grid > .hero, .home-grid > .due { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--panel); }
 .home-grid > .hero { grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-6); }
 .hero-text { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
-.hero-name { display: grid; gap: var(--space-2); max-width: 100%; }
+.hero-name { display: grid; align-content: start; gap: var(--space-2); max-width: 100%; }
 .hero h2 { font-size: 24px; line-height: 32px; }
 .hero-progress { display: flex; align-items: center; gap: var(--space-3); }
 .hero-progress .meter { width: 160px; }
@@ -640,6 +640,8 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .cards, .examples { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
   .paces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-grid { gap: var(--space-6); }
+  .home-grid > .hero, .home-grid > .due, .home-grid > .puzzles { order: -1; }
+  .home-grid > .due.none { display: none; }
   .home-grid > .hero { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); }
   .hero-text { display: contents; }
   .hero-name { gap: var(--space-1); }

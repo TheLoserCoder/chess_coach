@@ -1,4 +1,4 @@
-import { Check, ChessKnight, ChevronRight, Dices, GraduationCap, RotateCw } from 'lucide-react';
+import { Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, RotateCw } from 'lucide-react';
 import { useMemo, useState, type CSSProperties } from 'react';
 import type { Lesson } from '../lib/course';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
@@ -61,14 +61,14 @@ function Continue({ courses }: { courses?: OpenCourse[] }) {
           <span className="muted crop">{next?.course.title ?? <Bone text={shape.module} />}</span>
           <h2>{next?.next!.title ?? <Bone text={shape.lesson} />}</h2>
           <div className="hero-progress">
-            {part ? <><Meter share={done! / part.lessons.length} label="Пройдено" /><span className="muted">{part.core ? 'Основа' : 'Углубление'}: {done} из {part.lessons.length}</span></> : <Bone text="Основа: 5 из 10" />}
+            {part ? <><Meter share={done! / part.lessons.length} label="Пройдено" /><span className="muted">{part.core ? 'Основа' : 'Углубление'}: {done} из {part.lessons.length} уроков</span></> : <Bone text="Основа: 5 из 10 уроков" />}
           </div>
         </div>
         <div className="hero-actions">
           {next ? (
             <>
               <a className="button action primary" href={href('lessons', next.course.id, next.next!.id)}>{next.started ? 'Продолжить' : 'Начать'}</a>
-              <a className="button" href={href('lessons', next.course.id)}>Весь модуль</a>
+              <a className="button" href={href('lessons', next.course.id)}>Все уроки</a>
             </>
           ) : <i className="bone button action" />}
         </div>
@@ -78,7 +78,15 @@ function Continue({ courses }: { courses?: OpenCourse[] }) {
 }
 
 const DUE = 4;
-const NOTHING_DUE = 'Пока нечего. Пройденные линии вернутся сюда в свой срок.';
+
+/** When the nearest line comes back: «сегодня», «завтра» or a date. */
+function nextDue(courses?: OpenCourse[]): string | undefined {
+  const now = Date.now();
+  const at = Math.min(...(courses ?? []).flatMap(({ progress }) => Object.values(progress).filter((row) => row.done && row.due > now).map((row) => row.due)));
+  if (!Number.isFinite(at)) return undefined;
+  const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86_400_000);
+  return days === 0 ? 'сегодня' : days === 1 ? 'завтра' : day(at);
+}
 
 /** What is time to repeat: lines of the openings and own mistakes in one list. */
 function Due({ courses, mistakes }: { courses?: OpenCourse[]; mistakes?: number }) {
@@ -86,12 +94,15 @@ function Due({ courses, mistakes }: { courses?: OpenCourse[]; mistakes?: number 
     ...(mistakes ? [{ key: 'mistakes', to: '#/train', title: 'Мои ошибки', count: mistakes, unit: count(mistakes, 'позиция', 'позиции', 'позиций') }] : []),
     ...courses.map((open) => ({ key: open.course.id, to: href('lessons', open.course.id, '~review'), title: open.course.title, count: summaryOf(open).due })).filter((row) => row.count).map((row) => ({ ...row, unit: count(row.count, 'линия', 'линии', 'линий') })),
   ] : undefined, [courses, mistakes]);
+  const next = useMemo(() => nextDue(courses), [courses]);
   const shape = useShape('home-due', rows && Math.min(rows.length, DUE), 0);
+  const words = useShape('home-due-next', courses && (next ? `Следующее повторение ${next}.` : 'Пройденные линии появятся здесь в свой срок.'), 'Следующее повторение завтра.');
+  const waiting = rows ? rows.length : shape;
   return (
-    <section className="due">
-      <h2>Пора повторить</h2>
-      {!rows && (shape ? <BoneRows className="small" rows={usualRows(shape)} /> : <p><Bone text={NOTHING_DUE} /></p>)}
-      {rows?.length === 0 && <p className="muted">{NOTHING_DUE}</p>}
+    <section className={`due${waiting ? '' : ' none'}`}>
+      <h2>{waiting ? 'Пора повторить' : 'Повторение'}</h2>
+      {!rows && (shape ? <BoneRows className="small" rows={usualRows(shape)} /> : <p><Bone text={words} /></p>)}
+      {rows?.length === 0 && <p className="muted">{words}</p>}
       {!!rows?.length && (
         <ul className="rows small">
           {rows.slice(0, DUE).map((row) => (
@@ -103,26 +114,27 @@ function Due({ courses, mistakes }: { courses?: OpenCourse[]; mistakes?: number 
   );
 }
 
-function Figure({ to, name, value }: { to: string; name: string; value?: string }) {
-  return <Row href={to} media={null} title={name} aside={<span className={value === NONE ? 'muted' : 'num'}>{value ?? <Bone text="00" />}</span>} />;
-}
-
-const NONE = 'пока нет';
-
+/** Only numbers that are known: a row comes with its first game, puzzle or counted move. */
 function Figures({ games, courses, puzzles }: { games?: StoredGame[]; courses?: OpenCourse[]; puzzles?: PuzzleRuns }) {
   const total = useReport().report?.total;
-  const finished = games?.filter((game) => game.result !== '*') ?? [];
-  const won = finished.filter((game) => game.result === winFor(game.side)).length;
-  const lessons = courses?.flatMap((open) => allLessons(open.course).filter((lesson) => isDone(lesson, open))).length;
+  const rows = useMemo(() => {
+    if (!games || !courses || !puzzles || !total) return undefined;
+    const finished = games.filter((game) => game.result !== '*');
+    const won = finished.filter((game) => game.result === winFor(game.side)).length;
+    const lessons = courses.flatMap((open) => allLessons(open.course).filter((lesson) => isDone(lesson, open))).length;
+    return [
+      { to: '#/lessons', name: 'Пройдено уроков', value: String(lessons) },
+      ...(finished.length ? [{ to: '#/games', name: 'Побед в партиях', value: `${won} из ${finished.length}` }] : []),
+      ...(puzzles.total ? [{ to: '#/puzzle', name: 'Рейтинг в задачах', value: String(puzzles.rating) }] : []),
+      ...(total.moves ? [{ to: '#/stats', name: 'Ошибок на 100 ходов', value: total.rate.toFixed(1).replace('.', ',') }] : []),
+    ];
+  }, [games, courses, puzzles, total]);
+  const shape = useShape('home-figures', rows?.length, 1);
   return (
     <section className="figures">
       <header className="page-header"><h2>Статистика</h2><a className="more" href="#/stats">Подробно</a></header>
-      <ul className="rows small">
-        <Figure to="#/lessons" name="Пройдено уроков" value={lessons === undefined ? undefined : String(lessons)} />
-        <Figure to="#/games" name="Побед в партиях" value={games && (finished.length ? `${won} из ${finished.length}` : NONE)} />
-        <Figure to="#/puzzle" name="Рейтинг в задачах" value={puzzles && (puzzles.total ? String(puzzles.rating) : NONE)} />
-        <Figure to="#/stats" name="Ошибок на 100 ходов" value={total && (total.moves ? total.rate.toFixed(1).replace('.', ',') : NONE)} />
-      </ul>
+      {!rows && <BoneRows className="small" rows={usualRows(shape)} />}
+      {rows && <ul className="rows small">{rows.map(({ to, name, value }) => <Row key={to} href={to} media={null} title={name} aside={<span className="num">{value}</span>} />)}</ul>}
     </section>
   );
 }
@@ -201,7 +213,7 @@ function Tasks({ courses }: { courses?: OpenCourse[] }) {
     .flatMap((open) => partsOf(open.course).filter((part) => part.core).map((part) => ({ id: open.course.id, title: open.course.title, left: part.lessons.filter((lesson) => !isDone(lesson, open)).length })))
     .sort((a, b) => a.left - b.left)[0];
   return (
-    <section>
+    <section className="puzzles">
       <header className="page-header"><h2>Задачи</h2></header>
       <div className="tiles tasks">
         <a className="tile" href="#/puzzle">
@@ -209,7 +221,7 @@ function Tasks({ courses }: { courses?: OpenCourse[] }) {
           <span><strong>Случайная</strong><span className="muted crop">Под ваш рейтинг</span></span>
         </a>
         <a className="tile" href={learnt.length || !nearest ? '#/puzzle/openings' : href('lessons', nearest.id)}>
-          <GraduationCap size={24} strokeWidth={1.75} />
+          {!courses || learnt.length ? <GraduationCap size={24} strokeWidth={1.75} /> : <Lock size={24} strokeWidth={1.75} />}
           <span>
             <strong>Пройденный дебют</strong>
             <span className="muted crop">{!courses ? <Bone text="Ещё 3 урока: название" /> : learnt.length ? learnt.join(', ') : nearest ? `Ещё ${count(nearest.left, 'урок', 'урока', 'уроков')}: ${nearest.title}` : 'После основы модуля'}</span>
@@ -242,12 +254,6 @@ export function Today(props: SettingsProps) {
         <Tasks courses={courses} />
         <div className="history">
           <section>
-            <header className="page-header"><h2>История партий</h2>{!!games?.length && <a className="more" href="#/games">Все</a>}</header>
-            {!games && (gameCount ? <BoneRows className="small" rows={usualRows(gameCount)} /> : <p><Bone text="Сыграйте с Maia" /></p>)}
-            {games?.length === 0 && <p className="muted">Сыграйте с Maia или <a href="#/games">загрузите свои партии</a>.</p>}
-            {!!games?.length && <ul className="rows small">{games.slice(0, HISTORY).map((game) => <GameRow key={game.id} game={game} date={day(game.playedAt)} />)}</ul>}
-          </section>
-          <section>
             <header className="page-header"><h2>История уроков</h2>{!!lessons?.length && <a className="more" href="#/lessons">Все</a>}</header>
             {!lessons && (lessonCount ? <BoneRows className="small" rows={usualRows(lessonCount)} /> : <p><Bone text="Здесь появятся уроки" /></p>)}
             {lessons?.length === 0 && <p className="muted">Здесь появятся уроки, которые вы открывали.</p>}
@@ -264,6 +270,12 @@ export function Today(props: SettingsProps) {
                 ))}
               </ul>
             )}
+          </section>
+          <section>
+            <header className="page-header"><h2>История партий</h2>{!!games?.length && <a className="more" href="#/games">Все</a>}</header>
+            {!games && (gameCount ? <BoneRows className="small" rows={usualRows(gameCount)} /> : <p><Bone text="Сыграйте с Maia" /></p>)}
+            {games?.length === 0 && <p className="muted">Сыграйте с Maia или <a href="#/games">загрузите свои партии</a>.</p>}
+            {!!games?.length && <ul className="rows small">{games.slice(0, HISTORY).map((game) => <GameRow key={game.id} game={game} date={day(game.playedAt)} />)}</ul>}
           </section>
         </div>
         <Figures games={games} courses={courses} puzzles={puzzles} />
