@@ -143,7 +143,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     <>
       {side(!branch && (
         <>
-          <h2>Разделы урока</h2>
+          <header><h2>Разделы урока</h2></header>
           <StepList items={items} index={index} progress={progress} open={setIndex} />
         </>
       ))}
