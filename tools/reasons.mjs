@@ -21,7 +21,8 @@ const WORDS = { кон: 'n', слон: 'b', ферз: 'q', ладь: 'r', лад
 
 const position = (fen) => fen.split(' ').slice(0, 4).join(' ');
 const keyOf = (fen, san) => createHash('sha1').update(`${position(fen)}|${san}`).digest('hex').slice(0, 7);
-const isShort = (move) => (move.comment ?? '').length < MAX && !/#$/.test(move.san);
+// A mate may be explained shorter: what gives it and why the king has no way out.
+const isShort = (move) => (move.comment ?? '').length < (/#$/.test(move.san) ? 25 : MAX);
 const load = (id) => JSON.parse(readFileSync(new URL(`${id}.json`, COURSES), 'utf8'));
 const other = (color) => (color === 'w' ? 'b' : 'w');
 
