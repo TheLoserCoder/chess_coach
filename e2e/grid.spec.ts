@@ -50,7 +50,7 @@ test('every screen stands on one grid', async ({ page }, info) => {
   const report: string[] = [];
   for (const [width, height] of phone ? [[412, 839]] : sizes) {
     await page.setViewportSize({ width, height });
-    // Pages share one frame. A board screen fills the window, and all of them stand alike.
+    // Pages share one frame. A board screen fills the window; with the list of steps the board stands elsewhere than without it.
     const frames: Record<string, { name: string } & Pick<Survey, 'left' | 'right'>> = {};
     for (const [name, address, ready] of screens) {
       await page.goto(`/#/${address}`);
@@ -59,13 +59,13 @@ test('every screen stands on one grid', async ({ page }, info) => {
       const found = await survey(page);
       // On a phone the board takes the whole width.
       const board = (await page.locator('.board-screen').count()) > 0;
-      const list = page.locator('.lesson-side.listed .step-list');
+      const list = page.locator('.lesson-list');
       if (await list.count()) {
         // The list of the steps is as far from the left edge of the window as the panel from the right one.
         const [left, right] = [(await list.boundingBox())!.x, width - found.right].map(Math.round);
         if (Math.abs(left - right) > 1) found.flaws.push({ rule: 'край страницы', what: `Слева от списка ${left}, а справа от панели ${right}`, boxes: [] });
       }
-      const edges = (frames[board ? 'board' : 'page'] ??= { name, left: found.left, right: found.right });
+      const edges = (frames[!board ? 'page' : (await list.count()) ? 'lesson' : 'board'] ??= { name, left: found.left, right: found.right });
       if (!phone || !board) {
         for (const [side, title] of [['left', 'Левый'], ['right', 'Правый']] as const) {
           if (Math.abs(found[side] - edges[side]) > 0.75) found.flaws.push({ rule: 'край страницы', what: `${title} край на ${found[side]}, а на экране «${edges.name}» на ${edges[side]}`, boxes: [] });

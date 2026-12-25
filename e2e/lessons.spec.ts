@@ -465,12 +465,13 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   expect(await page.locator('cg-board').boundingBox()).toEqual(board);
   if (phone) return expect(list).toHaveCount(0);
 
-  // The list stands at the left edge of the window, the panel at the right one, both level.
+  // The list stands at the left edge of the window, the panel at the right one, level and equally far from the board.
   await choose(1);
   const at = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
-  const [side, bar, panel, heading, title] = [await at('.step-list'), await at('.bar'), await at('.panel-header h2'), await at('.lesson-side h2'), await at('.panel-body h2')];
-  expect(bar.x - side.x - side.width).toBeGreaterThanOrEqual(24);
+  const [side, bar, panel, heading, title] = [await at('.lesson-list'), await at('.bar'), await at('.panel-header h2'), await at('.lesson-side h2'), await at('.panel-body h2')];
+  expect(bar.x - side.x - side.width).toBe(24);
   const right = await at('.panel');
+  expect(right.width).toBe(side.width);
   expect([side.x, 1920 - right.x - right.width]).toEqual([16, 16]);
   expect(Math.abs(heading.y + heading.height / 2 - panel.y - panel.height / 2)).toBeLessThanOrEqual(1);
   const first = await at('.step-list button span:last-child');
