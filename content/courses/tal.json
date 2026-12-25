@@ -138,7 +138,8 @@
                 {
                   "san": "Nc3",
                   "uci": "b1c3",
-                  "fen": "r1bqkbnr/pp1p1ppp/2n1p3/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 1 5"
+                  "fen": "r1bqkbnr/pp1p1ppp/2n1p3/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 1 5",
+                  "comment": "Развиваем коня и защищаем e4. Он ещё сыграет главную роль: прыгнет на d5."
                 },
                 {
                   "san": "d6",
@@ -148,7 +149,8 @@
                 {
                   "san": "Be3",
                   "uci": "c1e3",
-                  "fen": "r1bqkbnr/pp3ppp/2npp3/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6"
+                  "fen": "r1bqkbnr/pp3ppp/2npp3/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6",
+                  "comment": "Защищаем коня d4 и освобождаем место для длинной рокировки. Ладья d1 сразу попадёт в центр."
                 },
                 {
                   "san": "Nf6",
@@ -158,7 +160,8 @@
                 {
                   "san": "f4",
                   "uci": "f2f4",
-                  "fen": "r1bqkb1r/pp3ppp/2nppn2/8/3NPP2/2N1B3/PPP3PP/R2QKB1R b KQkq - 0 7"
+                  "fen": "r1bqkb1r/pp3ppp/2nppn2/8/3NPP2/2N1B3/PPP3PP/R2QKB1R b KQkq - 0 7",
+                  "comment": "Пешка поддерживает будущие e5 и g4. Таль готовит атаку на короля ещё до рокировки."
                 },
                 {
                   "san": "Be7",
@@ -168,7 +171,8 @@
                 {
                   "san": "Qf3",
                   "uci": "d1f3",
-                  "fen": "r1bqk2r/pp2bppp/2nppn2/8/3NPP2/2N1BQ2/PPP3PP/R3KB1R b KQkq - 2 8"
+                  "fen": "r1bqk2r/pp2bppp/2nppn2/8/3NPP2/2N1BQ2/PPP3PP/R3KB1R b KQkq - 2 8",
+                  "comment": "Ферзь поддерживает e4 и готов перейти к королю. Последним шагом будет рокировка в длинную сторону."
                 },
                 {
                   "san": "O-O",
@@ -189,7 +193,8 @@
                 {
                   "san": "Ndb5",
                   "uci": "d4b5",
-                  "fen": "r1b2rk1/ppq1bppp/2nppn2/1N6/4PP2/2N1BQ2/PPP3PP/2KR1B1R b - - 6 10"
+                  "fen": "r1b2rk1/ppq1bppp/2nppn2/1N6/4PP2/2N1BQ2/PPP3PP/2KR1B1R b - - 6 10",
+                  "comment": "Конь прыгает с нападением на ферзя. Чёрные тратят ход, а потом он вернётся обратно."
                 },
                 {
                   "san": "Qb8",
@@ -199,7 +204,8 @@
                 {
                   "san": "g4",
                   "uci": "g2g4",
-                  "fen": "rqb2rk1/pp2bppp/2nppn2/1N6/4PPP1/2N1BQ2/PPP4P/2KR1B1R b - - 0 11"
+                  "fen": "rqb2rk1/pp2bppp/2nppn2/1N6/4PPP1/2N1BQ2/PPP4P/2KR1B1R b - - 0 11",
+                  "comment": "Начинаем штурм: пешка g погонит коня f6. Короли на разных флангах, и ждать нельзя."
                 },
                 {
                   "san": "a6",
@@ -209,7 +215,8 @@
                 {
                   "san": "Nd4",
                   "uci": "b5d4",
-                  "fen": "rqb2rk1/1p2bppp/p1nppn2/8/3NPPP1/2N1BQ2/PPP4P/2KR1B1R b - - 1 12"
+                  "fen": "rqb2rk1/1p2bppp/p1nppn2/8/3NPPP1/2N1BQ2/PPP4P/2KR1B1R b - - 1 12",
+                  "comment": "Конь возвращается в центр. Ферзь чёрных за это время ушёл на неудобное поле b8."
                 },
                 {
                   "san": "Nxd4",
@@ -219,7 +226,8 @@
                 {
                   "san": "Bxd4",
                   "uci": "e3d4",
-                  "fen": "rqb2rk1/1p2bppp/p2ppn2/8/3BPPP1/2N2Q2/PPP4P/2KR1B1R b - - 0 13"
+                  "fen": "rqb2rk1/1p2bppp/p2ppn2/8/3BPPP1/2N2Q2/PPP4P/2KR1B1R b - - 0 13",
+                  "comment": "Возвращаем фигуру слоном: он смотрит на f6 и g7. Теперь оба слона нацелены на короля."
                 },
                 {
                   "san": "b5",
@@ -229,7 +237,8 @@
                 {
                   "san": "g5",
                   "uci": "g4g5",
-                  "fen": "rqb2rk1/4bppp/p2ppn2/1p4P1/3BPP2/2N2Q2/PPP4P/2KR1B1R b - - 0 14"
+                  "fen": "rqb2rk1/4bppp/p2ppn2/1p4P1/3BPP2/2N2Q2/PPP4P/2KR1B1R b - - 0 14",
+                  "comment": "Гоним коня f6, защитника короля. Поле d5 освобождается для нашего коня."
                 },
                 {
                   "san": "Nd7",
@@ -239,7 +248,8 @@
                 {
                   "san": "Bd3",
                   "uci": "f1d3",
-                  "fen": "rqb2rk1/3nbppp/p2pp3/1p4P1/3BPP2/2NB1Q2/PPP4P/2KR3R b - - 2 15"
+                  "fen": "rqb2rk1/3nbppp/p2pp3/1p4P1/3BPP2/2NB1Q2/PPP4P/2KR3R b - - 2 15",
+                  "comment": "Развиваем последнюю фигуру и держим e4. Слон смотрит на h7, а конь готов к прыжку на d5."
                 },
                 {
                   "san": "b4",
@@ -351,7 +361,8 @@
                 {
                   "san": "fxe5",
                   "uci": "f4e5",
-                  "fen": "r4qk1/1b2R1pp/p2p4/3PPrP1/1p1BQ2P/8/PPP5/2K4R b - - 0 23"
+                  "fen": "r4qk1/1b2R1pp/p2p4/3PPrP1/1p1BQ2P/8/PPP5/2K4R b - - 0 23",
+                  "comment": "Забираем коня и открываем линию e. Ферзь f8 теперь отвлечён, а ладья стоит на седьмой."
                 },
                 {
                   "san": "Rf4",
@@ -361,7 +372,8 @@
                 {
                   "san": "Qe3",
                   "uci": "e4e3",
-                  "fen": "r4qk1/1b2R1pp/p2p4/3PP1P1/1p1B1r1P/4Q3/PPP5/2K4R b - - 2 24"
+                  "fen": "r4qk1/1b2R1pp/p2p4/3PP1P1/1p1B1r1P/4Q3/PPP5/2K4R b - - 2 24",
+                  "comment": "Ферзь уходит из-под удара ладьи и сохраняет защиту слона d4. Ладья e7 всё ещё в игре."
                 },
                 {
                   "san": "Rf3",
@@ -371,7 +383,8 @@
                 {
                   "san": "Qe2",
                   "uci": "e3e2",
-                  "fen": "r4qk1/1b2R1pp/p2p4/3PP1P1/1p1B3P/5r2/PPP1Q3/2K4R b - - 4 25"
+                  "fen": "r4qk1/1b2R1pp/p2p4/3PP1P1/1p1B3P/5r2/PPP1Q3/2K4R b - - 4 25",
+                  "comment": "Ферзь нападает на ладью f3 и слон d4 остаётся защищать центр. Чёрным трудно найти поле для ладьи."
                 },
                 {
                   "san": "Qxe7",
@@ -381,7 +394,8 @@
                 {
                   "san": "Qxf3",
                   "uci": "e2f3",
-                  "fen": "r5k1/1b2q1pp/p2p4/3PP1P1/1p1B3P/5Q2/PPP5/2K4R b - - 0 26"
+                  "fen": "r5k1/1b2q1pp/p2p4/3PP1P1/1p1B3P/5Q2/PPP5/2K4R b - - 0 26",
+                  "comment": "Берём ладью. Материал выравнивается, зато у белых сильные слон и проходная пешка."
                 },
                 {
                   "san": "dxe5",
@@ -391,7 +405,8 @@
                 {
                   "san": "Re1",
                   "uci": "h1e1",
-                  "fen": "r5k1/1b2q1pp/p7/3Pp1P1/1p1B3P/5Q2/PPP5/2K1R3 b - - 1 27"
+                  "fen": "r5k1/1b2q1pp/p7/3Pp1P1/1p1B3P/5Q2/PPP5/2K1R3 b - - 1 27",
+                  "comment": "Ладья нападает на e5 и готова вернуть пешку. Слон d4 связывает её с королём чёрных."
                 },
                 {
                   "san": "Rd8",
@@ -413,7 +428,8 @@
                 {
                   "san": "Qf4",
                   "uci": "f3f4",
-                  "fen": "3r2k1/1b4pp/p2q4/3PR1P1/1p1B1Q1P/8/PPP5/2K5 b - - 2 29"
+                  "fen": "3r2k1/1b4pp/p2q4/3PR1P1/1p1B1Q1P/8/PPP5/2K5 b - - 2 29",
+                  "comment": "Ферзь идёт к королю и защищает ладью. С лишними пешками белые продолжают атаку."
                 },
                 {
                   "san": "Rf8",
@@ -423,7 +439,8 @@
                 {
                   "san": "Qe4",
                   "uci": "f4e4",
-                  "fen": "5rk1/1b4pp/p2q4/3PR1P1/1p1BQ2P/8/PPP5/2K5 b - - 4 30"
+                  "fen": "5rk1/1b4pp/p2q4/3PR1P1/1p1BQ2P/8/PPP5/2K5 b - - 4 30",
+                  "comment": "Ферзь смотрит на h7 и держит центр. Чёрные ищут шахи, и защититься от них просто."
                 },
                 {
                   "san": "b3",
@@ -433,7 +450,8 @@
                 {
                   "san": "axb3",
                   "uci": "a2b3",
-                  "fen": "5rk1/1b4pp/p2q4/3PR1P1/3BQ2P/1P6/1PP5/2K5 b - - 0 31"
+                  "fen": "5rk1/1b4pp/p2q4/3PR1P1/3BQ2P/1P6/1PP5/2K5 b - - 0 31",
+                  "comment": "Берём пешку и закрываем короля. Чёрные отдают последнее, чтобы открыть линию."
                 },
                 {
                   "san": "Rf1+",
@@ -443,7 +461,8 @@
                 {
                   "san": "Kd2",
                   "uci": "c1d2",
-                  "fen": "6k1/1b4pp/p2q4/3PR1P1/3BQ2P/1P6/1PPK4/5r2 b - - 2 32"
+                  "fen": "6k1/1b4pp/p2q4/3PR1P1/3BQ2P/1P6/1PPK4/5r2 b - - 2 32",
+                  "comment": "Король отходит от шаха и идёт к своим фигурам. Настоящей атаки у чёрных нет."
                 },
                 {
                   "san": "Qb4+",
@@ -453,7 +472,8 @@
                 {
                   "san": "c3",
                   "uci": "c2c3",
-                  "fen": "6k1/1b4pp/p7/3PR1P1/1q1BQ2P/1PP5/1P1K4/5r2 b - - 0 33"
+                  "fen": "6k1/1b4pp/p7/3PR1P1/1q1BQ2P/1PP5/1P1K4/5r2 b - - 0 33",
+                  "comment": "Закрываемся с нападением на ферзя. Шахи закончились, а у белых решающий перевес."
                 },
                 {
                   "san": "Qd6",
@@ -813,7 +833,8 @@
                 {
                   "san": "Nf6",
                   "uci": "g8f6",
-                  "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2"
+                  "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2",
+                  "comment": "Не пускаем пешку на e4: конь держит это поле. Своих пешек мы пока не показываем."
                 },
                 {
                   "san": "c4",
@@ -823,7 +844,8 @@
                 {
                   "san": "g6",
                   "uci": "g7g6",
-                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+                  "comment": "Готовим выход слона на g7. Оттуда он поможет нам бороться за центр, как только конь освободит диагональ."
                 },
                 {
                   "san": "Nc3",
@@ -833,7 +855,8 @@
                 {
                   "san": "Bg7",
                   "uci": "f8g7",
-                  "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4"
+                  "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+                  "comment": "Слон защищает коня f6, а после его ухода сможет атаковать пешку d4. Теперь мы готовы к короткой рокировке."
                 },
                 {
                   "san": "e4",
@@ -843,7 +866,8 @@
                 {
                   "san": "d6",
                   "uci": "d7d6",
-                  "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5"
+                  "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5",
+                  "comment": "Берём под контроль поле e5, чтобы белым было труднее прогнать нашего коня f6. Заодно открываем дорогу слону c8."
                 },
                 {
                   "san": "f3",
@@ -853,7 +877,8 @@
                 {
                   "san": "O-O",
                   "uci": "e8g8",
-                  "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQ - 1 6"
+                  "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQ - 1 6",
+                  "comment": "Прячем короля. Белые рокируют в длинную сторону, и начнётся гонка."
                 },
                 {
                   "san": "Nge2",
@@ -863,7 +888,8 @@
                 {
                   "san": "c5",
                   "uci": "c7c5",
-                  "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 7"
+                  "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 7",
+                  "comment": "Бьём по d4 и открываем слону диагональ. Белый король пойдёт как раз туда."
                 },
                 {
                   "san": "Be3",
@@ -873,7 +899,8 @@
                 {
                   "san": "Nbd7",
                   "uci": "b8d7",
-                  "fen": "r1bq1rk1/pp1nppbp/3p1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 2 8"
+                  "fen": "r1bq1rk1/pp1nppbp/3p1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 2 8",
+                  "comment": "Развиваем коня и поддерживаем c5. Ещё он прикрывает своего товарища на f6."
                 },
                 {
                   "san": "Qd2",
@@ -883,7 +910,8 @@
                 {
                   "san": "a6",
                   "uci": "a7a6",
-                  "fen": "r1bq1rk1/1p1nppbp/p2p1np1/2p5/2PPP3/2N1BP2/PP1QN1PP/R3KB1R w KQ - 0 9"
+                  "fen": "r1bq1rk1/1p1nppbp/p2p1np1/2p5/2PPP3/2N1BP2/PP1QN1PP/R3KB1R w KQ - 0 9",
+                  "comment": "Готовим ...b5: белый король пойдёт на ферзевый фланг, и там нужны открытые линии."
                 },
                 {
                   "san": "O-O-O",
@@ -893,7 +921,8 @@
                 {
                   "san": "Qa5",
                   "uci": "d8a5",
-                  "fen": "r1b2rk1/1p1nppbp/p2p1np1/q1p5/2PPP3/2N1BP2/PP1QN1PP/2KR1B1R w - - 2 10"
+                  "fen": "r1b2rk1/1p1nppbp/p2p1np1/q1p5/2PPP3/2N1BP2/PP1QN1PP/2KR1B1R w - - 2 10",
+                  "comment": "Ферзь смотрит на a2 и c3, рядом с королём белых. Скоро он пожертвует собой."
                 },
                 {
                   "san": "Kb1",
@@ -903,7 +932,8 @@
                 {
                   "san": "b5",
                   "uci": "b7b5",
-                  "fen": "r1b2rk1/3nppbp/p2p1np1/qpp5/2PPP3/2N1BP2/PP1QN1PP/1K1R1B1R w - - 0 11"
+                  "fen": "r1b2rk1/3nppbp/p2p1np1/qpp5/2PPP3/2N1BP2/PP1QN1PP/1K1R1B1R w - - 0 11",
+                  "comment": "Пешка вскрывает линии у короля. Белым трудно закрыть сразу b и c."
                 },
                 {
                   "san": "Nd5",
@@ -948,7 +978,8 @@
                 {
                   "san": "bxc4",
                   "uci": "b5c4",
-                  "fen": "r1b2rk1/3nppbp/p2p2p1/Q1p5/2pPP3/5P2/PP2N1PP/1K3B1R w - - 0 15"
+                  "fen": "r1b2rk1/3nppbp/p2p2p1/Q1p5/2pPP3/5P2/PP2N1PP/1K3B1R w - - 0 15",
+                  "comment": "Возвращаем пешку и открываем линию b. Она ведёт прямо к белому королю."
                 },
                 {
                   "san": "Nc1",
@@ -959,7 +990,7 @@
                   "san": "Rb8",
                   "uci": "a8b8",
                   "fen": "1rb2rk1/3nppbp/p2p2p1/Q1p5/2pPP3/5P2/PP4PP/1KN2B1R w - - 2 16",
-                  "comment": "Ладья встаёт напротив короля.",
+                  "comment": "Ладья встаёт напротив короля и нападает на b2. Слон g7 смотрит туда же.",
                   "shapes": [
                     {
                       "from": "b8",
@@ -976,7 +1007,8 @@
                 {
                   "san": "Nb6",
                   "uci": "d7b6",
-                  "fen": "1rb2rk1/4ppbp/pn1p2p1/Q1p5/2BPP3/5P2/PP4PP/1KN4R w - - 1 17"
+                  "fen": "1rb2rk1/4ppbp/pn1p2p1/Q1p5/2BPP3/5P2/PP4PP/1KN4R w - - 1 17",
+                  "comment": "Конь нападает на слона и приближается к королю. Белые вынуждены отступать."
                 },
                 {
                   "san": "Bb3",
@@ -1054,7 +1086,8 @@
                 {
                   "san": "Bd7",
                   "uci": "c8d7",
-                  "fen": "1r3rk1/3bppbp/pn1p2p1/8/3NP3/3Q1P2/PpB3PP/1K5R w - - 2 23"
+                  "fen": "1r3rk1/3bppbp/pn1p2p1/8/3NP3/3Q1P2/PpB3PP/1K5R w - - 2 23",
+                  "comment": "Слон готовит ладье место на c8 и поле a4 коню. Пешку a6 отдаём за время."
                 },
                 {
                   "san": "Rd1",
@@ -1064,7 +1097,8 @@
                 {
                   "san": "Rfc8",
                   "uci": "f8c8",
-                  "fen": "1rr3k1/3bppbp/pn1p2p1/8/3NP3/3Q1P2/PpB3PP/1K1R4 w - - 4 24"
+                  "fen": "1rr3k1/3bppbp/pn1p2p1/8/3NP3/3Q1P2/PpB3PP/1K1R4 w - - 4 24",
+                  "comment": "Ладья встаёт на открытую линию с нападением на слона. У белых всё больше забот."
                 },
                 {
                   "san": "Bb3",
@@ -1074,7 +1108,8 @@
                 {
                   "san": "Na4",
                   "uci": "b6a4",
-                  "fen": "1rr3k1/3bppbp/p2p2p1/8/n2NP3/1B1Q1P2/Pp4PP/1K1R4 w - - 6 25"
+                  "fen": "1rr3k1/3bppbp/p2p2p1/8/n2NP3/1B1Q1P2/Pp4PP/1K1R4 w - - 6 25",
+                  "comment": "Конь идёт к королю и открывает ладьям линии. Под боем снова пешка b2."
                 },
                 {
                   "san": "Bxa4",
@@ -1084,7 +1119,8 @@
                 {
                   "san": "Bxa4",
                   "uci": "d7a4",
-                  "fen": "1rr3k1/4ppbp/p2p2p1/8/b2NP3/3Q1P2/Pp4PP/1K1R4 w - - 0 26"
+                  "fen": "1rr3k1/4ppbp/p2p2p1/8/b2NP3/3Q1P2/Pp4PP/1K1R4 w - - 0 26",
+                  "comment": "Возвращаем фигуру с нападением на ладью d1. Слон встал близко к белому королю."
                 },
                 {
                   "san": "Nb3",
@@ -1094,7 +1130,8 @@
                 {
                   "san": "Rc3",
                   "uci": "c8c3",
-                  "fen": "1r4k1/4ppbp/p2p2p1/8/b3P3/1NrQ1P2/Pp4PP/1K1R4 w - - 2 27"
+                  "fen": "1r4k1/4ppbp/p2p2p1/8/b3P3/1NrQ1P2/Pp4PP/1K1R4 w - - 2 27",
+                  "comment": "Ладья нападает на ферзя и коня b3. Белым фигурам не хватает полей."
                 },
                 {
                   "san": "Qxa6",
@@ -1104,7 +1141,8 @@
                 {
                   "san": "Bxb3",
                   "uci": "a4b3",
-                  "fen": "1r4k1/4ppbp/Q2p2p1/8/4P3/1br2P2/Pp4PP/1K1R4 w - - 0 28"
+                  "fen": "1r4k1/4ppbp/Q2p2p1/8/4P3/1br2P2/Pp4PP/1K1R4 w - - 0 28",
+                  "comment": "Берём коня с нападением на ладью d1. Линия c полностью наша."
                 },
                 {
                   "san": "axb3",
@@ -1125,7 +1163,8 @@
                 {
                   "san": "Rc1+",
                   "uci": "c3c1",
-                  "fen": "2r3k1/4ppbp/3p2p1/8/4P3/QP3P2/1p4PP/1KrR4 w - - 3 30"
+                  "fen": "2r3k1/4ppbp/3p2p1/8/4P3/QP3P2/1p4PP/1KrR4 w - - 3 30",
+                  "comment": "Ладья даёт шах: белым нужно менять. На её место встанет вторая."
                 },
                 {
                   "san": "Rxc1",
@@ -1136,7 +1175,7 @@
                   "san": "Rxc1+",
                   "uci": "c8c1",
                   "fen": "6k1/4ppbp/3p2p1/8/4P3/QP3P2/1p4PP/1Kr5 w - - 0 31",
-                  "comment": "Белые сдались: следующим ходом мат."
+                  "comment": "Вторая ладья даёт шах, и король заперт в углу. Следующим ходом будет мат."
                 }
               ]
             },
@@ -1421,7 +1460,8 @@
                 {
                   "san": "d3",
                   "uci": "d2d3",
-                  "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+                  "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+                  "comment": "Скромно держим e4 и не раскрываем планов. Центр Таль откроет позже, когда фигуры выйдут."
                 },
                 {
                   "san": "d5",
@@ -1431,7 +1471,8 @@
                 {
                   "san": "Nd2",
                   "uci": "b1d2",
-                  "fen": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/3P4/PPPN1PPP/R1BQKBNR b KQkq - 1 3"
+                  "fen": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/3P4/PPPN1PPP/R1BQKBNR b KQkq - 1 3",
+                  "comment": "Конь идёт на f3 через d2 и защищает e4. Второму коню остаётся поле, а слону диагональ."
                 },
                 {
                   "san": "e5",
@@ -1441,7 +1482,8 @@
                 {
                   "san": "Ngf3",
                   "uci": "g1f3",
-                  "fen": "rnbqkbnr/pp3ppp/2p5/3pp3/4P3/3P1N2/PPPN1PPP/R1BQKB1R b KQkq - 1 4"
+                  "fen": "rnbqkbnr/pp3ppp/2p5/3pp3/4P3/3P1N2/PPPN1PPP/R1BQKB1R b KQkq - 1 4",
+                  "comment": "Развиваем коня с нападением на e5. Чёрным нужно защищать центр."
                 },
                 {
                   "san": "Nd7",
@@ -1462,7 +1504,8 @@
                 {
                   "san": "Nxe4",
                   "uci": "d2e4",
-                  "fen": "r1bqkbnr/pp1n1ppp/2p5/4p3/3PN3/5N2/PPP2PPP/R1BQKB1R b KQkq - 0 6"
+                  "fen": "r1bqkbnr/pp1n1ppp/2p5/4p3/3PN3/5N2/PPP2PPP/R1BQKB1R b KQkq - 0 6",
+                  "comment": "Возвращаем пешку, и конь занимает центр. Оттуда он скоро прыгнет на d6."
                 },
                 {
                   "san": "exd4",
@@ -1472,7 +1515,8 @@
                 {
                   "san": "Qxd4",
                   "uci": "d1d4",
-                  "fen": "r1bqkbnr/pp1n1ppp/2p5/8/3QN3/5N2/PPP2PPP/R1B1KB1R b KQkq - 0 7"
+                  "fen": "r1bqkbnr/pp1n1ppp/2p5/8/3QN3/5N2/PPP2PPP/R1B1KB1R b KQkq - 0 7",
+                  "comment": "Берём пешку ферзём: он смотрит на g7 и освобождает первую горизонталь для рокировки."
                 },
                 {
                   "san": "Ngf6",
@@ -1482,7 +1526,8 @@
                 {
                   "san": "Bg5",
                   "uci": "c1g5",
-                  "fen": "r1bqkb1r/pp1n1ppp/2p2n2/6B1/3QN3/5N2/PPP2PPP/R3KB1R b KQkq - 2 8"
+                  "fen": "r1bqkb1r/pp1n1ppp/2p2n2/6B1/3QN3/5N2/PPP2PPP/R3KB1R b KQkq - 2 8",
+                  "comment": "Развиваем слона с нападением на f6. После рокировки ладья встанет напротив чёрных фигур."
                 },
                 {
                   "san": "Be7",
@@ -1492,7 +1537,8 @@
                 {
                   "san": "O-O-O",
                   "uci": "e1c1",
-                  "fen": "r1bqk2r/pp1nbppp/2p2n2/6B1/3QN3/5N2/PPP2PPP/2KR1B1R b kq - 4 9"
+                  "fen": "r1bqk2r/pp1nbppp/2p2n2/6B1/3QN3/5N2/PPP2PPP/2KR1B1R b kq - 4 9",
+                  "comment": "Прячем короля и сразу ставим ладью на открытую линию d. Белые впереди в развитии."
                 },
                 {
                   "san": "O-O",
@@ -1503,7 +1549,7 @@
                   "san": "Nd6",
                   "uci": "e4d6",
                   "fen": "r1bq1rk1/pp1nbppp/2pN1n2/6B1/3Q4/5N2/PPP2PPP/2KR1B1R b - - 6 10",
-                  "comment": "Конь вторгается в лагерь чёрных."
+                  "comment": "Конь вторгается в лагерь чёрных: под боем слон c8, пешки b7 и f7. Прогнать его трудно."
                 },
                 {
                   "san": "Qa5",
@@ -1513,7 +1559,8 @@
                 {
                   "san": "Bc4",
                   "uci": "f1c4",
-                  "fen": "r1b2rk1/pp1nbppp/2pN1n2/q5B1/2BQ4/5N2/PPP2PPP/2KR3R b - - 8 11"
+                  "fen": "r1b2rk1/pp1nbppp/2pN1n2/q5B1/2BQ4/5N2/PPP2PPP/2KR3R b - - 8 11",
+                  "comment": "Слон ещё раз нападает на f7. Чёрные скованы конём d6 и развиться не могут."
                 },
                 {
                   "san": "b5",
@@ -1570,7 +1617,7 @@
                   "san": "Qg5",
                   "uci": "h4g5",
                   "fen": "r1bb1rk1/p2n1ppp/q1p2n2/5NQ1/2p5/5N2/PPPB1PPP/2KR3R b - - 1 15",
-                  "comment": "Грозит мат на g7.",
+                  "comment": "Ферзь грозит матом на g7: его поддерживает конь f5. Чёрным снова приходится защищаться.",
                   "shapes": [
                     {
                       "from": "g5",
@@ -1610,7 +1657,8 @@
                 {
                   "san": "Bc3",
                   "uci": "d2c3",
-                  "fen": "r1bb1r1k/p2n1ppp/2p4N/7Q/2p5/2B2N2/qPP2PPP/2KR3R b - - 1 18"
+                  "fen": "r1bb1r1k/p2n1ppp/2p4N/7Q/2p5/2B2N2/qPP2PPP/2KR3R b - - 1 18",
+                  "comment": "Слон выходит на диагональ к g7 и открывает ладье линию d. Ферзь чёрных на a2 далеко от своего короля."
                 },
                 {
                   "san": "Nf6",
@@ -1641,7 +1689,8 @@
                 {
                   "san": "Kd2",
                   "uci": "c1d2",
-                  "fen": "r1bb1r1k/p4Qpp/2p2n1N/8/2p5/2B2N2/1PPK1PPP/q2R3R b - - 2 20"
+                  "fen": "r1bb1r1k/p4Qpp/2p2n1N/8/2p5/2B2N2/1PPK1PPP/q2R3R b - - 2 20",
+                  "comment": "Король отходит от шаха и открывает удар ладьи h1 по ферзю a1. Чёрные теряют ферзя."
                 },
                 {
                   "san": "Rxf7",
@@ -1651,7 +1700,8 @@
                 {
                   "san": "Nxf7+",
                   "uci": "h6f7",
-                  "fen": "r1bb3k/p4Npp/2p2n2/8/2p5/2B2N2/1PPK1PPP/q2R3R b - - 0 21"
+                  "fen": "r1bb3k/p4Npp/2p2n2/8/2p5/2B2N2/1PPK1PPP/q2R3R b - - 0 21",
+                  "comment": "Конь берёт ладью с шахом, а под боем ещё и слон d8. Ферзь a1 никуда не денется."
                 },
                 {
                   "san": "Kg8",
@@ -1661,7 +1711,8 @@
                 {
                   "san": "Rxa1",
                   "uci": "d1a1",
-                  "fen": "r1bb2k1/p4Npp/2p2n2/8/2p5/2B2N2/1PPK1PPP/R6R b - - 0 22"
+                  "fen": "r1bb2k1/p4Npp/2p2n2/8/2p5/2B2N2/1PPK1PPP/R6R b - - 0 22",
+                  "comment": "Забираем ферзя ладьёй. Таль отдал ферзя и получил больше."
                 },
                 {
                   "san": "Kxf7",
@@ -1671,7 +1722,8 @@
                 {
                   "san": "Ne5+",
                   "uci": "f3e5",
-                  "fen": "r1bb4/p4kpp/2p2n2/4N3/2p5/2B5/1PPK1PPP/R6R b - - 1 23"
+                  "fen": "r1bb4/p4kpp/2p2n2/4N3/2p5/2B5/1PPK1PPP/R6R b - - 1 23",
+                  "comment": "Конь уходит из-под удара с шахом и нападает на c6 и c4. Чёрные теряют ещё пешку."
                 },
                 {
                   "san": "Ke6",
@@ -1681,7 +1733,8 @@
                 {
                   "san": "Nxc6",
                   "uci": "e5c6",
-                  "fen": "r1bb4/p5pp/2N1kn2/8/2p5/2B5/1PPK1PPP/R6R b - - 0 24"
+                  "fen": "r1bb4/p5pp/2N1kn2/8/2p5/2B5/1PPK1PPP/R6R b - - 0 24",
+                  "comment": "Берём пешку с нападением на слона d8. У белых лишний материал в простом эндшпиле."
                 },
                 {
                   "san": "Ne4+",
@@ -1691,7 +1744,8 @@
                 {
                   "san": "Ke3",
                   "uci": "d2e3",
-                  "fen": "r1bb4/p5pp/2N1k3/8/2p1n3/2B1K3/1PP2PPP/R6R b - - 2 25"
+                  "fen": "r1bb4/p5pp/2N1k3/8/2p1n3/2B1K3/1PP2PPP/R6R b - - 2 25",
+                  "comment": "Король выходит вперёд с нападением на коня e4. В эндшпиле он становится сильной фигурой."
                 },
                 {
                   "san": "Bb6+",
@@ -1986,7 +2040,8 @@
                 {
                   "san": "Nf6",
                   "uci": "g8f6",
-                  "fen": "rnbqkb1r/pppppppp/5n2/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 1 2"
+                  "fen": "rnbqkb1r/pppppppp/5n2/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 1 2",
+                  "comment": "Развиваем коня и держим центр. План пока не раскрываем."
                 },
                 {
                   "san": "Nf3",
@@ -1996,7 +2051,8 @@
                 {
                   "san": "g6",
                   "uci": "g7g6",
-                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2P5/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3"
+                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2P5/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3",
+                  "comment": "Готовим слону поле g7. Оттуда он будет давить на центр белых."
                 },
                 {
                   "san": "g3",
@@ -2006,7 +2062,8 @@
                 {
                   "san": "Bg7",
                   "uci": "f8g7",
-                  "fen": "rnbqk2r/ppppppbp/5np1/8/2P5/5NP1/PP1PPP1P/RNBQKB1R w KQkq - 1 4"
+                  "fen": "rnbqk2r/ppppppbp/5np1/8/2P5/5NP1/PP1PPP1P/RNBQKB1R w KQkq - 1 4",
+                  "comment": "Слон встаёт на большую диагональ. В нужную минуту он ударит по ферзевому флангу белых."
                 },
                 {
                   "san": "Bg2",
@@ -2016,7 +2073,8 @@
                 {
                   "san": "O-O",
                   "uci": "e8g8",
-                  "fen": "rnbq1rk1/ppppppbp/5np1/8/2P5/5NP1/PP1PPPBP/RNBQK2R w KQ - 3 5"
+                  "fen": "rnbq1rk1/ppppppbp/5np1/8/2P5/5NP1/PP1PPPBP/RNBQK2R w KQ - 3 5",
+                  "comment": "Прячем короля, а потом займёмся центром. Играть будем на встречных ударах."
                 },
                 {
                   "san": "d4",
@@ -2026,7 +2084,8 @@
                 {
                   "san": "d6",
                   "uci": "d7d6",
-                  "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PP4/5NP1/PP2PPBP/RNBQK2R w KQ - 0 6"
+                  "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PP4/5NP1/PP2PPBP/RNBQK2R w KQ - 0 6",
+                  "comment": "Готовим ...e5 и открываем слона c8. Белым отдаём пространство, но ударим по нему."
                 },
                 {
                   "san": "Nc3",
@@ -2036,7 +2095,8 @@
                 {
                   "san": "Nbd7",
                   "uci": "b8d7",
-                  "fen": "r1bq1rk1/pppnppbp/3p1np1/8/2PP4/2N2NP1/PP2PPBP/R1BQK2R w KQ - 2 7"
+                  "fen": "r1bq1rk1/pppnppbp/3p1np1/8/2PP4/2N2NP1/PP2PPBP/R1BQK2R w KQ - 2 7",
+                  "comment": "Развиваем коня и поддерживаем ...e5. Он потом пойдёт на c5."
                 },
                 {
                   "san": "O-O",
@@ -2046,7 +2106,8 @@
                 {
                   "san": "e5",
                   "uci": "e7e5",
-                  "fen": "r1bq1rk1/pppn1pbp/3p1np1/4p3/2PP4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 8"
+                  "fen": "r1bq1rk1/pppn1pbp/3p1np1/4p3/2PP4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 8",
+                  "comment": "Бьём по d4: белым нужно решать, закрыть центр или открыть. Нам подходит и то и другое."
                 },
                 {
                   "san": "e4",
@@ -2056,7 +2117,8 @@
                 {
                   "san": "c6",
                   "uci": "c7c6",
-                  "fen": "r1bq1rk1/pp1n1pbp/2pp1np1/4p3/2PPP3/2N2NP1/PP3PBP/R1BQ1RK1 w - - 0 9"
+                  "fen": "r1bq1rk1/pp1n1pbp/2pp1np1/4p3/2PPP3/2N2NP1/PP3PBP/R1BQ1RK1 w - - 0 9",
+                  "comment": "Держим d5 и даём ферзю выход на b6. Оттуда он нападёт на d4 и b2."
                 },
                 {
                   "san": "h3",
@@ -2066,7 +2128,8 @@
                 {
                   "san": "Qb6",
                   "uci": "d8b6",
-                  "fen": "r1b2rk1/pp1n1pbp/1qpp1np1/4p3/2PPP3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 1 10"
+                  "fen": "r1b2rk1/pp1n1pbp/1qpp1np1/4p3/2PPP3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 1 10",
+                  "comment": "Ферзь нападает на b2 и d4. Белым приходится защищать сразу два места."
                 },
                 {
                   "san": "d5",
@@ -2076,7 +2139,8 @@
                 {
                   "san": "cxd5",
                   "uci": "c6d5",
-                  "fen": "r1b2rk1/pp1n1pbp/1q1p1np1/3pp3/2P1P3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 0 11"
+                  "fen": "r1b2rk1/pp1n1pbp/1q1p1np1/3pp3/2P1P3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 0 11",
+                  "comment": "Меняем пешки и открываем линию c для ладьи. Там и начнётся наша игра."
                 },
                 {
                   "san": "cxd5",
@@ -2086,7 +2150,8 @@
                 {
                   "san": "Nc5",
                   "uci": "d7c5",
-                  "fen": "r1b2rk1/pp3pbp/1q1p1np1/2nPp3/4P3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 1 12"
+                  "fen": "r1b2rk1/pp3pbp/1q1p1np1/2nPp3/4P3/2N2NPP/PP3PB1/R1BQ1RK1 w - - 1 12",
+                  "comment": "Конь занимает c5 с нападением на e4. Слон c8 заодно смотрит на h3."
                 },
                 {
                   "san": "Ne1",
@@ -2096,7 +2161,8 @@
                 {
                   "san": "Bd7",
                   "uci": "c8d7",
-                  "fen": "r4rk1/pp1b1pbp/1q1p1np1/2nPp3/4P3/2N3PP/PP3PB1/R1BQNRK1 w - - 3 13"
+                  "fen": "r4rk1/pp1b1pbp/1q1p1np1/2nPp3/4P3/2N3PP/PP3PB1/R1BQNRK1 w - - 3 13",
+                  "comment": "Развиваем слона и освобождаем ладье линию c. Он ещё смотрит на пешку h3."
                 },
                 {
                   "san": "Nd3",
@@ -2106,7 +2172,8 @@
                 {
                   "san": "Nxd3",
                   "uci": "c5d3",
-                  "fen": "r4rk1/pp1b1pbp/1q1p1np1/3Pp3/4P3/2Nn2PP/PP3PB1/R1BQ1RK1 w - - 0 14"
+                  "fen": "r4rk1/pp1b1pbp/1q1p1np1/3Pp3/4P3/2Nn2PP/PP3PB1/R1BQ1RK1 w - - 0 14",
+                  "comment": "Меняем коня, который защищал f2 и b2 и спорил за c5. Белым фигурам труднее."
                 },
                 {
                   "san": "Qxd3",
@@ -2116,7 +2183,8 @@
                 {
                   "san": "Rfc8",
                   "uci": "f8c8",
-                  "fen": "r1r3k1/pp1b1pbp/1q1p1np1/3Pp3/4P3/2NQ2PP/PP3PB1/R1B2RK1 w - - 1 15"
+                  "fen": "r1r3k1/pp1b1pbp/1q1p1np1/3Pp3/4P3/2NQ2PP/PP3PB1/R1B2RK1 w - - 1 15",
+                  "comment": "Ладья встаёт на открытую линию с нападением на коня c3. Давить будем именно здесь."
                 },
                 {
                   "san": "Rb1",
@@ -2126,7 +2194,8 @@
                 {
                   "san": "Nh5",
                   "uci": "f6h5",
-                  "fen": "r1r3k1/pp1b1pbp/1q1p2p1/3Pp2n/4P3/2NQ2PP/PP3PB1/1RB2RK1 w - - 3 16"
+                  "fen": "r1r3k1/pp1b1pbp/1q1p2p1/3Pp2n/4P3/2NQ2PP/PP3PB1/1RB2RK1 w - - 3 16",
+                  "comment": "Конь готовит ...f5 или прыжок на f4. На f4 он и пойдёт в решающий момент."
                 },
                 {
                   "san": "Be3",
@@ -2136,7 +2205,8 @@
                 {
                   "san": "Qb4",
                   "uci": "b6b4",
-                  "fen": "r1r3k1/pp1b1pbp/3p2p1/3Pp2n/1q2P3/2NQB1PP/PP3PB1/1R3RK1 w - - 5 17"
+                  "fen": "r1r3k1/pp1b1pbp/3p2p1/3Pp2n/1q2P3/2NQB1PP/PP3PB1/1R3RK1 w - - 5 17",
+                  "comment": "Ферзь нападает на e4, c3 и b2. Белые фигуры привязаны к защите."
                 },
                 {
                   "san": "Qe2",
@@ -2146,7 +2216,8 @@
                 {
                   "san": "Rc4",
                   "uci": "c8c4",
-                  "fen": "r5k1/pp1b1pbp/3p2p1/3Pp2n/1qr1P3/2N1B1PP/PP2QPB1/1R3RK1 w - - 7 18"
+                  "fen": "r5k1/pp1b1pbp/3p2p1/3Pp2n/1qr1P3/2N1B1PP/PP2QPB1/1R3RK1 w - - 7 18",
+                  "comment": "Ладья выходит вперёд, а за ней встанет вторая. Под боем e4 и конь c3."
                 },
                 {
                   "san": "Rfc1",
@@ -2167,7 +2238,8 @@
                 {
                   "san": "f5",
                   "uci": "f7f5",
-                  "fen": "2r3k1/pp1b2bp/3p2p1/3Ppp1n/1qr1P3/2N1B1PP/PP2QPBK/1RR5 w - - 0 20"
+                  "fen": "2r3k1/pp1b2bp/3p2p1/3Ppp1n/1qr1P3/2N1B1PP/PP2QPBK/1RR5 w - - 0 20",
+                  "comment": "Бьём по e4 и открываем линию слону d7. Теперь играет вся доска."
                 },
                 {
                   "san": "exf5",
@@ -2177,7 +2249,8 @@
                 {
                   "san": "Bxf5",
                   "uci": "d7f5",
-                  "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/1RR5 w - - 0 21"
+                  "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/1RR5 w - - 0 21",
+                  "comment": "Слон берёт пешку с нападением на ладью b1 и на h3. Все фигуры готовы к жертве коня."
                 },
                 {
                   "san": "Ra1",
@@ -2270,7 +2343,8 @@
                 {
                   "san": "Rd4",
                   "uci": "c4d4",
-                  "fen": "2r3k1/pp4bp/3p2p1/3P1b2/3r4/1RN4P/P2BpPBK/2R5 w - - 2 27"
+                  "fen": "2r3k1/pp4bp/3p2p1/3P1b2/3r4/1RN4P/P2BpPBK/2R5 w - - 2 27",
+                  "comment": "Ладья нападает на слона d2 и открывает удар по c3. Пешка e2 связала белым руки."
                 },
                 {
                   "san": "Be1",
@@ -2280,7 +2354,8 @@
                 {
                   "san": "Be5+",
                   "uci": "g7e5",
-                  "fen": "2r3k1/pp5p/3p2p1/3Pbb2/3r4/1RN4P/P3pPBK/2R1B3 w - - 4 28"
+                  "fen": "2r3k1/pp5p/3p2p1/3Pbb2/3r4/1RN4P/P3pPBK/2R1B3 w - - 4 28",
+                  "comment": "Слон входит в игру с шахом. Пешка e2 всё ещё стоит в шаге от превращения."
                 },
                 {
                   "san": "Kg1",
@@ -2290,7 +2365,8 @@
                 {
                   "san": "Bf4",
                   "uci": "e5f4",
-                  "fen": "2r3k1/pp5p/3p2p1/3P1b2/3r1b2/1RN4P/P3pPB1/2R1B1K1 w - - 6 29"
+                  "fen": "2r3k1/pp5p/3p2p1/3P1b2/3r1b2/1RN4P/P3pPB1/2R1B1K1 w - - 6 29",
+                  "comment": "Слон нападает на ладью c1 и остаётся у белого короля. Белые спасают одно и теряют другое."
                 },
                 {
                   "san": "Nxe2",
@@ -2300,7 +2376,8 @@
                 {
                   "san": "Rxc1",
                   "uci": "c8c1",
-                  "fen": "6k1/pp5p/3p2p1/3P1b2/3r1b2/1R5P/P3NPB1/2r1B1K1 w - - 0 30"
+                  "fen": "6k1/pp5p/3p2p1/3P1b2/3r1b2/1R5P/P3NPB1/2r1B1K1 w - - 0 30",
+                  "comment": "Берём ладью и нападаем на слона e1. Пешка e2 отдана, но дала нам решающее время."
                 },
                 {
                   "san": "Nxd4",
@@ -2310,7 +2387,8 @@
                 {
                   "san": "Rxe1+",
                   "uci": "c1e1",
-                  "fen": "6k1/pp5p/3p2p1/3P1b2/3N1b2/1R5P/P4PB1/4r1K1 w - - 0 31"
+                  "fen": "6k1/pp5p/3p2p1/3P1b2/3N1b2/1R5P/P4PB1/4r1K1 w - - 0 31",
+                  "comment": "Берём слона с шахом. У нас два слона и ладья против ладьи и коня, позиция выиграна."
                 },
                 {
                   "san": "Bf1",
@@ -2331,7 +2409,8 @@
                 {
                   "san": "Be5",
                   "uci": "f4e5",
-                  "fen": "6k1/pp5p/3p2p1/3Pb3/4b3/1R5P/P3NP2/4rBK1 w - - 4 33"
+                  "fen": "6k1/pp5p/3p2p1/3Pb3/4b3/1R5P/P3NP2/4rBK1 w - - 4 33",
+                  "comment": "Слон отходит на безопасное поле и держит центр. Спешить некуда, фигуры белых пассивны."
                 },
                 {
                   "san": "f4",
@@ -2341,7 +2420,8 @@
                 {
                   "san": "Bf6",
                   "uci": "e5f6",
-                  "fen": "6k1/pp5p/3p1bp1/3P4/4bP2/1R5P/P3N3/4rBK1 w - - 1 34"
+                  "fen": "6k1/pp5p/3p1bp1/3P4/4bP2/1R5P/P3N3/4rBK1 w - - 1 34",
+                  "comment": "Уводим слона от пешки, но диагональ сохраняем. Пешку b7 отдаём: взамен возьмём d5."
                 },
                 {
                   "san": "Rxb7",
@@ -2351,7 +2431,8 @@
                 {
                   "san": "Bxd5",
                   "uci": "e4d5",
-                  "fen": "6k1/pR5p/3p1bp1/3b4/5P2/7P/P3N3/4rBK1 w - - 0 35"
+                  "fen": "6k1/pR5p/3p1bp1/3b4/5P2/7P/P3N3/4rBK1 w - - 0 35",
+                  "comment": "Берём пешку с нападением на ладью b7. Теперь под боем и пешка a2."
                 },
                 {
                   "san": "Rc7",
@@ -2361,7 +2442,8 @@
                 {
                   "san": "Bxa2",
                   "uci": "d5a2",
-                  "fen": "6k1/p1R4p/3p1bp1/8/5P2/7P/b3N3/4rBK1 w - - 0 36"
+                  "fen": "6k1/p1R4p/3p1bp1/8/5P2/7P/b3N3/4rBK1 w - - 0 36",
+                  "comment": "Забираем вторую пешку. Слоны держат всю доску, а у белых слабы все поля."
                 },
                 {
                   "san": "Rxa7",
@@ -2371,7 +2453,8 @@
                 {
                   "san": "Bc4",
                   "uci": "a2c4",
-                  "fen": "6k1/R6p/3p1bp1/8/2b2P2/7P/4N3/4rBK1 w - - 1 37"
+                  "fen": "6k1/R6p/3p1bp1/8/2b2P2/7P/4N3/4rBK1 w - - 1 37",
+                  "comment": "Слон возвращается и связывает белые фигуры у короля. Ладья e1 всё ещё давит."
                 },
                 {
                   "san": "Ra8+",
@@ -2381,7 +2464,8 @@
                 {
                   "san": "Kf7",
                   "uci": "g8f7",
-                  "fen": "R7/5k1p/3p1bp1/8/2b2P2/7P/4N3/4rBK1 w - - 3 38"
+                  "fen": "R7/5k1p/3p1bp1/8/2b2P2/7P/4N3/4rBK1 w - - 3 38",
+                  "comment": "Король уходит от шаха и приближается к центру. В эндшпиле ему пора работать."
                 },
                 {
                   "san": "Ra7+",
@@ -2391,7 +2475,8 @@
                 {
                   "san": "Ke6",
                   "uci": "f7e6",
-                  "fen": "8/R6p/3pkbp1/8/2b2P2/7P/4N3/4rBK1 w - - 5 39"
+                  "fen": "8/R6p/3pkbp1/8/2b2P2/7P/4N3/4rBK1 w - - 5 39",
+                  "comment": "Король идёт к пешке d, чтобы помочь ей. Пешка h7 уже не так важна."
                 },
                 {
                   "san": "Ra3",
@@ -2401,7 +2486,8 @@
                 {
                   "san": "d5",
                   "uci": "d6d5",
-                  "fen": "8/7p/4kbp1/3p4/2b2P2/R6P/4N3/4rBK1 w - - 0 40"
+                  "fen": "8/7p/4kbp1/3p4/2b2P2/R6P/4N3/4rBK1 w - - 0 40",
+                  "comment": "Проходная пешка пошла вперёд. Её поддерживают король и слон."
                 },
                 {
                   "san": "Kf2",
@@ -2411,7 +2497,8 @@
                 {
                   "san": "Bh4+",
                   "uci": "f6h4",
-                  "fen": "8/7p/4k1p1/3p4/2b2P1b/R6P/4NK2/4rB2 w - - 2 41"
+                  "fen": "8/7p/4k1p1/3p4/2b2P1b/R6P/4NK2/4rB2 w - - 2 41",
+                  "comment": "Шах гонит короля от ладьи e1. Мы выигрываем время и улучшаем слона."
                 },
                 {
                   "san": "Kg2",
@@ -2421,7 +2508,8 @@
                 {
                   "san": "Kd6",
                   "uci": "e6d6",
-                  "fen": "8/7p/3k2p1/3p4/2b2P1b/R6P/4N1K1/4rB2 w - - 4 42"
+                  "fen": "8/7p/3k2p1/3p4/2b2P1b/R6P/4N1K1/4rB2 w - - 4 42",
+                  "comment": "Защищаем проходную королём. Он будет вести её до превращения."
                 },
                 {
                   "san": "Ng3",
@@ -2431,7 +2519,8 @@
                 {
                   "san": "Bxg3",
                   "uci": "h4g3",
-                  "fen": "8/7p/3k2p1/3p4/2b2P2/R5bP/6K1/4rB2 w - - 0 43"
+                  "fen": "8/7p/3k2p1/3p4/2b2P2/R5bP/6K1/4rB2 w - - 0 43",
+                  "comment": "Меняем слона на коня, чтобы упростить позицию. С проходной простой эндшпиль выигран."
                 },
                 {
                   "san": "Bxc4",
@@ -2441,7 +2530,8 @@
                 {
                   "san": "dxc4",
                   "uci": "d5c4",
-                  "fen": "8/7p/3k2p1/8/2p2P2/R5bP/6K1/4r3 w - - 0 44"
+                  "fen": "8/7p/3k2p1/8/2p2P2/R5bP/6K1/4r3 w - - 0 44",
+                  "comment": "Возвращаем фигуру пешкой: теперь проходная стоит на c4. Король и ладья её поддержат."
                 },
                 {
                   "san": "Kxg3",
@@ -2451,7 +2541,8 @@
                 {
                   "san": "Kd5",
                   "uci": "d6d5",
-                  "fen": "8/7p/6p1/3k4/2p2P2/R5KP/8/4r3 w - - 1 45"
+                  "fen": "8/7p/6p1/3k4/2p2P2/R5KP/8/4r3 w - - 1 45",
+                  "comment": "Король идёт рядом с проходной. Белый король далеко и остановить её не успеет."
                 },
                 {
                   "san": "Ra7",
@@ -2461,7 +2552,8 @@
                 {
                   "san": "c3",
                   "uci": "c4c3",
-                  "fen": "8/R6p/6p1/3k4/5P2/2p3KP/8/4r3 w - - 0 46"
+                  "fen": "8/R6p/6p1/3k4/5P2/2p3KP/8/4r3 w - - 0 46",
+                  "comment": "Пешка бежит вперёд. Белые отвлеклись на пешку h7 и не догоняют."
                 },
                 {
                   "san": "Rc7",
@@ -2704,7 +2796,8 @@
                 {
                   "san": "c4",
                   "uci": "c2c4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Берём под контроль d5 и открываем ферзю диагональ. Центральные пешки пойдут позже."
                 },
                 {
                   "san": "Nf6",
@@ -2714,7 +2807,8 @@
                 {
                   "san": "Nc3",
                   "uci": "b1c3",
-                  "fen": "rnbqkb1r/pppppppp/5n2/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 2 2"
+                  "fen": "rnbqkb1r/pppppppp/5n2/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 2 2",
+                  "comment": "Развиваем коня и готовим e4. Центр захватим двумя пешками."
                 },
                 {
                   "san": "g6",
@@ -2724,7 +2818,8 @@
                 {
                   "san": "e4",
                   "uci": "e2e4",
-                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2P1P3/2N5/PP1P1PPP/R1BQKBNR b KQkq - 0 3"
+                  "fen": "rnbqkb1r/pppppp1p/5np1/8/2P1P3/2N5/PP1P1PPP/R1BQKBNR b KQkq - 0 3",
+                  "comment": "Занимаем центр: чёрные отдают его сами. Впереди штурм на королевском фланге."
                 },
                 {
                   "san": "d6",
@@ -2734,7 +2829,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkb1r/ppp1pp1p/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 4"
+                  "fen": "rnbqkb1r/ppp1pp1p/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 4",
+                  "comment": "Строим центр из трёх пешек. Фигурам чёрных останется мало места."
                 },
                 {
                   "san": "Bg7",
@@ -2744,7 +2840,8 @@
                 {
                   "san": "f3",
                   "uci": "f2f3",
-                  "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR b KQkq - 0 5"
+                  "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR b KQkq - 0 5",
+                  "comment": "Укрепляем e4 и готовим g4. Пешки пойдут на короля, как только он рокирует."
                 },
                 {
                   "san": "e5",
@@ -2754,7 +2851,8 @@
                 {
                   "san": "Nge2",
                   "uci": "g1e2",
-                  "fen": "rnbqk2r/ppp2pbp/3p1np1/4p3/2PPP3/2N2P2/PP2N1PP/R1BQKB1R b KQkq - 1 6"
+                  "fen": "rnbqk2r/ppp2pbp/3p1np1/4p3/2PPP3/2N2P2/PP2N1PP/R1BQKB1R b KQkq - 1 6",
+                  "comment": "Развиваем коня и поддерживаем d4. Потом он перейдёт на g3, ближе к королю."
                 },
                 {
                   "san": "Nbd7",
@@ -2764,7 +2862,8 @@
                 {
                   "san": "Bg5",
                   "uci": "c1g5",
-                  "fen": "r1bqk2r/pppn1pbp/3p1np1/4p1B1/2PPP3/2N2P2/PP2N1PP/R2QKB1R b KQkq - 3 7"
+                  "fen": "r1bqk2r/pppn1pbp/3p1np1/4p1B1/2PPP3/2N2P2/PP2N1PP/R2QKB1R b KQkq - 3 7",
+                  "comment": "Развиваем слона с нападением на f6. Чёрным придётся тратить ход на развязку."
                 },
                 {
                   "san": "c6",
@@ -2774,7 +2873,8 @@
                 {
                   "san": "Qd2",
                   "uci": "d1d2",
-                  "fen": "r1bqk2r/pp1n1pbp/2pp1np1/4p1B1/2PPP3/2N2P2/PP1QN1PP/R3KB1R b KQkq - 1 8"
+                  "fen": "r1bqk2r/pp1n1pbp/2pp1np1/4p1B1/2PPP3/2N2P2/PP1QN1PP/R3KB1R b KQkq - 1 8",
+                  "comment": "Ферзь встаёт за слоном: вместе они пойдут на h6. Готова и длинная рокировка."
                 },
                 {
                   "san": "O-O",
@@ -2784,7 +2884,8 @@
                 {
                   "san": "d5",
                   "uci": "d4d5",
-                  "fen": "r1bq1rk1/pp1n1pbp/2pp1np1/3Pp1B1/2P1P3/2N2P2/PP1QN1PP/R3KB1R b KQ - 0 9"
+                  "fen": "r1bq1rk1/pp1n1pbp/2pp1np1/3Pp1B1/2P1P3/2N2P2/PP1QN1PP/R3KB1R b KQ - 0 9",
+                  "comment": "Закрываем центр: теперь атаку на короля чёрные не остановят ударом посередине."
                 },
                 {
                   "san": "c5",
@@ -2828,7 +2929,8 @@
                 {
                   "san": "Bh6",
                   "uci": "g5h6",
-                  "fen": "r1b1r1k1/1p1n1pbp/p2p1npB/q1pPp3/2P1P1PP/2N2PN1/PP1Q4/R3KB1R b KQ - 2 13"
+                  "fen": "r1b1r1k1/1p1n1pbp/p2p1npB/q1pPp3/2P1P1PP/2N2PN1/PP1Q4/R3KB1R b KQ - 2 13",
+                  "comment": "Предлагаем размен слона g7, главного защитника короля. После него поля вокруг короля ослабнут."
                 },
                 {
                   "san": "Nf8",
@@ -2889,7 +2991,8 @@
                 {
                   "san": "Rdg1",
                   "uci": "d1g1",
-                  "fen": "r1b1rnkb/2q2p1p/p2p1npB/2pPp2P/2p1P1P1/2N2PN1/PP1Q4/1BK3RR b - - 3 18"
+                  "fen": "r1b1rnkb/2q2p1p/p2p1npB/2pPp2P/2p1P1P1/2N2PN1/PP1Q4/1BK3RR b - - 3 18",
+                  "comment": "Ладья встаёт напротив короля по линии g. Теперь жертва на f5 откроет ей дорогу."
                 },
                 {
                   "san": "Rb8",
@@ -2917,7 +3020,8 @@
                 {
                   "san": "Bg5",
                   "uci": "h6g5",
-                  "fen": "1rb1rnkb/2qn1p1p/p2p2p1/2pPpNBP/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 7 20"
+                  "fen": "1rb1rnkb/2qn1p1p/p2p2p1/2pPpNBP/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 7 20",
+                  "comment": "Слон отходит и сохраняет фигуры для атаки. Конь f5 всё ещё нельзя брать спокойно."
                 },
                 {
                   "san": "Bg7",
@@ -2927,7 +3031,8 @@
                 {
                   "san": "Nxg7",
                   "uci": "f5g7",
-                  "fen": "1rb1rnk1/2qn1pNp/p2p2p1/2pPp1BP/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 0 21"
+                  "fen": "1rb1rnk1/2qn1pNp/p2p2p1/2pPp1BP/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 0 21",
+                  "comment": "Меняем коня на слона g7. Чёрные поля у короля больше некому защищать."
                 },
                 {
                   "san": "Kxg7",
@@ -2937,7 +3042,8 @@
                 {
                   "san": "Bh6+",
                   "uci": "g5h6",
-                  "fen": "1rb1rn2/2qn1pkp/p2p2pB/2pPp2P/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 1 22"
+                  "fen": "1rb1rn2/2qn1pkp/p2p2pB/2pPp2P/2p1P1P1/2N2P2/PP1Q4/1BK3RR b - - 1 22",
+                  "comment": "Слон даёт шах и занимает место у короля. Чёрным фигурам стало ещё теснее."
                 },
                 {
                   "san": "Kg8",
@@ -2958,7 +3064,8 @@
                 {
                   "san": "Qxf4",
                   "uci": "d2f4",
-                  "fen": "1rb1rnk1/2qn1p1p/p2p2pB/2pP3P/2p1PQP1/2N5/PP6/1BK3RR b - - 0 24"
+                  "fen": "1rb1rnk1/2qn1p1p/p2p2pB/2pP3P/2p1PQP1/2N5/PP6/1BK3RR b - - 0 24",
+                  "comment": "Возвращаем пешку: ферзь нападает на f7 и d6. Линии вокруг короля открываются."
                 },
                 {
                   "san": "Qd8",
@@ -2968,7 +3075,8 @@
                 {
                   "san": "hxg6",
                   "uci": "h5g6",
-                  "fen": "1rbqrnk1/3n1p1p/p2p2PB/2pP4/2p1PQP1/2N5/PP6/1BK3RR b - - 0 25"
+                  "fen": "1rbqrnk1/3n1p1p/p2p2PB/2pP4/2p1PQP1/2N5/PP6/1BK3RR b - - 0 25",
+                  "comment": "Берём пешку и открываем линию h. Прикрытие короля разрушено."
                 },
                 {
                   "san": "Nxg6",
@@ -2978,7 +3086,8 @@
                 {
                   "san": "Qh2",
                   "uci": "f4h2",
-                  "fen": "1rbqr1k1/3n1p1p/p2p2nB/2pP4/2p1P1P1/2N5/PP5Q/1BK3RR b - - 1 26"
+                  "fen": "1rbqr1k1/3n1p1p/p2p2nB/2pP4/2p1P1P1/2N5/PP5Q/1BK3RR b - - 1 26",
+                  "comment": "Ферзь переходит на линию h и смотрит на d6. Атака теперь идёт с двух сторон."
                 },
                 {
                   "san": "Nde5",
@@ -2988,7 +3097,8 @@
                 {
                   "san": "Bf4",
                   "uci": "h6f4",
-                  "fen": "1rbqr1k1/5p1p/p2p2n1/2pPn3/2p1PBP1/2N5/PP5Q/1BK3RR b - - 3 27"
+                  "fen": "1rbqr1k1/5p1p/p2p2n1/2pPn3/2p1PBP1/2N5/PP5Q/1BK3RR b - - 3 27",
+                  "comment": "Нападаем на коня e5 и открываем ферзю дорогу к h7. Защитников не хватает."
                 },
                 {
                   "san": "Nf8",
@@ -2998,7 +3108,8 @@
                 {
                   "san": "Qh6",
                   "uci": "h2h6",
-                  "fen": "1rbqrnk1/5p1p/p2p3Q/2pPn3/2p1PBP1/2N5/PP6/1BK3RR b - - 5 28"
+                  "fen": "1rbqrnk1/5p1p/p2p3Q/2pPn3/2p1PBP1/2N5/PP6/1BK3RR b - - 5 28",
+                  "comment": "Ферзь подошёл вплотную: под боем h7, f8 и d6. Чёрные держатся только конями."
                 },
                 {
                   "san": "Neg6",
@@ -3009,7 +3120,8 @@
                 {
                   "san": "Bg5",
                   "uci": "f4g5",
-                  "fen": "1rbqrnk1/5p1p/p2p2nQ/2pP2B1/2p1P1P1/2N5/PP6/1BK3RR b - - 7 29"
+                  "fen": "1rbqrnk1/5p1p/p2p2nQ/2pP2B1/2p1P1P1/2N5/PP6/1BK3RR b - - 7 29",
+                  "comment": "Слон нападает на ферзя. Чёрным снова нужно искать защиту, а помощь далеко."
                 },
                 {
                   "san": "f6",
@@ -3064,7 +3176,8 @@
                 {
                   "san": "Rf1",
                   "uci": "g1f1",
-                  "fen": "2bq1nk1/1r5p/p2p2BQ/2pPr1p1/2p1N1P1/8/PP6/2K2R1R b - - 1 33"
+                  "fen": "2bq1nk1/1r5p/p2p2BQ/2pPr1p1/2p1N1P1/8/PP6/2K2R1R b - - 1 33",
+                  "comment": "Ладья встаёт на линию f с нападением на f8. Отданный материал чёрным не помогает."
                 },
                 {
                   "san": "Rxe4",
@@ -3085,7 +3198,8 @@
                 {
                   "san": "Rf6",
                   "uci": "f1f6",
-                  "fen": "2bq1nk1/6rp/p2p1R1Q/2pP2p1/2p1B1P1/8/PP6/2K4R b - - 2 35"
+                  "fen": "2bq1nk1/6rp/p2p1R1Q/2pP2p1/2p1B1P1/8/PP6/2K4R b - - 2 35",
+                  "comment": "Ладья врывается на шестую горизонталь: под боем d6 и поля у короля. Выгнать её нечем."
                 },
                 {
                   "san": "Bxg4",
@@ -3095,7 +3209,8 @@
                 {
                   "san": "Rhf1",
                   "uci": "h1f1",
-                  "fen": "3q1nk1/6rp/p2p1R1Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 1 36"
+                  "fen": "3q1nk1/6rp/p2p1R1Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 1 36",
+                  "comment": "Сдваиваем ладьи по линии f. Теперь вся белая армия стоит у короля."
                 },
                 {
                   "san": "Nd7",
@@ -3105,7 +3220,8 @@
                 {
                   "san": "Rxd6",
                   "uci": "f6d6",
-                  "fen": "3q2k1/3n2rp/p2R3Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 0 37"
+                  "fen": "3q2k1/3n2rp/p2R3Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 0 37",
+                  "comment": "Берём пешку с нападением на коня d7. Проходная d5 тоже готова двинуться."
                 },
                 {
                   "san": "Qe7",
@@ -3115,7 +3231,8 @@
                 {
                   "san": "Rxa6",
                   "uci": "d6a6",
-                  "fen": "6k1/3nq1rp/R6Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 0 38"
+                  "fen": "6k1/3nq1rp/R6Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 b - - 0 38",
+                  "comment": "Берём ещё пешку. Чёрные связаны защитой короля и не могут помешать."
                 },
                 {
                   "san": "Kh8",
@@ -3126,7 +3243,7 @@
                   "san": "Bxh7",
                   "uci": "e4h7",
                   "fen": "7k/3nq1rB/R6Q/2pP2p1/2p3b1/8/PP6/2K2R2 b - - 0 39",
-                  "comment": "Слон вскрывает короля."
+                  "comment": "Слон вскрывает короля: взять его невыгодно, иначе ферзь войдёт с шахом."
                 },
                 {
                   "san": "Nb8",
@@ -3136,7 +3253,8 @@
                 {
                   "san": "Bf5+",
                   "uci": "h7f5",
-                  "fen": "1n5k/4q1r1/R6Q/2pP1Bp1/2p3b1/8/PP6/2K2R2 b - - 2 40"
+                  "fen": "1n5k/4q1r1/R6Q/2pP1Bp1/2p3b1/8/PP6/2K2R2 b - - 2 40",
+                  "comment": "Слон уходит с открытым шахом и нападает на слона g4. Ферзь держит линию h."
                 },
                 {
                   "san": "Kg8",
@@ -3146,7 +3264,8 @@
                 {
                   "san": "Be6+",
                   "uci": "f5e6",
-                  "fen": "1n4k1/4q1r1/R3B2Q/2pP2p1/2p3b1/8/PP6/2K2R2 b - - 4 41"
+                  "fen": "1n4k1/4q1r1/R3B2Q/2pP2p1/2p3b1/8/PP6/2K2R2 b - - 4 41",
+                  "comment": "Шах слоном отнимает последнее укрытие. Чёрным приходится меняться."
                 },
                 {
                   "san": "Bxe6",
@@ -3157,7 +3276,7 @@
                   "san": "Rxe6",
                   "uci": "a6e6",
                   "fen": "1n4k1/4q1r1/4R2Q/2pP2p1/2p5/8/PP6/2K2R2 b - - 0 42",
-                  "comment": "Ладья берёт слона, и Толуш сдался."
+                  "comment": "Ладья берёт слона с нападением на ферзя. Чёрные сдались: защиты больше нет."
                 }
               ]
             },
@@ -3522,7 +3641,8 @@
                 {
                   "san": "Nf6",
                   "uci": "g8f6",
-                  "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2"
+                  "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2",
+                  "comment": "Не пускаем пешку на e4: конь держит это поле. Своих пешек мы пока не показываем."
                 },
                 {
                   "san": "c4",
@@ -3532,7 +3652,8 @@
                 {
                   "san": "e6",
                   "uci": "e7e6",
-                  "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+                  "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+                  "comment": "Готовим 3...d5: пешка e6 поддержит соседнюю в центре. Заодно открываем дорогу слону f8, который может выйти на b4 с шахом."
                 },
                 {
                   "san": "Nc3",
@@ -3542,7 +3663,8 @@
                 {
                   "san": "Bb4",
                   "uci": "f8b4",
-                  "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4"
+                  "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+                  "comment": "В защите Нимцовича мы связываем коня c3 с королём. Пока конь не может двигаться, белым труднее занять пешкой поле e4."
                 },
                 {
                   "san": "Bg5",
@@ -3552,7 +3674,8 @@
                 {
                   "san": "h6",
                   "uci": "h7h6",
-                  "fen": "rnbqk2r/pppp1pp1/4pn1p/6B1/1bPP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5"
+                  "fen": "rnbqk2r/pppp1pp1/4pn1p/6B1/1bPP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5",
+                  "comment": "Спрашиваем слона, уйдёт он или разменяется. На h4 он будет дальше от своего короля."
                 },
                 {
                   "san": "Bh4",
@@ -3562,7 +3685,8 @@
                 {
                   "san": "c5",
                   "uci": "c7c5",
-                  "fen": "rnbqk2r/pp1p1pp1/4pn1p/2p5/1bPP3B/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6"
+                  "fen": "rnbqk2r/pp1p1pp1/4pn1p/2p5/1bPP3B/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+                  "comment": "Бьём по центру: белые потратили ходы на слона. Скоро мы предложим и гамбит."
                 },
                 {
                   "san": "d5",
@@ -3627,7 +3751,8 @@
                 {
                   "san": "Rxf6",
                   "uci": "f8f6",
-                  "fen": "rnb3k1/p5p1/4pr1p/qPpp4/1b6/2N1PN2/PP3PPP/R2QKB1R w KQ - 0 12"
+                  "fen": "rnb3k1/p5p1/4pr1p/qPpp4/1b6/2N1PN2/PP3PPP/R2QKB1R w KQ - 0 12",
+                  "comment": "Возвращаем фигуру ладьёй: она уже стоит на линии f и смотрит на f3. Там скоро будет жертва."
                 },
                 {
                   "san": "Qd2",
@@ -3637,7 +3762,8 @@
                 {
                   "san": "a6",
                   "uci": "a7a6",
-                  "fen": "rnb3k1/6p1/p3pr1p/qPpp4/1b6/2N1PN2/PP1Q1PPP/R3KB1R w KQ - 0 13"
+                  "fen": "rnb3k1/6p1/p3pr1p/qPpp4/1b6/2N1PN2/PP1Q1PPP/R3KB1R w KQ - 0 13",
+                  "comment": "Нападаем на b5 и открываем линию a. Белым приходится брать пешку и отставать в развитии."
                 },
                 {
                   "san": "bxa6",
@@ -3647,7 +3773,8 @@
                 {
                   "san": "Nc6",
                   "uci": "b8c6",
-                  "fen": "r1b3k1/6p1/P1n1pr1p/q1pp4/1b6/2N1PN2/PP1Q1PPP/R3KB1R w KQ - 1 14"
+                  "fen": "r1b3k1/6p1/P1n1pr1p/q1pp4/1b6/2N1PN2/PP1Q1PPP/R3KB1R w KQ - 1 14",
+                  "comment": "Развиваем коня вместо взятия пешки. Время сейчас дороже, белый король ещё в центре."
                 },
                 {
                   "san": "Be2",
@@ -3679,7 +3806,8 @@
                 {
                   "san": "cxd4",
                   "uci": "c5d4",
-                  "fen": "r1b3k1/6p1/P1n1p2p/q7/1b1p4/2N2B2/PP1Q1PPP/R3K2R w KQ - 0 17"
+                  "fen": "r1b3k1/6p1/P1n1p2p/q7/1b1p4/2N2B2/PP1Q1PPP/R3K2R w KQ - 0 17",
+                  "comment": "Пешка бьёт в центре и нападает на коня c3. За качество открылись обе диагонали."
                 },
                 {
                   "san": "O-O",
@@ -3689,7 +3817,8 @@
                 {
                   "san": "dxc3",
                   "uci": "d4c3",
-                  "fen": "r1b3k1/6p1/P1n1p2p/q7/1b6/2p2B2/PP1Q1PPP/R4RK1 w - - 0 18"
+                  "fen": "r1b3k1/6p1/P1n1p2p/q7/1b6/2p2B2/PP1Q1PPP/R4RK1 w - - 0 18",
+                  "comment": "Берём коня с нападением на ферзя. Коня c6 отдаём, зато слоны останутся."
                 },
                 {
                   "san": "bxc3",
@@ -3699,7 +3828,8 @@
                 {
                   "san": "Bxc3",
                   "uci": "b4c3",
-                  "fen": "r1b3k1/6p1/P1n1p2p/q7/8/2b2B2/P2Q1PPP/R4RK1 w - - 0 19"
+                  "fen": "r1b3k1/6p1/P1n1p2p/q7/8/2b2B2/P2Q1PPP/R4RK1 w - - 0 19",
+                  "comment": "Слон берёт пешку и нападает на ферзя и ладью a1. Белые должны возвращать материал."
                 },
                 {
                   "san": "Qd6",
@@ -3709,7 +3839,8 @@
                 {
                   "san": "Rxa6",
                   "uci": "a8a6",
-                  "fen": "2b3k1/6p1/r1nQp2p/q7/8/2b2B2/P4PPP/R4RK1 w - - 0 20"
+                  "fen": "2b3k1/6p1/r1nQp2p/q7/8/2b2B2/P4PPP/R4RK1 w - - 0 20",
+                  "comment": "Ладья берёт пешку и защищает коня c6. Все чёрные фигуры теперь в игре."
                 },
                 {
                   "san": "Bxc6",
@@ -3730,7 +3861,8 @@
                 {
                   "san": "Rxc6",
                   "uci": "a6c6",
-                  "fen": "1Qb3k1/6p1/2r1p2p/q7/1b6/8/P4PPP/R4RK1 w - - 0 22"
+                  "fen": "1Qb3k1/6p1/2r1p2p/q7/1b6/8/P4PPP/R4RK1 w - - 0 22",
+                  "comment": "Возвращаем фигуру. У чёрных два слона, и оба скоро посмотрят на белого короля."
                 },
                 {
                   "san": "Rac1",
@@ -3758,7 +3890,8 @@
                 {
                   "san": "Qa4",
                   "uci": "a5a4",
-                  "fen": "1Qb3k1/6p1/2r1p2p/2b5/q7/8/P1R2PPP/5RK1 w - - 4 24"
+                  "fen": "1Qb3k1/6p1/2r1p2p/2b5/q7/8/P1R2PPP/5RK1 w - - 4 24",
+                  "comment": "Ферзь нападает на ладью c2 и пешку a2. Белым приходится защищаться по всей доске."
                 },
                 {
                   "san": "Qb3",
@@ -3768,7 +3901,8 @@
                 {
                   "san": "Qf4",
                   "uci": "a4f4",
-                  "fen": "2b3k1/6p1/2r1p2p/2b5/5q2/1Q6/P1R2PPP/5RK1 w - - 6 25"
+                  "fen": "2b3k1/6p1/2r1p2p/2b5/5q2/1Q6/P1R2PPP/5RK1 w - - 6 25",
+                  "comment": "Ферзь идёт к королю: под боем f2 и h2. Слон c5 поддерживает удар."
                 },
                 {
                   "san": "Qg3",
@@ -3779,7 +3913,8 @@
                 {
                   "san": "Qf5",
                   "uci": "f4f5",
-                  "fen": "2b3k1/6p1/2r1p2p/2b2q2/8/6Q1/P1R2PPP/5RK1 w - - 8 26"
+                  "fen": "2b3k1/6p1/2r1p2p/2b2q2/8/6Q1/P1R2PPP/5RK1 w - - 8 26",
+                  "comment": "От размена уходим и нападаем на c2 и f2. С ферзём атака намного сильнее."
                 },
                 {
                   "san": "Rfc1",
@@ -3790,7 +3925,7 @@
                   "san": "Bb7",
                   "uci": "c8b7",
                   "fen": "6k1/1b4p1/2r1p2p/2b2q2/8/6Q1/P1R2PPP/2R3K1 w - - 10 27",
-                  "comment": "Второй слон встал на большую диагональ.",
+                  "comment": "Второй слон встаёт на большую диагональ. Теперь оба смотрят прямо на короля.",
                   "shapes": [
                     {
                       "from": "b7",
@@ -3807,7 +3942,8 @@
                 {
                   "san": "Qg5",
                   "uci": "f5g5",
-                  "fen": "6k1/1b4p1/2r1p2p/2b3q1/8/5Q2/P1R2PPP/2R3K1 w - - 12 28"
+                  "fen": "6k1/1b4p1/2r1p2p/2b3q1/8/5Q2/P1R2PPP/2R3K1 w - - 12 28",
+                  "comment": "Ферзь нападает на g2 и ладью c1. Белым не хватает фигур для защиты."
                 },
                 {
                   "san": "Qb3",
@@ -3817,7 +3953,8 @@
                 {
                   "san": "Rc7",
                   "uci": "c6c7",
-                  "fen": "6k1/1br3p1/4p2p/2b3q1/8/1Q6/P1R2PPP/2R3K1 w - - 14 29"
+                  "fen": "6k1/1br3p1/4p2p/2b3q1/8/1Q6/P1R2PPP/2R3K1 w - - 14 29",
+                  "comment": "Ладья отходит и открывает слону b7 диагональ к g2. Угроза мата заставляет белых ослабить короля."
                 },
                 {
                   "san": "g3",
@@ -3904,7 +4041,8 @@
                 {
                   "san": "Qh1+",
                   "uci": "e4h1",
-                  "fen": "6k1/1br3p1/4p2p/8/7P/1Q4P1/P1R5/2R3Kq w - - 1 37"
+                  "fen": "6k1/1br3p1/4p2p/8/7P/1Q4P1/P1R5/2R3Kq w - - 1 37",
+                  "comment": "Ферзь даёт шах из самого угла. Король выходит на f2, под удар ладьи."
                 },
                 {
                   "san": "Kf2",
@@ -3914,7 +4052,8 @@
                 {
                   "san": "Rf7+",
                   "uci": "c7f7",
-                  "fen": "6k1/1b3rp1/4p2p/8/7P/1Q4P1/P1R2K2/2R4q w - - 3 38"
+                  "fen": "6k1/1b3rp1/4p2p/8/7P/1Q4P1/P1R2K2/2R4q w - - 3 38",
+                  "comment": "Ладья даёт шах по линии f. Все чёрные фигуры гонят короля, и защиты нет."
                 },
                 {
                   "san": "Ke2",
@@ -4276,7 +4415,8 @@
                 {
                   "san": "c4",
                   "uci": "c2c4",
-                  "fen": "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2"
+                  "fen": "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+                  "comment": "Ставим вторую пешку рядом с первой, чтобы взять под контроль поле d5. Если чёрные займут его пешкой, мы сможем её разменять."
                 },
                 {
                   "san": "e6",
@@ -4286,7 +4426,8 @@
                 {
                   "san": "Nf3",
                   "uci": "g1f3",
-                  "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/5N2/PP2PPPP/RNBQKB1R b KQkq - 1 3"
+                  "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/5N2/PP2PPPP/RNBQKB1R b KQkq - 1 3",
+                  "comment": "Развиваем коня и держим центр. Связку на b4 пока не допускаем."
                 },
                 {
                   "san": "b6",
@@ -4296,7 +4437,8 @@
                 {
                   "san": "Nc3",
                   "uci": "b1c3",
-                  "fen": "rnbqkb1r/p1pp1ppp/1p2pn2/8/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 1 4"
+                  "fen": "rnbqkb1r/p1pp1ppp/1p2pn2/8/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 1 4",
+                  "comment": "Развиваем коня и готовим e4. Чёрные фигуры будут бороться за это поле."
                 },
                 {
                   "san": "Bb4",
@@ -4306,7 +4448,8 @@
                 {
                   "san": "Bg5",
                   "uci": "c1g5",
-                  "fen": "rnbqk2r/p1pp1ppp/1p2pn2/6B1/1bPP4/2N2N2/PP2PPPP/R2QKB1R b KQkq - 3 5"
+                  "fen": "rnbqk2r/p1pp1ppp/1p2pn2/6B1/1bPP4/2N2N2/PP2PPPP/R2QKB1R b KQkq - 3 5",
+                  "comment": "Связываем коня f6: он держит e4. Белые готовят наступление в центре."
                 },
                 {
                   "san": "Bb7",
@@ -4316,7 +4459,8 @@
                 {
                   "san": "e3",
                   "uci": "e2e3",
-                  "fen": "rn1qk2r/pbpp1ppp/1p2pn2/6B1/1bPP4/2N1PN2/PP3PPP/R2QKB1R b KQkq - 0 6"
+                  "fen": "rn1qk2r/pbpp1ppp/1p2pn2/6B1/1bPP4/2N1PN2/PP3PPP/R2QKB1R b KQkq - 0 6",
+                  "comment": "Укрепляем d4 и открываем слона f1. Король пока остаётся в центре."
                 },
                 {
                   "san": "h6",
@@ -4326,7 +4470,8 @@
                 {
                   "san": "Bh4",
                   "uci": "g5h4",
-                  "fen": "rn1qk2r/pbpp1pp1/1p2pn1p/8/1bPP3B/2N1PN2/PP3PPP/R2QKB1R b KQkq - 1 7"
+                  "fen": "rn1qk2r/pbpp1pp1/1p2pn1p/8/1bPP3B/2N1PN2/PP3PPP/R2QKB1R b KQkq - 1 7",
+                  "comment": "Слон отступает, но связку сохраняет. Ход ...h6 немного ослабил королевский фланг."
                 },
                 {
                   "san": "Bxc3+",
@@ -4336,7 +4481,8 @@
                 {
                   "san": "bxc3",
                   "uci": "b2c3",
-                  "fen": "rn1qk2r/pbpp1pp1/1p2pn1p/8/2PP3B/2P1PN2/P4PPP/R2QKB1R b KQkq - 0 8"
+                  "fen": "rn1qk2r/pbpp1pp1/1p2pn1p/8/2PP3B/2P1PN2/P4PPP/R2QKB1R b KQkq - 0 8",
+                  "comment": "Берём пешкой и укрепляем центр. Линия b заодно открывается для ладьи."
                 },
                 {
                   "san": "d6",
@@ -4346,7 +4492,8 @@
                 {
                   "san": "Nd2",
                   "uci": "f3d2",
-                  "fen": "rn1qk2r/pbp2pp1/1p1ppn1p/8/2PP3B/2P1P3/P2N1PPP/R2QKB1R b KQkq - 1 9"
+                  "fen": "rn1qk2r/pbp2pp1/1p1ppn1p/8/2PP3B/2P1P3/P2N1PPP/R2QKB1R b KQkq - 1 9",
+                  "comment": "Конь уходит, чтобы пешка f поддержала e4. Белые строят большой центр."
                 },
                 {
                   "san": "e5",
@@ -4356,7 +4503,8 @@
                 {
                   "san": "f3",
                   "uci": "f2f3",
-                  "fen": "rn1qk2r/pbp2pp1/1p1p1n1p/4p3/2PP3B/2P1PP2/P2N2PP/R2QKB1R b KQkq - 0 10"
+                  "fen": "rn1qk2r/pbp2pp1/1p1p1n1p/4p3/2PP3B/2P1PP2/P2N2PP/R2QKB1R b KQkq - 0 10",
+                  "comment": "Поддерживаем e4. Когда пешка встанет туда, слон b7 упрётся в неё."
                 },
                 {
                   "san": "Qe7",
@@ -4366,7 +4514,8 @@
                 {
                   "san": "e4",
                   "uci": "e3e4",
-                  "fen": "rn2k2r/pbp1qpp1/1p1p1n1p/4p3/2PPP2B/2P2P2/P2N2PP/R2QKB1R b KQkq - 0 11"
+                  "fen": "rn2k2r/pbp1qpp1/1p1p1n1p/4p3/2PPP2B/2P2P2/P2N2PP/R2QKB1R b KQkq - 0 11",
+                  "comment": "Занимаем центр и закрываем слону b7 диагональ. Пространства у белых теперь больше."
                 },
                 {
                   "san": "Nbd7",
@@ -4376,7 +4525,8 @@
                 {
                   "san": "Bd3",
                   "uci": "f1d3",
-                  "fen": "r3k2r/pbpnqpp1/1p1p1n1p/4p3/2PPP2B/2PB1P2/P2N2PP/R2QK2R b KQkq - 2 12"
+                  "fen": "r3k2r/pbpnqpp1/1p1p1n1p/4p3/2PPP2B/2PB1P2/P2N2PP/R2QK2R b KQkq - 2 12",
+                  "comment": "Развиваем слона и готовим рокировку. Чёрный король всё ещё в центре."
                 },
                 {
                   "san": "Nf8",
@@ -4397,7 +4547,8 @@
                 {
                   "san": "dxe5",
                   "uci": "d4e5",
-                  "fen": "r3kn1r/pbp1qpp1/1p3n1p/2p1P3/4P2B/2PB1P2/P2N2PP/R2QK2R b KQkq - 0 14"
+                  "fen": "r3kn1r/pbp1qpp1/1p3n1p/2p1P3/4P2B/2PB1P2/P2N2PP/R2QK2R b KQkq - 0 14",
+                  "comment": "Вскрываем центр с нападением на коня f6. Лишней пешки не жалко, главное линии."
                 },
                 {
                   "san": "Qxe5",
@@ -4407,7 +4558,8 @@
                 {
                   "san": "Qa4+",
                   "uci": "d1a4",
-                  "fen": "r3kn1r/pbp2pp1/1p3n1p/2p1q3/Q3P2B/2PB1P2/P2N2PP/R3K2R b KQkq - 1 15"
+                  "fen": "r3kn1r/pbp2pp1/1p3n1p/2p1q3/Q3P2B/2PB1P2/P2N2PP/R3K2R b KQkq - 1 15",
+                  "comment": "Даём шах, чтобы чёрные ослабили себя ходом ...c6. Ферзь занял диагональ к их королю."
                 },
                 {
                   "san": "c6",
@@ -4417,7 +4569,8 @@
                 {
                   "san": "O-O",
                   "uci": "e1g1",
-                  "fen": "r3kn1r/pb3pp1/1pp2n1p/2p1q3/Q3P2B/2PB1P2/P2N2PP/R4RK1 b kq - 1 16"
+                  "fen": "r3kn1r/pb3pp1/1pp2n1p/2p1q3/Q3P2B/2PB1P2/P2N2PP/R4RK1 b kq - 1 16",
+                  "comment": "Прячем короля и ставим ладью на линию f. Пешку c3 отдаём за развитие."
                 },
                 {
                   "san": "Ng6",
@@ -4427,7 +4580,8 @@
                 {
                   "san": "Nc4",
                   "uci": "d2c4",
-                  "fen": "r3k2r/pb3pp1/1pp2nnp/2p1q3/Q1N1P2B/2PB1P2/P5PP/R4RK1 b kq - 3 17"
+                  "fen": "r3k2r/pb3pp1/1pp2nnp/2p1q3/Q1N1P2B/2PB1P2/P5PP/R4RK1 b kq - 3 17",
+                  "comment": "Конь нападает на ферзя и смотрит на d6. Чёрный король до сих пор без рокировки."
                 },
                 {
                   "san": "Qe6",
@@ -4438,7 +4592,7 @@
                   "san": "e5",
                   "uci": "e4e5",
                   "fen": "r3k2r/pb3pp1/1pp1qnnp/2p1P3/Q1N4B/2PB1P2/P5PP/R4RK1 b kq - 0 18",
-                  "comment": "Пешка нападает на коня f6."
+                  "comment": "Пешка нападает на коня f6 и открывает слону d3 дорогу к g6. Слон h4 под боем, но атака важнее."
                 },
                 {
                   "san": "b5",
@@ -4460,7 +4614,8 @@
                 {
                   "san": "fxg7",
                   "uci": "f6g7",
-                  "fen": "r3k2r/pb3pP1/2p1q1np/2p5/p1N4B/2PB1P2/P5PP/R4RK1 b kq - 0 20"
+                  "fen": "r3k2r/pb3pP1/2p1q1np/2p5/p1N4B/2PB1P2/P5PP/R4RK1 b kq - 0 20",
+                  "comment": "Пешка берёт и нападает на ладью h8. За ферзя у белых останутся все открытые линии."
                 },
                 {
                   "san": "Rg8",
@@ -4510,7 +4665,8 @@
                 {
                   "san": "Bc4",
                   "uci": "e6c4",
-                  "fen": "r5r1/p3kpP1/b1pN3p/2p5/p1B4n/2P2P2/P5PP/R4RK1 b - - 4 24"
+                  "fen": "r5r1/p3kpP1/b1pN3p/2p5/p1B4n/2P2P2/P5PP/R4RK1 b - - 4 24",
+                  "comment": "Слон возвращается с нападением на a6 и f7. Конь d6 остаётся под боем, но слон чёрных тоже."
                 },
                 {
                   "san": "Rxg7",
@@ -4520,7 +4676,8 @@
                 {
                   "san": "g3",
                   "uci": "g2g3",
-                  "fen": "r7/p3kpr1/b1pN3p/2p5/p1B4n/2P2PP1/P6P/R4RK1 b - - 0 25"
+                  "fen": "r7/p3kpr1/b1pN3p/2p5/p1B4n/2P2PP1/P6P/R4RK1 b - - 0 25",
+                  "comment": "Нападаем на коня h4 и закрываем короля. Теперь под боем сразу несколько фигур чёрных."
                 },
                 {
                   "san": "Kxd6",
@@ -4530,7 +4687,8 @@
                 {
                   "san": "Bxa6",
                   "uci": "c4a6",
-                  "fen": "r7/p4pr1/B1pk3p/2p5/p6n/2P2PP1/P6P/R4RK1 b - - 0 26"
+                  "fen": "r7/p4pr1/B1pk3p/2p5/p6n/2P2PP1/P6P/R4RK1 b - - 0 26",
+                  "comment": "Забираем слона. Фигур снова почти поровну, а чёрный король вышел в центр."
                 },
                 {
                   "san": "Nf5",
@@ -4541,7 +4699,8 @@
                 {
                   "san": "Rab1",
                   "uci": "a1b1",
-                  "fen": "r7/p4pr1/B1pk3p/2p2n2/p7/2P2PP1/P6P/1R3RK1 b - - 2 27"
+                  "fen": "r7/p4pr1/B1pk3p/2p2n2/p7/2P2PP1/P6P/1R3RK1 b - - 2 27",
+                  "comment": "Ладья встаёт на открытую линию b. Чёрный король на d6 стоит неудобно, и ладьи его потревожат."
                 },
                 {
                   "san": "f6",
@@ -4552,7 +4711,8 @@
                 {
                   "san": "Rfd1+",
                   "uci": "f1d1",
-                  "fen": "r7/p5r1/B1pk1p1p/2p2n2/p7/2P2PP1/P6P/1R1R2K1 b - - 1 28"
+                  "fen": "r7/p5r1/B1pk1p1p/2p2n2/p7/2P2PP1/P6P/1R1R2K1 b - - 1 28",
+                  "comment": "Ладья даёт шах по открытой линии d. Королю труднее вернуться к своим пешкам."
                 },
                 {
                   "san": "Ke7",
@@ -4562,7 +4722,8 @@
                 {
                   "san": "Re1+",
                   "uci": "d1e1",
-                  "fen": "r7/p3k1r1/B1p2p1p/2p2n2/p7/2P2PP1/P6P/1R2R1K1 b - - 3 29"
+                  "fen": "r7/p3k1r1/B1p2p1p/2p2n2/p7/2P2PP1/P6P/1R2R1K1 b - - 3 29",
+                  "comment": "Вторая линия, второй шах. Ладьи не дают королю спрятаться и выигрывают время."
                 },
                 {
                   "san": "Kd6",
@@ -4572,7 +4733,8 @@
                 {
                   "san": "Kf2",
                   "uci": "g1f2",
-                  "fen": "r7/p5r1/B1pk1p1p/2p2n2/p7/2P2PP1/P4K1P/1R2R3 b - - 5 30"
+                  "fen": "r7/p5r1/B1pk1p1p/2p2n2/p7/2P2PP1/P4K1P/1R2R3 b - - 5 30",
+                  "comment": "Ферзей нет, поэтому король выходит в игру. Он защитит пешки и поддержит атаку."
                 },
                 {
                   "san": "c4",
@@ -4582,7 +4744,8 @@
                 {
                   "san": "g4",
                   "uci": "g3g4",
-                  "fen": "r7/p5r1/B1pk1p1p/5n2/p1p3P1/2P2P2/P4K1P/1R2R3 b - - 0 31"
+                  "fen": "r7/p5r1/B1pk1p1p/5n2/p1p3P1/2P2P2/P4K1P/1R2R3 b - - 0 31",
+                  "comment": "Прогоняем коня с хорошего поля. Без него пешки чёрных останутся беззащитными."
                 },
                 {
                   "san": "Ne7",
@@ -4592,7 +4755,8 @@
                 {
                   "san": "Rb7",
                   "uci": "b1b7",
-                  "fen": "r7/pR2n1r1/B1pk1p1p/8/p1p3P1/2P2P2/P4K1P/4R3 b - - 2 32"
+                  "fen": "r7/pR2n1r1/B1pk1p1p/8/p1p3P1/2P2P2/P4K1P/4R3 b - - 2 32",
+                  "comment": "Ладья выходит на седьмую горизонталь: под боем a7 и конь e7. Это лучшее место для ладьи."
                 },
                 {
                   "san": "Rag8",
@@ -4602,7 +4766,8 @@
                 {
                   "san": "Bxc4",
                   "uci": "a6c4",
-                  "fen": "6r1/pR2n1r1/2pk1p1p/8/p1B3P1/2P2P2/P4K1P/4R3 b - - 0 33"
+                  "fen": "6r1/pR2n1r1/2pk1p1p/8/p1B3P1/2P2P2/P4K1P/4R3 b - - 0 33",
+                  "comment": "Берём пешку с нападением на ладью g8. Перевес белых растёт."
                 },
                 {
                   "san": "Nd5",
@@ -4612,7 +4777,8 @@
                 {
                   "san": "Bxd5",
                   "uci": "c4d5",
-                  "fen": "6r1/pR4r1/2pk1p1p/3B4/p5P1/2P2P2/P4K1P/4R3 b - - 0 34"
+                  "fen": "6r1/pR4r1/2pk1p1p/3B4/p5P1/2P2P2/P4K1P/4R3 b - - 0 34",
+                  "comment": "Меняем слона на коня, чтобы убрать защитника. Останутся ладьи и слабые пешки чёрных."
                 },
                 {
                   "san": "cxd5",
@@ -4622,7 +4788,8 @@
                 {
                   "san": "Rb4",
                   "uci": "b7b4",
-                  "fen": "6r1/p5r1/3k1p1p/3p4/pR4P1/2P2P2/P4K1P/4R3 b - - 1 35"
+                  "fen": "6r1/p5r1/3k1p1p/3p4/pR4P1/2P2P2/P4K1P/4R3 b - - 1 35",
+                  "comment": "Ладья нападает на a4. Все пешки чёрных стоят врозь, и защитить их нечем."
                 },
                 {
                   "san": "Rc8",
@@ -4632,7 +4799,8 @@
                 {
                   "san": "Rxa4",
                   "uci": "b4a4",
-                  "fen": "2r5/p5r1/3k1p1p/3p4/R5P1/2P2P2/P4K1P/4R3 b - - 0 36"
+                  "fen": "2r5/p5r1/3k1p1p/3p4/R5P1/2P2P2/P4K1P/4R3 b - - 0 36",
+                  "comment": "Забираем пешку, следом под боем a7. Пешку c3 отдаём: наши угрозы быстрее."
                 },
                 {
                   "san": "Rxc3",
@@ -4642,7 +4810,8 @@
                 {
                   "san": "Ra6+",
                   "uci": "a4a6",
-                  "fen": "8/p5r1/R2k1p1p/3p4/6P1/2r2P2/P4K1P/4R3 b - - 1 37"
+                  "fen": "8/p5r1/R2k1p1p/3p4/6P1/2r2P2/P4K1P/4R3 b - - 1 37",
+                  "comment": "Даём шах и нападаем на a7. Заодно ладья выходит на шестую горизонталь, к f6 и h6."
                 },
                 {
                   "san": "Kc5",
@@ -4653,7 +4822,7 @@
                   "san": "Rxf6",
                   "uci": "a6f6",
                   "fen": "8/p5r1/5R1p/2kp4/6P1/2r2P2/P4K1P/4R3 b - - 0 38",
-                  "comment": "Чёрные теряют пешки одну за другой."
+                  "comment": "Берём пешку, под боем и h6. Чёрные теряют пешки одну за другой."
                 },
                 {
                   "san": "h5",
@@ -4663,7 +4832,8 @@
                 {
                   "san": "h3",
                   "uci": "h2h3",
-                  "fen": "8/p5r1/5R2/2kp3p/6P1/2r2P1P/P4K2/4R3 b - - 0 39"
+                  "fen": "8/p5r1/5R2/2kp3p/6P1/2r2P1P/P4K2/4R3 b - - 0 39",
+                  "comment": "Защищаем пешку g4. На этом фланге у белых появится проходная."
                 },
                 {
                   "san": "hxg4",
@@ -4673,7 +4843,8 @@
                 {
                   "san": "hxg4",
                   "uci": "h3g4",
-                  "fen": "8/p5r1/5R2/2kp4/6P1/2r2P2/P4K2/4R3 b - - 0 40"
+                  "fen": "8/p5r1/5R2/2kp4/6P1/2r2P2/P4K2/4R3 b - - 0 40",
+                  "comment": "Возвращаем пешку. Теперь пешка g проходная, и король её поддержит."
                 },
                 {
                   "san": "Rh7",
@@ -4683,7 +4854,8 @@
                 {
                   "san": "g5",
                   "uci": "g4g5",
-                  "fen": "8/p6r/5R2/2kp2P1/8/2r2P2/P4K2/4R3 b - - 0 41"
+                  "fen": "8/p6r/5R2/2kp2P1/8/2r2P2/P4K2/4R3 b - - 0 41",
+                  "comment": "Проходная идёт вперёд. Чёрным ладьям приходится её сторожить, а не атаковать."
                 },
                 {
                   "san": "Rh5",
@@ -4693,7 +4865,8 @@
                 {
                   "san": "Rf5",
                   "uci": "f6f5",
-                  "fen": "8/p7/8/2kp1RPr/8/2r2P2/P4K2/4R3 b - - 2 42"
+                  "fen": "8/p7/8/2kp1RPr/8/2r2P2/P4K2/4R3 b - - 2 42",
+                  "comment": "Ладья защищает g5 и нападает на d5. Чёрные связаны по рукам."
                 },
                 {
                   "san": "Rc2+",
@@ -4703,7 +4876,8 @@
                 {
                   "san": "Kg3",
                   "uci": "f2g3",
-                  "fen": "8/p7/8/2kp1RPr/8/5PK1/P1r5/4R3 b - - 4 43"
+                  "fen": "8/p7/8/2kp1RPr/8/5PK1/P1r5/4R3 b - - 4 43",
+                  "comment": "Король уходит от шаха и остаётся рядом с проходной. Пешку a2 можно отдать."
                 },
                 {
                   "san": "Kc4",
@@ -4713,7 +4887,8 @@
                 {
                   "san": "Ree5",
                   "uci": "e1e5",
-                  "fen": "8/p7/8/3pRRPr/2k5/5PK1/P1r5/8 b - - 6 44"
+                  "fen": "8/p7/8/3pRRPr/2k5/5PK1/P1r5/8 b - - 6 44",
+                  "comment": "Ладьи встали рядом: обе нападают на d5 и держат g5. Чёрным нечем помешать."
                 },
                 {
                   "san": "d4",
@@ -4723,7 +4898,8 @@
                 {
                   "san": "g6",
                   "uci": "g5g6",
-                  "fen": "8/p7/6P1/4RR1r/2kp4/5PK1/P1r5/8 b - - 0 45"
+                  "fen": "8/p7/6P1/4RR1r/2kp4/5PK1/P1r5/8 b - - 0 45",
+                  "comment": "Пешка идёт вперёд и открывает удар по ладье h5. Чёрные теряют время."
                 },
                 {
                   "san": "Rh1",
@@ -4733,7 +4909,8 @@
                 {
                   "san": "Rc5+",
                   "uci": "e5c5",
-                  "fen": "8/p7/6P1/2R2R2/2kp4/5PK1/P1r5/7r b - - 2 46"
+                  "fen": "8/p7/6P1/2R2R2/2kp4/5PK1/P1r5/7r b - - 2 46",
+                  "comment": "Шах, чтобы разменять ладьи. С одной ладьёй пешку g чёрным не остановить."
                 },
                 {
                   "san": "Kd3",
@@ -4743,7 +4920,8 @@
                 {
                   "san": "Rxc2",
                   "uci": "c5c2",
-                  "fen": "8/p7/6P1/5R2/3p4/3k1PK1/P1R5/7r b - - 0 47"
+                  "fen": "8/p7/6P1/5R2/3p4/3k1PK1/P1R5/7r b - - 0 47",
+                  "comment": "Меняем ладьи: король чёрных уходит далеко от пешки. Белая проходная почти свободна."
                 },
                 {
                   "san": "Kxc2",
@@ -4753,7 +4931,8 @@
                 {
                   "san": "Kf4",
                   "uci": "g3f4",
-                  "fen": "8/p7/6P1/5R2/3p1K2/5P2/P1k5/7r b - - 1 48"
+                  "fen": "8/p7/6P1/5R2/3p1K2/5P2/P1k5/7r b - - 1 48",
+                  "comment": "Король идёт помогать пешке. Чёрный король на c2 уже не успеет вернуться."
                 },
                 {
                   "san": "Rg1",
@@ -4764,7 +4943,7 @@
                   "san": "Rg5",
                   "uci": "f5g5",
                   "fen": "8/p7/6P1/6R1/3p1K2/5P2/P1k5/6r1 b - - 3 49",
-                  "comment": "Чёрные сдались: пешку g не остановить."
+                  "comment": "Закрываем пешку от ладьи с нападением на неё. Пешка g пройдёт, и чёрные сдались."
                 }
               ]
             },
@@ -5055,7 +5234,8 @@
                 {
                   "san": "O-O",
                   "uci": "e1g1",
-                  "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5"
+                  "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5",
+                  "comment": "Прячем короля. Пешку e4 отдаём на время: ладья с e1 её вернёт."
                 },
                 {
                   "san": "Be7",
@@ -5065,7 +5245,8 @@
                 {
                   "san": "Re1",
                   "uci": "f1e1",
-                  "fen": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQR1K1 b kq - 5 6"
+                  "fen": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQR1K1 b kq - 5 6",
+                  "comment": "Ладья защищает e4. Теперь слон может спокойно отойти, и начнётся игра в центре."
                 },
                 {
                   "san": "b5",
@@ -5075,7 +5256,8 @@
                 {
                   "san": "Bb3",
                   "uci": "a4b3",
-                  "fen": "r1bqk2r/2ppbppp/p1n2n2/1p2p3/4P3/1B3N2/PPPP1PPP/RNBQR1K1 b kq - 1 7"
+                  "fen": "r1bqk2r/2ppbppp/p1n2n2/1p2p3/4P3/1B3N2/PPPP1PPP/RNBQR1K1 b kq - 1 7",
+                  "comment": "Слон отступает от пешки и смотрит на f7. С этой диагонали он держит короля под прицелом."
                 },
                 {
                   "san": "O-O",
@@ -5085,7 +5267,8 @@
                 {
                   "san": "c3",
                   "uci": "c2c3",
-                  "fen": "r1bq1rk1/2ppbppp/p1n2n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b - - 0 8"
+                  "fen": "r1bq1rk1/2ppbppp/p1n2n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b - - 0 8",
+                  "comment": "Готовим d4 и даём слону поле c2. Центр займём двумя пешками."
                 },
                 {
                   "san": "d6",
@@ -5095,7 +5278,8 @@
                 {
                   "san": "h3",
                   "uci": "h2h3",
-                  "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 b - - 0 9"
+                  "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1 b - - 0 9",
+                  "comment": "Не пускаем слона на g4: там он мешал бы ходу d4. Маленькая, но нужная подготовка."
                 },
                 {
                   "san": "Na5",
@@ -5105,7 +5289,8 @@
                 {
                   "san": "Bc2",
                   "uci": "b3c2",
-                  "fen": "r1bq1rk1/2p1bppp/p2p1n2/np2p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 b - - 2 10"
+                  "fen": "r1bq1rk1/2p1bppp/p2p1n2/np2p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 b - - 2 10",
+                  "comment": "Сохраняем слона от размена. С c2 он поддержит e4 и посмотрит на короля."
                 },
                 {
                   "san": "c5",
@@ -5115,7 +5300,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "r1bq1rk1/4bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/RNBQR1K1 b - - 0 11"
+                  "fen": "r1bq1rk1/4bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/RNBQR1K1 b - - 0 11",
+                  "comment": "Занимаем центр с нападением на e5 и c5. Чёрным приходится решать, менять пешки или держать."
                 },
                 {
                   "san": "Qc7",
@@ -5125,7 +5311,8 @@
                 {
                   "san": "Nbd2",
                   "uci": "b1d2",
-                  "fen": "r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPBN1PP1/R1BQR1K1 b - - 2 12"
+                  "fen": "r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPBN1PP1/R1BQR1K1 b - - 2 12",
+                  "comment": "Конь поддерживает e4 и пойдёт через f1 на e3. Там он нацелится на d5 и f5."
                 },
                 {
                   "san": "Bd7",
@@ -5135,7 +5322,8 @@
                 {
                   "san": "Nf1",
                   "uci": "d2f1",
-                  "fen": "r4rk1/2qbbppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/R1BQRNK1 b - - 4 13"
+                  "fen": "r4rk1/2qbbppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/R1BQRNK1 b - - 4 13",
+                  "comment": "Конь идёт на e3 и открывает слону c1 дорогу. Это обычный путь коня в испанской партии."
                 },
                 {
                   "san": "cxd4",
@@ -5145,7 +5333,8 @@
                 {
                   "san": "cxd4",
                   "uci": "c3d4",
-                  "fen": "r4rk1/2qbbppp/p2p1n2/np2p3/3PP3/5N1P/PPB2PP1/R1BQRNK1 b - - 0 14"
+                  "fen": "r4rk1/2qbbppp/p2p1n2/np2p3/3PP3/5N1P/PPB2PP1/R1BQRNK1 b - - 0 14",
+                  "comment": "Возвращаем пешку, и центр снова наш. Под боем пешка e5."
                 },
                 {
                   "san": "Rac8",
@@ -5155,7 +5344,8 @@
                 {
                   "san": "Ne3",
                   "uci": "f1e3",
-                  "fen": "2r2rk1/2qbbppp/p2p1n2/np2p3/3PP3/4NN1P/PPB2PP1/R1BQR1K1 b - - 2 15"
+                  "fen": "2r2rk1/2qbbppp/p2p1n2/np2p3/3PP3/4NN1P/PPB2PP1/R1BQR1K1 b - - 2 15",
+                  "comment": "Конь смотрит на d5 и f5. Чёрным придётся отдать одно из этих полей."
                 },
                 {
                   "san": "Nc6",
@@ -5165,7 +5355,8 @@
                 {
                   "san": "d5",
                   "uci": "d4d5",
-                  "fen": "2r2rk1/2qbbppp/p1np1n2/1p1Pp3/4P3/4NN1P/PPB2PP1/R1BQR1K1 b - - 0 16"
+                  "fen": "2r2rk1/2qbbppp/p1np1n2/1p1Pp3/4P3/4NN1P/PPB2PP1/R1BQR1K1 b - - 0 16",
+                  "comment": "Закрываем центр с нападением на коня. Чёрным фигурам на ферзевом фланге станет тесно."
                 },
                 {
                   "san": "Nb4",
@@ -5175,7 +5366,8 @@
                 {
                   "san": "Bb1",
                   "uci": "c2b1",
-                  "fen": "2r2rk1/2qbbppp/p2p1n2/1p1Pp3/1n2P3/4NN1P/PP3PP1/RBBQR1K1 b - - 2 17"
+                  "fen": "2r2rk1/2qbbppp/p2p1n2/1p1Pp3/1n2P3/4NN1P/PP3PP1/RBBQR1K1 b - - 2 17",
+                  "comment": "Сохраняем слона: он ещё понадобится в атаке. А коня b4 сейчас прогонит пешка."
                 },
                 {
                   "san": "a5",
@@ -5185,7 +5377,8 @@
                 {
                   "san": "a3",
                   "uci": "a2a3",
-                  "fen": "2r2rk1/2qbbppp/3p1n2/pp1Pp3/1n2P3/P3NN1P/1P3PP1/RBBQR1K1 b - - 0 18"
+                  "fen": "2r2rk1/2qbbppp/3p1n2/pp1Pp3/1n2P3/P3NN1P/1P3PP1/RBBQR1K1 b - - 0 18",
+                  "comment": "Гоним коня на край доски. Там ему нечего делать."
                 },
                 {
                   "san": "Na6",
@@ -5206,7 +5399,8 @@
                 {
                   "san": "Bd2",
                   "uci": "c1d2",
-                  "fen": "2r2rk1/2qbbp1p/n2p1np1/pp1Pp3/1P2P3/P3NN1P/3B1PP1/RB1QR1K1 b - - 1 20"
+                  "fen": "2r2rk1/2qbbp1p/n2p1np1/pp1Pp3/1P2P3/P3NN1P/3B1PP1/RB1QR1K1 b - - 1 20",
+                  "comment": "Защищаем b4 и развиваем слона. Коню a6 полей по-прежнему нет."
                 },
                 {
                   "san": "axb4",
@@ -5216,7 +5410,8 @@
                 {
                   "san": "axb4",
                   "uci": "a3b4",
-                  "fen": "2r2rk1/2qbbp1p/n2p1np1/1p1Pp3/1P2P3/4NN1P/3B1PP1/RB1QR1K1 b - - 0 21"
+                  "fen": "2r2rk1/2qbbp1p/n2p1np1/1p1Pp3/1P2P3/4NN1P/3B1PP1/RB1QR1K1 b - - 0 21",
+                  "comment": "Возвращаем пешку и открываем линию a для ладьи. Конь a6 стоит под её ударом."
                 },
                 {
                   "san": "Qb7",
@@ -5226,7 +5421,8 @@
                 {
                   "san": "Bd3",
                   "uci": "b1d3",
-                  "fen": "2r2rk1/1q1bbp1p/n2p1np1/1p1Pp3/1P2P3/3BNN1P/3B1PP1/R2QR1K1 b - - 2 22"
+                  "fen": "2r2rk1/1q1bbp1p/n2p1np1/1p1Pp3/1P2P3/3BNN1P/3B1PP1/R2QR1K1 b - - 2 22",
+                  "comment": "Нападаем на b5: эту пешку чёрным придётся защищать всю партию."
                 },
                 {
                   "san": "Nc7",
@@ -5236,7 +5432,8 @@
                 {
                   "san": "Nc2",
                   "uci": "e3c2",
-                  "fen": "2r2rk1/1qnbbp1p/3p1np1/1p1Pp3/1P2P3/3B1N1P/2NB1PP1/R2QR1K1 b - - 4 23"
+                  "fen": "2r2rk1/1qnbbp1p/3p1np1/1p1Pp3/1P2P3/3B1N1P/2NB1PP1/R2QR1K1 b - - 4 23",
+                  "comment": "Конь идёт на ферзевый фланг, где у белых больше места. С b4 его ничто не прогонит."
                 },
                 {
                   "san": "Nh5",
@@ -5246,7 +5443,8 @@
                 {
                   "san": "Be3",
                   "uci": "d2e3",
-                  "fen": "2r2rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/2N2PP1/R2QR1K1 b - - 6 24"
+                  "fen": "2r2rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/2N2PP1/R2QR1K1 b - - 6 24",
+                  "comment": "Слон встаёт в центр и держит поля c5 и b6. Чёрным некуда прорываться."
                 },
                 {
                   "san": "Ra8",
@@ -5256,7 +5454,8 @@
                 {
                   "san": "Qd2",
                   "uci": "d1d2",
-                  "fen": "r4rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/2NQ1PP1/R3R1K1 b - - 8 25"
+                  "fen": "r4rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/2NQ1PP1/R3R1K1 b - - 8 25",
+                  "comment": "Ферзь смотрит на h6 и соединяет ладьи. Играть можно на обоих флангах."
                 },
                 {
                   "san": "Rxa1",
@@ -5266,7 +5465,8 @@
                 {
                   "san": "Nxa1",
                   "uci": "c2a1",
-                  "fen": "5rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/3Q1PP1/N3R1K1 b - - 0 26"
+                  "fen": "5rk1/1qnbbp1p/3p2p1/1p1Pp2n/1P2P3/3BBN1P/3Q1PP1/N3R1K1 b - - 0 26",
+                  "comment": "Возвращаем ладью конём: он пойдёт на b3 и a5. Линия a остаётся спорной."
                 },
                 {
                   "san": "f5",
@@ -5276,7 +5476,8 @@
                 {
                   "san": "Bh6",
                   "uci": "e3h6",
-                  "fen": "5rk1/1qnbb2p/3p2pB/1p1Ppp1n/1P2P3/3B1N1P/3Q1PP1/N3R1K1 b - - 1 27"
+                  "fen": "5rk1/1qnbb2p/3p2pB/1p1Ppp1n/1P2P3/3B1N1P/3Q1PP1/N3R1K1 b - - 1 27",
+                  "comment": "Слон нападает на ладью и выманивает защитников короля. Чёрные поля у него слабеют."
                 },
                 {
                   "san": "Ng7",
@@ -5287,7 +5488,8 @@
                 {
                   "san": "Nb3",
                   "uci": "a1b3",
-                  "fen": "5rk1/1qnbb1np/3p2pB/1p1Ppp2/1P2P3/1N1B1N1P/3Q1PP1/4R1K1 b - - 3 28"
+                  "fen": "5rk1/1qnbb1np/3p2pB/1p1Ppp2/1P2P3/1N1B1N1P/3Q1PP1/4R1K1 b - - 3 28",
+                  "comment": "Конь идёт на a5: там он нападёт на ферзя и займёт поле c6."
                 },
                 {
                   "san": "f4",
@@ -5297,7 +5499,8 @@
                 {
                   "san": "Na5",
                   "uci": "b3a5",
-                  "fen": "5rk1/1qnbb1np/3p2pB/Np1Pp3/1P2Pp2/3B1N1P/3Q1PP1/4R1K1 b - - 1 29"
+                  "fen": "5rk1/1qnbb1np/3p2pB/Np1Pp3/1P2Pp2/3B1N1P/3Q1PP1/4R1K1 b - - 1 29",
+                  "comment": "Нападаем на ферзя, а потом коню откроется поле c6. Чёрные заперты на своём фланге."
                 },
                 {
                   "san": "Qb6",
@@ -5307,7 +5510,8 @@
                 {
                   "san": "Rc1",
                   "uci": "e1c1",
-                  "fen": "5rk1/2nbb1np/1q1p2pB/Np1Pp3/1P2Pp2/3B1N1P/3Q1PP1/2R3K1 b - - 3 30"
+                  "fen": "5rk1/2nbb1np/1q1p2pB/Np1Pp3/1P2Pp2/3B1N1P/3Q1PP1/2R3K1 b - - 3 30",
+                  "comment": "Ладья занимает открытую линию с нападением на коня c7. Там чёрные слабее всего."
                 },
                 {
                   "san": "Ra8",
@@ -5317,7 +5521,8 @@
                 {
                   "san": "Qc2",
                   "uci": "d2c2",
-                  "fen": "r5k1/2nbb1np/1q1p2pB/Np1Pp3/1P2Pp2/3B1N1P/2Q2PP1/2R3K1 b - - 5 31"
+                  "fen": "r5k1/2nbb1np/1q1p2pB/Np1Pp3/1P2Pp2/3B1N1P/2Q2PP1/2R3K1 b - - 5 31",
+                  "comment": "Ферзь поддерживает ладью: на c7 нападают уже двое. Чёрным приходится отступать."
                 },
                 {
                   "san": "Nce8",
@@ -5327,7 +5532,8 @@
                 {
                   "san": "Qb3",
                   "uci": "c2b3",
-                  "fen": "r3n1k1/3bb1np/1q1p2pB/Np1Pp3/1P2Pp2/1Q1B1N1P/5PP1/2R3K1 b - - 7 32"
+                  "fen": "r3n1k1/3bb1np/1q1p2pB/Np1Pp3/1P2Pp2/1Q1B1N1P/5PP1/2R3K1 b - - 7 32",
+                  "comment": "Ферзь защищает b4 и d5 и готовит прыжок коня на c6. Спешить некуда."
                 },
                 {
                   "san": "Bf6",
@@ -5338,7 +5544,7 @@
                   "san": "Nc6",
                   "uci": "a5c6",
                   "fen": "r3n1k1/3b2np/1qNp1bpB/1p1Pp3/1P2Pp2/1Q1B1N1P/5PP1/2R3K1 b - - 9 33",
-                  "comment": "Конь встал в лагере чёрных."
+                  "comment": "Конь встаёт в самом лагере чёрных: пешка d5 его защищает. Под боем e5."
                 },
                 {
                   "san": "Nh5",
@@ -5348,7 +5554,8 @@
                 {
                   "san": "Qb2",
                   "uci": "b3b2",
-                  "fen": "r3n1k1/3b3p/1qNp1bpB/1p1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/2R3K1 b - - 11 34"
+                  "fen": "r3n1k1/3b3p/1qNp1bpB/1p1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/2R3K1 b - - 11 34",
+                  "comment": "Ферзь нападает на e5 по диагонали. За этой пешкой стоит чёрный король."
                 },
                 {
                   "san": "Bg7",
@@ -5358,7 +5565,8 @@
                 {
                   "san": "Bxg7",
                   "uci": "h6g7",
-                  "fen": "r3n1k1/3b2Bp/1qNp2p1/1p1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/2R3K1 b - - 0 35"
+                  "fen": "r3n1k1/3b2Bp/1qNp2p1/1p1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/2R3K1 b - - 0 35",
+                  "comment": "Меняем слона, защитника чёрных полей. Король теперь остаётся на открытой диагонали."
                 },
                 {
                   "san": "Kxg7",
@@ -5379,7 +5587,8 @@
                 {
                   "san": "Rxb5",
                   "uci": "c5b5",
-                  "fen": "r3n3/3b2kp/q1Np2p1/1R1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/6K1 b - - 0 37"
+                  "fen": "r3n3/3b2kp/q1Np2p1/1R1Pp2n/1P2Pp2/3B1N1P/1Q3PP1/6K1 b - - 0 37",
+                  "comment": "Берём пешку: ладью поддерживает слон. Чёрные заняты конём и не могут ответить."
                 },
                 {
                   "san": "Nc7",
@@ -5419,7 +5628,8 @@
                 {
                   "san": "Kh2",
                   "uci": "g1h2",
-                  "fen": "rR6/2nb2kp/3p2p1/3PN2n/1P2Pp2/5N1P/1Q3PPK/3q4 b - - 2 40"
+                  "fen": "rR6/2nb2kp/3p2p1/3PN2n/1P2Pp2/5N1P/1Q3PPK/3q4 b - - 2 40",
+                  "comment": "Король отходит от шаха, и ферзь b2 готов открыть диагональ. Дальше решат два коня."
                 },
                 {
                   "san": "Ra1",
