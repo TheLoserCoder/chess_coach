@@ -3174,7 +3174,7 @@
                   "accept": [
                     "Nc6"
                   ],
-                  "comment": "Слон выходит с шахом: с этого хода начинается ловушка."
+                  "comment": "Даём шах, и белые должны закрыться слоном. Пешка e3 после этого останется под нашим ударом."
                 },
                 {
                   "san": "Bd2",
@@ -3205,7 +3205,7 @@
                   "san": "exf2+",
                   "uci": "e3f2",
                   "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP3pPP/RN1QKBNR w KQkq - 0 7",
-                  "comment": "Король не может взять: ферзь d1 останется без защиты.",
+                  "comment": "Берём с шахом: если король возьмёт пешку, наш ферзь заберёт ферзя d1. Поэтому он выйдет на e2.",
                   "shapes": [
                     {
                       "from": "d8",
@@ -3244,7 +3244,7 @@
                   "san": "Qh4+",
                   "uci": "d8h4",
                   "fen": "rnb1k1nr/ppp2ppp/8/4P3/1BP4q/8/PP4PP/RN1QKBnR w kq - 2 9",
-                  "comment": "Белый король в центре, и все наши фигуры идут к нему.",
+                  "comment": "Даём шах: король белых стоит открыто, а рокировать он уже не сможет. Конь g1 отнимает у него поле e2.",
                   "shapes": [
                     {
                       "from": "h4",
@@ -3364,7 +3364,8 @@
                 {
                   "san": "exf2+",
                   "uci": "e3f2",
-                  "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP3pPP/RN1QKBNR w KQkq - 0 7"
+                  "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP3pPP/RN1QKBNR w KQkq - 0 7",
+                  "comment": "Берём с шахом: если король возьмёт пешку, наш ферзь заберёт ферзя d1. Поэтому он выйдет на e2."
                 },
                 {
                   "san": "Ke2",
@@ -3406,7 +3407,8 @@
                 {
                   "san": "Qh4+",
                   "uci": "d8h4",
-                  "fen": "rnb1k1nr/ppp2ppp/8/4P3/1BP4q/8/PP4PP/RN1QKBnR w kq - 2 9"
+                  "fen": "rnb1k1nr/ppp2ppp/8/4P3/1BP4q/8/PP4PP/RN1QKBnR w kq - 2 9",
+                  "comment": "Даём шах: король белых стоит открыто, а рокировать он уже не сможет. Конь g1 отнимает у него поле e2."
                 }
               ]
             },
@@ -3718,7 +3720,7 @@
                   "san": "d4",
                   "uci": "d5d4",
                   "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
-                  "comment": "Ставим клин.",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно.",
                   "shapes": [
                     {
                       "from": "d4",
@@ -3910,7 +3912,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 }
               ]
             },
@@ -3939,7 +3942,7 @@
                         "san": "Bb4+",
                         "uci": "f8b4",
                         "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bPp4/4P3/PP3PPP/RNBQKBNR w KQkq - 1 5",
-                        "comment": "Начинается ловушка Ласкера."
+                        "comment": "Даём шах, и белые должны закрыться слоном. Пешка e3 после этого останется под нашим ударом."
                       }
                     ],
                     [
@@ -4865,7 +4868,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 },
                 {
                   "san": "Nf3",
@@ -5248,7 +5252,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 },
                 {
                   "san": "Nf3",
@@ -5583,7 +5588,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 },
                 {
                   "san": "Nf3",
@@ -9362,7 +9368,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 },
                 {
                   "san": "Nf3",
@@ -9823,7 +9830,8 @@
                 {
                   "san": "d4",
                   "uci": "d5d4",
-                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+                  "fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+                  "comment": "Идём вперёд и отнимаем у белого коня поле c3. Пешка на d4 стесняет белых, а e3 играть им опасно."
                 },
                 {
                   "san": "Nf3",

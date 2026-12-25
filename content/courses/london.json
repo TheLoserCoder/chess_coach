@@ -18262,7 +18262,8 @@
                       {
                         "san": "Nc3",
                         "uci": "b1c3",
-                        "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq - 3 3"
+                        "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq - 3 3",
+                        "comment": "Развиваем коня: с c3 он прыгнет на b5. Вместе со слоном он нападёт на c7."
                       },
                       {
                         "san": "e6",
@@ -18476,7 +18477,8 @@
                             {
                               "san": "e3",
                               "uci": "e2e3",
-                              "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 0 4"
+                              "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 0 4",
+                              "comment": "Защищаем d4 и слона f4, открываем слона f1. Дальше конь пойдёт на b5."
                             }
                           ],
                           [
@@ -21517,7 +21519,8 @@
                       {
                         "san": "e3",
                         "uci": "e2e3",
-                        "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 0 4"
+                        "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 0 4",
+                        "comment": "Защищаем d4 и слона f4, открываем слона f1. Дальше конь пойдёт на b5."
                       },
                       {
                         "san": "Nc6",
@@ -21613,7 +21616,8 @@
                       {
                         "san": "Nb5",
                         "uci": "c3b5",
-                        "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 2 5"
+                        "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 2 5",
+                        "comment": "Конь и слон f4 вместе нападают на c7. Там грозит вилка на короля и ладью a8."
                       }
                     ],
                     [
@@ -23564,7 +23568,8 @@
                       {
                         "san": "Nb5",
                         "uci": "c3b5",
-                        "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 4 5"
+                        "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 4 5",
+                        "comment": "Конь и слон f4 вместе нападают на c7. Там грозит вилка на короля и ладью a8."
                       }
                     ],
                     [
@@ -23909,7 +23914,8 @@
                                   "to": "c7",
                                   "color": "good"
                                 }
-                              ]
+                              ],
+                              "comment": "Вилка: конь даёт шах и нападает на ладью a8. Король уйдёт, и мы её заберём."
                             }
                           ],
                           [
@@ -24074,7 +24080,8 @@
                 {
                   "san": "Nb5",
                   "uci": "c3b5",
-                  "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 4 5"
+                  "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 4 5",
+                  "comment": "Конь и слон f4 вместе нападают на c7. Там грозит вилка на короля и ладью a8."
                 },
                 {
                   "san": "Qa5+",

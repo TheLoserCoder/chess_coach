@@ -4558,7 +4558,7 @@
                   "san": "Qxf7#",
                   "uci": "d5f7",
                   "fen": "r1bqk2r/ppppbQ1p/2n4p/8/2B1P3/2p2N2/PP3PPP/RN2K2R b KQkq - 0 8",
-                  "comment": "Мат.",
+                  "comment": "Мат: коня h6 больше нет, поле f7 никто не защищает, а ферзя прикрывает слон c4.",
                   "shapes": [
                     {
                       "from": "d5",
@@ -8002,7 +8002,7 @@
                         "san": "Qf5#",
                         "uci": "d5f5",
                         "fen": "r1bq2nr/pppp2pp/2n3k1/2b2Q2/4P3/2p2N2/PP3PPP/RNB1K2R b KQ - 3 8",
-                        "comment": "Мат."
+                        "comment": "Мат: ферзя на f5 защищает пешка e4, а поле g5 держит конь f3."
                       }
                     ]
                   ]
@@ -8838,7 +8838,7 @@
                               "san": "Qf5#",
                               "uci": "d5f5",
                               "fen": "r1bq2nr/pppp2p1/2n3kp/2b2Q2/4P3/2p2N2/PP3PPP/RNB2RK1 b - - 3 9",
-                              "comment": "Мат."
+                              "comment": "Мат: ферзя на f5 защищает пешка e4. Королю нельзя было выходить на g6."
                             }
                           ],
                           [
@@ -12833,7 +12833,7 @@
                         "san": "Qf5#",
                         "uci": "d5f5",
                         "fen": "r1bq2nr/pppp2p1/2n3kp/2b2Q2/4P3/2p2N2/PP3PPP/RNB2RK1 b - - 3 9",
-                        "comment": "Мат."
+                        "comment": "Мат: ферзя на f5 защищает пешка e4. Королю нельзя было выходить на g6."
                       }
                     ],
                     [
@@ -14395,7 +14395,7 @@
                         "san": "Be6#",
                         "uci": "c4e6",
                         "fen": "r1bq2nr/pppkbQpp/2npB3/8/4P3/2p2N2/PP3PPP/RNB1K2R b KQ - 2 8",
-                        "comment": "Мат."
+                        "comment": "Мат: слона на e6 защищает ферзь f7, и королю на d7 некуда деться."
                       }
                     ],
                     [
@@ -14421,7 +14421,7 @@
                         "san": "Qxf7#",
                         "uci": "d5f7",
                         "fen": "r1bqk2r/ppppbQpp/2n2n2/8/2B1P3/2p2N2/PP3PPP/RNB1K2R b KQkq - 0 7",
-                        "comment": "Мат."
+                        "comment": "Мат на f7: ферзя защищает слон c4. Конь f6 напал на ферзя, но мат не остановил."
                       }
                     ]
                   ]
@@ -14864,7 +14864,7 @@
                   "san": "Qf7#",
                   "uci": "d5f7",
                   "fen": "r1bqk2r/pp2bQpp/2pp4/4N1B1/4R3/8/PpP2PPP/4R1K1 b - - 1 14",
-                  "comment": "Мат."
+                  "comment": "Мат: ферзя на f7 защищает конь e5, а короля заперли свои же фигуры."
                 }
               ]
             },
@@ -15079,7 +15079,7 @@
                   "san": "Qxe7#",
                   "uci": "d6e7",
                   "fen": "r1b1k2r/pp2Q1pp/2p5/3q2B1/8/2p2N2/PPP2PPP/R5K1 b - - 0 16",
-                  "comment": "Мат."
+                  "comment": "Мат: ферзя на e7 защищает слон g5, и королю некуда уйти."
                 }
               ]
             }
@@ -18607,7 +18607,7 @@
                   "san": "Qxf2#",
                   "uci": "f6f2",
                   "fen": "r1b1k1nr/pppp1ppp/2N5/2b5/4P3/2N5/PPP2qPP/R1BQKB1R w KQkq - 0 7",
-                  "comment": "Мат.",
+                  "comment": "Мат на f2: ферзя защищает слон c5. Белые развивались и не заметили угрозы.",
                   "shapes": [
                     {
                       "from": "f6",
@@ -20483,7 +20483,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/2b5/4P3/2N5/PPP2qPP/R1BQKB1R w KQkq - 0 7",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон c5. Белые развивались и не заметили угрозы."
                       }
                     ],
                     [
@@ -20496,7 +20496,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/8/N1b5/4P3/8/PPP2qPP/RNBQKB1R w KQkq - 0 7",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон c5. Конь спасся, а король нет."
                       }
                     ],
                     [
@@ -20509,7 +20509,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/2b1P3/8/8/PPP2qPP/RNBQKB1R w KQkq - 0 7",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон c5. Нападение на ферзя запоздало."
                       }
                     ],
                     [
@@ -20547,7 +20547,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/4P3/8/4b3/PPP2qPP/RN1QKB1R w KQkq - 0 8",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон e3, которого белые не взяли."
                       }
                     ],
                     [
@@ -20560,7 +20560,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/8/4P3/2N1b3/PPP2qPP/R2QKB1R w KQkq - 0 8",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон e3. Белым нужно было взять его пешкой."
                       }
                     ]
                   ]
@@ -22153,7 +22153,7 @@
                                     "san": "Qxf2#",
                                     "uci": "f6f2",
                                     "fen": "r1b1k1nr/pppp1ppp/2N5/4P3/8/4b3/PPP2qPP/RN1QKB1R w KQkq - 0 8",
-                                    "comment": "Мат."
+                                    "comment": "Мат на f2: ферзя защищает слон e3, которого белые не взяли."
                                   }
                                 ]
                               ]
@@ -22885,7 +22885,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/2b5/4P3/2N5/PPP2qPP/R1BQKB1R w KQkq - 0 7",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон c5. Белые развивались и не заметили угрозы."
                       }
                     ]
                   ]
@@ -22911,7 +22911,7 @@
                         "san": "Qxf2#",
                         "uci": "f6f2",
                         "fen": "r1b1k1nr/pppp1ppp/2N5/4P3/8/4b3/PPP2qPP/RN1QKB1R w KQkq - 0 8",
-                        "comment": "Мат."
+                        "comment": "Мат на f2: ферзя защищает слон e3, которого белые не взяли."
                       }
                     ]
                   ]
