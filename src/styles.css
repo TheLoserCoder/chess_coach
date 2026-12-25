@@ -14,9 +14,22 @@
   --eval: 32px;
   /* One frame for every screen: the board with its bar and panel fills it, and pages have the same left and right edge. */
   --gutter: var(--space-6);
+  /* The bar on top with the sections, and the distance of the board, the panel and the list from the edges of the window. */
+  --top: 48px; --edge: var(--space-4);
   --bar-place: calc(var(--eval) + var(--space-2));
-  --size: round(down, min(100dvh - 104px, 100vw - var(--bar) - 2 * var(--space-8) - var(--bar-place) - var(--gutter) - var(--side)), 8px);
+  --size: round(down, min(100dvh - var(--top) - 2 * var(--edge) - var(--space-3) - var(--touch), 100vw - 2 * var(--edge) - var(--bar-place) - var(--gutter) - var(--side)), 8px);
   --frame: calc(var(--size) + var(--bar-place) + var(--gutter) + var(--side));
+  /*
+   * On a board screen the panel stands at the right edge of the window and the list of steps at the left one.
+   * --room is what the board leaves to them. With place for the list the panel takes as much as keeps the board in the middle,
+   * without it as much as there is; --tight is 0 px only without that place.
+   */
+  --room: calc(100vw - var(--size) - var(--bar-place) - var(--gutter) - var(--edge));
+  --tight: clamp(0px, (var(--room) - var(--side) - var(--list) - var(--gutter) - var(--edge) + 1px) * 1000, 1000px);
+  --middle: calc((100vw - var(--size) - var(--bar-place)) / 2 - var(--gutter) - var(--edge));
+  --panel-width: max(clamp(var(--side), var(--middle), 480px), min(480px, var(--room) - var(--edge)) - var(--tight));
+  /* On a very wide window the board stays in the middle and the panel at the edge. */
+  --apart: calc(var(--gutter) + max(0px, var(--middle) - var(--panel-width)));
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/24px 'Segoe UI', system-ui, sans-serif; }
@@ -56,7 +69,6 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .tip-name::before { content: ''; position: absolute; left: calc(var(--corner) - 4px); width: 8px; height: 8px; border-radius: 1px; background: inherit; transform: rotate(45deg); }
 .tip-name.above::before { bottom: -4px; }
 .tip-name.below::before { top: -4px; }
-.tip-name.beside::before { left: -4px; top: calc(50% - 4px); }
 .tip-name:popover-open { animation: appear var(--quick) var(--ease); }
 .page > .choice { justify-self: start; }
 .choice { display: inline-flex; height: var(--control); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
@@ -72,17 +84,27 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .side.white { background: var(--ink); }
 .side.black { background: var(--bar-black); }
 
-/* Shell. The first section is level with the top of the page or the board, the settings with their bottom. */
-.app { display: grid; grid-template-columns: var(--bar) minmax(0, 1fr); height: 100dvh; }
-nav { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-6) 0; border-right: 1px solid var(--line); }
-nav a, nav .icon-button { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--radius-md); color: var(--muted); text-decoration: none; }
+/* Shell: the bar on top is the title of the window too, so an empty place in it moves the window. */
+.app { display: grid; grid-template-rows: var(--top) minmax(0, 1fr); height: 100dvh; }
+.view { display: contents; }
+.top { display: flex; align-items: center; gap: var(--space-1); padding: 0 calc(var(--edge) - var(--space-2)); border-bottom: 1px solid var(--line); app-region: drag; }
+.top a, .top button { app-region: no-drag; }
+.travel { display: flex; margin-right: var(--space-3); }
+nav { flex: 1; display: flex; gap: var(--space-1); }
+nav a { display: flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control); min-width: var(--touch); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--muted); text-decoration: none; white-space: nowrap; }
 nav a:hover { background: var(--panel); color: var(--ink); }
-nav a[aria-current] { color: var(--accent); background: var(--panel); }
-nav a span { display: none; }
+nav a[aria-current] { color: var(--ink); background: var(--panel); }
+nav a[aria-current] svg { color: var(--accent); }
+@media (max-width: 1099px) { .top nav a span { display: none; } }
+/* The installed trainer has no title of its own: the bar stands in its place, left of the buttons of the window. */
+@media (display-mode: window-controls-overlay) {
+  .top { padding-left: calc(env(titlebar-area-x, 0px) + var(--space-2)); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-2)); }
+}
+@media (display-mode: window-controls-overlay) and (max-width: 1299px) { .top nav a span { display: none; } }
 
 /* Pages */
 /* The first line of a page is as high as a control: a title, a title with a button, or the way back. */
-.page { overflow-y: auto; scrollbar-gutter: stable both-edges; display: grid; grid-template-columns: var(--frame); justify-content: center; align-content: start; gap: var(--space-6); padding: var(--space-6) 0 var(--space-12); }
+.page { overflow: hidden auto; scrollbar-gutter: stable both-edges; display: grid; grid-template-columns: var(--frame); justify-content: center; align-content: start; gap: var(--space-6); padding: var(--space-6) 0 var(--space-12); }
 .page > section, .stack { display: grid; gap: var(--space-3); }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--control); }
 button.back, button.back:hover:not(:disabled) { min-height: 0; padding: 0; border: 0; background: none; }
@@ -141,8 +163,8 @@ button.row-link:hover:not(:disabled) { background: none; }
 /* Statistics */
 .filters .popover-window:has(> .stack) { width: max-content; }
 .stack > .choice { justify-self: start; }
-nav.page-tabs { flex-direction: row; align-items: stretch; gap: var(--space-6); padding: 0; border-right: 0; }
-nav.page-tabs a, nav.page-tabs a:hover, nav.page-tabs a[aria-current] { display: inline-flex; flex: none; width: auto; height: 100%; border-radius: 0; background: none; font-size: 15px; line-height: 24px; }
+nav.page-tabs { flex: none; align-items: stretch; gap: var(--space-6); padding: 0; border-right: 0; }
+nav.page-tabs a, nav.page-tabs a:hover, nav.page-tabs a[aria-current] { display: inline-flex; flex: none; min-width: 0; height: 100%; padding: 0; border-radius: 0; background: none; font-size: 15px; line-height: 24px; }
 nav.page-tabs a[aria-current] { color: var(--ink); }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { height: var(--control); padding: 0 var(--space-2); border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; }
@@ -221,7 +243,7 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 
 /* Board screen: every zone has a size of its own, so nothing moves during a move. */
 /* Without the bar its place goes to the panel, so the edges stay. */
-.board-screen { display: grid; grid-template-columns: calc(var(--size) + var(--bar-place)) minmax(0, 1fr); width: var(--frame); justify-self: center; align-content: center; gap: var(--gutter); padding: var(--space-6) 0; }
+.board-screen { display: grid; grid-template-columns: calc(var(--size) + var(--bar-place)) minmax(0, 1fr); width: calc(var(--size) + var(--eval) + var(--space-2) + var(--apart) + var(--panel-width)); justify-self: end; align-content: center; gap: var(--apart); margin-right: var(--edge); }
 .board-screen.no-bar { --bar-place: 0px; }
 .board-row { display: grid; grid-template-columns: var(--eval) var(--size); gap: var(--space-2); }
 .no-bar .board-row { grid-template-columns: var(--size); }
@@ -386,10 +408,9 @@ img.mini { background: none; }
 .steps .done { background: var(--good); }
 .steps .failed { background: var(--bad); }
 .steps .now { background: var(--accent); }
-/* The names of the steps, level with the panel. The list, the board and the panel stand in the middle together. */
-.lesson-side { position: fixed; left: var(--bar); top: calc((100dvh - var(--size) - var(--bar)) / 2); width: calc((100vw - var(--bar) - var(--frame) + var(--list) - var(--gutter)) / 2); height: calc(var(--size) + var(--bar)); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); pointer-events: none; }
-.lesson-side.listed + .board-screen { position: relative; left: calc((var(--list) + var(--gutter)) / 2); }
-.lesson-side > * { width: var(--list); pointer-events: auto; }
+/* The names of the steps, level with the panel, at the left edge of the window. */
+.lesson-side { position: fixed; left: 0; top: calc(var(--top) + (100dvh - var(--top) - var(--size) - var(--bar)) / 2); width: calc(100vw - var(--edge) - var(--panel-width) - var(--apart) - var(--size) - var(--bar-place)); height: calc(var(--size) + var(--bar)); padding-left: var(--edge); display: flex; flex-direction: column; gap: var(--space-2); pointer-events: none; }
+.lesson-side > * { width: min(320px, 100% - var(--gutter)); pointer-events: auto; }
 .lesson-side h2 { flex: none; padding: var(--space-4) var(--space-3); }
 .step-list { display: grid; align-content: start; overflow-y: auto; scrollbar-width: thin; }
 .step-list button { display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--muted); text-align: left; white-space: normal; overflow-wrap: anywhere; }
@@ -501,11 +522,12 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .settings { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-4); align-items: center; }
 .settings > :nth-child(even) { justify-self: end; }
 /* Settings: a window almost as large as the screen */
-.settings-window { width: calc(100vw - var(--space-12)); max-width: 1440px; height: calc(100dvh - var(--space-12)); max-height: 960px; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); overflow: hidden; }
+/* It lies under the bar on top, which goes on working. */
+.settings-shade { position: fixed; inset: var(--top) 0 0; z-index: 60; background: rgb(0 0 0 / 0.55); }
+.settings-window { position: fixed; inset: var(--top) 0 0; z-index: 61; width: calc(100vw - var(--space-12)); max-width: 1440px; height: calc(100dvh - var(--top) - 2 * var(--edge)); max-height: 960px; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); overflow: hidden; }
 /* Three columns: sections, the sample, what can be tuned. The wrappers between them take no part in the grid. */
 .settings-window[open] { display: grid; grid-template-columns: 224px minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); }
 .settings-body, .look, .sounds { display: contents; }
-.settings-window::backdrop { background: rgb(0 0 0 / 0.55); }
 .settings-window > header { grid-area: 1 / 1; display: grid; align-content: start; gap: var(--space-4); padding: var(--space-6) var(--space-3); }
 .settings-window > header h2 { padding: 0 var(--space-3); }
 .sections { display: grid; gap: var(--space-1); }
@@ -602,19 +624,21 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 @media (max-width: 1199px) { .pairs .thumb { width: 36px; height: 36px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
-  :root { --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--bar); }
-  nav { grid-row: 2; flex-direction: row; gap: 0; padding: 0; border-right: 0; border-top: 1px solid var(--line); }
-  nav a { flex: 1; width: auto; height: 100%; align-content: center; border-radius: 0; font-size: 11px; line-height: 16px; }
-  nav a[aria-current] { background: none; }
-  nav a span { display: block; }
-  nav > .gap, nav > .icon-button, nav > .wide-only, .wide-only { display: none; }
-  nav .gear { flex: 0 0 var(--touch); }
+  :root { --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
+  .app { grid-template-rows: minmax(0, 1fr) var(--bar); }
+  .top { grid-row: 2; gap: 0; padding: 0; border-bottom: 0; border-top: 1px solid var(--line); }
+  .travel { display: none; }
+  nav { gap: 0; height: 100%; }
+  nav a { flex: 1; flex-direction: column; gap: 0; min-width: 0; height: 100%; padding: 0; border-radius: 0; font-size: 11px; line-height: 16px; }
+  nav a[aria-current] { color: var(--accent); background: none; }
+  .top nav a span { display: block; }
+  .wide-only, .icon-button.wide-only, nav a.wide-only { display: none; }
+  .top .gear { width: var(--touch); height: 100%; }
   .page { gap: var(--space-4); padding: var(--space-4) 0 var(--space-8); }
   .back { height: 24px; }
   .tiles { gap: var(--space-2); }
   .add-games p { flex-basis: 100%; min-height: 24px; }
-  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; padding: 0; }
+  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; margin: 0; }
   .board-row, .no-bar .board-row { grid-template-columns: var(--size); justify-content: center; gap: 0; }
   .bar { height: var(--eval); border-radius: 0; }
   .bar-white { transform: scaleX(var(--share)); transform-origin: left; }
@@ -626,9 +650,9 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   cg-board { border-radius: 0; }
   .toolbar { margin: 0; padding: 0 var(--space-2); }
   .toolbar .group { gap: 0; }
-  .toolbar .group:first-child, .toolbar .group:last-child { flex: 1 0 auto; }
+  .toolbar .group:first-child, .toolbar .group:last-child { flex: 1 1 auto; }
   .toolbar button:not(.icon-button) { padding: 0 var(--space-3); border-color: transparent; background: none; }
-  .toolbar .icon-button { width: 40px; }
+  .toolbar .icon-button { flex: 0 1 40px; }
   .panel { height: auto; border-radius: 0; }
   .panel-footer .primary { flex: 1 1 auto; }
   .panel-footer .gap:has(+ .primary) { flex: none; }
@@ -701,7 +725,6 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .preview { width: 176px; }
   .look-tune { margin-top: 0; }
   .look-tune, .sound-list, .trainer { padding: var(--space-4); border-left: 0; overflow: visible; }
-  nav > .icon-button.gear { display: grid; height: 100%; }
   .course-header { grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
 }
 
@@ -742,14 +765,14 @@ button, .button, select, input, .tile, .card, nav a, .parts a, .tabs > *, .move-
 .page .tile:not(.off, .award):hover:not(:active) { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(0 0 0 / 0.3); }
 /* A moved card would carry its open window with it, so here only the light changes. */
 .card:has(> a:hover) { box-shadow: 0 6px 16px rgb(0 0 0 / 0.3); }
-nav a svg, nav .icon-button svg { transition: transform var(--quick) var(--ease); }
-nav a:hover svg, nav .icon-button:hover svg { transform: scale(1.1); }
+nav a svg, .top .icon-button svg { transition: transform var(--quick) var(--ease); }
+nav a:hover svg, .top .icon-button:hover:not(:disabled) svg { transform: scale(1.1); }
 
 .popover-window { animation: pop 0.14s var(--ease); transform-origin: top right; }
 .toast { animation: rise 0.2s var(--ease); }
 .promotion { animation: appear 0.12s; }
 .settings-window[open] { animation: pop 0.2s var(--ease); }
-.settings-window::backdrop { animation: appear 0.2s; }
+.settings-shade { animation: appear 0.2s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }

@@ -42,7 +42,7 @@ test('makes branches, promotes a pawn and switches help off', async ({ page }) =
   await page.getByRole('button', { name: 'Ещё' }).click();
   await page.getByRole('button', { name: 'Вставить партию' }).click();
   await page.getByRole('textbox').fill('8/P6k/8/8/8/8/8/K7 w - - 0 1');
-  await page.getByRole('button', { name: 'Открыть' }).click();
+  await page.getByRole('button', { name: 'Открыть', exact: true }).click();
   await square(page, 'a7');
   await square(page, 'a8');
   await page.getByRole('button', { name: 'Конь' }).click();

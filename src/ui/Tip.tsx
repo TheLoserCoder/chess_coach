@@ -17,16 +17,18 @@ export function Tip() {
     };
     const show = (target: HTMLElement) => {
       if (!target.isConnected || !target.dataset.tip) return;
+      // A section whose name is written next to its icon needs no plate.
+      const name = target.querySelector('span');
+      if (target.closest('.top') && name?.offsetWidth) return;
       box.textContent = target.dataset.tip;
       box.showPopover();
       const place = target.getBoundingClientRect();
       const { width, height } = box.getBoundingClientRect();
-      const beside = !!target.closest('.app > nav');
-      const left = beside ? place.right + GAP : place.left + (place.width - width) / 2;
-      const top = beside ? place.top + (place.height - height) / 2 : place.top - height - GAP;
+      const left = place.left + (place.width - width) / 2;
+      const top = place.top - height - GAP;
       const x = Math.max(GAP, Math.min(left, innerWidth - width - GAP));
-      const below = !beside && top < GAP;
-      box.className = `tip-name ${beside ? 'beside' : below ? 'below' : 'above'}`;
+      const below = top < GAP;
+      box.className = `tip-name ${below ? 'below' : 'above'}`;
       box.style.left = `${x}px`;
       box.style.top = `${below ? place.bottom + GAP : top}px`;
       // The corner stays at the button also where the edge of the window has pushed the plate aside.

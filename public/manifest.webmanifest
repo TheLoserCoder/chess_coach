@@ -2,8 +2,10 @@
   "name": "Шахматный тренажёр",
   "short_name": "Шахматы",
   "lang": "ru",
+  "id": "/",
   "start_url": "/",
   "display": "standalone",
+  "display_override": ["window-controls-overlay"],
   "background_color": "#1b1718",
   "theme_color": "#1b1718",
   "icons": [

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
 import { api, type AppInfo } from './api';
 import { ArrowSettings } from './ArrowSettings';
+import { install, useWindowState } from './install';
 import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
@@ -17,25 +18,32 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('look');
   useEffect(() => {
-    dialog.current?.showModal();
+    const before = document.activeElement as HTMLElement | null;
+    // Not a modal one: the bar on top must go back and forward from here too. App.tsx turns the screen underneath off.
+    dialog.current?.show();
     // The arrow keys must not turn the moves of the game behind the window.
     const mute = (event: KeyboardEvent) => {
-      // A closed window stays in the page for a moment; keys pressed then already belong to the game.
       // Escape goes on: an open list inside takes it.
-      if (event.key !== 'Escape' && dialog.current?.open && !dialog.current.contains(event.target as Node)) event.stopImmediatePropagation();
+      if (event.key !== 'Escape' && !dialog.current?.contains(event.target as Node)) event.stopImmediatePropagation();
     };
+    const escape = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && close();
     window.addEventListener('keydown', mute, true);
-    return () => window.removeEventListener('keydown', mute, true);
-  }, []);
+    window.addEventListener('keydown', escape);
+    return () => {
+      window.removeEventListener('keydown', mute, true);
+      window.removeEventListener('keydown', escape);
+      before?.focus();
+    };
+  }, [close]);
   return (
+    <>
+    {/* A colour dragged out of its field ends with a click here; only a press closes the window. */}
+    <div className="settings-shade" onPointerDown={close} />
     <dialog
       ref={dialog}
       className="settings-window"
       aria-labelledby="settings-title"
-      onClose={close}
-      // A colour dragged out of its field ends with a click on the window's edge; only a press there closes it.
-      onPointerDown={(event) => event.target === event.currentTarget && dialog.current?.close()}
-      onKeyDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => event.key !== 'Escape' && event.stopPropagation()}
     >
       <header>
         <h2 id="settings-title">Настройки</h2>
@@ -43,7 +51,7 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
           {TABS.map(([key, name, Icon]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}><Icon size={20} strokeWidth={1.75} />{name}</button>)}
         </div>
       </header>
-      <IconButton icon={X} label="Закрыть" onClick={() => dialog.current?.close()} />
+      <IconButton icon={X} label="Закрыть" onClick={close} />
       <div className="settings-body" role="tabpanel">
         {tab === 'look' && <LookSettings settings={settings} change={change} />}
         {tab === 'arrows' && <ArrowSettings settings={settings} change={change} />}
@@ -63,11 +71,32 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
                 </select>
               </div>
             </section>
+            <WindowTitle />
             <Device />
           </div>
         )}
       </div>
     </dialog>
+    </>
+  );
+}
+
+/** How to put the bar on top in place of the window's title. The browser lets only the player do it. */
+function WindowTitle() {
+  const state = useWindowState();
+  if (state === 'none' || state === 'merged') return null;
+  return (
+    <section>
+      <h3>Окно без заголовка</h3>
+      {state === 'offer' ? (
+        <>
+          <p className="muted">Разделы встанут на место заголовка Windows. Для этого тренажёр нужно один раз установить как приложение браузера: уроки и настройки останутся на месте.</p>
+          <button onClick={() => void install()}>Установить</button>
+        </>
+      ) : (
+        <p className="muted">Нажмите стрелку вверх в заголовке установленного окна, рядом с кнопкой «Свернуть». Заголовок спрячется, и разделы встанут на его место.</p>
+      )}
+    </section>
   );
 }
 

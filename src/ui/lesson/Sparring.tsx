@@ -108,6 +108,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       orientation={step.side}
       staged
       alone={rival}
+      sandbox={!rival || !!end}
       board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[
         <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,

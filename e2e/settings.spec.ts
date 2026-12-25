@@ -1,8 +1,9 @@
 import { move } from './helpers';
 import { expect, test, type Page } from './test';
 
+/** The open settings survive a reload, as every step of the history does. */
 const open = async (page: Page, tab?: string) => {
-  await page.getByRole('button', { name: 'Настройки' }).click();
+  if (!(await page.evaluate(() => history.state?.settings))) await page.getByRole('button', { name: 'Настройки' }).click();
   if (tab) await page.getByRole('tab', { name: tab }).click();
 };
 /** Chooses a line in a drop-down list of presets. */

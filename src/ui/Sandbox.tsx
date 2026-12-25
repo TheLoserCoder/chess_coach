@@ -25,15 +25,41 @@ const roles: [Role, string][] = [['king', 'король'], ['queen', 'ферзь
 const colors: [Color, string][] = [['white', 'Белый'], ['black', 'Чёрный']];
 const castles = [['K', 'Белые O-O'], ['Q', 'Белые O-O-O'], ['k', 'Чёрные O-O'], ['q', 'Чёрные O-O-O']] as const;
 
+interface Props extends SettingsProps {
+  /** A position brought from another screen: it opens ready for moves. */
+  fen?: string;
+  side: 'white' | 'black';
+  /** The visit in the history: coming back to it finds the moves that were tried. */
+  visit: string;
+}
+
+interface Kept { setup: Setup; tree: GameTree | null; orientation: 'white' | 'black' }
+const visits = new Map<string, Kept>();
+
+function begin(fen: string | undefined, side: 'white' | 'black'): Kept {
+  const setup = fen ? readSetup(fen) : null;
+  if (!fen || !setup || setupProblem(setup)) return { setup: loadSandbox(), tree: null, orientation: 'white' };
+  try {
+    return { setup, tree: createTree(fen), orientation: side };
+  } catch {
+    return { setup, tree: null, orientation: side };
+  }
+}
+
 /** Any position: set the pieces up by hand, then try moves with the engine watching. */
-export function Sandbox({ settings, change }: SettingsProps) {
-  const [setup, setSetup] = useState<Setup>(loadSandbox);
-  const [tree, setTree] = useState<GameTree | null>(null);
+export function Sandbox({ fen: brought, side: from, visit, settings, change }: Props) {
+  const [first] = useState(() => visits.get(visit) ?? begin(brought, from));
+  const [setup, setSetup] = useState(first.setup);
+  const [tree, setTree] = useState(first.tree);
   const [tool, setTool] = useState<Tool>(null);
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [orientation, setOrientation] = useState(first.orientation);
   const [toast, setNotice] = useToast();
   const board = useRef<Api | null>(null);
-  useEffect(() => save('sandbox', setup), [setup]);
+  // A position that was only brought here does not replace the one set up by hand.
+  useEffect(() => {
+    if (setup !== first.setup) save('sandbox', setup);
+  }, [setup, first]);
+  useEffect(() => void visits.set(visit, { setup, tree, orientation }), [visit, setup, tree, orientation]);
 
   const problem = useMemo(() => setupProblem(setup), [setup]);
   const fen = setupFen(setup);
@@ -92,6 +118,7 @@ export function Sandbox({ settings, change }: SettingsProps) {
   return (
     <BoardScreen
       bar
+      sandbox={false}
       score={assists.bar ? (playable ? shownScore : undefined) : null}
       orientation={orientation}
       board={
