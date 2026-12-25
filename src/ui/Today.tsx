@@ -90,25 +90,28 @@ function nextDue(courses?: OpenCourse[]): string | undefined {
   return days === 0 ? 'сегодня' : days === 1 ? 'завтра' : day(at);
 }
 
-/** What is time to repeat: lines of the openings and own mistakes in one list. */
+/** What waits for the player: a game that was left, own mistakes and lines of the openings, in one list. */
 function Due({ courses, mistakes }: { courses?: OpenCourse[]; mistakes?: number }) {
+  const [match] = useState(loadMatch);
+  const left = match && !match.end && match.tree.root !== match.tree.current ? match : undefined;
   const rows = useMemo(() => courses && mistakes !== undefined ? [
+    ...(left ? [{ key: 'match', to: '#/match', title: 'Партия не закончена', unit: `${left.control ? nameOf(left.control) : 'без часов'}, ход ${currentNode(left.tree).fen.split(' ')[5]}` }] : []),
     ...(mistakes ? [{ key: 'mistakes', to: '#/train', title: 'Мои ошибки', count: mistakes, unit: count(mistakes, 'позиция', 'позиции', 'позиций') }] : []),
     ...courses.map((open) => ({ key: open.course.id, to: href('lessons', open.course.id, '~review'), title: open.course.title, count: summaryOf(open).due })).filter((row) => row.count).map((row) => ({ ...row, unit: count(row.count, 'линия', 'линии', 'линий') })),
-  ] : undefined, [courses, mistakes]);
+  ] : undefined, [courses, mistakes, left]);
   const next = useMemo(() => nextDue(courses), [courses]);
   const shape = useShape('home-due', rows && Math.min(rows.length, DUE), 0);
   const words = useShape('home-due-next', courses && (next ? `Следующее повторение ${next}.` : 'Пройденные линии появятся здесь в свой срок.'), 'Следующее повторение завтра.');
   const waiting = rows ? rows.length : shape;
   return (
     <section className={`due${waiting ? '' : ' none'}`}>
-      <h2>{waiting ? 'Пора повторить' : 'Повторение'}</h2>
+      <h2>{waiting ? (left ? 'Ждут вас' : 'Пора повторить') : 'Повторение'}</h2>
       {!rows && (shape ? <BoneRows className="small" rows={usualRows(shape)} /> : <p><Bone text={words} /></p>)}
       {rows?.length === 0 && <p className="muted">{words}</p>}
       {!!rows?.length && (
         <ul className="rows small">
           {rows.slice(0, DUE).map((row) => (
-            <Row key={row.key} href={row.to} media={<RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
+            <Row key={row.key} href={row.to} media={row.key === 'match' ? <ChessKnight size={20} strokeWidth={1.75} /> : <RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
           ))}
         </ul>
       )}
@@ -158,13 +161,11 @@ function Dial({ minutes = 60 }: { minutes?: number }) {
 
 function NewGame({ settings, change }: SettingsProps) {
   const [side, setSide] = useState<(typeof sides)[number][0]>('random');
-  const [open] = useState(loadMatch);
   const start = (control: Control | null) => {
     const own = side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side;
     save('match', newMatch(makeId(), control, own, settings.rating));
     go('#/match');
   };
-  const played = open && !open.end && open.tree.root !== open.tree.current;
   return (
     <section>
       <header className="page-header wrap">
@@ -176,16 +177,6 @@ function NewGame({ settings, change }: SettingsProps) {
           </select>
         </div>
       </header>
-      {played && (
-        <ul className="rows">
-          <Row
-            media={<ChessKnight size={24} strokeWidth={1.75} />}
-            title="Партия не закончена"
-            text={`Maia ${open.rating}, ${open.control ? nameOf(open.control) : 'без часов'}, ход ${currentNode(open.tree).fen.split(' ')[5]}`}
-            action={<a className="button action" href="#/match">Вернуться</a>}
-          />
-        </ul>
-      )}
       <div className="tiles paces">
         {CONTROLS.map((control) => (
           <button key={nameOf(control)} className={`tile ${paceTones[paceOf(control)]}`} onClick={() => start(control)}>

@@ -18,7 +18,14 @@ test('plays a game on the clock from the start screen and keeps its result', asy
   // A game that was left waits with its clock stopped.
   await page.goto('/#/');
   await expect(page.getByText('Партия не закончена')).toBeVisible();
-  await page.getByRole('link', { name: 'Вернуться' }).click();
+  // It must not push the tiles down: games and puzzles stand in the same rows.
+  if (page.viewportSize()!.width > 1200) {
+    // A tile under the pointer is lifted.
+    await page.mouse.move(0, 0);
+    const top = async (tiles: string) => (await page.locator(tiles).first().boundingBox())!.y;
+    await expect.poll(async () => (await top('.paces .tile')) - (await top('.tasks .tile'))).toBe(0);
+  }
+  await page.getByRole('link', { name: /Партия не закончена/ }).click();
   await expect(page.getByText('Часы стоят.')).toBeVisible();
   const left = await page.getByRole('timer').nth(1).textContent();
   await page.waitForTimeout(1500);
