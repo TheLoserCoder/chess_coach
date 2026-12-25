@@ -14,6 +14,7 @@ import { SettingsWindow } from './SettingsWindow';
 import { tuneSound } from './sound';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
+import { Tip } from './Tip';
 import { Today } from './Today';
 import { Training } from './Training';
 
@@ -57,7 +58,7 @@ export function App() {
         <nav aria-label="Разделы">
           {sections.map(([key, name, Icon]) => (
             // On a phone the library is reached from «Партии».
-            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} title={name} aria-current={section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle') ? 'page' : undefined}>
+            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} aria-label={name} data-tip={name} aria-current={section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle') ? 'page' : undefined}>
               <Icon size={22} strokeWidth={1.75} />
               <span>{name}</span>
             </a>
@@ -71,6 +72,7 @@ export function App() {
           <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
         </nav>
         {view()}
+        <Tip />
         {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
       </div>
     </ArrowContext>

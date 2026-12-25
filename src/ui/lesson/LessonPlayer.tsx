@@ -85,21 +85,20 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   };
   const footer = (action?: ReactNode) => (
     <>
-      <IconButton icon={ArrowLeft} label={index || !previous ? 'Предыдущий шаг' : 'Предыдущий урок'} onClick={back} disabled={!index && !previous} />
+      <button className="icon-button captioned" aria-label={index || !previous ? 'Предыдущий раздел' : 'Предыдущий урок'} onClick={back} disabled={!index && !previous}><ArrowLeft size={18} strokeWidth={1.75} /><small>{index || !previous ? 'Раздел' : 'Урок'}</small></button>
       <span className="gap" />
       {action}
-      {/* Two labelled buttons do not fit side by side on a phone, so next to the step's own button this one is an icon. */}
+      {/* The arrows under the board go through the moves. These go through the steps, and a word under them says so. */}
       <button
-        className={action ? 'icon-button' : progress[item.step.id]?.done ? 'primary' : ''}
+        className={action ? 'icon-button captioned' : progress[item.step.id]?.done ? 'primary' : ''}
         aria-label={forward}
-        title={forward}
         onClick={() => {
           if (!isLast) return setIndex(index + 1);
           close();
           go(next ?? home);
         }}
       >
-        {!action && forward}<Forward size={18} />
+        {!action && forward}<Forward size={18} strokeWidth={1.75} />{action && <small>{!isLast ? 'Раздел' : next ? 'Урок' : 'Готово'}</small>}
       </button>
     </>
   );
@@ -123,13 +122,13 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     save: (mistakes, repeat) => save(item, mistakes, repeat),
     header: (
       <>
-        <h2 className="crop">{title}</h2>
+        <h2 className="two-lines">{title}</h2>
         {listed || !several ? <span className="muted count-text">{count}</span> : (
           <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
             {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />}
           </Popover>
         )}
-        <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" title="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
+        <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" data-tip="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         {!listed && (
           <span className="steps" aria-hidden="true">
             {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}

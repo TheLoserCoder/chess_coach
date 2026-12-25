@@ -63,8 +63,8 @@ export function Games({ id }: { id?: string }) {
       </header>
       {(error || noGames) && <p className="error" role="alert">{error || noGames}</p>}
       <AddGames onAdded={refresh} />
-      {!games && (rows ? <BoneRows className="small" rows={usualRows(rows)} /> : <BoneEmpty text={NO_GAMES} />)}
-      {games?.length === 0 && <Empty text={NO_GAMES} />}
+      {!games && (rows ? <BoneRows className="small" rows={usualRows(rows)} /> : <BoneEmpty text={NO_GAMES} action />)}
+      {games?.length === 0 && <Empty text={NO_GAMES} action={<a className="button" href="#/">Сыграть с Maia</a>} />}
       {games && games.length > 0 && (
         <ul className="rows small">
           {games.slice(0, shown).map((game) => <GameRow key={game.id} game={game} date={day(game.playedAt)} />)}
@@ -110,9 +110,9 @@ function AddGames({ onAdded }: { onAdded: () => void }) {
     <form className="add-games" onSubmit={submit}>
       <Choice label="Откуда" value={site} options={sites} onChange={setSite} />
       <input aria-label="Ваш ник" placeholder="Ваш ник" value={nick} onChange={(e) => setNick(e.target.value)} required autoComplete="off" />
-      <button className="primary" type="submit" disabled={busy}>{site === 'pgn' ? 'Добавить' : 'Загрузить 50'}</button>
+      <button className="primary" type="submit" disabled={busy}>{site === 'pgn' ? 'Добавить' : 'Загрузить партии'}</button>
       {site === 'pgn' && <textarea aria-label="Партии в PGN" placeholder="Вставьте партии, можно сразу много" rows={5} value={text} onChange={(e) => setText(e.target.value)} required />}
-      <p role="status" className="muted">{message}</p>
+      <p role="status" className="muted">{message || (site === 'pgn' ? '' : 'Последние 50 партий')}</p>
     </form>
   );
 }

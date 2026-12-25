@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { ArrowRight, Eye, FlaskConical, Lightbulb } from 'lucide-react';
+import { ArrowRight, Eye, Lightbulb, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PuzzleStep, Side } from '../lib/course';
 import { puzzleMoves } from '../lib/lesson';
@@ -9,7 +9,7 @@ import { api, type LibraryPuzzle, type PuzzleRuns } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { BoneBoard } from './bones';
-import { Empty, IconButton } from './kit';
+import { Empty } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
 import { recordAttempt } from './record';
@@ -154,15 +154,15 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
       tools={[
         null,
         <>
-          <IconButton icon={Lightbulb} label="Показать фигуру" onClick={help} disabled={!mine || hint} />
-          <IconButton icon={Eye} label="Показать решение" onClick={show} disabled={done || shown} />
+          <button onClick={help} disabled={!mine || hint}><Lightbulb size={18} strokeWidth={1.75} />Подсказка</button>
+          <button onClick={show} disabled={done || shown}><Eye size={18} strokeWidth={1.75} />Показать решение</button>
         </>,
         null,
       ]}
       header={<><h2 className="crop">{course ?? 'Случайная задача'}</h2>{done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
       footer={
         <>
-          <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><FlaskConical size={18} />На доску</a>
+          <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><Swords size={18} strokeWidth={1.75} />Играть отсюда</a>
           <span className="gap" />
           {done && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
         </>

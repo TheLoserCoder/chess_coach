@@ -14,7 +14,7 @@ interface IconButtonProps {
 
 export function IconButton({ icon: Icon, label, onClick, type = 'button', disabled, pressed, className = '' }: IconButtonProps) {
   return (
-    <button type={type} className={`icon-button ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>
+    <button type={type} className={`icon-button ${className}`} aria-label={label} data-tip={label} onClick={onClick} disabled={disabled} aria-pressed={pressed}>
       <Icon size={20} strokeWidth={1.75} />
     </button>
   );
@@ -54,7 +54,7 @@ export function Popover({ label, trigger, className = '', children }: PopoverPro
   }, [open]);
   return (
     <div className="popover" ref={root}>
-      <button type="button" className={className} aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className={className} aria-label={label} data-tip={open ? undefined : label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         {trigger}
       </button>
       {open && (

@@ -135,8 +135,8 @@ export function Training({ kind }: { kind?: string }) {
       tools={[
         <IconButton icon={RotateCcw} label="Вернуть ход" onClick={again} disabled={stage !== 'retry'} />,
         <>
-          <IconButton icon={Lightbulb} label={hint === 0 ? 'Подсказка' : 'Показать фигуру'} onClick={() => setHint((h) => h + 1)} disabled={hint >= 2 || stage !== 'think'} />
-          <IconButton icon={Eye} label="Показать ответ" onClick={show} disabled={done || stage === 'checking'} />
+          <button onClick={() => setHint((h) => h + 1)} disabled={hint >= 2 || stage !== 'think'}><Lightbulb size={18} strokeWidth={1.75} />{hint === 0 ? 'Подсказка' : 'Показать фигуру'}</button>
+          <button onClick={show} disabled={done || stage === 'checking'}><Eye size={18} strokeWidth={1.75} />Показать ответ</button>
         </>,
         null,
       ]}
