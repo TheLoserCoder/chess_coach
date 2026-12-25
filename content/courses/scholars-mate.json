@@ -2418,16 +2418,14 @@
               "orientation": "black",
               "shapes": [
                 {
-                  "from": "d7",
+                  "from": "e4",
                   "to": "d5",
-                  "color": "good",
-                  "label": "1"
+                  "color": "other"
                 },
                 {
                   "from": "e5",
                   "to": "e4",
-                  "color": "good",
-                  "label": "2"
+                  "color": "good"
                 },
                 {
                   "from": "f3",
@@ -5739,6 +5737,11 @@
                   "comment": "Берём пешкой и получаем открытую линию b для ладьи. У нас два слона против слона и коня, а центр полностью наш.",
                   "shapes": [
                     {
+                      "from": "a8",
+                      "to": "b8",
+                      "color": "good"
+                    },
+                    {
                       "from": "b8",
                       "to": "b2",
                       "color": "good"
@@ -7342,6 +7345,11 @@
                       "color": "good"
                     },
                     {
+                      "from": "e8",
+                      "to": "g8",
+                      "color": "good"
+                    },
+                    {
                       "from": "f8",
                       "to": "e8",
                       "color": "good"
@@ -7864,8 +7872,8 @@
                         "comment": "Подрываем центр: король белых стоит на d1, и нам нужны открытые линии. За них не жалко пешки.",
                         "shapes": [
                           {
-                            "from": "c5",
-                            "to": "d5",
+                            "from": "c7",
+                            "to": "c5",
                             "color": "good"
                           }
                         ]
@@ -11669,6 +11677,11 @@
                         "fen": "r1bqk2r/pppp1ppp/2n2n2/8/1bB1P3/4Q3/PPP2PPP/RNB1K1NR w KQkq - 3 6",
                         "comment": "Выигрываем второй темп. **План:** рокировка и ладья на e8 против ферзя.",
                         "shapes": [
+                          {
+                            "from": "e8",
+                            "to": "g8",
+                            "color": "good"
+                          },
                           {
                             "from": "f8",
                             "to": "e8",

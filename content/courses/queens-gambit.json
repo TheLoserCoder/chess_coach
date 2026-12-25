@@ -53,11 +53,6 @@
               "orientation": "black",
               "shapes": [
                 {
-                  "from": "e7",
-                  "to": "g6",
-                  "color": "good"
-                },
-                {
                   "from": "g6",
                   "to": "e5",
                   "color": "good"
@@ -3732,11 +3727,6 @@
                   "from": "f8",
                   "to": "c5",
                   "color": "bad"
-                },
-                {
-                  "from": "d5",
-                  "to": "c4",
-                  "color": "bad"
                 }
               ]
             },
@@ -4998,7 +4988,7 @@
                   "comment": "Забираем слона: после gxf4 пешки белых у короля будут разбиты.",
                   "shapes": [
                     {
-                      "from": "g2",
+                      "from": "g3",
                       "to": "f4",
                       "color": "good"
                     }
@@ -5493,8 +5483,7 @@
                   "comment": "Слон a7 отрезан от своих.",
                   "shapes": [
                     {
-                      "from": "b6",
-                      "to": "a7",
+                      "from": "a7",
                       "color": "good"
                     }
                   ]
@@ -5882,8 +5871,7 @@
                   "comment": "Слон a7 пойман.",
                   "shapes": [
                     {
-                      "from": "b6",
-                      "to": "a7",
+                      "from": "a7",
                       "color": "good"
                     }
                   ]
@@ -6153,13 +6141,13 @@
               "orientation": "white",
               "shapes": [
                 {
-                  "from": "a2",
-                  "to": "a3",
+                  "from": "b2",
+                  "to": "d4",
                   "color": "good"
                 },
                 {
-                  "from": "b2",
-                  "to": "b4",
+                  "from": "b1",
+                  "to": "d2",
                   "color": "good"
                 },
                 {
@@ -8721,13 +8709,6 @@
                   "uci": "f2e3",
                   "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4P3/PP1B2PP/RN1QKBNR b KQkq - 0 6",
                   "comment": "Убираем опасную пешку e3, а слона оставляем на d2, чтобы он прикрывал ферзя. После 6.Bxb4 exf2+ 7.Kxf2 чёрные заберут ферзя ходом 7...Qxd1.",
-                  "shapes": [
-                    {
-                      "from": "e3",
-                      "to": "f2",
-                      "color": "bad"
-                    }
-                  ],
                   "hint": "Слон b4 под боем. Можно ли его брать?",
                   "wrong": {
                     "Bxb4": "После **6...exf2+ 7.Ke2** пешка превращается в коня с шахом: **7...fxg1=N+**. Ладья взять его не может из-за шаха слоном с g4."

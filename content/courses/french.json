@@ -3697,7 +3697,10 @@
                   "shapes": [
                     {
                       "from": "d4",
-                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
                       "color": "good"
                     }
                   ],
@@ -4091,7 +4094,10 @@
                   "shapes": [
                     {
                       "from": "d4",
-                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
                       "color": "good"
                     }
                   ],
@@ -4326,7 +4332,10 @@
                   "shapes": [
                     {
                       "from": "d4",
-                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
                       "color": "good"
                     }
                   ],
@@ -4498,8 +4507,11 @@
                         "shapes": [
                           {
                             "from": "d5",
-                            "to": "b7",
                             "color": "good"
+                          },
+                          {
+                            "from": "b7",
+                            "color": "bad"
                           }
                         ]
                       }
@@ -18211,11 +18223,6 @@
                   "shapes": [
                     {
                       "from": "g4",
-                      "to": "f3",
-                      "color": "good"
-                    },
-                    {
-                      "from": "f3",
                       "to": "d1",
                       "color": "good"
                     }
@@ -21289,11 +21296,6 @@
                   "shapes": [
                     {
                       "from": "h1",
-                      "to": "f1",
-                      "color": "good"
-                    },
-                    {
-                      "from": "f1",
                       "to": "e1",
                       "color": "good"
                     }
@@ -30611,7 +30613,7 @@
                         "comment": "Берём пешку, а белый король остаётся в центре.",
                         "shapes": [
                           {
-                            "from": "b6",
+                            "from": "f2",
                             "to": "e1",
                             "color": "good"
                           }
