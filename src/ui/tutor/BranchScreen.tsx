@@ -4,7 +4,7 @@ import { finalScore } from '../../lib/review';
 import { currentNode, goBack, goForward, outcome, takeBack, type GameTree } from '../../lib/tree';
 import { Chess } from 'chess.js';
 import { Board } from '../Board';
-import { Bar } from '../BoardScreen';
+import { Bar, ToSandbox } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { play, soundOf } from '../sound';
 import { loadSettings } from '../storage';
@@ -86,6 +86,7 @@ export function BranchScreen({ tree }: { tree: GameTree }) {
           <div className="group">
             <IconButton icon={Thermometer} label="Градусник" pressed={bar} onClick={() => setBar(!bar)} />
             <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={arrows} onClick={() => setArrows(!arrows)} />
+            <ToSandbox orientation={orientation} />
           </div>
         </div>
       </section>

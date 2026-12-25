@@ -6,6 +6,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync
 import path from 'node:path';
 import { buildStamp, port, root, sourceId } from './app.mjs';
 import { ensureMaia, maiaDir } from './maia.mjs';
+import { appId, profileWith } from './window.mjs';
 
 const background = process.argv.includes('--background');
 const address = `http://localhost:${port}`;
@@ -89,8 +90,13 @@ function open() {
   } catch {
     // Edge is always there.
   }
-  const browser = [['Chrome', 'chrome'], ['Brave', 'brave'], ['Vivaldi', 'vivaldi']].find(([name]) => usual.includes(name))?.[1] ?? 'msedge';
-  exec(`start "" ${browser} --app=${address}`, { windowsHide: true }, () => {});
+  const [, browser, folder] = [['Chrome', 'chrome', 'Google\\Chrome'], ['Brave', 'brave', 'BraveSoftware\\Brave-Browser'], ['Vivaldi', 'vivaldi', 'Vivaldi']]
+    .find(([name]) => usual.includes(name)) ?? ['', 'msedge', 'Microsoft\\Edge'];
+  // The installed trainer opens as itself: then its bar can stand in place of the window's title.
+  const id = appId(`${address}/`);
+  const profile = profileWith(process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, folder, 'User Data'), id);
+  const what = profile ? `"--profile-directory=${profile}" --app-id=${id}` : `--app=${address}`;
+  exec(`start "" ${browser} ${what}`, { windowsHide: true }, () => {});
 }
 
 const id = sourceId();

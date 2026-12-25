@@ -247,6 +247,8 @@ export const tutor = {
     set({ tab });
     publish();
   },
+  /** The position on the board now, for opening it elsewhere. */
+  onBoard: () => (state.branch ? currentNode(state.branch) : shown)?.fen ?? state.fen,
   point: (target: State['target']) => set({ target }),
 
   /** Resolves with whether the question has been taken. */

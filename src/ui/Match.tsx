@@ -189,6 +189,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   return (
     <BoardScreen
       alone
+      sandbox={!!end}
       orientation={orientation}
       board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}
       tools={[

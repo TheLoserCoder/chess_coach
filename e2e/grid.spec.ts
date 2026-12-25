@@ -50,28 +50,31 @@ test('every screen stands on one grid', async ({ page }, info) => {
   const report: string[] = [];
   for (const [width, height] of phone ? [[412, 839]] : sizes) {
     await page.setViewportSize({ width, height });
-    let edges: Pick<Survey, 'left' | 'right'> | undefined;
+    // Pages share one frame. A board screen fills the window, and all of them stand alike.
+    const frames: Record<string, { name: string } & Pick<Survey, 'left' | 'right'>> = {};
     for (const [name, address, ready] of screens) {
       await page.goto(`/#/${address}`);
       await page.locator(ready).first().waitFor();
       await page.evaluate(() => Promise.all(document.getAnimations().filter((item) => item.effect?.getComputedTiming().iterations !== Infinity).map((item) => item.finished.catch(() => undefined))));
       const found = await survey(page);
       // On a phone the board takes the whole width.
+      const board = (await page.locator('.board-screen').count()) > 0;
       const list = page.locator('.lesson-side.listed .step-list');
       if (await list.count()) {
-        // With a list of its steps a lesson is wider, and stands in the middle.
-        const [left, right] = [(await list.boundingBox())!.x - (await page.locator('.app > nav').boundingBox())!.width, width - found.right].map(Math.round);
+        // The list of the steps is as far from the left edge of the window as the panel from the right one.
+        const [left, right] = [(await list.boundingBox())!.x, width - found.right].map(Math.round);
         if (Math.abs(left - right) > 1) found.flaws.push({ rule: 'край страницы', what: `Слева от списка ${left}, а справа от панели ${right}`, boxes: [] });
-      } else if (!phone || !(await page.locator('.board-screen').count())) {
-        edges ??= found;
+      }
+      const edges = (frames[board ? 'board' : 'page'] ??= { name, left: found.left, right: found.right });
+      if (!phone || !board) {
         for (const [side, title] of [['left', 'Левый'], ['right', 'Правый']] as const) {
-          if (Math.abs(found[side] - edges[side]) > 0.75) found.flaws.push({ rule: 'край страницы', what: `${title} край на ${found[side]}, а на экране «${screens[0][0]}» на ${edges[side]}`, boxes: [] });
+          if (Math.abs(found[side] - edges[side]) > 0.75) found.flaws.push({ rule: 'край страницы', what: `${title} край на ${found[side]}, а на экране «${edges.name}» на ${edges[side]}`, boxes: [] });
         }
       }
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) found.flaws.push({ rule: 'ширина', what: 'Экран шире окна', boxes: [] });
       if (!found.flaws.length) continue;
       report.push(`${name}, ${width} × ${height}`, ...found.flaws.map(({ rule, what }, i) => `  ${i + 1}. ${rule}: ${what}`));
-      await draw(page, found, edges ?? found);
+      await draw(page, found, edges);
       await page.screenshot({ path: info.outputPath(`${name} ${width}.png`) });
       await page.evaluate(() => document.querySelectorAll('.grid-mark').forEach((mark) => mark.remove()));
     }

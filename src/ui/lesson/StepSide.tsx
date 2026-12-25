@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-/** The least margin to the left and right of the list, the board and the panel together, in pixels. */
-const MARGIN = 32;
+/** Free place the list needs besides its own width: at the edge of the window and before the board, in pixels. */
+const MARGIN = 40;
 
 /**
- * The column to the left of the board. While `roomy` is set the board and its panel move to the right of it,
- * so that all three stand in the middle. `wanted` is false where a lesson has no list.
+ * The free place between the left edge of the window and the board. The list of steps stands in it at the edge while it is `roomy`.
+ * `wanted` is false where a lesson has no list.
  */
 export function useStepSide(wanted: boolean): [roomy: boolean, side: (children?: ReactNode) => ReactNode] {
   const ref = useRef<HTMLElement>(null);
@@ -13,8 +13,7 @@ export function useStepSide(wanted: boolean): [roomy: boolean, side: (children?:
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    // The column goes from the sections to the board, the list takes its right part.
-    const measure = () => setFits(element.offsetWidth - parseFloat(getComputedStyle(element).getPropertyValue('--list')) >= MARGIN);
+    const measure = () => setFits(element.offsetWidth - parseFloat(getComputedStyle(element).getPropertyValue('--list')) >= MARGIN - 0.5);
     measure();
     const resized = new ResizeObserver(measure);
     resized.observe(element);

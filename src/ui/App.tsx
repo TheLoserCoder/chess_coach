@@ -1,4 +1,4 @@
-import { BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Collection } from './Collection';
 import { Games } from './Games';
@@ -8,7 +8,7 @@ import { applyLook, ArrowContext } from './look';
 import { Match } from './Match';
 import { Play } from './Play';
 import { Puzzle } from './Puzzle';
-import { useRoute } from './router';
+import { closeSettings, goBack, goForward, openSettings, useRoute, useSettingsOpen, useTravel, useVisit } from './router';
 import { Sandbox } from './Sandbox';
 import { SettingsWindow } from './SettingsWindow';
 import { tuneSound } from './sound';
@@ -31,7 +31,9 @@ const sections = [
 export function App() {
   const { path, query } = useRoute();
   const [settings, setSettings] = useState(loadSettings);
-  const [tuning, setTuning] = useState(false);
+  const tuning = useSettingsOpen();
+  const travel = useTravel();
+  const visit = useVisit();
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
   useLayoutEffect(() => applyLook(settings.look), [settings.look]);
@@ -44,7 +46,7 @@ export function App() {
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
       case 'match': return <Match settings={settings} change={change} />;
       case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
-      case 'sandbox': return <Sandbox settings={settings} change={change} />;
+      case 'sandbox': return <Sandbox key={visit} visit={visit} fen={query.get('fen') ?? undefined} side={query.get('side') === 'black' ? 'black' : 'white'} settings={settings} change={change} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats view={path[1]} query={query} />;
@@ -55,25 +57,48 @@ export function App() {
   return (
     <ArrowContext value={settings.look.arrows}>
       <div className="app">
-        <nav aria-label="Разделы">
-          {sections.map(([key, name, Icon]) => (
-            // On a phone the library is reached from «Партии».
-            <a key={key} className={key === 'library' ? 'wide-only' : undefined} href={`#/${key}`} aria-label={name} data-tip={name} aria-current={section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle') ? 'page' : undefined}>
-              <Icon size={22} strokeWidth={1.75} />
-              <span>{name}</span>
-            </a>
-          ))}
-          <span className="gap" />
+        <header className="top">
+          <div className="travel">
+            <IconButton icon={ArrowLeft} label="Предыдущая страница" onClick={goBack} disabled={!travel.back} />
+            <IconButton icon={ArrowRight} label="Следующая страница" onClick={goForward} disabled={!travel.forward} />
+          </div>
+          <nav aria-label="Разделы">
+            {sections.map(([key, name, Icon]) => {
+              const now = section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle');
+              return (
+                // On a phone the library is reached from «Партии».
+                <a
+                  key={key}
+                  className={key === 'library' ? 'wide-only' : undefined}
+                  href={`#/${key}`}
+                  aria-label={name}
+                  data-tip={name}
+                  aria-current={now ? 'page' : undefined}
+                  onClick={(event) => {
+                    // A link to the address that is already open makes no step.
+                    if (!tuning || (location.hash || '#/') !== `#/${key}`) return;
+                    event.preventDefault();
+                    closeSettings();
+                  }}
+                >
+                  <Icon size={20} strokeWidth={1.75} />
+                  <span>{name}</span>
+                </a>
+              );
+            })}
+          </nav>
           <IconButton
+            className="wide-only"
             icon={settings.muted ? VolumeX : Volume2}
             label={settings.muted ? 'Включить звук' : 'Выключить звук'}
             onClick={() => change({ muted: !settings.muted })}
           />
-          <IconButton className="gear" icon={Gear} label="Настройки" onClick={() => setTuning(true)} />
-        </nav>
-        {view()}
+          <IconButton className="gear" icon={Gear} label="Настройки" pressed={tuning} onClick={tuning ? closeSettings : openSettings} />
+        </header>
+        {/* The screen waits under the settings, the bar on top stays in use. */}
+        <div className="view" inert={tuning}>{view()}</div>
+        {tuning && <SettingsWindow settings={settings} change={change} close={closeSettings} />}
         <Tip />
-        {tuning && <SettingsWindow settings={settings} change={change} close={() => setTuning(false)} />}
       </div>
     </ArrowContext>
   );
