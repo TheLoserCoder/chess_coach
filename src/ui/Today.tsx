@@ -49,10 +49,11 @@ function Continue({ courses }: { courses?: OpenCourse[] }) {
     const all = courses?.map((open) => ({ ...open, ...summaryOf(open) }));
     return all?.find((open) => open.started && open.next) ?? all?.find((open) => open.next);
   }, [courses]);
-  const shape = useShape('home-lesson', next && { module: next.course.title, lesson: next.next!.title }, { module: 'Название модуля', lesson: 'Название урока' });
-  if (courses && !next) return <section className="hero"><div className="hero-text"><h2>Все уроки пройдены</h2><a className="button action" href="#/lessons">К урокам</a></div></section>;
   const part = next && partsOf(next.course).find(({ lessons }) => lessons.includes(next.next!));
   const done = next && part?.lessons.filter((lesson) => isDone(lesson, next)).length;
+  const progress = part && `${part.core ? 'Основа' : 'Углубление'}: ${done} из ${part.lessons.length} уроков`;
+  const shape = useShape('home-lesson', next && { module: next.course.title, lesson: next.next!.title, progress }, { module: 'Название модуля', lesson: 'Название урока', progress: 'Основа: 5 из 10 уроков' });
+  if (courses && !next) return <section className="hero"><div className="hero-text"><h2>Все уроки пройдены</h2><a className="button action" href="#/lessons">К урокам</a></div></section>;
   return (
     <section className="hero" aria-label={next?.started ? 'Продолжить урок' : 'Первый урок'}>
       <div className="hero-board">{next ? <Cover course={next.course} /> : <i className="bone mini-place" />}</div>
@@ -61,7 +62,8 @@ function Continue({ courses }: { courses?: OpenCourse[] }) {
           <span className="muted crop">{next?.course.title ?? <Bone text={shape.module} />}</span>
           <h2>{next?.next!.title ?? <Bone text={shape.lesson} />}</h2>
           <div className="hero-progress">
-            {part ? <><Meter share={done! / part.lessons.length} label="Пройдено" /><span className="muted">{part.core ? 'Основа' : 'Углубление'}: {done} из {part.lessons.length} уроков</span></> : <Bone text="Основа: 5 из 10 уроков" />}
+            {part ? <Meter share={done! / part.lessons.length} label="Пройдено" /> : <span className="meter" />}
+            <span className="muted">{progress ?? <Bone text={shape.progress ?? ''} />}</span>
           </div>
         </div>
         <div className="hero-actions">
