@@ -31,37 +31,6 @@ export function Ring({ share }: { share: number }) {
   );
 }
 
-/** The list on the start screen: the next lesson and what is time to repeat. */
-export function LessonRows({ courses }: { courses?: OpenCourse[] }) {
-  const rows = useMemo(() => {
-    const all = courses?.map((open) => ({ ...open, ...summaryOf(open) }));
-    const next = all?.find((open) => open.started && open.next) ?? all?.find((open) => open.next);
-    return all && { next, due: all.filter((open) => open.due).map((open) => ({ id: open.course.id, title: 'Вспомнить линии', text: `${open.course.title}, ждут: ${open.due}` })) };
-  }, [courses]);
-  const shape = useShape<RowShape[]>(
-    'home-next',
-    rows && [...(rows.next ? [{ title: rows.next.next!.title, text: rows.next.course.title }] : []), ...rows.due.map(({ title, text }) => ({ title, text }))],
-    usualRows(1, 'Название модуля'),
-  );
-  if (!rows) return <BoneRows rows={shape} action />;
-  const { next, due } = rows;
-  return (
-    <ul className="rows">
-      {next && (
-        <Row
-          media={<Cover course={next.course} />}
-          title={next.next!.title}
-          text={next.course.title}
-          action={<a className="button action primary" href={href('lessons', next.course.id, next.next!.id)}>{next.started ? 'Продолжить' : 'Начать'}</a>}
-        />
-      )}
-      {due.map(({ id, title, text }) => (
-        <Row key={id} media={<RotateCw size={24} strokeWidth={1.75} />} title={title} text={text} action={<a className="button action" href={href('lessons', id, REVIEW)}>Повторить</a>} />
-      ))}
-    </ul>
-  );
-}
-
 const sideNames = { white: 'За белых', black: 'За чёрных', both: 'За обе стороны' };
 
 const about: Record<CategoryId, [LucideIcon, string, string]> = {
