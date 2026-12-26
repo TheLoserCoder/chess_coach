@@ -84,10 +84,10 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .side.white { background: var(--ink); }
 .side.black { background: var(--bar-black); }
 
-/* Shell: the bar on top is the title of the window too, so an empty place in it moves the window. */
+/* Shell: in the trainer's own window (window/main.cjs) the bar on top is its title: an empty place in it moves the window, and the buttons of Windows stand at its right end. */
 .app { display: grid; grid-template-rows: var(--top) minmax(0, 1fr); height: 100dvh; }
 .view { display: contents; }
-.top { display: flex; align-items: center; gap: var(--space-1); padding: 0 calc(var(--edge) - var(--space-2)); border-bottom: 1px solid var(--line); app-region: drag; }
+.top { display: flex; align-items: center; gap: var(--space-1); padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--edge) - var(--space-2)) 0 calc(env(titlebar-area-x, 0px) + var(--edge) - var(--space-2)); border-bottom: 1px solid var(--line); app-region: drag; }
 .top a, .top button { app-region: no-drag; }
 .travel { display: flex; margin-right: var(--space-3); }
 nav { flex: 1; display: flex; gap: var(--space-1); }
@@ -95,12 +95,7 @@ nav a { display: flex; align-items: center; justify-content: center; gap: var(--
 nav a:hover { background: var(--panel); color: var(--ink); }
 nav a[aria-current] { color: var(--ink); background: var(--panel); }
 nav a[aria-current] svg { color: var(--accent); }
-@media (max-width: 1099px) { .top nav a span { display: none; } }
-/* The installed trainer has no title of its own: the bar stands in its place, left of the buttons of the window. */
-@media (display-mode: window-controls-overlay) {
-  .top { padding-left: calc(env(titlebar-area-x, 0px) + var(--space-2)); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-2)); }
-}
-@media (display-mode: window-controls-overlay) and (max-width: 1299px) { .top nav a span { display: none; } }
+@media (max-width: 1179px) { .top nav a span { display: none; } }
 
 /* Pages */
 /* The first line of a page is as high as a control: a title, a title with a button, or the way back. */
@@ -627,8 +622,10 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 @media (max-width: 1199px) { .pairs .thumb { width: 36px; height: 36px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
-  :root { --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
-  .app { grid-template-rows: minmax(0, 1fr) var(--bar); }
+  /* A narrow window has its sections at the bottom, so its buttons get a strip of their own. */
+  :root { --strip: env(titlebar-area-height, 0px); --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
+  .app { grid-template-rows: minmax(0, 1fr) var(--bar); padding-top: var(--strip); }
+  .app::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--strip); app-region: drag; }
   .top { grid-row: 2; gap: 0; padding: 0; border-bottom: 0; border-top: 1px solid var(--line); }
   .travel { display: none; }
   nav { gap: 0; height: 100%; }
@@ -641,7 +638,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .back { height: 24px; }
   .tiles { gap: var(--space-2); }
   .add-games p { flex-basis: 100%; min-height: 24px; }
-  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; }
+  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - var(--strip) - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; }
   .board-row, .no-bar .board-row { grid-template-columns: var(--size); justify-content: center; gap: 0; }
   .bar { height: var(--eval); border-radius: 0; }
   .bar-white { transform: scaleX(var(--share)); transform-origin: left; }
@@ -712,7 +709,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .shelf-filters:not(.open) { display: none; }
   .shelf-filters .chip { min-height: var(--control); }
   .shelf-filters .popover-window { inset: auto 0 0 0; z-index: 50; }
-  .settings-window { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .settings-window { inset: var(--strip) 0 0; width: 100vw; max-width: none; height: calc(100dvh - var(--strip)); max-height: none; margin: 0; border: 0; border-radius: 0; }
   .settings-window[open] { display: flex; flex-direction: column; }
   .settings-window > header { flex: none; gap: 0; padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
   .settings-window > .icon-button { top: calc((var(--bar) - var(--control)) / 2); }
