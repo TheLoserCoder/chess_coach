@@ -379,7 +379,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
           <Popular stats={end ? undefined : stats} prediction={isRare(stats) ? prediction : undefined} rating={rating} onPlay={(uci) => onMove(moveSquares(uci))} />
           <p className="muted engine-state">
             {status.state === 'ready'
-              ? `Stockfish 19, ${status.kind === 'full' ? 'полный' : 'лёгкий'}, потоков ${status.threads}, глубина ${shownAnalysis?.depth ?? 0}`
+              ? `Stockfish 19, ${{ native: 'на компьютере', full: 'полный', lite: 'лёгкий' }[status.kind]}, потоков ${status.threads}, глубина ${shownAnalysis?.depth ?? 0}`
               : 'Загружаю Stockfish 19…'}
           </p>
         </>

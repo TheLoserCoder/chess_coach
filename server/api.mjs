@@ -10,6 +10,7 @@ import { fetchGames } from './fetch-games.mjs';
 import { openLibrary } from './library.mjs';
 import { createLive } from './live.mjs';
 import { maiaDir } from './maia.mjs';
+import { preparePage, searchForPage } from './page-engine.mjs';
 import { moves, report } from './stats.mjs';
 import { analyse, analyseQuietly } from './stockfish.mjs';
 import { createTutor } from './tutor.mjs';
@@ -74,6 +75,8 @@ const routes = {
   'POST /api/library/traps': async (body) => (await library()).traps(body),
   'POST /api/library/mine': async (body) => (await library()).mine(body),
   'POST /api/engine': (body) => analyse(body),
+  'POST /api/engine/pages/:page': (_, __, { page }) => preparePage(page),
+  'POST /api/engine/pages/:page/search': (body, _, { page }, ___, res) => searchForPage(page, body, res),
   'GET /api/courses': () => courses.list(),
   'GET /api/shelf': async () => ({ courses: await courses.outlines(), progress: db().courseProgress({}), removed: db().removedCourses() }),
   'POST /api/courses/validate': (body) => courses.validate(body),
@@ -192,7 +195,7 @@ export async function handleApi(req, res) {
     try {
       const body = req.method === 'POST' || req.method === 'PUT' ? await readJson(req) : null;
       const answer = await route.handler(body, url.searchParams, route.args, req, res);
-      if (!res.headersSent) send(200, answer);
+      if (!res.headersSent && !res.destroyed) send(200, answer);
     } catch (error) {
       if (!res.headersSent) send(error.status ?? 400, { error: error.message, details: error.details });
     }

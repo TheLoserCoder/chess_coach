@@ -4,6 +4,17 @@ const address = process.argv[2];
 const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : { executablePath: '/opt/pw-browsers/chromium' });
 const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
 await context.addInitScript(() => {
+  // Searches that go through the server.
+  const ask = window.fetch;
+  window.fetch = async (url, o) => {
+    if (!/engine\/pages/.test(String(url))) return ask(url, o);
+    const search = /search/.test(String(url)); const say = (t) => window.__log.push([performance.now(), 9, t]);
+    say(search ? '> native ' + o.body : 'NEW native'); o.signal?.addEventListener('abort', () => say('abort'));
+    const answer = await ask(url, o); if (!search) { say('native ready ' + answer.status); return answer; }
+    if (!answer.body) return answer;
+    const text = new TextDecoder();
+    return new Response(answer.body.pipeThrough(new TransformStream({ transform(part, c) { for (const m of text.decode(part, { stream: true }).matchAll(/info depth (\d+) .*multipv 3 |bestmove/g)) say(m[1] ? 'depth ' + m[1] : m[0]); c.enqueue(part); } })), { status: answer.status });
+  };
   const log = (window.__log = []); const Real = window.Worker; let n = 0;
   window.Worker = class extends Real {
     constructor(url, o) { super(url, o); this.n = ++n; this.engine = /engine/.test(String(url)); if (!this.engine) return;

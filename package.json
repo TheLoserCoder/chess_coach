@@ -12,6 +12,7 @@
     "start": "node server/index.mjs",
     "start:lan": "node server/index.mjs --lan",
     "maia": "node server/maia.mjs",
+    "stockfish": "node server/native.mjs",
     "test": "vitest run",
     "grid": "npm run build && playwright test --project=grid --project=grid-phone --trace off",
     "test:e2e": "npm run build && playwright test"

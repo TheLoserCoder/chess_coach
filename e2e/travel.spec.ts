@@ -9,7 +9,7 @@ test('the buttons on top go back and forward through the screens and the setting
   await page.goto('/');
   await expect(back(page)).toBeDisabled();
   await expect(forward(page)).toBeDisabled();
-  await page.getByRole('link', { name: 'Уроки' }).click();
+  await page.getByRole('link', { name: 'Уроки', exact: true }).click();
   await page.getByRole('link', { name: 'Песочница' }).click();
   await page.getByRole('button', { name: 'Настройки' }).click();
   const settings = page.getByRole('dialog', { name: 'Настройки' });

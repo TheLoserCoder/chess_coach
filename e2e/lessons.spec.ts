@@ -275,6 +275,7 @@ test('sandbox starts the game over in one click and can bring it back', async ({
   const reset = page.getByRole('button', { name: 'Сбросить партию' });
   await expect(reset).toBeDisabled();
   await move(page, 'e2e4');
+  await expect(page.locator('.move')).toHaveCount(1);
   await move(page, 'e7e5');
   await expect(page.locator('.move')).toHaveCount(2);
   await reset.click();
