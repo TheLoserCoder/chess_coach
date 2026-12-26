@@ -83,6 +83,12 @@ export interface ShelfFilter {
 
 const plain = (text: string) => text.toLowerCase().replaceAll('ё', 'е');
 
+/** Whether every word of the search is somewhere in the texts. */
+export function hasWords(search: string, texts: string[]): boolean {
+  const all = plain(texts.join('\n'));
+  return plain(search).split(/\s+/).every((word) => all.includes(word));
+}
+
 function inState({ share, started, due }: ShelfItem, state: string) {
   switch (state as StateId) {
     case 'new': return !started;
@@ -100,8 +106,6 @@ export function matches(item: ShelfItem, { text = '', group, side, move, state, 
   if (move && firstMoveOf(course) !== move) return false;
   if (state && !inState(item, state)) return false;
   if (!themes.every((theme) => tags.includes(theme))) return false;
-  const words = plain(text).split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const all = plain([course.title, course.family ?? '', course.variant ?? '', course.summary, ...course.tags, ...tags, ...course.openings, ...allLessons(course).map((lesson) => lesson.title)].join('\n'));
-  return words.every((word) => all.includes(word));
+  if (!text.trim()) return true;
+  return hasWords(text, [course.title, course.family ?? '', course.variant ?? '', course.summary, ...course.tags, ...tags, ...course.openings, ...allLessons(course).map((lesson) => lesson.title)]);
 }

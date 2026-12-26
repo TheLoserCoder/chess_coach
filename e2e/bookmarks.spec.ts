@@ -11,7 +11,7 @@ test('a position from the sandbox is kept under a name, renamed, removed and bro
   await expect(page.getByRole('button', { name: 'Убрать из закладок' })).toBeVisible();
 
   await page.goto('/#/bookmarks');
-  await page.getByRole('button', { name: 'Переименовать «Орангутан»' }).click();
+  await page.getByRole('button', { name: 'Изменить «Орангутан»' }).click();
   await page.getByLabel('Название закладки').fill('Дебют Сокольского');
   await page.keyboard.press('Enter');
   const card = page.locator('.card', { hasText: 'Дебют Сокольского' });
@@ -50,7 +50,36 @@ test('a bookmark opens its lesson on the same step and move', async ({ page, isM
   await page.goto('/#/lessons');
   if (isMobile) await page.locator('.page-header').getByRole('link', { name: 'Закладки' }).click();
   else await page.getByRole('link', { name: 'Закладки' }).click();
-  await page.locator('section', { has: page.getByRole('heading', { name: 'Разделы уроков' }) }).getByRole('link').first().click();
+  await page.locator('.module-part section', { has: page.getByRole('heading', { name: 'Разделы уроков' }) }).getByRole('link').first().click();
   await expect(page.locator('.panel .count-text')).toHaveText(count);
   await expect.poll(pieces).toEqual(before);
+});
+
+test('bookmarks are found by words, kind, side and own tags', async ({ page, isMobile }) => {
+  const add = (id: string, title: string, side: string, tags: string[] = []) =>
+    page.request.post('/api/bookmarks', { data: { id: `position:${id}`, title, fen: '4k3/8/8/8/8/8/8/4K2R w K - 0 1', side, at: Date.now(), tags } });
+  await add('find-1', 'Поиск: ладья слева', 'white');
+  await add('find-2', 'Поиск: ладья справа', 'black');
+  await page.goto('/#/bookmarks');
+  const cards = page.locator('.module-part .card');
+  await page.getByLabel('Поиск по закладкам').fill('ладья поиск');
+  await expect(cards).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Изменить «Поиск: ладья слева»' }).click();
+  await page.getByLabel('Новый тег').fill('Окончания');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Окончания' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  if (isMobile) await page.getByRole('button', { name: 'Фильтры' }).click();
+  await page.getByRole('group', { name: 'Теги' }).getByRole('button', { name: 'Окончания' }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('слева');
+  await expect(page.getByRole('group', { name: 'Играем за' }).getByRole('button', { name: 'Чёрных' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Сбросить' }).click();
+  await page.getByLabel('Поиск по закладкам').fill('поиск');
+  await page.getByRole('group', { name: 'Играем за' }).getByRole('button', { name: 'Чёрных' }).click();
+  await expect(cards).toContainText(['справа']);
+  await page.getByRole('navigation', { name: 'Виды закладок' }).getByRole('link', { name: /^Разделы/ }).click();
+  await expect(page.getByText('Ничего не нашлось.')).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { positionBookmark, positionId, stepBookmark } from '../src/lib/bookmark';
+import { fits, positionBookmark, positionId, stepBookmark } from '../src/lib/bookmark';
 import type { Course, CourseMove, Lesson, Step } from '../src/lib/course';
 
 const move = (uci: string, variations?: CourseMove[][]): CourseMove => ({ uci, san: uci, fen: `after ${uci}`, variations });
@@ -20,4 +20,16 @@ test('a line comes back to its move, also in a side line; a task starts anew', (
   expect(played.fen).toBe('start w');
   expect(played.place!.spot).toBeUndefined();
   expect(stepBookmark(course, lesson, { id: 'p', type: 'puzzle', fen: 'x b', solution: [], hints: [] }, undefined, 1)).toMatchObject({ title: 'Урок', side: 'black' });
+});
+
+test('the search and the filters go together', () => {
+  const own = { ...positionBookmark('Жертва на f7', '8/8 w - - 0 1', 'white', 0), tags: ['Атака'] };
+  const step = stepBookmark({ ...course, title: 'Чёрный Тракслер' } as Course, lesson, { id: 't', type: 'text', text: '', orientation: 'black' }, undefined, 0);
+  expect(fits(own, {})).toBe(true);
+  expect(fits(own, { text: ' атака  f7' })).toBe(true);
+  expect(fits(own, { text: 'атака g7' })).toBe(false);
+  expect(fits(own, { kind: 'positions', side: 'white', tags: ['Атака'] })).toBe(true);
+  expect(fits(own, { course: 'c' })).toBe(false);
+  expect(fits(step, { text: 'черный', kind: 'steps', side: 'black', course: 'c' })).toBe(true);
+  expect(fits(step, { tags: ['Атака'] })).toBe(false);
 });

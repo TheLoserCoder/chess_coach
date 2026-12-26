@@ -49,7 +49,7 @@ export function App() {
       case 'match': return <Match settings={settings} change={change} />;
       case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
       case 'sandbox': return <Sandbox key={visit} visit={visit} fen={query.get('fen') ?? undefined} side={query.get('side') === 'black' ? 'black' : 'white'} settings={settings} change={change} />;
-      case 'bookmarks': return <Bookmarks />;
+      case 'bookmarks': return <Bookmarks query={query} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats view={path[1]} query={query} />;
