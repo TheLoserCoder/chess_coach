@@ -10,6 +10,7 @@ import { numbered, pvToSan } from '../../lib/uci';
 import { analyst } from '../analyst';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
+import { Turn } from '../Turn';
 import { recordAttempt } from '../record';
 import { ANSWER_AFTER, play } from '../sound';
 import { AsidePanel, HelpButton } from './AsidePanel';
@@ -204,7 +205,6 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   const streak = Math.min(repeat, (saved ?? frame.progress)?.streak ?? 0);
   const result = saved ?? (counted ? frame.progress : undefined);
   const learnt = !!result && result.streak >= repeat;
-  const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
     if (wrong) return <p className={wrong.tone}>{inline(wrong.text, story.reader([...moves.slice(0, at), wrong], at + 1))}</p>;
     if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{mistakes ? 'Были ошибки.' : 'Верно, без ошибок.'}</p>;
@@ -213,12 +213,14 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
       if (mistakes) return <p className="bad">Были ошибки, счёт начинается заново.</p>;
       return <p className="good">{learnt ? 'Линия выучена. Напомню о ней позже.' : 'Чисто. Ещё раз для закрепления.'}</p>;
     }
-    if (!mine) return <p className="muted">Ход соперника…</p>;
+    return <Turn side={player} mine={mine}>{mine && task()}</Turn>;
+  };
+  const task = () => {
     const words = texts.slice(0, help);
     // The arrow comes with its reason, so that the move is understood before it is made.
     if (shown && expected.comment) return <><p>Сделайте ход по стрелке.</p><p>{inline(expected.comment, story.reader(moves.slice(0, at + 1), at + 1))}</p></>;
     if (words.length) return words.map((text, i) => <p key={i}>{inline(text, story.reader(moves, at))}</p>);
-    return <p>{shown ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? `Ход ${color}. Найдите лучший ход.` : `Повторите сами: ваш ход за ${color}.`}</p>;
+    return <p>{shown ? 'Сделайте ход по стрелке.' : step.type === 'puzzle' ? 'Найдите лучший ход.' : 'Повторите сами.'}</p>;
   };
 
   const action = away
@@ -245,6 +247,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
           helpFrom={aside.helpFrom}
           onMove={done ? explore : away ? aside.onMove : onMove}
           locked={!away && !done && (!mine || !!wrong)}
+          turn={mine && !wrong && !away && !walking}
         />
       }
       tools={[

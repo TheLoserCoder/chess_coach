@@ -259,6 +259,9 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 .bar b.on-white { color: var(--bg); }
 .stage { display: contents; }
 .board { position: relative; aspect-ratio: 1; }
+/* The player is to move. The frame lies in the gap around the board, so nothing shifts. */
+.board::after { content: ''; position: absolute; inset: calc(-1 * var(--space-1)); border: var(--space-1) solid var(--accent); border-radius: var(--radius-md); opacity: 0; transition: opacity var(--quick); pointer-events: none; }
+.board.my-turn::after { opacity: 1; }
 .cg-host { width: 100%; height: 100%; touch-action: none; }
 /* Colours, texture and pieces come from the settings; see src/ui/look.ts. */
 cg-board, .mini { background: var(--texture) 0 0 / 100% 100%, conic-gradient(var(--dark) 25%, var(--light) 0 50%, var(--dark) 0 75%, var(--light) 0) 0 0 / 25% 25%; background-blend-mode: hard-light, normal; border-radius: var(--radius-sm); }
@@ -430,6 +433,16 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .pips .on { background: var(--good); }
 .task { flex: none; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--raised); }
 .task [role='status'] { display: grid; gap: var(--space-1); }
+.task [role='status'] { min-height: 48px; align-content: center; }
+.task[role='status'] { min-height: 72px; align-content: center; }
+.turn-card { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; color: var(--muted); }
+.turn-card.mine { color: var(--ink); }
+.turn-card > div { display: grid; }
+.turn-card strong { font-size: 17px; font-weight: 600; }
+.turn-card .cg-wrap { flex: none; align-self: start; box-sizing: border-box; width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--light); }
+.turn-card .cg-wrap.white { background: var(--dark); }
+.turn-card:not(.mine) .cg-wrap { opacity: 0.5; }
+.turn-card piece { position: static; display: block; width: 100%; height: 100%; background-size: cover; }
 .task > button { justify-self: start; margin-top: var(--space-2); }
 .move-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; white-space: nowrap; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .move-link:hover, .move-link:focus-visible, .square:hover { color: var(--text-move); text-decoration-color: currentColor; }
@@ -651,6 +664,11 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .bar b.low { left: auto; right: 50%; top: 0; }
   .bar b.high { left: 50%; right: auto; top: 0; bottom: auto; }
   cg-board { border-radius: 0; }
+  /* The board goes to the edges of the screen, so the frame lies on it. */
+  .board::after { inset: 0; border-radius: 0; }
+  .cg-wrap coords.ranks { left: 5px; }
+  .cg-wrap coords.ranks coord:first-child { padding-top: 3px; }
+  .cg-wrap coords.files { left: -4px; bottom: 4px; }
   .toolbar { margin: 0; padding: 0 var(--space-2); }
   .toolbar .group { gap: 0; }
   .toolbar .group:first-child, .toolbar .group:last-child { flex: 1 1 auto; }

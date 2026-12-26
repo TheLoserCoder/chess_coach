@@ -13,6 +13,7 @@ import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { MoveList } from './MoveList';
 import type { SettingsProps } from './Play';
+import { Turn } from './Turn';
 import { go } from './router';
 import { play as playSound } from './sound';
 import { loadMatch, makeId, newGameId, save } from './storage';
@@ -184,14 +185,14 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   };
   const [verdict, tone] = end ? verdictOf(match) : maia.status.state === 'error'
     ? [`Maia не запустилась: ${maia.status.message}`, 'bad']
-    : paused ? ['Часы стоят.', 'muted'] : [mine ? 'Ваш ход.' : 'Maia думает…', 'muted'];
+    : paused ? ['Часы стоят.', 'muted'] : [null, ''];
 
   return (
     <BoardScreen
       alone
       sandbox={!!end}
       orientation={orientation}
-      board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}
+      board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} turn={mine && !end && !paused && !view} />}
       tools={[
         <>
           <IconButton icon={ChevronLeft} label="Назад" onClick={() => select(goBack(look).current)} disabled={!shown.parent} />
@@ -216,7 +217,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
       )}
     >
       <div className="clocks">{clock(other(side))}{clock(side)}</div>
-      <p className={tone} role="status">{verdict}</p>
+      <div className="task" role="status">{verdict ? <p className={tone}>{verdict}</p> : <Turn side={side} mine={mine} waiting="Maia думает…" />}</div>
       {problem && <p className="error" role="alert">{problem}</p>}
       {node.parent && <MoveList tree={look} onSelect={select} />}
     </BoardScreen>

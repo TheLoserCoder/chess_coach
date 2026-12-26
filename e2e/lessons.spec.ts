@@ -60,7 +60,7 @@ test('a learnt step is shown again when it is opened, and both parts stay at han
   await page.getByRole('button', { name: 'Следующий ход' }).click();
   await expect(page.locator('.transcript .current')).toContainText('Занимаем центр');
   await task.getByRole('button', { name: 'Повторить самому' }).click();
-  await expect(task).toContainText('Повторите сами: ваш ход за чёрных');
+  await expect(task).toContainText('Ваш ход за чёрных');
   await task.getByRole('button', { name: 'Показать с объяснениями' }).click();
   await expect(task).toContainText('Сначала посмотрите');
 });

@@ -31,7 +31,7 @@ test('plays a game on the clock from the start screen and keeps its result', asy
   await page.waitForTimeout(1500);
   await expect(page.getByRole('timer').nth(1)).toHaveText(left!);
   await page.getByRole('button', { name: 'Продолжить' }).click();
-  await expect(page.getByText('Ваш ход.')).toBeVisible();
+  await expect(page.getByText(/^Ваш ход за/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Сдаться' }).click();
   await page.getByRole('button', { name: 'Точно сдаться?' }).click();
@@ -58,7 +58,7 @@ test('gives a random puzzle, and one from an opening once its main part is done'
   await expect(page.getByText(/Ваш рейтинг в задачах/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Откуда позиция' })).toHaveAttribute('href', puzzle.url);
   await page.getByRole('button', { name: 'Дальше' }).click();
-  await expect(page.getByText('Сделайте ход на доске.')).toBeVisible();
+  await expect(page.locator('.board.my-turn')).toBeVisible();
 
   await page.goto('/#/');
   // Until then the tile leads to the module that is closest to the end of its main part.
@@ -75,5 +75,5 @@ test('gives a random puzzle, and one from an opening once its main part is done'
   await page.reload();
   await page.getByRole('link', { name: /Пройденный дебют/ }).click();
   await expect(page.getByRole('heading', { name: course.title })).toBeVisible();
-  await expect(page.getByText('Ход чёрных. Найдите лучший ход.')).toBeVisible();
+  await expect(page.getByText('Ваш ход за чёрных')).toBeVisible();
 });

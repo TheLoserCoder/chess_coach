@@ -12,6 +12,7 @@ import { BoneBoard } from './bones';
 import { Empty, IconButton } from './kit';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play, soundOf } from './sound';
+import { Turn } from './Turn';
 import { useScreen } from './tutor/store';
 
 /** A move that loses less than this also solves the task. */
@@ -130,6 +131,7 @@ export function Training({ kind }: { kind?: string }) {
           marked={stage === 'think' && hint >= 2 ? move.best.slice(0, 2) : undefined}
           onMove={answer}
           locked={stage !== 'think'}
+          turn={stage === 'think'}
         />
       }
       tools={[
@@ -150,9 +152,9 @@ export function Training({ kind }: { kind?: string }) {
         </>
       }
     >
-      <p>{side === 'white' ? 'Ход белых' : 'Ход чёрных'}. В партии вы сыграли <b className="bad">{figurine(move.san)}</b>.</p>
+      <p>В партии вы сыграли <b className="bad">{figurine(move.san)}</b>.</p>
       {hint >= 1 && move.kind && <p className="muted">{advice[move.kind].tip}</p>}
-      <div className="task" role="status"><p className={done ? 'good' : stage === 'retry' ? 'bad' : 'muted'}>{message ? figurine(message) : 'Сделайте ход на доске.'}</p></div>
+      <div className="task" role="status">{stage === 'think' ? <Turn side={side} mine><p>Сделайте ход на доске.</p></Turn> : <p className={done ? 'good' : stage === 'retry' ? 'bad' : 'muted'}>{figurine(message)}</p>}</div>
     </BoardScreen>
   );
 }
