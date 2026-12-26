@@ -2,6 +2,7 @@ import { LayoutGrid, MoveUpRight, SlidersHorizontal, Volume2, X } from 'lucide-r
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
+import { AgentPrompt } from './AgentPrompt';
 import { api, type AppInfo } from './api';
 import { ArrowSettings } from './ArrowSettings';
 import { Choice, IconButton } from './kit';
@@ -70,6 +71,7 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
                 </select>
               </div>
             </section>
+            <AgentPrompt />
             <Device />
           </div>
         )}

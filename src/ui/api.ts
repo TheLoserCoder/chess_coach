@@ -79,10 +79,19 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data;
 }
 
+/** What agents read about the trainer: the short prompt or the whole guide. */
+export async function agentText(part: 'prompt' | 'all'): Promise<string> {
+  const response = await fetch(`/api/guide/${part}`).catch(() => null);
+  if (!response?.ok) throw new Error(SILENT);
+  return response.text();
+}
+
 export const api = {
   app: () => call<AppInfo>('app'),
   setNetwork: (on: boolean) => call<AppInfo>('app/network', { on }),
   stopApp: () => call('app/stop', {}),
+  /** The latest games from a site, or games from a PGN text. */
+  importGames: (from: { nick: string; site?: string; pgn?: string }) => call<{ found: number; added: number; skipped: number }>('games/import', from),
   addGame: (game: NewGame, moves: NewMove[]) => call<{ added: number }>('games', { game, moves }),
   finishGame: (id: string, result: string) => call('games/finish', { id, result }),
   games: () => call<StoredGame[]>('games'),
@@ -118,5 +127,4 @@ export const api = {
   openings: (q: string) => call<{ eco: string; name: string; games: number; moves: string }[]>(`library/openings?limit=8&q=${encodeURIComponent(q)}`),
   position: (fen: string, band: string) => call<PositionStats>(`library/position?${new URLSearchParams({ fen, band })}`),
   libraryGames: (query: Record<string, string>) => call<LibraryGame[]>(`library/games?${new URLSearchParams(query)}`),
-  fetchGames: (site: string, nick: string, max: number) => call<{ pgn: string }>('fetch-games', { site, nick, max }),
 };

@@ -183,3 +183,23 @@ test('the settings open over a game and leave it where it was', async ({ page })
   await page.keyboard.press('ArrowRight');
   await expect(current).toHaveText('e5');
 });
+
+test('the prompt for other agents is copied, or shown where nothing can be copied', async ({ page }) => {
+  await page.addInitScript(() => {
+    const kept = window as unknown as { copied: string; refuse: boolean };
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { if (kept.refuse) throw new Error(); kept.copied = text; } } });
+  });
+  await page.goto('/');
+  await open(page, 'Тренажёр');
+  await page.getByRole('button', { name: 'Скопировать промпт' }).click();
+  await expect(page.getByText('Промпт скопирован.')).toBeVisible();
+  const copied = () => page.evaluate(() => (window as unknown as { copied: string }).copied);
+  expect(await copied()).toContain(`GET ${new URL(page.url()).origin}/api/guide`);
+  await page.getByRole('button', { name: 'Скопировать руководство' }).click();
+  await expect(page.getByText('Руководство скопировано.')).toBeVisible();
+  expect(await copied()).toContain('# Как разбирать партии');
+
+  await page.evaluate(() => { (window as unknown as { refuse: boolean }).refuse = true; });
+  await page.getByRole('button', { name: 'Скопировать промпт' }).click();
+  await expect(page.getByLabel('Текст для агента')).toHaveValue(/api\/guide/);
+});

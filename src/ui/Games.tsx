@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { readGames } from '../lib/games';
 import { rebuildGame } from '../lib/rebuild';
 import { api, type StoredGame } from './api';
 import { BoneEmpty, BoneRows, usualRows } from './bones';
@@ -88,14 +87,11 @@ function AddGames({ onAdded }: { onAdded: () => void }) {
     setMessage('Загружаю…');
     try {
       save('nick', nick);
-      const pgn = site === 'pgn' ? text : (await api.fetchGames(site, nick.trim(), 50)).pgn;
-      const { games, skipped } = readGames(pgn, nick);
-      let added = 0;
-      for (const { game, moves } of games) if ((await api.addGame(game, moves)).added) added++;
+      const { found, added, skipped } = await api.importGames(site === 'pgn' ? { nick, pgn: text } : { nick, site });
       setText('');
       setMessage(
-        games.length
-          ? `Новых: ${added}. Уже были: ${games.length - added}. Пропущено: ${skipped}.`
+        found
+          ? `Новых: ${added}. Уже были: ${found - added}. Пропущено: ${skipped}.`
           : `Партий игрока ${nick} не нашлось. Проверьте ник и сайт.`,
       );
       onAdded();

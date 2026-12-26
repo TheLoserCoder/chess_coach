@@ -126,6 +126,12 @@ export function openDatabase(file) {
 
     gameMoves: (id) => all('SELECT fen, uci FROM moves WHERE gameId = ? ORDER BY id', id),
 
+    /** One game with all that is known about the player's own moves in it. */
+    storedGame(id) {
+      const [game] = all('SELECT id, source, playedAt, side, opponent, result, clock FROM games WHERE id = ?', id);
+      return game && { game, own: all('SELECT fen, uci, assisted, book, kind, detail FROM moves WHERE gameId = ? ORDER BY id', id) };
+    },
+
     progress: () => all('SELECT count(*) AS total, coalesce(sum(rules >= ?), 0) AS done FROM moves', RULES)[0],
 
     /** The next move to judge. Those without any verdict come first, then those judged by older rules; fresh games before old ones. */
