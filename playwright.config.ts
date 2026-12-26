@@ -9,7 +9,7 @@ const project = (name: string, device: string, port: number, files: { testMatch?
   server: {
     command: 'npm start',
     url: `http://localhost:${port}`,
-    env: { PORT: String(port), COACH_CLAUDE: path.resolve('tests/fake-claude.mjs'), COACH_DB: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}.db`) },
+    env: { PORT: String(port), COACH_CLAUDE: path.resolve('tests/fake-claude.mjs'), COACH_DB: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}.db`), COACH_COURSES: path.join(os.tmpdir(), `coach-e2e-${name}-${Date.now()}`) },
   },
   project: { name, ...files, use: { ...devices[device], channel, baseURL: `http://localhost:${port}` } },
 });

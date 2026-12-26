@@ -403,6 +403,16 @@ export function outlineOf({ check, sections, ...course }) {
   };
 }
 
+/** The module with the lessons that Claude makes for this player out of their own positions. */
+export const PERSONAL = 'coach';
+const personal = {
+  id: PERSONAL, title: 'Разборы с тренером', side: 'both', group: 'ideas', tags: [], openings: [],
+  summary: 'Личные уроки, которые Claude собрал по вашим позициям и вопросам.',
+  sections: [{ id: 'lessons', title: 'Разборы', kind: 'games', lessons: [] }],
+};
+/** A lesson as the only one of a personal module, for the checks. */
+export const asPersonal = (lesson) => ({ ...personal, sections: [{ ...personal.sections[0], lessons: [lesson] }] });
+
 export function openCourses({ ready, own, puzzles }) {
   const fileOf = (folder, id) => {
     if (!ID.test(id)) throw new RequestError('Неверный id курса');
@@ -502,6 +512,17 @@ export function openCourses({ ready, own, puzzles }) {
         if (index < 0) section.lessons.push(next);
         else section.lessons[index] = next;
         return store(id, course);
+      }),
+
+    /** Adds a lesson to the personal module or replaces the one with the same id. */
+    savePersonal: (lesson) =>
+      inTurn(async () => {
+        const course = (await read(own, PERSONAL)) ?? asPersonal(lesson);
+        const { lessons } = course.sections[0];
+        const index = lessons.findIndex((item) => item.id === lesson.id);
+        if (index < 0) lessons.push(lesson);
+        else lessons[index] = lesson;
+        return store(PERSONAL, course);
       }),
 
     async remove(id) {

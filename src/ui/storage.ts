@@ -1,5 +1,6 @@
 import type { EngineChoice } from './shared-engine';
 import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
+import type { KeptBranch } from '../lib/branches';
 import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
@@ -79,6 +80,12 @@ export const forgetPlace = (course: string, lesson: string) => store('places', w
 export function loadMatch(): Match | null {
   const match = read('match') as Match | null;
   return match?.tree?.nodes?.[match.tree.current] && match.left ? match : null;
+}
+
+/** Games played with Claude apart from the one on the screen. */
+export function loadBranches(): KeptBranch[] {
+  const stored = read('branches');
+  return Array.isArray(stored) ? stored.filter(({ tree }) => tree?.nodes?.[tree.current]) : [];
 }
 
 export function loadNick(): string {
