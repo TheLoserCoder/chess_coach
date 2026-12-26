@@ -6773,7 +6773,7 @@
                   "san": "b4",
                   "uci": "b2b4",
                   "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6",
-                  "comment": "Играем по нашему плану: готовим b5, чтобы прогнать коня.",
+                  "comment": "Захватываем место и освобождаем слону поле b2. Оттуда он вместе с конём f3 нападёт на пешку d4.",
                   "shapes": [
                     {
                       "from": "b4",
@@ -7020,7 +7020,8 @@
                       {
                         "san": "b4",
                         "uci": "b2b4",
-                        "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6"
+                        "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6",
+                        "comment": "Захватываем место и освобождаем слону поле b2. Оттуда он вместе с конём f3 нападёт на пешку d4."
                       }
                     ]
                   ]
@@ -8705,7 +8706,8 @@
                   "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6",
                   "accept": [
                     "Nbd2"
-                  ]
+                  ],
+                  "comment": "Захватываем место и освобождаем слону поле b2. Оттуда он вместе с конём f3 нападёт на пешку d4."
                 }
               ]
             },
@@ -9104,7 +9106,8 @@
                       {
                         "san": "b4",
                         "uci": "b2b4",
-                        "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6"
+                        "fen": "r1bqkb1r/ppp1nppp/2n5/4P3/1PPp4/P4N2/4PPPP/RNBQKB1R b KQkq - 0 6",
+                        "comment": "Захватываем место и освобождаем слону поле b2. Оттуда он вместе с конём f3 нападёт на пешку d4."
                       },
                       {
                         "san": "Ng6",
@@ -9395,7 +9398,7 @@
               "title": "Ласкер — Алехин, Санкт-Петербург 1914",
               "text": "Запомните порядок: **a3**, конь на **d2**, **h3**, слон на **g2**, рокировка, потом пешки **b4** и **c5**. Партия не безошибочна: на 23-м ходу Ласкер выпустил перевес, и Алехин мог спастись.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Эмануил Ласкер",
                 "black": "Александр Алехин",
@@ -9407,7 +9410,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "d5",
@@ -9858,7 +9862,7 @@
               "title": "Нильсен — Расмуссен, Силькеборг 2008",
               "text": "Если слон отступает на h5, белые играют **Qa4** и **b4**: сначала ферзь связывает коня c6, а после длинной рокировки чёрных пешка b готовится его прогнать. Клин d4 в этой партии продержался до шестнадцатого хода.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Петер Хейне Нильсен",
                 "black": "Карстен Расмуссен",
@@ -9870,7 +9874,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "d5",

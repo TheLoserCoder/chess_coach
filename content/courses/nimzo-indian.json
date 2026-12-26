@@ -235,7 +235,7 @@
                   "san": "e3",
                   "uci": "e2e3",
                   "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/3P4/P1P1PP2/6PP/R1BQKBNR b KQ - 0 8",
-                  "comment": "Открываем дорогу слону: он выйдет на d3.",
+                  "comment": "Укрепляем d4 и открываем слона f1: он встанет на d3 и посмотрит на короля. Пешку e потом двинем на e4.",
                   "shapes": [
                     {
                       "from": "f1",
@@ -521,7 +521,8 @@
                 {
                   "san": "e3",
                   "uci": "e2e3",
-                  "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/3P4/P1P1PP2/6PP/R1BQKBNR b KQ - 0 8"
+                  "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/3P4/P1P1PP2/6PP/R1BQKBNR b KQ - 0 8",
+                  "comment": "Укрепляем d4 и открываем слона f1: он встанет на d3 и посмотрит на короля. Пешку e потом двинем на e4."
                 }
               ]
             }
@@ -1131,7 +1132,8 @@
                     "Ra2",
                     "g4",
                     "Rb1"
-                  ]
+                  ],
+                  "comment": "Укрепляем d4 и открываем слона f1: он встанет на d3 и посмотрит на короля. Пешку e потом двинем на e4."
                 },
                 {
                   "san": "c5",
@@ -2692,7 +2694,8 @@
                 {
                   "san": "e3",
                   "uci": "e2e3",
-                  "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/3P4/P1P1PP2/6PP/R1BQKBNR b KQ - 0 8"
+                  "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/3P4/P1P1PP2/6PP/R1BQKBNR b KQ - 0 8",
+                  "comment": "Укрепляем d4 и открываем слона f1: он встанет на d3 и посмотрит на короля. Пешку e потом двинем на e4."
                 }
               ]
             }
@@ -2862,7 +2865,7 @@
               "title": "Ботвинник — Капабланка, АВРО 1938",
               "text": "Самая известная партия этой расстановки. Капабланка выиграл пешку на ферзевом фланге, Ботвинник провёл пешки в центре и закончил двумя жертвами.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Михаил Ботвинник",
                 "black": "Хосе Рауль Капабланка",
@@ -2874,7 +2877,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -3333,7 +3337,7 @@
               "title": "Бронштейн — Найдорф, Будапешт 1950",
               "text": "Чёрные три хода нападали на пешку c4 и не взяли её. За это время белые дошли пешкой до f6.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Давид Бронштейн",
                 "black": "Мигель Найдорф",
@@ -3345,7 +3349,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -3593,7 +3598,7 @@
               "title": "Широв — Олафссон, Рейкьявик 1992",
               "text": "Белые разменялись на d5 и получили пешки e и f на четвёртом ряду. На 15-м ходу слон вышел на b2, нацелившись на g7.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Алексей Широв",
                 "black": "Хельги Олафссон",
@@ -3605,7 +3610,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",

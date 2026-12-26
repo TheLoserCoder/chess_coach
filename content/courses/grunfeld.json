@@ -266,7 +266,7 @@
                   "san": "Be3",
                   "uci": "c1e3",
                   "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9",
-                  "comment": "Защищаем d4 ещё одной фигурой.",
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать.",
                   "shapes": [
                     {
                       "from": "e3",
@@ -1405,7 +1405,8 @@
                 {
                   "san": "Be3",
                   "uci": "c1e3",
-                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9"
+                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9",
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать."
                 },
                 {
                   "san": "O-O",
@@ -1943,7 +1944,7 @@
                   "san": "Be3",
                   "uci": "c1e3",
                   "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 5 9",
-                  "comment": "Получилась главная линия.",
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать.",
                   "hint": "Какая фигура ещё раз защитит d4?",
                   "accept": [
                     "d5"
@@ -2640,7 +2641,8 @@
                   "accept": [
                     "d5",
                     "Rb1"
-                  ]
+                  ],
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать."
                 }
               ]
             },
@@ -3092,7 +3094,8 @@
                 {
                   "san": "Be3",
                   "uci": "c1e3",
-                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9"
+                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9",
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать."
                 },
                 {
                   "san": "O-O",
@@ -3324,7 +3327,7 @@
               "title": "Полугаевский — Кудрин, Нью-Йорк 1989",
               "text": "Белые не рокировали: король ушёл на f1, а пешка h за три хода вскрыла линию для ладьи h1.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Лев Полугаевский",
                 "black": "Сергей Кудрин",
@@ -3336,7 +3339,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -3432,7 +3436,7 @@
                   "san": "Be3",
                   "uci": "c1e3",
                   "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9",
-                  "comment": "Ещё один защитник пешки d4."
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать."
                 },
                 {
                   "san": "O-O",
@@ -3623,7 +3627,7 @@
               "title": "Геллер — Смыслов, Москва 1965",
               "text": "Матч претендентов. Геллер продвинул пешку f, сдвоил ладьи и оставил ферзя под боем: взять его нельзя из-за мата.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Ефим Геллер",
                 "black": "Василий Смыслов",
@@ -3635,7 +3639,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -3994,7 +3999,7 @@
               "title": "Топалов — Ананд, София 2010",
               "text": "Матч на первенство мира. Топалов разменял слона g7, продвинул пешки f и h и пожертвовал коня на f6.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Веселин Топалов",
                 "black": "Вишванатан Ананд",
@@ -4006,7 +4011,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -4092,7 +4098,8 @@
                 {
                   "san": "Be3",
                   "uci": "c1e3",
-                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9"
+                  "fen": "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2QK2R b KQkq - 3 9",
+                  "comment": "Защищаем d4 ещё одной фигурой: на неё нападают конь c6, пешка c5 и слон g7. Осталось рокировать."
                 },
                 {
                   "san": "O-O",
