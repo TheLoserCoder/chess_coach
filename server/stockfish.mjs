@@ -1,4 +1,4 @@
-// Stockfish for agents: they have no browser, so the server runs the same engine in its own process.
+// Stockfish for agents: they have no browser, so the server runs the engine in its own process.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { Chess } from 'chess.js';
 import { readFen, toSan } from './chess.mjs';
+import { nativeEngine } from './native.mjs';
 
 const require = createRequire(import.meta.url);
 const file = path.join(path.dirname(require.resolve('stockfish/package.json')), 'bin', 'stockfish-19.js');
@@ -21,6 +22,33 @@ export function winPercent(score) {
 
 const whole = (value, low, high, otherwise) => Math.min(high, Math.max(low, Math.trunc(Number(value)) || otherwise));
 
+/** A running Stockfish: the ordinary program if it is there, otherwise the build for browsers. `ready` fails if it does not start. */
+export function startEngine({ threads, background = false }) {
+  const program = nativeEngine();
+  const child = spawn(program ?? process.execPath, program ? [] : [file], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  const self = { child, listener: null, fail: null, ready: null, gone: null };
+  if (background) {
+    try {
+      os.setPriority(child.pid, os.constants.priority.PRIORITY_LOW);
+    } catch {
+      // It works at the usual priority too.
+    }
+  }
+  self.ready = new Promise((resolve, reject) => {
+    createInterface({ input: child.stdout }).on('line', (line) => (line === 'readyok' ? resolve() : self.listener?.(line)));
+    const stopped = () => {
+      self.gone = new Error('Движок остановился');
+      reject(self.gone);
+      self.fail?.(self.gone);
+    };
+    child.on('error', stopped).on('exit', stopped);
+  });
+  self.ready.catch(() => {});
+  child.stdin.on('error', () => {});
+  child.stdin.write(`uci\nsetoption name Threads value ${threads}\nsetoption name Hash value 128\nisready\n`);
+  return self;
+}
+
 /** One Stockfish process that starts when needed and stops when idle. A background one gives way to everything else. */
 function createEngine({ threads, background = false }) {
   let engine = null;
@@ -29,23 +57,11 @@ function createEngine({ threads, background = false }) {
   let waiting = 0;
 
   function start() {
-    const child = spawn(process.execPath, [file], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
-    const self = { child, listener: null, fail: null };
-    if (background) {
-      try {
-        os.setPriority(child.pid, os.constants.priority.PRIORITY_LOW);
-      } catch {
-        // It works at the usual priority too.
-      }
-    }
-    createInterface({ input: child.stdout }).on('line', (line) => self.listener?.(line));
-    const stopped = () => {
+    const self = startEngine({ threads, background });
+    const gone = () => {
       if (engine === self) engine = null;
-      self.fail?.(new Error('Движок остановился'));
     };
-    child.on('error', stopped).on('exit', stopped);
-    child.stdin.on('error', () => {});
-    child.stdin.write(`uci\nsetoption name Threads value ${threads}\nsetoption name Hash value 128\n`);
+    self.child.on('error', gone).on('exit', gone);
     return self;
   }
 
@@ -150,7 +166,7 @@ function createPool({ count, ...options }) {
 
 const cores = os.availableParallelism();
 const limit = Number(process.env.COACH_THREADS) || Infinity;
-// Leave cores for the player's own engine in the browser.
+// Leave cores for the player's own engine.
 const main = createPool({ count: Math.min(3, Math.max(1, Math.floor(cores / 6))), threads: Math.min(limit, 4, Math.max(1, Math.floor(cores / 3))) });
 export const { analyse, stop: stopEngine } = main;
 /** For judging the player's moves, apart from the engine that agents and Claude wait for. */

@@ -1,17 +1,47 @@
 import { Chess } from 'chess.js';
 import { parseInfo, type Analysis, type Line } from './uci';
 
-export type EngineKind = 'full' | 'lite';
+/** `native` is the ordinary program on the computer, the other two run in the browser. */
+export type EngineKind = 'native' | 'full' | 'lite';
 
 export interface Limits {
   depth: number;
   lines: number;
 }
 
+/** Where an engine runs makes no difference to those who ask it. */
+export interface Searcher {
+  readonly kind: EngineKind;
+  readonly threads: number;
+  /** Resolves with the deepest result; when aborted, with whatever was found, or null. */
+  analyse(fen: string, limits: Limits, signal: AbortSignal, onUpdate?: (analysis: Analysis) => void): Promise<Analysis | null>;
+  close(): void;
+}
+
 const START_TIMEOUT = 60_000;
 
+/** Puts the engine's lines together. A depth counts only as a whole: halfway through, two ranks can hold the same move. */
+export function collector(fen: string, lines: number, onUpdate: (analysis: Analysis) => void) {
+  const white = fen.split(' ')[1] === 'w';
+  const expected = Math.min(lines, new Chess(fen).moves().length);
+  let incoming = new Map<number, Line>();
+  const collected = {
+    complete: null as Analysis | null,
+    read(text: string) {
+      const line = parseInfo(text, white);
+      if (!line) return;
+      if (line.depth !== incoming.values().next().value?.depth) incoming = new Map();
+      incoming.set(line.rank, line);
+      if (incoming.size < expected) return;
+      collected.complete = { fen, depth: line.depth, lines: [...incoming.values()].sort((a, b) => a.rank - b.rank) };
+      onUpdate(collected.complete);
+    },
+  };
+  return collected;
+}
+
 /** Stockfish in a Web Worker. Searches run one at a time; a new one waits for the old to stop. */
-export class Engine {
+export class Engine implements Searcher {
   private queue: Promise<unknown> = Promise.resolve();
   private listener: ((text: string) => void) | null = null;
   private failure: Error | null = null;
@@ -31,7 +61,7 @@ export class Engine {
     };
   }
 
-  static async start(kind: EngineKind, maxThreads = 8): Promise<Engine> {
+  static async start(kind: Exclude<EngineKind, 'native'>, maxThreads = 8): Promise<Engine> {
     const isolated = globalThis.crossOriginIsolated === true;
     const file = `stockfish-19${kind === 'lite' ? '-lite' : ''}${isolated ? '' : '-single'}.js`;
     // Leave cores free for the interface and, later, for Maia.
@@ -73,7 +103,6 @@ export class Engine {
     });
   }
 
-  /** Resolves with the deepest result; when aborted, with whatever was found, or null. */
   analyse(fen: string, limits: Limits, signal: AbortSignal, onUpdate?: (analysis: Analysis) => void): Promise<Analysis | null> {
     const run = this.queue.then(() => (signal.aborted ? null : this.search(fen, limits, signal, onUpdate)));
     this.queue = run.catch(() => undefined);
@@ -83,10 +112,7 @@ export class Engine {
   private search(fen: string, limits: Limits, signal: AbortSignal, onUpdate?: (analysis: Analysis) => void) {
     return new Promise<Analysis | null>((resolve, reject) => {
       if (this.failure) return reject(this.failure);
-      const white = fen.split(' ')[1] === 'w';
-      const expected = Math.min(limits.lines, new Chess(fen).moves().length);
-      let incoming = new Map<number, Line>();
-      let complete: Analysis | null = null;
+      const found = collector(fen, limits.lines, (analysis) => !signal.aborted && onUpdate?.(analysis));
       const stop = () => this.send('stop');
       const cleanUp = () => {
         signal.removeEventListener('abort', stop);
@@ -96,17 +122,10 @@ export class Engine {
       this.listener = (text) => {
         if (text.startsWith('bestmove')) {
           cleanUp();
-          resolve(complete);
+          resolve(found.complete);
           return;
         }
-        const line = parseInfo(text, white);
-        if (!line) return;
-        // A depth counts only as a whole: halfway through, two ranks can hold the same move.
-        if (line.depth !== incoming.values().next().value?.depth) incoming = new Map();
-        incoming.set(line.rank, line);
-        if (incoming.size < expected) return;
-        complete = { fen, depth: line.depth, lines: [...incoming.values()].sort((a, b) => a.rank - b.rank) };
-        if (!signal.aborted) onUpdate?.(complete);
+        found.read(text);
       };
       this.onFailure = (error) => {
         cleanUp();
@@ -118,4 +137,48 @@ export class Engine {
       this.send(`go depth ${limits.depth}`);
     });
   }
+}
+
+/** The Stockfish program on the computer where the trainer runs, reached through its server. */
+export class NativeEngine implements Searcher {
+  readonly kind = 'native';
+
+  private constructor(
+    private address: string,
+    readonly threads: number,
+  ) {}
+
+  static async start(): Promise<NativeEngine> {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const address = `/api/engine/pages/${id}`;
+    const response = await fetch(address, { method: 'POST', signal: AbortSignal.timeout(START_TIMEOUT) });
+    if (!response.ok) throw new Error('Движок на компьютере не запустился');
+    return new NativeEngine(address, (await response.json()).threads);
+  }
+
+  async analyse(fen: string, limits: Limits, signal: AbortSignal, onUpdate?: (analysis: Analysis) => void): Promise<Analysis | null> {
+    const found = collector(fen, limits.lines, (analysis) => !signal.aborted && onUpdate?.(analysis));
+    try {
+      const response = await fetch(`${this.address}/search`, { method: 'POST', body: JSON.stringify({ fen, ...limits }), signal });
+      if (!response.ok || !response.body) throw new Error('Движок на компьютере не отвечает');
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) throw new Error('Движок на компьютере остановился');
+        const texts = (rest + value).split('\n');
+        rest = texts.pop()!;
+        for (const text of texts) {
+          if (text.startsWith('bestmove')) return found.complete;
+          found.read(text);
+        }
+      }
+    } catch (error) {
+      if (signal.aborted) return found.complete;
+      throw error;
+    }
+  }
+
+  /** The server stops an engine that nobody asks. */
+  close(): void {}
 }
