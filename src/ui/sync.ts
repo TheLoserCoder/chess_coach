@@ -2,7 +2,7 @@
  * What the player left open is kept twice: in the browser, to be there at once, and in the trainer's
  * database, so that a phone or another browser goes on from the same place.
  */
-const KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match'] as const;
+const KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'branches'] as const;
 export type StateKey = (typeof KEYS)[number];
 
 /** Which version from the database this browser has, and whether it holds changes that are not there yet. */
@@ -65,7 +65,7 @@ export function store(key: StateKey, value: unknown): void {
   // A screen that opens saves its starting state. That is not a change to send to other devices.
   const first = localStorage.getItem(key) === null && !marks()[key];
   write(key, value);
-  if (first && !['nick', 'places', 'match'].includes(key)) {
+  if (first && !['nick', 'places', 'match', 'branches'].includes(key)) {
     mark(key, 0, false);
     return;
   }

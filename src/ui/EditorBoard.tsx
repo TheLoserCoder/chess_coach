@@ -1,7 +1,10 @@
 import { Chessground } from '@lichess-org/chessground';
 import type { Api } from '@lichess-org/chessground/api';
-import type { Key, Piece } from '@lichess-org/chessground/types';
-import { useEffect, useRef } from 'react';
+import { read as readFen } from '@lichess-org/chessground/fen';
+import type { FEN, Key, Piece } from '@lichess-org/chessground/types';
+import { useEffect, useMemo, useRef } from 'react';
+import { Arrows } from './Arrows';
+import { useDrawn, useTutor } from './tutor/store';
 
 export type Tool = Piece | 'erase' | null;
 
@@ -19,6 +22,9 @@ interface Props {
 export function EditorBoard({ pieces, orientation, tool, onChange, onReady }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
+  // Without a legal position there is nothing the teacher could have drawn on.
+  const drawn = useDrawn(useTutor((state) => state.fen));
+  const occupied = useMemo(() => new Set([...readFen(pieces as FEN).keys()] as string[]), [pieces]);
   const change = useRef(onChange);
   change.current = onChange;
 
@@ -59,6 +65,7 @@ export function EditorBoard({ pieces, orientation, tool, onChange, onReady }: Pr
   return (
     <div className="board" onPointerDown={click}>
       <div ref={host} className="cg-host" />
+      <Arrows {...drawn} orientation={orientation} occupied={occupied} />
     </div>
   );
 }

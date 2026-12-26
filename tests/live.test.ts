@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
 import { createChecker } from '../server/claims.mjs';
 // @ts-expect-error plain JS module
-import { createLive, onBoard } from '../server/live.mjs';
+import { openDatabase } from '../server/db.mjs';
+// @ts-expect-error plain JS module
+import { createLive, onBoard, readPicture } from '../server/live.mjs';
 // @ts-expect-error plain JS module
 import { createCollector, createTutor } from '../server/tutor.mjs';
 import { wholeWords } from '../src/ui/tutor/useTyped';
@@ -114,6 +116,32 @@ describe('the live board', () => {
     expect(() => live.show({ start: 'x', moves: [] })).toThrow('FEN');
     expect(() => live.show({ start, moves: ['Qh5'] })).toThrow('Qh5');
     expect(() => live.call('constructor')).toThrow('Нет инструмента');
+  });
+});
+
+describe('pictures and the conversation', () => {
+  it('draws only what a piece can do', () => {
+    expect(readPicture(start, { arrows: [{ from: 'g1', to: 'f3', label: '1' }, { from: 'f3', to: 'g5' }], squares: [{ square: 'f7', color: 'bad' }] })).toEqual({
+      fen: start, arrows: [{ uci: 'g1f3', tone: 'good', label: '1' }, { uci: 'f3g5', tone: 'good' }], marks: [{ square: 'f7', tone: 'bad' }],
+    });
+    expect(() => readPicture(start, { arrows: [{ from: 'e4', to: 'e5' }] })).toThrow('e4e5');
+    expect(() => readPicture(start, { squares: [{ square: 'k9' }] })).toThrow('k9');
+  });
+
+  it('is still there after the trainer was closed, until the player clears it', () => {
+    const db = openDatabase(':memory:');
+    const open = () => createLive({ analyse, library, chat: () => db.chat });
+    const live = open();
+    live.say('player', 'Почему?');
+    const answer = live.say('claude', '', { pending: true });
+    live.extend(answer, { text: 'Потому.', pending: false });
+    live.say('claude', '', { pending: true });
+    const next = open();
+    expect(next.messages().map(({ text }: { text: string }) => text)).toEqual(['Почему?', 'Потому.']);
+    expect(next.say('player', 'Ещё').id).toBeGreaterThan(answer.id);
+    next.clear();
+    expect(open().messages()).toEqual([]);
+    db.close();
   });
 });
 

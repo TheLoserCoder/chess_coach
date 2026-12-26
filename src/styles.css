@@ -397,6 +397,16 @@ img.mini { background: none; }
 .writing > .prose > :last-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
 @keyframes shine { to { background-position: 0 0; } }
 @keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+.message > .chip { margin-top: var(--space-2); }
+.lesson-card { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.message > :not(:first-child).lesson-card { margin-top: var(--space-3); }
+.lesson-card > button { margin-top: var(--space-2); }
+.kept-branches { border: 0; max-height: min(400px, 50dvh); overflow-y: auto; scrollbar-width: thin; }
+.kept-branches .row:first-child { border: 0; }
+.kept-branches .text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kept-branches .media { width: 20px; }
+.kept-branches .row-link { gap: var(--space-3); }
+.kept-branches .text, .kept-branches .row-link { min-width: 0; }
 .ask { flex: 1; }
 .branch-moves { flex: none; display: flex; max-height: 116px; }
 

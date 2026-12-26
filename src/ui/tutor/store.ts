@@ -4,7 +4,9 @@ import type { TextMove } from '../../lib/notation';
 import { createTree, currentNode, goTo, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import type { BoardArrow, BoardMark } from '../Arrows';
 import { SILENT } from '../api';
-import { loadSettings } from '../storage';
+import { go, href, visitNow } from '../router';
+import { loadBranches, loadSettings, save } from '../storage';
+import { keepBranch, type KeptBranch } from '../../lib/branches';
 
 export type Side = 'white' | 'black';
 
@@ -17,7 +19,19 @@ export interface Message {
   line: string[];
   pending?: boolean;
   /** What Claude is busy with until the first words appear. */
-  step?: 'look' | 'think' | 'count' | 'check';
+  step?: 'look' | 'think' | 'count' | 'check' | 'lesson' | 'proof';
+  /** What the words show on the board. */
+  drawing?: Drawing;
+  /** A lesson Claude has made. */
+  lesson?: { course: string; id: string; title: string; summary?: string; steps: number };
+  /** The subject of a lesson Claude could make. */
+  offer?: string;
+}
+
+export interface Drawing {
+  fen: string;
+  arrows: BoardArrow[];
+  marks: BoardMark[];
 }
 
 /** What a screen tells about its game. All of it is optional: the board itself reports its position. */
@@ -50,7 +64,9 @@ interface State {
   side: Side | null;
   /** A game apart from the one on the screen, which waits underneath. */
   branch: GameTree | null;
-  drawing: { fen: string; arrows: BoardArrow[]; marks: BoardMark[] } | null;
+  /** Branches the player has left. They stay until the player removes them. */
+  kept: KeptBranch[];
+  drawing: Drawing | null;
   /** The move or square in a text that the mouse is on. */
   target: { move?: TextMove; square?: string } | null;
   /** The position on the board, whichever board it is. */
@@ -60,7 +76,7 @@ interface State {
 
 let state: State = {
   open: false, tab: 'chat', messages: [], busy: false, available: true, connected: false, error: '',
-  side: null, branch: null, drawing: null, target: null, fen: null, orientation: 'white',
+  side: null, branch: null, kept: loadBranches(), drawing: null, target: null, fen: null, orientation: 'white',
 };
 const listeners = new Set<() => void>();
 const set = (part: Partial<State>) => {
@@ -78,6 +94,10 @@ const page = `page-${Date.now().toString(36)}-${Math.random().toString(36).slice
 /** The position in which Claude has been asked for its move. */
 let asked = '';
 let screen: Screen | null = null;
+/** Under which name the open branch is kept. */
+let branchId = '';
+/** The visit of the screen a lesson was opened from: coming back to it opens the conversation again. */
+let talkedAt = '';
 let shown: Shown | null = null;
 
 const same = (a: string, b: string) => a.split(' ').slice(0, 4).join(' ') === b.split(' ').slice(0, 4).join(' ');
@@ -103,7 +123,7 @@ async function call(method: string, path: string, body?: unknown): Promise<void>
 /** The board as the teacher should see it. While the player is `talking`, Claude gets ready for a question in advance. */
 function snapshot() {
   const tree = state.branch ?? screen?.tree;
-  const about = { page, title: state.branch ? `${screen?.title ?? 'Доска'}, отдельная ветка` : screen?.title ?? 'Доска', note: screen?.note, side: state.side, rating: loadSettings().rating, talking: state.open && state.tab === 'chat' };
+  const about = { page, title: state.branch ? `${screen?.title ?? 'Доска'}, отдельная ветка` : screen?.title ?? 'Доска', note: screen?.note, side: state.side, view: state.orientation, rating: loadSettings().rating, talking: state.open && state.tab === 'chat' };
   if (tree) {
     const path = pathOf(tree);
     return { ...about, start: path[0].fen, moves: path.slice(1).map((node) => node.move!.san), lastMove: path.at(-1)!.move?.uci };
@@ -161,11 +181,29 @@ const changeTree = (change: (tree: GameTree) => GameTree) => {
   } else screen?.setTree?.(change);
 };
 
+/** Puts the open branch away, so that it can be gone on with later. */
+function keep() {
+  const { branch, side } = state;
+  if (!branch) return;
+  const kept = keepBranch(state.kept, { id: branchId, title: screen?.title ?? 'Доска', side, orientation: state.orientation, at: Date.now(), tree: branch });
+  if (kept === state.kept) return;
+  set({ kept });
+  save('branches', kept);
+}
+/** Opens a branch over the screen. The one that was open is kept. */
+function openBranch(branch: GameTree, id = `b-${Date.now().toString(36)}`, part: Partial<State> = {}) {
+  if (id !== branchId) keep();
+  branchId = id;
+  set({ branch, ...part });
+}
+
 const branchFrom = (start: string, moves: string[] = []): GameTree => {
   let tree = createTree(start);
   for (const san of moves) tree = playMove(tree, san) ?? tree;
   return tree;
 };
+
+const bold = ({ arrows, ...drawing }: Drawing): Drawing => ({ ...drawing, arrows: arrows.map((arrow) => ({ ...arrow, main: arrow.tone === 'good' })) });
 
 type Event = { type: string; page?: string } & Record<string, never>;
 
@@ -192,6 +230,7 @@ function receive(event: Event) {
       set({ messages: [...state.messages, event.message] });
       break;
     case 'update':
+      if ((event.message as Message).drawing) set({ drawing: bold((event.message as Message).drawing!) });
       set({ messages: state.messages.map((message) => (message.id === (event.message as Message).id ? { ...message, ...(event.message as Partial<Message>) } : message)) });
       break;
     case 'dropped':
@@ -202,7 +241,7 @@ function receive(event: Event) {
       break;
     case 'move': {
       const move = moveSquares(event.uci);
-      if (!state.branch && !screen?.setTree) set({ branch: createTree(event.before) });
+      if (!state.branch && !screen?.setTree) openBranch(createTree(event.before));
       if (same(now().fen, event.before)) changeTree((tree) => playMove(tree, move) ?? tree);
       break;
     }
@@ -215,11 +254,11 @@ function receive(event: Event) {
       });
       break;
     case 'position':
-      set({ branch: branchFrom(event.start, event.moves) });
+      openBranch(branchFrom(event.start, event.moves));
       refresh();
       break;
     case 'draw':
-      set({ drawing: { fen: event.fen, arrows: (event.arrows as BoardArrow[]).map((arrow) => ({ ...arrow, main: arrow.tone === 'good' })), marks: event.marks } });
+      set({ drawing: bold(event.drawing) });
       break;
   }
 }
@@ -269,8 +308,8 @@ export const tutor = {
   /** Claude takes a side. Where the screen has rules of its own, the game goes on in a branch. */
   setSide(side: Side | null) {
     asked = '';
-    const branch = side && !state.branch && !screen?.setTree && state.fen ? createTree(state.fen) : state.branch;
-    set({ side, branch, error: '' });
+    if (side && !state.branch && !screen?.setTree && state.fen) openBranch(createTree(state.fen));
+    set({ side, error: '' });
     refresh();
   },
   /** Asks again for a move that did not come. */
@@ -294,11 +333,40 @@ export const tutor = {
     if (known) return changeTree((old) => goTo(old, known.id));
     const parent = state.branch && Object.values(state.branch.nodes).find((node) => same(node.fen, move.before));
     const from = parent ? goTo(state.branch!, parent.id) : createTree(move.before);
-    set({ branch: playMove(from, moveSquares(move.uci)) ?? from });
+    openBranch(playMove(from, moveSquares(move.uci)) ?? from, parent ? branchId : undefined);
     refresh();
   },
-  /** Back to the game or lesson under the branch. */
+  /** Shows on the board what an answer has drawn, or takes it away again. */
+  draw(drawing: Drawing) {
+    if (state.drawing?.fen === drawing.fen && state.fen && same(state.fen, drawing.fen)) return set({ drawing: null });
+    set({ drawing: bold(drawing) });
+    if (state.fen && same(state.fen, drawing.fen)) return;
+    const known = state.branch && Object.values(state.branch.nodes).find((node) => same(node.fen, drawing.fen));
+    if (known) return changeTree((old) => goTo(old, known.id));
+    openBranch(createTree(drawing.fen));
+    refresh();
+  },
+  /** Opens a lesson Claude has made. The way back leads to this screen and this conversation. */
+  openLesson({ course, id }: NonNullable<Message['lesson']>) {
+    talkedAt = visitNow();
+    set({ open: false });
+    go(href('lessons', course, id));
+  },
+  /** Goes on with a branch from where it was left. */
+  resume({ id, tree, side, orientation }: KeptBranch) {
+    asked = '';
+    openBranch(tree, id, { side, orientation, drawing: null, error: '' });
+    refresh();
+  },
+  /** Removes a kept branch for good. */
+  forget(id: string) {
+    const kept = state.kept.filter((branch) => branch.id !== id);
+    set({ kept });
+    save('branches', kept);
+  },
+  /** Back to the game or lesson under the branch, which is kept. */
   leave() {
+    keep();
     set({ branch: null, side: null, drawing: null });
     refresh();
   },
@@ -315,7 +383,12 @@ export function useScreen(next: Screen) {
   // A layout effect, so that the old screen is gone before the new one reports.
   useLayoutEffect(() => {
     connect();
+    if (talkedAt && talkedAt === visitNow()) {
+      talkedAt = '';
+      set({ open: true });
+    }
     return () => {
+      keep();
       screen = shown = null;
       asked = '';
       set({ branch: null, side: null, drawing: null, target: null });
@@ -330,12 +403,20 @@ export function useOnBoard(fen: string, lastMove: string | undefined, orientatio
     // The board of the branch is not the one of the screen.
     if (state.branch && same(currentNode(state.branch).fen, fen)) return;
     shown = { fen, lastMove, orientation };
-    if (orientation !== state.orientation) set({ orientation });
+    if (orientation !== state.orientation) {
+      set({ orientation });
+      publish();
+    }
     if (!screen?.tree) refresh();
   }, [fen, lastMove, orientation]);
+  return useDrawn(fen);
+}
+
+/** What the teacher has drawn in this position, and what the player points at in a text. */
+export function useDrawn(fen: string | null): { arrows: BoardArrow[]; marks: BoardMark[] } {
   const drawing = useTutor((all) => all.drawing);
   const target = useTutor((all) => all.target);
-  const own = drawing && same(drawing.fen, fen) ? drawing : null;
+  const own = drawing && fen && same(drawing.fen, fen) ? drawing : null;
   const move = target?.move;
   return {
     arrows: [...(own?.arrows ?? []), ...(move ? [{ uci: move.uci, tone: 'text' as const, main: true }] : [])],

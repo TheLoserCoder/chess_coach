@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { createAnalyst } from './analyst.mjs';
 import { app, build, fromThisComputer, root } from './app.mjs';
-import { openCourses } from './courses.mjs';
+import { openCourses, PERSONAL } from './courses.mjs';
 import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
@@ -30,10 +30,22 @@ const courses = openCourses({
   },
 });
 const statistics = { report: (query) => report(db().moves(), query), moves: (query) => moves(db().moves(), query) };
+/** A new lesson is shown even when the player has removed the whole module; the lessons removed with it stay away. */
+const savePersonal = async (lesson) => {
+  const course = await courses.savePersonal(lesson);
+  if (db().removedCourses().some((row) => row.course === PERSONAL && !row.lesson)) {
+    const old = course.sections[0].lessons.filter(({ id }) => id !== lesson.id).map(({ id }) => ({ course: PERSONAL, lesson: id }));
+    db().saveRemovedCourses({ items: old, removed: true });
+    db().saveRemovedCourses({ items: [{ course: PERSONAL }], removed: false });
+  }
+  return course;
+};
 const review = createReview({ analyse, library, stored: (id) => db().storedGame(id) });
 const text = { type: 'string' };
 const live = createLive({
   analyse, library, statistics,
+  courses: { ...courses, savePersonal },
+  chat: () => db().chat,
   more: {
     read_guide: {
       outside: true,

@@ -169,7 +169,10 @@ export const learntSides = ({ course, progress }: OpenCourse) =>
     .map((part) => part.side);
 
 export function summaryOf({ course, progress }: OpenCourse) {
-  const main = partsOf(course).filter((part) => part.core);
+  const parts = partsOf(course);
+  const core = parts.filter((part) => part.core);
+  // A module of separate lessons has no main part, so all of it counts.
+  const main = core.length ? core : parts;
   const left = lastPlace(loadPlaces(), course.id)?.lesson;
   return {
     /** Of the main part for both sides: going deeper is optional. */

@@ -12,7 +12,7 @@ const intervals = [1, 3, 7, 21, 60];
 /** The player's puzzle rating before the first puzzle, if the settings name none. */
 const FIRST_RATING = 1100;
 
-const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'network'];
+const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'network', 'branches'];
 
 const schema = `
   PRAGMA journal_mode = WAL;
@@ -45,6 +45,7 @@ const schema = `
   CREATE TABLE IF NOT EXISTS puzzle_runs (
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY, message TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS own_pieces (id TEXT NOT NULL, piece TEXT NOT NULL, type TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, piece));
   CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
@@ -312,6 +313,16 @@ export function openDatabase(file) {
     removeBookmark({ id }) {
       if (typeof id !== 'string') throw new RequestError('Нужно поле id');
       return { removed: Number(run('DELETE FROM bookmarks WHERE id = ?', id).changes) };
+    },
+
+    /** The conversation with Claude. Only the player clears it. */
+    chat: {
+      all: () => all('SELECT message FROM chat ORDER BY id').map(({ message }) => JSON.parse(message)),
+      put: (message) => void run('INSERT INTO chat VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET message = excluded.message', message.id, JSON.stringify(message)),
+      /** Everything before this id. */
+      forget: (id) => void run('DELETE FROM chat WHERE id < ?', id),
+      drop: (id) => void run('DELETE FROM chat WHERE id = ?', id),
+      clear: () => void run('DELETE FROM chat'),
     },
 
     /** A set of pieces the player loaded: twelve pictures as data addresses. */

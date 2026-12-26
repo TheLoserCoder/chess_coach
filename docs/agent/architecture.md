@@ -35,6 +35,7 @@
 | `api.mjs` | таблица всех запросов; `pagesOnly` перечисляет те, что нужны только окну |
 | `app.mjs` | версия сборки, доступ по домашней сети, выключение |
 | `launch.mjs`, `window.mjs` | запуск одним щелчком и собственное окно (Electron) |
+| `workshop.mjs`, `arrows.mjs` | разборы тренера (`build_lesson`) и их проверка, стрелки, которые не под силу фигурам |
 | `chess.mjs` | чтение FEN и ходов, `RequestError` |
 | `courses.mjs` | формат курсов, их проверка и хранение |
 | `library.mjs` | дебюты, партии и задачи Lichess, поиск ловушек |
@@ -52,6 +53,7 @@
 
 Адреса экранов: `#/` главная, `#/lessons/<курс>/<урок>`, `#/play`, `#/match` партия на часах, `#/puzzle`, `#/sandbox?fen=`, `#/games/<id>`, `#/library`, `#/bookmarks`, `#/stats`, `#/train`. Их разбирает `src/ui/App.tsx`.
 
+- Панель тренера: `src/ui/tutor`, сохранённые ветки в `src/lib/branches.ts`, переписка в таблице `chat` базы.
 - Урок: `src/ui/lesson`, логика в `src/lib/lesson.ts`, раскладка курса по категориям в `src/lib/module.ts`, типы формата в `src/lib/course.ts`.
 - Разговор с Claude у доски: `src/ui/tutor`.
 - Общие элементы: `src/ui/kit.tsx`. Доска, фигуры и стрелки берут вид из `src/ui/look.ts`. Встроенные наборы фигур лежат в `src/pieces`, свои наборы ученика в базе (`src/ui/own-pieces.ts`).
