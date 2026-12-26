@@ -1109,7 +1109,7 @@
                   "san": "e5",
                   "uci": "e4e5",
                   "fen": "r1bqr1k1/pppnppbp/3p1np1/4P3/2PP1P2/2N2N2/PP2B1PP/R1BQK2R b KQ - 0 8",
-                  "comment": "Нападаем на коня f6: поле d7 для отступления уже занято.",
+                  "comment": "Бьём в центре с нападением на коня f6. Ладья ушла с f8, и поле f7 у короля осталось без защиты.",
                   "shapes": [
                     {
                       "from": "e5",
@@ -1354,7 +1354,8 @@
                 {
                   "san": "e5",
                   "uci": "e4e5",
-                  "fen": "r1bqr1k1/pppnppbp/3p1np1/4P3/2PP1P2/2N2N2/PP2B1PP/R1BQK2R b KQ - 0 8"
+                  "fen": "r1bqr1k1/pppnppbp/3p1np1/4P3/2PP1P2/2N2N2/PP2B1PP/R1BQK2R b KQ - 0 8",
+                  "comment": "Бьём в центре с нападением на коня f6. Ладья ушла с f8, и поле f7 у короля осталось без защиты."
                 },
                 {
                   "san": "Ng4",
@@ -2568,7 +2569,8 @@
                   "san": "e5",
                   "uci": "e4e5",
                   "fen": "r1bqr1k1/pppnppbp/3p1np1/4P3/2PP1P2/2N2N2/PP2B1PP/R1BQK2R b KQ - 0 8",
-                  "hint": "Что можно взять?"
+                  "hint": "Что можно взять?",
+                  "comment": "Бьём в центре с нападением на коня f6. Ладья ушла с f8, и поле f7 у короля осталось без защиты."
                 },
                 {
                   "san": "dxe5",
@@ -3333,7 +3335,7 @@
               "title": "Сабо — Питч, Шальготарьян 1967",
               "text": "Главная линия урока: **e5**, слон на **g5**, рокировка, слон на **c4**, ферзь на **f3**. Партия не безошибочна: на 17-м ходу Сабо зевнул, и чёрные могли выиграть. Запомните правильный порядок: сначала слон на b5 с нападением на ладью e8, потом пешка g.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Ласло Сабо",
                 "black": "Вольфганг Питч",
@@ -3345,7 +3347,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
@@ -3730,7 +3733,7 @@
               "title": "Шоош — Геллер, Варна 1962",
               "text": "Образец атаки при закрытом центре: **f5**, конь через h4, ферзь на **h5**, ладья по третьему ряду. Четыре фигуры против одного слона g7.",
               "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-              "orientation": "black",
+              "orientation": "white",
               "game": {
                 "white": "Бела Шоош",
                 "black": "Ефим Геллер",
@@ -3742,7 +3745,8 @@
                 {
                   "san": "d4",
                   "uci": "d2d4",
-                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                  "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем слона c1. Ход e4 чёрные скоро остановят, поэтому начинаем с этой пешки."
                 },
                 {
                   "san": "Nf6",
