@@ -18,7 +18,7 @@ test('a module opens by categories, and a trap lesson closes back to its own one
 
   await page.goto('/#/lessons/traxler?side=black&part=puzzles');
   await page.getByRole('link', { name: 'Решать' }).click();
-  await expect(page.getByText('Ваш ход за чёрных')).toBeVisible();
+  await expect(page.getByText('Ход чёрных. Найдите лучший ход.')).toBeVisible();
 });
 
 test('an exam asks lines without hints and tells the result', async ({ page }) => {
@@ -66,7 +66,7 @@ test('only a won game beats a rival', async ({ page }) => {
 test('a game with a rival has no help and is kept when the window closes', async ({ page }) => {
   await page.goto('/#/lessons/scholars-mate?side=black&part=rivals');
   await page.getByRole('link', { name: /Maia 800/ }).click();
-  await expect(page.getByText(/^Ваш ход за/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Ваш ход.')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.move')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Вернуть ход|Градусник|Claude/ })).toHaveCount(0);
   await page.reload();

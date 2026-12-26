@@ -10,7 +10,6 @@ import { api } from '../api';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { MoveList } from '../MoveList';
-import { Turn } from '../Turn';
 import { useMaia } from '../useMaia';
 import { makeId } from '../storage';
 import { sound, squares, type Frame } from './frame';
@@ -101,7 +100,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     ? end !== 'checkmate' ? 'Ничья.' : won ? 'Мат, вы победили.' : 'Мат, победила Maia.'
     : maia.status.state === 'error'
       ? `Maia не запустилась: ${maia.status.message}`
-      : null;
+      : mine ? 'Ваш ход.' : 'Maia думает…';
   const look = view ? goTo(tree, view) : tree;
   const shown = currentNode(look);
   return (
@@ -110,7 +109,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       staged
       alone={rival}
       sandbox={!rival || !!end}
-      board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} turn={mine && !end && !view && !walking} />}
+      board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[
         <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,
         rival ? null : <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />,
@@ -121,7 +120,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     >
       <h2>{step.title ?? step.goal}</h2>
       {step.title && <p>{step.goal}</p>}
-      <div className="task" role="status">{text ? <p className={won ? 'good' : 'bad'}>{text}</p> : <Turn side={step.side} mine={mine} waiting="Maia думает…" />}</div>
+      <div className="task" role="status"><p className={end ? (won ? 'good' : 'bad') : 'muted'}>{text}</p></div>
       {step.text && !node.parent && <Prose text={step.text} />}
       {node.parent && <MoveList tree={look} onSelect={(id) => (rival ? setView(id === tree.current ? null : id) : setTree(goTo(tree, id)))} />}
       <p className="muted">Соперник: Maia-3, {step.rating}. Ваши ходы попадут в «Ошибки».</p>

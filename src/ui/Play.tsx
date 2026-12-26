@@ -28,7 +28,6 @@ import { loadGameId, loadTree, newGameId, save, type Assists, type Settings } fr
 import { REVIEW_DEPTH, useEngine } from './useEngine';
 import { isRare, Popular, useStats } from './Popular';
 import { tutor, useScreen, useTutor } from './tutor/store';
-import { Turn } from './Turn';
 import { useMaia } from './useMaia';
 
 const outcomeText = { checkmate: 'Мат', stalemate: 'Пат', draw: 'Ничья' };
@@ -249,7 +248,6 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     }
   };
 
-  const myTurn = rival !== 'none' && sideToMove !== rival && !end;
   const hintNames = ['Подсказать фигуру', 'Показать ход', 'Ход показан'];
   return (
     <BoardScreen
@@ -265,7 +263,6 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
           arrows={arrows}
           marked={hint === 1 && !end ? best?.slice(0, 2) : undefined}
           onMove={onMove}
-          turn={myTurn}
         />
       }
       tools={[
@@ -348,11 +345,6 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
         </>
       }
     >
-      {rival !== 'none' && !end && (
-        <div className="task wide-only">
-          <Turn side={rival === 'white' ? 'black' : 'white'} mine={myTurn} waiting={claude ? 'Ход Claude…' : 'Ход Maia…'} />
-        </div>
-      )}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'review'} onClick={() => setTab('review')}>Разбор</button>
         <button role="tab" aria-selected={tab === 'engine'} onClick={() => setTab('engine')}>Движок и люди</button>

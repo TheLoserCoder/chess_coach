@@ -13,7 +13,6 @@ import { Empty } from './kit';
 import { sound, squares } from './lesson/frame';
 import { learntSides, useCourses } from './lesson/useCourse';
 import { recordAttempt } from './record';
-import { Turn } from './Turn';
 import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
 
@@ -150,7 +149,6 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
           marked={hint && mine && !wrong ? expected.uci.slice(0, 2) : undefined}
           onMove={answer}
           locked={!mine || !!wrong}
-          turn={mine && !wrong}
         />
       }
       tools={[
@@ -170,12 +168,8 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
         </>
       }
     >
-      <div className="task" role="status">
-        {done || wrong
-          ? <p className={wrong ? 'bad' : clean ? 'good' : 'muted'}>{figurine(verdict)}</p>
-          : shown ? <p className="muted">Показываю решение…</p>
-          : <Turn side={puzzle.side} mine={mine}>{message ? <p className="bad">{figurine(message)}</p> : <p>Найдите лучший ход.</p>}</Turn>}
-      </div>
+      <p>{puzzle.side === 'white' ? 'Ход белых' : 'Ход чёрных'}. Найдите лучший ход.</p>
+      <div className="task" role="status"><p className={done ? (clean ? 'good' : 'muted') : wrong || message ? 'bad' : 'muted'}>{verdict ? figurine(verdict) : 'Сделайте ход на доске.'}</p></div>
       {done && <p>{figurine(line)}</p>}
       {runs && <p className="muted">Ваш рейтинг в задачах: {runs.rating}. Решено {runs.solved} из {runs.total}.</p>}
       {done && <p><a className="muted" href={puzzle.url} target="_blank" rel="noreferrer">Откуда позиция</a></p>}

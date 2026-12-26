@@ -71,7 +71,6 @@ export function BranchScreen({ tree }: { tree: GameTree }) {
             orientation={orientation}
             arrows={lines.map((line, i) => (i ? { uci: line.pv[0], tone: 'other', label: String(i + 1) } : { uci: line.pv[0], tone: 'good', main: true }))}
             onMove={tutor.play}
-            turn={!!side && sideToMove(node.fen) !== side && !end}
             locked={!!side && sideToMove(node.fen) === side && !node.children.length}
           />
         </div>

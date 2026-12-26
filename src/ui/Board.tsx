@@ -21,8 +21,6 @@ interface Props {
   onMove: (move: MoveInput) => void;
   /** Shows the position without letting anyone move. */
   locked?: boolean;
-  /** The player is to move: the board gets a bright frame. */
-  turn?: boolean;
 }
 
 const pieces = [
@@ -32,7 +30,7 @@ const pieces = [
   ['b', 'bishop', 'Слон'],
 ] as const;
 
-export function Board({ fen, lastMove, check, orientation, arrows = [], marks, marked, onMove, locked = false, turn = false }: Props) {
+export function Board({ fen, lastMove, check, orientation, arrows = [], marks, marked, onMove, locked = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
@@ -116,7 +114,7 @@ export function Board({ fen, lastMove, check, orientation, arrows = [], marks, m
   };
 
   return (
-    <div className={`board${turn ? ' my-turn' : ''}`}>
+    <div className="board">
       <div ref={host} className="cg-host" onPointerDownCapture={press} onPointerUp={release} />
       <Arrows arrows={[...arrows, ...drawn.arrows]} marks={[...(marks ?? []), ...drawn.marks]} orientation={orientation} occupied={occupied} />
       {promotion && (
