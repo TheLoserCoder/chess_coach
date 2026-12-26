@@ -18942,7 +18942,7 @@
                         "san": "Nxd5",
                         "uci": "f6d5",
                         "fen": "rnbq1rk1/ppp2ppp/8/3n4/1b1P4/2N2N2/PP3PPP/R1BQKB1R w KQ - 0 8",
-                        "comment": "Двойное давление на c3."
+                        "comment": "Берём конём: теперь он вместе со слоном b4 нападает на c3. Белым надо защищаться."
                       },
                       {
                         "san": "Bd2",
@@ -18952,7 +18952,8 @@
                       {
                         "san": "Nxc3",
                         "uci": "d5c3",
-                        "fen": "rnbq1rk1/ppp2ppp/8/8/1b1P4/2n2N2/PP1B1PPP/R2QKB1R w KQ - 0 9"
+                        "fen": "rnbq1rk1/ppp2ppp/8/8/1b1P4/2n2N2/PP1B1PPP/R2QKB1R w KQ - 0 9",
+                        "comment": "Меняем коней, чтобы открыть линию e. По ней сейчас ударит ладья."
                       },
                       {
                         "san": "bxc3",
@@ -18962,7 +18963,8 @@
                       {
                         "san": "Re8+",
                         "uci": "f8e8",
-                        "fen": "rnbqr1k1/ppp2ppp/8/8/1b1P4/2P2N2/P2B1PPP/R2QKB1R w KQ - 1 10"
+                        "fen": "rnbqr1k1/ppp2ppp/8/8/1b1P4/2P2N2/P2B1PPP/R2QKB1R w KQ - 1 10",
+                        "comment": "Сначала шах ладьёй: белые не успели рокировать. Слона b4 мы спасём следующим ходом."
                       }
                     ]
                   ]
@@ -31536,7 +31538,8 @@
                             {
                               "san": "Bb4+",
                               "uci": "f8b4",
-                              "fen": "rnbqk2r/ppp2ppp/5n2/3p4/1bPP4/5N2/PP3PPP/RNBQKB1R w KQkq - 3 6"
+                              "fen": "rnbqk2r/ppp2ppp/5n2/3p4/1bPP4/5N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+                              "comment": "Даём шах с развитием слона. Белым надо закрываться, а мы следом рокируем."
                             }
                           ],
                           [
@@ -31548,7 +31551,8 @@
                             {
                               "san": "Bb4+",
                               "uci": "f8b4",
-                              "fen": "rnbqk2r/ppp2ppp/5n2/3p2B1/1bPP4/8/PP3PPP/RN1QKBNR w KQkq - 3 6"
+                              "fen": "rnbqk2r/ppp2ppp/5n2/3p2B1/1bPP4/8/PP3PPP/RN1QKBNR w KQkq - 3 6",
+                              "comment": "Даём шах и снова выигрываем ход. Дальше рокировка, а белый король ещё в центре."
                             }
                           ],
                           [
@@ -31560,7 +31564,8 @@
                             {
                               "san": "b6",
                               "uci": "b7b6",
-                              "fen": "rnbqkb1r/p1p2ppp/1p3n2/2Pp4/3P4/8/PP3PPP/RNBQKBNR w KQkq - 0 6"
+                              "fen": "rnbqkb1r/p1p2ppp/1p3n2/2Pp4/3P4/8/PP3PPP/RNBQKBNR w KQkq - 0 6",
+                              "comment": "Подрываем пешку c5, пока белые отстали в развитии. Их центр начнёт рушиться."
                             }
                           ],
                           [
@@ -31572,7 +31577,8 @@
                             {
                               "san": "Bb4+",
                               "uci": "f8b4",
-                              "fen": "rnbqk2r/ppp2ppp/5n2/3p4/1bPP4/4B3/PP3PPP/RN1QKBNR w KQkq - 3 6"
+                              "fen": "rnbqk2r/ppp2ppp/5n2/3p4/1bPP4/4B3/PP3PPP/RN1QKBNR w KQkq - 3 6",
+                              "comment": "Даём шах с развитием слона. Белым снова закрываться, а мы сразу рокируем."
                             }
                           ],
                           [
@@ -31584,7 +31590,8 @@
                             {
                               "san": "Be7",
                               "uci": "f8e7",
-                              "fen": "rnbqk2r/ppp1bppp/5n2/3p4/2PP4/8/PP2QPPP/RNB1KBNR w KQkq - 3 6"
+                              "fen": "rnbqk2r/ppp1bppp/5n2/3p4/2PP4/8/PP2QPPP/RNB1KBNR w KQkq - 3 6",
+                              "comment": "Закрываем шах с развитием слона. Ферзь белых запер слона f1, а мы готовы рокировать."
                             }
                           ],
                           [
