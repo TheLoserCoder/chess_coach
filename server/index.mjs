@@ -5,6 +5,7 @@ import path from 'node:path';
 import { handleApi, judgeMoves, networkAllowed } from './api.mjs';
 import { app, port, root } from './app.mjs';
 import { contentType, isolationHeaders, safeJoin, sharedFile } from './engine-files.mjs';
+import { ensureNative } from './native.mjs';
 
 const dist = path.join(root, 'dist');
 
@@ -55,5 +56,7 @@ server.listen(port, '127.0.0.1', async () => {
   console.log(`Тренажёр: http://localhost:${port}`);
   await app.start(answer, process.argv.includes('--lan') || networkAllowed());
   judgeMoves();
+  // The trainer does not wait for it: until then the engine of the browser works.
+  ensureNative().catch((error) => console.warn(`Stockfish для компьютера не поставлен: ${error.message}. Работает браузерный, попробую при следующем запуске.`));
   for (const address of (await app.about()).addresses) console.log(`Телефон:  ${address}`);
 });

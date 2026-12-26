@@ -1,4 +1,4 @@
-import type { EngineKind } from '../lib/engine';
+import type { EngineChoice } from './shared-engine';
 import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
 import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
@@ -21,7 +21,7 @@ export interface Assists {
 export interface Settings extends SoundLook {
   orientation: 'white' | 'black';
   assists: Assists;
-  engine: EngineKind | 'auto';
+  engine: EngineChoice;
   /** Rating of the people Maia imitates. */
   rating: number;
   /** The side Maia plays, if any. */
