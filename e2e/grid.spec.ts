@@ -42,7 +42,7 @@ async function fill(page: Page) {
   await page.request.post('/api/course-progress', { data: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
   await page.request.post('/api/course-removed', { data: { items: [{ course: 'rousseau' }, { course: 'caro-kann', lesson: course.sections[1].lessons.at(-1).id }], removed: true } });
   const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1';
-  const bookmark = { title: 'Итальянская партия', fen, side: 'white', at: Date.now() };
+  const bookmark = { tags: ['Атака', 'Ловушки'], title: 'Итальянская партия', fen, side: 'white', at: Date.now() };
   // Enough cards to reach the right edge.
   for (let i = 0; i < 9; i++) await page.request.post('/api/bookmarks', { data: { ...bookmark, id: `position:${i}` } });
   await page.request.post('/api/bookmarks', { data: { ...bookmark, id: 'step:caro-kann/x', place: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, courseTitle: course.title, lessonTitle: lesson.title } } });

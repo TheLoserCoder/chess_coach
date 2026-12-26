@@ -38,7 +38,8 @@ const schema = `
     course TEXT NOT NULL, lesson TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (course, lesson)
   );
   CREATE TABLE IF NOT EXISTS bookmarks (
-    id TEXT PRIMARY KEY, title TEXT NOT NULL, fen TEXT NOT NULL, side TEXT NOT NULL, at INTEGER NOT NULL, place TEXT
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, fen TEXT NOT NULL, side TEXT NOT NULL, at INTEGER NOT NULL, place TEXT,
+    tags TEXT NOT NULL DEFAULT '[]'
   );
   CREATE TABLE IF NOT EXISTS puzzle_runs (
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
@@ -49,6 +50,7 @@ const schema = `
 
 /** Columns added after the first version. Older databases get them here and keep everything they have. */
 const added = {
+  bookmarks: { tags: "TEXT NOT NULL DEFAULT '[]'" },
   games: { clock: 'TEXT', opening: 'TEXT' },
   moves: {
     at: 'TEXT', chanceBefore: 'REAL', chanceAfter: 'REAL', gift: 'REAL', detail: 'TEXT',
@@ -283,16 +285,17 @@ export function openDatabase(file) {
     },
 
     /** Positions and steps of lessons to come back to, the newest first. The format is in src/lib/bookmark.ts. */
-    bookmarks: () => all('SELECT * FROM bookmarks ORDER BY at DESC, id').map(({ place, ...row }) => (place ? { ...row, place: JSON.parse(place) } : { ...row })),
-    /** Adds a bookmark or renames a known one. */
-    saveBookmark({ id, title, fen, side, at, place }) {
+    bookmarks: () => all('SELECT * FROM bookmarks ORDER BY at DESC, id').map(({ place, tags, ...row }) => ({ ...row, tags: JSON.parse(tags), ...(place && { place: JSON.parse(place) }) })),
+    /** Adds a bookmark; of a known one the title and the tags change. */
+    saveBookmark({ id, title, fen, side, at, place, tags = [] }) {
       const texts = [id, title, fen, ...(place ? [place.course, place.lesson, place.step] : [])];
-      if (!texts.every((text) => typeof text === 'string' && text) || title.length > 80 || !['white', 'black'].includes(side) || !Number.isInteger(at)) {
-        throw new RequestError('Нужны id, title до 80 символов, fen, side: white или black, at, а для раздела урока place: {course, lesson, step}');
+      const tagged = Array.isArray(tags) && tags.every((tag) => typeof tag === 'string' && tag && tag.length <= 40);
+      if (!tagged || !texts.every((text) => typeof text === 'string' && text) || title.length > 80 || !['white', 'black'].includes(side) || !Number.isInteger(at)) {
+        throw new RequestError('Нужны id, title до 80 символов, fen, side: white или black, at, tags: список до 40 символов, а для раздела урока place: {course, lesson, step}');
       }
       run(
-        'INSERT INTO bookmarks VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title',
-        id, title, fen, side, at, place ? JSON.stringify(place) : null,
+        'INSERT INTO bookmarks (id, title, fen, side, at, place, tags) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, tags = excluded.tags',
+        id, title, fen, side, at, place ? JSON.stringify(place) : null, JSON.stringify([...new Set(tags)]),
       );
       return {};
     },
