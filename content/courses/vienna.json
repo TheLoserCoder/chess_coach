@@ -6043,6 +6043,11 @@
               "orientation": "white",
               "shapes": [
                 {
+                  "from": "b8",
+                  "to": "c6",
+                  "color": "bad"
+                },
+                {
                   "from": "c6",
                   "to": "d4",
                   "color": "bad"
@@ -10346,11 +10351,6 @@
               "fen": "rnbqkbnr/pppp1ppp/8/4P3/5p2/2N2N2/PPPP2PP/R1BQKB1R b KQkq - 2 5",
               "orientation": "white",
               "shapes": [
-                {
-                  "from": "g1",
-                  "to": "f3",
-                  "color": "good"
-                },
                 {
                   "from": "d2",
                   "to": "d4",
@@ -15062,6 +15062,11 @@
               "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 5",
               "orientation": "black",
               "shapes": [
+                {
+                  "from": "b8",
+                  "to": "c6",
+                  "color": "good"
+                },
                 {
                   "from": "c6",
                   "to": "d4",

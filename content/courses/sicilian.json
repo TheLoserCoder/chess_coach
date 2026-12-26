@@ -80,13 +80,11 @@
               "orientation": "white",
               "shapes": [
                 {
-                  "from": "a3",
-                  "to": "b4",
+                  "from": "d4",
                   "color": "good"
                 },
                 {
-                  "from": "d2",
-                  "to": "d4",
+                  "from": "e4",
                   "color": "good"
                 }
               ]
@@ -1350,6 +1348,11 @@
                   "comment": "**Что мы получили:** слон f8 и ладья h8 не скоро выйдут. **План:** Nxa3, Nb5 и прыжок на c7.",
                   "shapes": [
                     {
+                      "from": "b1",
+                      "to": "a3",
+                      "color": "good"
+                    },
+                    {
                       "from": "a3",
                       "to": "b5",
                       "color": "good"
@@ -1543,6 +1546,11 @@
                       "color": "good"
                     },
                     {
+                      "from": "e1",
+                      "to": "g1",
+                      "color": "good"
+                    },
+                    {
                       "from": "f1",
                       "to": "e1",
                       "color": "good"
@@ -1594,12 +1602,12 @@
                   "shapes": [
                     {
                       "from": "d5",
-                      "to": "a1",
+                      "to": "e5",
                       "color": "good"
                     },
                     {
-                      "from": "d5",
-                      "to": "e5",
+                      "from": "e5",
+                      "to": "a1",
                       "color": "good"
                     }
                   ],
@@ -3963,8 +3971,18 @@
               "orientation": "white",
               "shapes": [
                 {
+                  "from": "b8",
+                  "to": "c6",
+                  "color": "good"
+                },
+                {
                   "from": "c6",
                   "to": "d4",
+                  "color": "good"
+                },
+                {
+                  "from": "f1",
+                  "to": "d3",
                   "color": "good"
                 },
                 {
@@ -8213,6 +8231,11 @@
                   "color": "good"
                 },
                 {
+                  "from": "h1",
+                  "to": "b1",
+                  "color": "good"
+                },
+                {
                   "from": "b1",
                   "to": "b7",
                   "color": "good"
@@ -9620,6 +9643,11 @@
                   "shapes": [
                     {
                       "from": "d5",
+                      "to": "e5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e5",
                       "to": "a1",
                       "color": "good"
                     }
@@ -12259,6 +12287,11 @@
                   "comment": "**Итог:** лишняя пешка, у белых изолированная d4. **План:** рокировка, ладья на d8, конь на b4.",
                   "shapes": [
                     {
+                      "from": "e8",
+                      "to": "g8",
+                      "color": "good"
+                    },
+                    {
                       "from": "f8",
                       "to": "d8",
                       "color": "good"
@@ -12745,11 +12778,6 @@
               "fen": "rnbqkbnr/pp1ppppp/8/8/3PP3/p7/2P2PPP/RNBQKBNR b KQkq - 0 4",
               "orientation": "black",
               "shapes": [
-                {
-                  "from": "d2",
-                  "to": "d4",
-                  "color": "good"
-                },
                 {
                   "from": "f1",
                   "to": "d3",
@@ -13866,6 +13894,16 @@
                 {
                   "from": "c8",
                   "to": "f5",
+                  "color": "good"
+                },
+                {
+                  "from": "g8",
+                  "to": "e7",
+                  "color": "good"
+                },
+                {
+                  "from": "e8",
+                  "to": "g8",
                   "color": "good"
                 },
                 {

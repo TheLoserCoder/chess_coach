@@ -501,6 +501,11 @@
               "orientation": "white",
               "shapes": [
                 {
+                  "from": "e1",
+                  "to": "g1",
+                  "color": "good"
+                },
+                {
                   "from": "f1",
                   "to": "c1",
                   "color": "good"
@@ -2263,7 +2268,7 @@
                   "color": "bad"
                 },
                 {
-                  "from": "h7",
+                  "from": "h5",
                   "to": "g4",
                   "color": "good"
                 },
@@ -2483,7 +2488,7 @@
                   "comment": "Ограничение закончено: у белых нет полезных ходов.",
                   "shapes": [
                     {
-                      "from": "h7",
+                      "from": "h5",
                       "to": "g4",
                       "color": "good"
                     }
