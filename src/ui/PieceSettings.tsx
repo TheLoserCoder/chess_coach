@@ -97,7 +97,7 @@ export function PieceSettings({ settings, change }: SettingsProps) {
           <button disabled={busy} onClick={() => file.current?.click()}><Upload size={18} strokeWidth={1.75} />Загрузить свои</button>
         )}
         <input ref={file} type="file" aria-label="Файлы с фигурами" accept=".zip,.svg,.png,.webp,.jpg,.jpeg,.gif,.avif" multiple hidden onChange={(event) => { void load([...(event.target.files ?? [])]); event.target.value = ''; }} />
-        <p className="muted" role="status">{message || '12 картинок (wK.svg, black_queen.png) или архив ZIP с ними'}</p>
+        {message ? <p className="muted" role="status">{message}</p> : <p className="muted">12 картинок (wK.svg, black_queen.png) или архив ZIP с ними</p>}
       </div>
     </div>
   );
