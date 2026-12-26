@@ -4,7 +4,7 @@ import type { KeptBranch } from '../lib/branches';
 import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
-import { defaultLook, type Look } from './look';
+import { defaultLook, type Look, type OwnPieces } from './look';
 import type { Preset } from './presets';
 import type { SoundLook } from './sound';
 import { read, store } from './sync';
@@ -31,6 +31,8 @@ export interface Settings extends SoundLook {
   awkward: boolean;
   muted: boolean;
   look: Look;
+  /** Sets of pieces the player loaded. */
+  ownPieces: OwnPieces[];
   /** Boards and sounds the player saved under a name. */
   presets: Preset[];
 }
@@ -49,6 +51,7 @@ const defaults: Settings = {
   sounds: {},
   volume: 100,
   look: defaultLook,
+  ownPieces: [],
   presets: [],
 };
 

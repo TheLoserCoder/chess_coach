@@ -106,6 +106,19 @@ const routes = {
   'GET /api/bookmarks': () => db().bookmarks(),
   'POST /api/bookmarks': (body) => db().saveBookmark(body),
   'POST /api/bookmarks/remove': (body) => db().removeBookmark(body),
+  'POST /api/pieces': (body) => db().savePieces(body),
+  'POST /api/pieces/remove': (body) => db().removePieces(body),
+  'GET /api/pieces/:id/:piece': (_, __, args, ___, res) => {
+    const picture = db().piece(args);
+    if (!picture) throw new RequestError('Такой фигуры нет', 404);
+    res.writeHead(200, {
+      'Content-Type': picture.type,
+      'Cache-Control': 'private, max-age=31536000, immutable',
+      // A drawing is a file from anywhere: opened by its address it must not run anything.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+    }).end(picture.data);
+  },
   'GET /api/state': () => db().state(),
   'PUT /api/state/:key': (body, _, { key }) => db().saveState(key, body),
   'POST /api/games': (body) => {

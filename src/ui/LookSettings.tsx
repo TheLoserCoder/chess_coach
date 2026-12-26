@@ -1,26 +1,17 @@
-import type { CSSProperties } from 'react';
 import type { SettingsProps } from './Play';
 import { Colors } from './ColorPicker';
-import { BOARDS, boardVariables, PIECES, pieceVariables, sameBoard, TEXTURES, type BoardLook, type PieceSet } from './look';
-import { PickLine, Presets, type PickProps } from './PresetTools';
+import { BOARDS, sameBoard, TEXTURES, type BoardLook } from './look';
+import { PieceSettings } from './PieceSettings';
+import { Presets, type PickProps } from './PresetTools';
 import { presetId, type BoardPreset } from './presets';
 import { Sample } from './Sample';
+import { Thumb } from './Thumb';
 
 const COLORS = [
   ['light', 'Светлые клетки', ['#f5efe0', '#ecdcbf', '#e8d5ae', '#dcb98a', '#eeeed2', '#dfe6ec', '#ebe3f3', '#a9adb3']],
   ['dark', 'Тёмные клетки', ['#a9704f', '#8f6242', '#87401f', '#769656', '#5f8268', '#7a9ab5', '#927db3', '#6a7079']],
   ['last', 'Последний ход', ['#ffb020', '#ffd02a', '#f5d90a', '#ff8a5c', '#e86a8a', '#6fc3df', '#7bc67b', '#b58cf0']],
 ] as const;
-
-/** Three by three squares with two pieces: enough to tell one board from another. */
-function Thumb({ board, pieces }: { board?: BoardLook; pieces?: PieceSet }) {
-  return (
-    <span className="thumb cg-wrap" aria-hidden="true" style={{ ...(board && boardVariables(board)), ...(pieces && pieceVariables(pieces)) } as CSSProperties}>
-      <piece className="king black" />
-      <piece className="knight white" />
-    </span>
-  );
-}
 
 /** The look of every board in the trainer: ready ones, the player's own and the pieces. */
 export function LookSettings({ settings, change }: SettingsProps) {
@@ -37,6 +28,7 @@ export function LookSettings({ settings, change }: SettingsProps) {
     change({ presets: [...settings.presets.filter((old) => old.kind !== 'board' || old.name !== name), preset] });
   };
   const ownLines: PickProps[] = mine.map((preset) => ({
+    id: preset.id,
     preset,
     name: preset.name,
     media: <Thumb board={preset.board} pieces={preset.pieces} />,
@@ -59,6 +51,7 @@ export function LookSettings({ settings, change }: SettingsProps) {
             own={ownLines}
             ready={ready}
             presets={mine}
+            pieces={settings.ownPieces}
             fileName="Мои доски"
             save={save}
             add={(added) => change({ presets: [...settings.presets, ...added] })}
@@ -66,9 +59,7 @@ export function LookSettings({ settings, change }: SettingsProps) {
         </section>
         <section>
           <h3>Фигуры</h3>
-          <ul className="picks pairs" role="group" aria-label="Фигуры">
-            {PIECES.map(([id, name]) => <PickLine key={id} media={<Thumb pieces={id} />} name={name} chosen={pieces === id} onChoose={() => set({ pieces: id })} />)}
-          </ul>
+          <PieceSettings settings={settings} change={change} />
         </section>
         <section>
           <h3>Материал</h3>

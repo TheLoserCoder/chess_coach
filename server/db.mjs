@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -45,6 +46,7 @@ const schema = `
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
   );
   CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY, message TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS own_pieces (id TEXT NOT NULL, piece TEXT NOT NULL, type TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, piece));
   CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
 `;
@@ -70,6 +72,8 @@ function upgrade(db, file) {
   if (file !== ':memory:' && db.prepare('SELECT 1 FROM moves LIMIT 1').get() && !existsSync(copy)) db.prepare('VACUUM INTO ?').run(copy);
   db.exec(`BEGIN; ${missing.join('; ')}; UPDATE moves SET at = (SELECT playedAt FROM games WHERE id = gameId) WHERE at IS NULL; COMMIT`);
 }
+
+const PIECES = [...'wb'].flatMap((color) => [...'KQRBNP'].map((role) => color + role));
 
 /** Only mistakes from games come back as tasks: the others are tasks already. */
 const FROM_GAMES = "('maia', 'import')";
@@ -313,6 +317,25 @@ export function openDatabase(file) {
       forget: (id) => void run('DELETE FROM chat WHERE id < ?', id),
       drop: (id) => void run('DELETE FROM chat WHERE id = ?', id),
       clear: () => void run('DELETE FROM chat'),
+    },
+
+    /** A set of pieces the player loaded: twelve pictures as data addresses. */
+    savePieces({ files }) {
+      const rows = PIECES.map((piece) => {
+        const [, type, data] = /^data:(image\/(?:svg\+xml|png|webp));base64,([\w+/=]+)$/.exec(files?.[piece] ?? '') ?? [];
+        if (!data) throw new RequestError(`Нужна картинка ${piece}: SVG, PNG или WebP`);
+        return [piece, type, Buffer.from(data, 'base64')];
+      });
+      const id = `own-${randomUUID()}`;
+      db.exec('BEGIN');
+      for (const row of rows) run('INSERT INTO own_pieces VALUES (?, ?, ?, ?)', id, ...row);
+      db.exec('COMMIT');
+      return { id };
+    },
+    piece: ({ id, piece }) => all('SELECT type, data FROM own_pieces WHERE id = ? AND piece = ?', id, piece)[0],
+    removePieces({ id }) {
+      if (typeof id !== 'string') throw new RequestError('Нужно поле id');
+      return { removed: Number(run('DELETE FROM own_pieces WHERE id = ?', id).changes) };
     },
 
     /** What the player left open: the same game goes on from another device. */

@@ -24,6 +24,14 @@ describe('presets', () => {
   });
 });
 
+describe('a board with loaded pieces', () => {
+  const file = writePresets([{ id: 'a', name: 'Моя', kind: 'board', board: BOARDS[0][1], pieces: 'own-1' }]);
+  it('keeps them where they are loaded and takes the usual ones elsewhere', () => {
+    expect(readPresets(file, [{ id: 'own-1', name: 'Мои' }])).toMatchObject([{ pieces: 'own-1' }]);
+    expect(readPresets(file)).toMatchObject([{ name: 'Моя', pieces: 'classic' }]);
+  });
+});
+
 describe('colours', () => {
   it('survive the way to hue and back', () => {
     for (const hex of ['#000000', '#ffffff', '#a9704f', '#769656', '#0a8f9c', '#ff00aa']) expect(toHex(toHsv(hex))).toBe(hex);
