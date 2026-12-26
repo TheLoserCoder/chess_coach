@@ -3,6 +3,7 @@ import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course
 import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
+import type { OwnPieces } from './look';
 import type { MoveRow, Report, StatsQuery } from '../lib/report';
 
 export type TrainingMove = Pick<MoveRow, 'id' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
@@ -121,6 +122,8 @@ export const api = {
   saveRemoved: (items: { course: string; lesson?: string }[], removed: boolean) => call('course-removed', { items, removed }),
   categories: () => call<Record<string, string[]>>('course-categories'),
   saveCategories: (course: string, names: string[]) => call('course-categories', { course, names }),
+  savePieces: (files: Record<string, string>) => call<OwnPieces>('pieces', { files }),
+  removePieces: (id: string) => call('pieces/remove', { id }),
   bookmarks: () => call<Bookmark[]>('bookmarks'),
   saveBookmark: (bookmark: Bookmark) => call('bookmarks', bookmark),
   removeBookmark: (id: string) => call('bookmarks/remove', { id }),

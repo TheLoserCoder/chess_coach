@@ -124,6 +124,19 @@ const routes = {
   'GET /api/bookmarks': () => db().bookmarks(),
   'POST /api/bookmarks': (body) => db().saveBookmark(body),
   'POST /api/bookmarks/remove': (body) => db().removeBookmark(body),
+  'POST /api/pieces': (body) => db().savePieces(body),
+  'POST /api/pieces/remove': (body) => db().removePieces(body),
+  'GET /api/pieces/:id/:piece': (_, __, args, ___, res) => {
+    const picture = db().piece(args);
+    if (!picture) throw new RequestError('Такой фигуры нет', 404);
+    res.writeHead(200, {
+      'Content-Type': picture.type,
+      'Cache-Control': 'private, max-age=31536000, immutable',
+      // A drawing is a file from anywhere: opened by its address it must not run anything.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+    }).end(picture.data);
+  },
   'GET /api/state': () => db().state(),
   'PUT /api/state/:key': (body, _, { key }) => db().saveState(key, body),
   'POST /api/games': (body) => {
@@ -180,6 +193,7 @@ export const pagesOnly = new Set([
   'POST /api/puzzle-runs', 'POST /api/course-progress', 'POST /api/course-progress/reset', 'POST /api/course-progress/restore',
   'POST /api/course-removed', 'GET /api/course-categories', 'POST /api/course-categories', 'GET /api/state', 'PUT /api/state/:key',
   'POST /api/games', 'POST /api/games/finish', 'POST /api/training', 'POST /api/answers',
+  'POST /api/pieces', 'POST /api/pieces/remove', 'GET /api/pieces/:id/:piece',
   'PUT /api/live/board', 'DELETE /api/live/board/:page', 'GET /api/live/events',
   'POST /api/tutor/ask', 'POST /api/tutor/stop', 'POST /api/tutor/reset',
 ]);

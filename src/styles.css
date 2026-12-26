@@ -4,7 +4,7 @@
   --bg: #1b1718; --panel: #282223; --raised: #332b2c; --line: #443a3b; --ink: #f4ece2; --muted: #b9aaa2;
   --accent: #ff6a45; --on-accent: #1b1718; --good: #8fcf7a; --warn: #f2c04e; --bad: #ff7d6b;
   --light: #ecdcbf; --dark: #a9704f; --last: #ffb020; --texture: none; --bar-black: #110e0e;
-  --arrow-good: #2f7d32; --arrow-other: #2c5d8f; --arrow-bad: #b3261e; --arrow-people: #7a3f9c; --arrow-text: #0a8f9c; --arrow-opacity: 0.62; --text-move: #5fd0dc;
+  --arrow-good: #2f7d32; --arrow-other: #2c5d8f; --arrow-bad: #b3261e; --arrow-people: #7a3f9c; --arrow-text: #0a8f9c; --arrow-opacity: 0.62; --text-move: #5fd0dc; --opinion: #c3a2f0;
   /* How fast a game is, from hot to cool. Only for the choice of a game. */
   --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
   --quick: 0.14s; --calm: 0.32s; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -400,6 +400,14 @@ img.mini { background: none; }
 .ask { flex: 1; }
 .branch-moves { flex: none; display: flex; max-height: 116px; }
 
+/* In an answer moves stand out as small plates and squares by colour alone: they are named much more often. */
+.message.claude .move-link { padding: 0 var(--space-1); background: var(--raised); color: var(--text-move); font-weight: 600; text-decoration: none; }
+.message.claude .move-link:hover, .message.claude .move-link:focus-visible { background: var(--line); }
+.message.claude .square { color: var(--text-move); font-weight: 600; }
+.message.claude .square:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* «Мнение тренера» */
+.message.claude .prose i { color: var(--opinion); font-weight: 600; }
+
 /* Lessons */
 .count-text { flex: none; font-variant-numeric: tabular-nums; }
 .steps { position: absolute; left: var(--space-4); right: var(--space-4); bottom: -1px; display: flex; gap: 2px; }
@@ -543,9 +551,8 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .look-tune { grid-area: 1 / 3; overflow-y: auto; scrollbar-width: thin; display: grid; align-content: start; gap: var(--space-6); margin-top: var(--bar); padding: 0 var(--space-6) var(--space-6); }
 .look-sample { grid-area: 1 / 2; display: grid; place-items: center; padding: var(--space-6); border: solid var(--line); border-width: 0 1px; container-type: size; }
 .preview { position: relative; width: min(100cqw, 100cqh); }
-.preview > i { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; }
+.preview i { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; }
 .picks { display: grid; align-content: start; gap: var(--space-1); }
-.picks.pairs { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .picks-title { padding: var(--space-2) var(--space-2) 0; color: var(--muted); font-size: 13px; line-height: 20px; }
 .pick { display: flex; align-items: center; border: 1px solid transparent; border-radius: var(--radius-md); transition: background 0.12s; }
 .pick:hover { background: var(--raised); }
@@ -560,8 +567,6 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .thumb piece { position: absolute; width: 33.333%; height: 33.333%; background-size: cover; }
 .thumb .king { left: 66.667%; top: 0; }
 .thumb .knight { left: 33.333%; top: 66.667%; }
-.pairs .thumb { width: 42px; height: 42px; }
-.pairs > .pick > button { gap: var(--space-2); }
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .presets > * { flex: 1 1 260px; min-width: 0; }
 .presets-now { width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); gap: var(--space-3); justify-content: flex-start; text-align: left; }
@@ -623,7 +628,6 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .qr { width: 176px; background: #fff; border-radius: var(--space-2); }
 
 @media (max-width: 1199px) { .settings-window[open] { grid-template-columns: 208px minmax(0, 1fr) 352px; } }
-@media (max-width: 1199px) { .pairs .thumb { width: 36px; height: 36px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
   /* A narrow window has its sections at the bottom, so its buttons get a strip of their own. */
