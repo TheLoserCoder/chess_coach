@@ -1,8 +1,19 @@
 import { createContext } from 'react';
+import { PIECE_KEYS } from '../lib/piece-files';
 import type { BoardArrow } from './Arrows';
 
 export type Texture = 'none' | 'walnut' | 'rosewood' | 'oak' | 'marble' | 'granite' | 'leather' | 'linen';
-export type PieceSet = 'classic' | 'merida' | 'modern' | 'wood';
+export type ReadyPieces =
+  | 'classic' | 'merida' | 'modern' | 'wood' | 'chessnut' | 'celtic' | 'fantasy' | 'spatial'
+  | 'papercut' | 'rhosgfx' | 'firi' | 'pirouetti' | 'mpchess' | 'totoy' | 'kiwen-suwi' | 'pixel';
+/** A ready set or one the player loaded. */
+export type PieceSet = ReadyPieces | OwnPieces['id'];
+
+/** The pictures of a loaded set are in the database of the trainer. */
+export interface OwnPieces {
+  id: `own-${string}`;
+  name: string;
+}
 
 export interface BoardLook {
   light: string;
@@ -57,12 +68,26 @@ export const TEXTURES: [Texture, string][] = [
   ['linen', 'Лён'],
 ];
 
-export const PIECES: [PieceSet, string][] = [
+export const PIECES: [ReadyPieces, string][] = [
   ['classic', 'Обычные'],
   ['merida', 'Мерида'],
   ['modern', 'Объёмные'],
   ['wood', 'Дерево'],
+  ['chessnut', 'Каштан'],
+  ['celtic', 'Кельтские'],
+  ['fantasy', 'Фэнтези'],
+  ['spatial', 'Космос'],
+  ['papercut', 'Бумага'],
+  ['rhosgfx', 'Мультяшные'],
+  ['firi', 'Серебро и золото'],
+  ['pirouetti', 'Тени'],
+  ['mpchess', 'Книжные'],
+  ['totoy', 'Угловатые'],
+  ['kiwen-suwi', 'Забавные'],
+  ['pixel', 'Пиксели'],
 ];
+
+export const isOwn = (set: PieceSet): set is OwnPieces['id'] => set.startsWith('own-');
 
 export const defaultArrows: ArrowLook = {
   over: true,
@@ -80,7 +105,7 @@ export const ArrowContext = createContext(defaultArrows);
 export const sameBoard = (a: BoardLook, b: BoardLook) =>
   a.light === b.light && a.dark === b.dark && a.last === b.last && a.texture === b.texture;
 
-const files = import.meta.glob<string>('../pieces/*/*.svg', { eager: true, import: 'default', query: '?url' });
+const files = import.meta.glob<string>('../pieces/*/*.svg', { eager: true, import: 'default', query: '?no-inline' });
 const pictures = import.meta.glob<string>('../textures/*.webp', { eager: true, import: 'default', query: '?url' });
 
 type Variables = Record<`--${string}`, string>;
@@ -92,6 +117,7 @@ export function boardVariables({ light, dark, last, texture }: BoardLook): Varia
 
 /** One variable per piece, such as --wK; styles.css puts them on the pieces. */
 export function pieceVariables(set: PieceSet): Variables {
+  if (isOwn(set)) return Object.fromEntries(PIECE_KEYS.map((key) => [`--${key}`, `url("/api/pieces/${set}/${key}")`]));
   const known = PIECES.some(([id]) => id === set) ? set : 'classic';
   const variables: Variables = {};
   for (const [path, url] of Object.entries(files)) {
