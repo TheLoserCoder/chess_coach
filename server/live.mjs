@@ -90,8 +90,9 @@ function readBoard(body) {
 /**
  * `statistics` reads the player's own history: `report` and `moves` of stats.mjs with a filter.
  * `chat` opens the store that keeps the conversation when the trainer is closed: db.mjs.
+ * `more` are tools that have nothing to do with the board, for agents from outside only.
  */
-export function createLive({ analyse, library, statistics, courses, chat: openChat }) {
+export function createLive({ analyse, library, statistics, courses, chat: openChat, more = {} }) {
   const checker = createChecker({ analyse, library, statistics });
   const workshop = courses && createWorkshop({ courses, checker, analyse });
   /** Reads the texts of a lesson once more; Claude inside the trainer brings it. */
@@ -228,18 +229,21 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
     return now;
   };
 
-  /** Where a line starts: the given position or the one on the board. */
-  function reach({ fen, moves }, who) {
+  /** Positions of a line from the given position or from the one on the board, the first one included. */
+  function along({ fen, moves }, who) {
     const chess = readFen(fen || shown(who).fen);
+    const fens = [chess.fen()];
     for (const san of splitMoves(moves)) {
       try {
         chess.move(san);
       } catch {
         throw new RequestError(`Ход ${san} невозможен после ${chess.history().join(' ') || 'начала линии'}`);
       }
+      fens.push(chess.fen());
     }
-    return chess.fen();
+    return fens;
   }
+  const reach = (line, who) => along(line, who).at(-1);
 
   const string = { type: 'string' };
   const filter = {
@@ -273,6 +277,7 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
   };
   const claimHelp = `Виды: ${checker.kinds.join('; ')}.`;
   const tools = {
+    ...more,
     look_at_board: {
       description: 'Позиция на доске ученика прямо сейчас: экран, ходы, оценка и линии Stockfish, что играют люди. Оценки всегда со стороны белых.',
       run: async (_, who) => {
@@ -290,10 +295,12 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
     check_claims: {
       // The sentences of Claude inside the trainer are checked without asking.
       outside: true,
-      description: `Сверить утверждения с доской и движком, прежде чем говорить. ${claimHelp}`,
-      input: { claims: { type: 'array', items: claim } },
+      description: `Сверить утверждения с доской и движком, прежде чем говорить. Без fen и moves речь о доске ученика, с ними о любой позиции. ${claimHelp}`,
+      input: { fen: string, moves: string, claims: { type: 'array', items: claim } },
       required: ['claims'],
-      run: async ({ claims = [] }, who) => ({ results: await checker.check(claims.slice(0, 30), (known.get(who) ?? shown(who)).fens) }),
+      run: async ({ fen, moves, claims = [] }, who) => ({
+        results: await checker.check(claims.slice(0, 30), fen || moves ? along({ fen, moves }, who) : (known.get(who) ?? shown(who)).fens),
+      }),
     },
     popular_moves: {
       description: 'Какие ходы чаще делают живые люди и чем кончаются партии (Lichess, первые 12 ходов). band: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100.',
@@ -431,11 +438,12 @@ claims стоят рядом с каждым comment, text и explain, как у
   const call = (name, input, who = 'outside') => {
     recall();
     const tool = Object.hasOwn(tools, name) ? tools[name] : null;
-    if (!tool) throw new RequestError(`Нет инструмента ${name}. Есть: ${Object.keys(tools).join(', ')}`, 404);
+    if (!tool || (tool.outside && who !== 'outside')) throw new RequestError(`Нет инструмента ${name}. Есть: ${Object.keys(tools).join(', ')}`, 404);
     return tool.run(input ?? {}, who);
   };
 
   return {
+    toolNames: Object.keys(tools),
     board: () => boardOf('tutor'),
     /** Claude inside the trainer now talks about the board of this page. */
     turnTo: (page) => void (asking = String(page)),
@@ -505,7 +513,7 @@ claims стоят рядом с каждым comment, text и explain, как у
             protocolVersion: params?.protocolVersion ?? '2025-06-18',
             capabilities: { tools: {} },
             serverInfo: { name: 'chess-coach', version: '1' },
-            instructions: 'Доска шахматного тренажёра. Сначала look_at_board. Любую мысль о позиции проверяйте через analyse до того, как её высказать.',
+            instructions: 'Шахматный тренажёр. Сначала read_guide: как всё устроено, как писать уроки и разбирать партии. Для доски ученика look_at_board. Любую мысль о позиции проверяйте через analyse до того, как её высказать.',
           });
         case 'ping': return answer({});
         case 'tools/list':

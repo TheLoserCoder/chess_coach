@@ -70,6 +70,13 @@ describe('the live board', () => {
     expect(chess.fen()).toBe(start);
   });
 
+  it('checks claims about any position without an open board', async () => {
+    const live = createLive({ analyse, library });
+    const { results } = await live.call('check_claims', { fen: start, moves: 'e4 e5 Nf3', claims: [{ kind: 'attacks', from: 'f3', to: 'e5' }, { kind: 'attacks', from: 'f3', to: 'd5' }] });
+    expect(results.map(({ ok }: { ok: boolean }) => ok)).toEqual([true, false]);
+    await expect(live.call('check_claims', { claims: [] })).rejects.toThrow('не открыта');
+  });
+
   it('does not move in a position the teacher has not seen', async () => {
     const live = createLive({ analyse, library });
     const { chess, show } = openPage(live);

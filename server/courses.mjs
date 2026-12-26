@@ -9,11 +9,11 @@ import { analyse } from './stockfish.mjs';
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const SQUARE = /^[a-h][1-8]$/;
 /** Stages of learning: ideas, main moves, traps, puzzles, unusual moves, plans, model games, play against Maia. */
-const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
+export const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
 const SIDES = ['white', 'black'];
-const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
+export const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
 /** Fields of each step type besides the common ones. */
-const FIELDS = {
+export const FIELDS = {
   text: ['fen', 'orientation', 'shapes'],
   line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves', 'next'],
   puzzle: ['puzzle', 'fen', 'solution', 'hints', 'wrong', 'explain', 'next', 'rating', 'source'],
@@ -487,6 +487,13 @@ export function openCourses({ ready, own, puzzles }) {
   return {
     get,
     validate,
+    /** The course without texts and moves: enough to find the place of a lesson. */
+    outline: async (id) => outlineOf(await get(id)),
+    async lesson(id, sectionId, lessonId) {
+      const lesson = (await get(id)).sections.find((section) => section.id === sectionId)?.lessons.find((item) => item.id === lessonId);
+      if (!lesson) throw new RequestError('Нет такого урока', 404);
+      return lesson;
+    },
     save: (id, input) => inTurn(() => store(id, input)),
 
     async list() {

@@ -1,6 +1,5 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { readGames } from '../src/lib/games';
 import { lossOf } from '../src/lib/mistakes';
 import { candidates, pickAwkwardMove } from '../src/lib/opponent';
 import { winPercent, type Analysis, type Score } from '../src/lib/uci';
@@ -8,6 +7,8 @@ import { winPercent, type Analysis, type Score } from '../src/lib/uci';
 import { createAnalyst, pathTo } from '../server/analyst.mjs';
 // @ts-expect-error plain JS module of the server
 import { openDatabase } from '../server/db.mjs';
+// @ts-expect-error plain JS module
+import { readGames } from '../server/pgn.mjs';
 // @ts-expect-error plain JS module of the server
 import { judge as judgeMove, material, phaseOf } from '../server/judge.mjs';
 // @ts-expect-error plain JS module of the server
@@ -80,7 +81,7 @@ describe('import', () => {
   it('takes the moves of the player from many games', () => {
     const { games, skipped } = readGames([pgn('Me', 'x'), pgn('x', 'ME'), pgn('x', 'y'), pgn('me', 'x', '[Variant "Atomic"]\n')].join('\n\n'), ' me ');
     expect(skipped).toBe(2);
-    expect(games.map((g) => [g.game.side, g.moves.map((m) => m.san)])).toEqual([
+    expect(games.map((g: { game: { side: string }; moves: { san: string }[] }) => [g.game.side, g.moves.map((m) => m.san)])).toEqual([
       ['white', ['e4', 'Nf3']],
       ['black', ['e5', 'Nc6']],
     ]);

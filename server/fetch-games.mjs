@@ -27,8 +27,10 @@ async function lichess(nick, max) {
   return (await get(url, 'application/x-chess-pgn')).text();
 }
 
+/** The latest games as one PGN text. */
 export async function fetchGames({ site, nick, max = 50 }) {
+  if (!['chess.com', 'lichess'].includes(site)) throw new Error('site: chess.com или lichess');
   if (!/^[\w-]{2,30}$/.test(nick ?? '')) throw new Error('Проверьте ник');
   const limit = Math.min(200, Math.max(1, Number(max) || 50));
-  return { pgn: await (site === 'lichess' ? lichess(nick, limit) : chessCom(nick, limit)) };
+  return site === 'lichess' ? lichess(nick, limit) : chessCom(nick, limit);
 }
