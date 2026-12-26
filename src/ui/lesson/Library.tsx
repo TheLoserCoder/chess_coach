@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
@@ -290,6 +290,7 @@ export function Library({ query }: { query: URLSearchParams }) {
         <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
           {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
+        <a className="button icon-button narrow-only" href="#/bookmarks" aria-label="Закладки"><Bookmark size={20} strokeWidth={1.75} /></a>
         <ManageMenu label="Действия со всеми уроками" actions={allActions(items.some((item) => item.started))} />
       </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}

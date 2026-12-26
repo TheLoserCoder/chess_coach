@@ -14,6 +14,7 @@ const screens: [name: string, address: string, ready: string][] = [
   ['Удалённые', 'lessons/~removed', '.rows .row'],
   ['Мои партии', 'games', '.rows .row'],
   ['Библиотека', 'library', '.rows .row'],
+  ['Закладки', 'bookmarks', '.card'],
   ['Ошибки', 'stats', '.rows .row'],
   ['Ошибки по датам', 'stats/dates', '.table tbody tr'],
   ['Ошибки по партиям', 'stats/games', '.table tbody tr'],
@@ -40,6 +41,11 @@ async function fill(page: Page) {
   const [lesson] = course.sections[0].lessons;
   await page.request.post('/api/course-progress', { data: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
   await page.request.post('/api/course-removed', { data: { items: [{ course: 'rousseau' }, { course: 'caro-kann', lesson: course.sections[1].lessons.at(-1).id }], removed: true } });
+  const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1';
+  const bookmark = { title: 'Итальянская партия', fen, side: 'white', at: Date.now() };
+  // Enough cards to reach the right edge.
+  for (let i = 0; i < 9; i++) await page.request.post('/api/bookmarks', { data: { ...bookmark, id: `position:${i}` } });
+  await page.request.post('/api/bookmarks', { data: { ...bookmark, id: 'step:caro-kann/x', place: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, courseTitle: course.title, lessonTitle: lesson.title } } });
   await expect.poll(async () => (await (await page.request.get('/api/moves?kind=allowed-mate')).json()).total, { timeout: 60_000 }).toBeGreaterThan(1);
 }
 

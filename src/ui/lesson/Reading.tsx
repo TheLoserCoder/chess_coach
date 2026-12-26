@@ -1,8 +1,7 @@
 import { ArrowUpDown, RotateCcw, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
-import { pathsOf } from '../../lib/lesson';
-import { matching, ucis, wayOf, type ReadingSpot } from '../../lib/place';
+import { readingAt, ucis, type ReadingSpot } from '../../lib/place';
 import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
@@ -22,14 +21,7 @@ const noMoves: CourseMove[] = [];
 export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; frame: Frame; onRepeat?: () => void }) {
   const start = step.fen ?? START_FEN;
   const main = step.type === 'line' ? step.moves : noMoves;
-  const [left] = useState(() => {
-    const spot = frame.spot as ReadingSpot | undefined;
-    if (!spot) return { path: main, at: 0 };
-    const same = matching(main, spot.path);
-    if (same === spot.path.length) return { path: main, at: Math.min(spot.at, main.length) };
-    const way = wayOf(pathsOf(main), spot.path);
-    return way ? { path: way, at: Math.min(spot.at, way.length) } : { path: main, at: Math.min(spot.at, same) };
-  });
+  const [left] = useState(() => readingAt(main, frame.spot as ReadingSpot | undefined));
   const [path, setPath] = useState(left.path);
   const [at, setAt] = useState(left.at);
   const [seen, setSeen] = useState(left.at);

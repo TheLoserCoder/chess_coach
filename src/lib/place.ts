@@ -1,5 +1,5 @@
 import type { CourseMove, Step } from './course';
-import { puzzleMoves } from './lesson';
+import { pathsOf, puzzleMoves } from './lesson';
 
 /** The run of a drill that was on the board. Moves are kept, not counts, because a course may change between two visits. */
 export interface DrillSpot {
@@ -43,6 +43,15 @@ export function matching(moves: CourseMove[], played: string[] = []): number {
 /** The way in a tree with exactly these moves. */
 export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
   played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
+
+/** The way in a line and the move on it that a spot means today. */
+export function readingAt(main: CourseMove[], spot?: ReadingSpot): { path: CourseMove[]; at: number } {
+  if (!spot) return { path: main, at: 0 };
+  const same = matching(main, spot.path);
+  if (same === spot.path.length) return { path: main, at: Math.min(spot.at, main.length) };
+  const way = wayOf(pathsOf(main), spot.path);
+  return way ? { path: way, at: Math.min(spot.at, way.length) } : { path: main, at: Math.min(spot.at, same) };
+}
 
 /** The place in the showing of a line, if that is where it was left. Older places call it a guided run. */
 export function teaches(spot?: ReadingSpot | (DrillSpot & { guided?: boolean })): ReadingSpot | undefined {
