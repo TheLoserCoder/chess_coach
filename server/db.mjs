@@ -37,6 +37,9 @@ const schema = `
   CREATE TABLE IF NOT EXISTS course_removed (
     course TEXT NOT NULL, lesson TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (course, lesson)
   );
+  CREATE TABLE IF NOT EXISTS bookmarks (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, fen TEXT NOT NULL, side TEXT NOT NULL, at INTEGER NOT NULL, place TEXT
+  );
   CREATE TABLE IF NOT EXISTS puzzle_runs (
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
   );
@@ -277,6 +280,25 @@ export function openDatabase(file) {
       }
       run('INSERT INTO course_categories VALUES (?, ?) ON CONFLICT (course) DO UPDATE SET names = excluded.names', course, JSON.stringify([...new Set(names)]));
       return { names };
+    },
+
+    /** Positions and steps of lessons to come back to, the newest first. The format is in src/lib/bookmark.ts. */
+    bookmarks: () => all('SELECT * FROM bookmarks ORDER BY at DESC, id').map(({ place, ...row }) => (place ? { ...row, place: JSON.parse(place) } : { ...row })),
+    /** Adds a bookmark or renames a known one. */
+    saveBookmark({ id, title, fen, side, at, place }) {
+      const texts = [id, title, fen, ...(place ? [place.course, place.lesson, place.step] : [])];
+      if (!texts.every((text) => typeof text === 'string' && text) || title.length > 80 || !['white', 'black'].includes(side) || !Number.isInteger(at)) {
+        throw new RequestError('Нужны id, title до 80 символов, fen, side: white или black, at, а для раздела урока place: {course, lesson, step}');
+      }
+      run(
+        'INSERT INTO bookmarks VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title',
+        id, title, fen, side, at, place ? JSON.stringify(place) : null,
+      );
+      return {};
+    },
+    removeBookmark({ id }) {
+      if (typeof id !== 'string') throw new RequestError('Нужно поле id');
+      return { removed: Number(run('DELETE FROM bookmarks WHERE id = ?', id).changes) };
     },
 
     /** What the player left open: the same game goes on from another device. */

@@ -4,7 +4,8 @@ import type { Course, Lesson, Step, StepProgress } from '../../lib/course';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { endOfStep } from '../../lib/place';
-import { Empty, IconButton, Popover } from '../kit';
+import { StepBookmark } from '../BookmarkButtons';
+import { Empty, IconButton, Popover, useToast } from '../kit';
 import { go, href } from '../router';
 import { useScreen, useTutor } from '../tutor/store';
 import { describe } from '../tutor/describe';
@@ -58,6 +59,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     return place && place.step === stepId ? place.spot : stepId && spots.get(stepId);
   }, [course.id, id, stepId, spots]);
   const [listed, side] = useStepSide(list);
+  const [toast, say] = useToast();
   // A branch has the screen to itself.
   const branch = useTutor((state) => !!state.branch);
   if (!item) {
@@ -128,6 +130,8 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
             {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />}
           </Popover>
         )}
+        {/* Games with a rival are made by the trainer and are no steps of a lesson. */}
+        {!item.lesson.id.startsWith('~') && <StepBookmark course={course} item={item} spot={() => spots.get(item.step.id) ?? spot} say={say} />}
         <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" data-tip="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         {!listed && (
           <span className="steps" aria-hidden="true">
@@ -151,6 +155,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         : step.type === 'puzzle' ? <Drill key={step.id} step={step} frame={frame} />
         : step.type === 'line' && step.play ? <Learn key={step.id} step={step} frame={frame} />
         : <Reading key={step.id} step={step} frame={frame} />}
+      {toast && <div className="toast-place">{toast}</div>}
     </>
   );
 }

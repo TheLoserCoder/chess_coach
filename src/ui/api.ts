@@ -1,3 +1,4 @@
+import type { Bookmark } from '../lib/bookmark';
 import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course';
 import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind } from '../lib/mistakes';
@@ -111,6 +112,9 @@ export const api = {
   saveRemoved: (items: { course: string; lesson?: string }[], removed: boolean) => call('course-removed', { items, removed }),
   categories: () => call<Record<string, string[]>>('course-categories'),
   saveCategories: (course: string, names: string[]) => call('course-categories', { course, names }),
+  bookmarks: () => call<Bookmark[]>('bookmarks'),
+  saveBookmark: (bookmark: Bookmark) => call('bookmarks', bookmark),
+  removeBookmark: (id: string) => call('bookmarks/remove', { id }),
   openings: (q: string) => call<{ eco: string; name: string; games: number; moves: string }[]>(`library/openings?limit=8&q=${encodeURIComponent(q)}`),
   position: (fen: string, band: string) => call<PositionStats>(`library/position?${new URLSearchParams({ fen, band })}`),
   libraryGames: (query: Record<string, string>) => call<LibraryGame[]>(`library/games?${new URLSearchParams(query)}`),

@@ -160,3 +160,17 @@ describe('games and puzzles of the start screen', () => {
     expect([...db.knownPuzzles(30 * DAY)].sort()).toEqual(['mined', 'x']);
   });
 });
+
+it('keeps bookmarks, the newest first, and saving a known one only renames it', () => {
+  const place = { course: 'c', lesson: 'l', step: 's', courseTitle: 'C', lessonTitle: 'L', spot: { path: ['e2e4'], at: 1 } };
+  const position = { id: 'position:x', title: 'Моя', fen: 'x', side: 'white', at: 1 };
+  const step = { id: 'step:c/s', title: 'Раздел', fen: 'y', side: 'black', at: 2, place };
+  db.saveBookmark(position);
+  db.saveBookmark(step);
+  expect(db.bookmarks()).toEqual([step, position]);
+  db.saveBookmark({ ...position, title: 'Другая', at: 5 });
+  expect(db.bookmarks()[1]).toEqual({ ...position, title: 'Другая' });
+  expect(db.removeBookmark({ id: step.id })).toEqual({ removed: 1 });
+  expect(db.bookmarks()).toHaveLength(1);
+  expect(() => db.saveBookmark({ ...position, title: '' })).toThrow('title');
+});

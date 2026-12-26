@@ -142,6 +142,8 @@ button.row-link:hover:not(:disabled) { background: none; }
 .card .mini { margin-bottom: var(--space-3); }
 .card-foot { display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-top: var(--space-3); }
 .card-foot .meter { flex: 1; width: auto; }
+.card-foot > .muted { white-space: nowrap; }
+.card-foot > .icon-button { z-index: 1; margin-right: calc(var(--space-2) * -1); }
 .card-foot .popover { z-index: 1; margin-right: calc(var(--space-2) * -1); }
 .card-foot .popover:not(:last-child) { margin-right: calc(var(--space-1) * -1); }
 /* An open window lies over the side panel and the buttons of the cards below. */
@@ -186,6 +188,7 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 
 /* Start screen: tiles stand on the same edges as the rows under them. */
 .page-header.wrap { flex-wrap: wrap; }
+.page-header > .narrow-only { display: none; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .more { display: inline-flex; align-items: center; min-height: var(--control); color: var(--muted); text-decoration: none; }
 .more:hover { color: var(--ink); }
@@ -609,7 +612,8 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .inline-form input { flex: 1; }
 .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 40; padding: var(--space-3) var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-wrap: anywhere; max-height: 50%; overflow-y: auto; }
 .toast:has(button) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.toast.floating, .page > .toast { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
+.toast-place { display: contents; }
+.toast.floating, .page > .toast, .toast-place > .toast { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
 .add-games { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .add-games p { flex: 1; }
 .add-games textarea { order: 1; }
@@ -704,7 +708,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .shelf-side .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shelf-side + .module-part { gap: var(--space-6); }
   .shelf-side + .module-part > section { gap: var(--space-3); }
-  .shelf-search .narrow-only { display: inline-flex; }
+  .shelf-search .narrow-only, .page-header > .narrow-only { display: inline-flex; }
   .shelf-side + .module-part h2 { min-height: 0; }
   .shelf-filters:not(.open) { display: none; }
   .shelf-filters .chip { min-height: var(--control); }
