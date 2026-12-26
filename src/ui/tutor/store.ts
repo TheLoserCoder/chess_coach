@@ -23,7 +23,7 @@ export interface Message {
   /** What the words show on the board. */
   drawing?: Drawing;
   /** A lesson Claude has made. */
-  lesson?: { course: string; id: string; title: string; steps: number };
+  lesson?: { course: string; id: string; title: string; summary?: string; steps: number };
   /** The subject of a lesson Claude could make. */
   offer?: string;
 }

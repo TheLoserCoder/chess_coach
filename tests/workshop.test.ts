@@ -82,6 +82,15 @@ describe('a lesson made by the teacher', () => {
     await expect(live.call('build_lesson', { draft: 'nothing', fixes: [{ at: 'title', value: 'x' }] })).rejects.toThrow('черновика нет');
   });
 
+  it('looks from one side and asks once for what makes a puzzle better', async () => {
+    const drill = { ...move('d4'), play: 'white' };
+    const puzzle = { type: 'puzzle', title: 'Задача', text: 'Найдите ход.', opinion: true, solution: ['a3'], hints: ['Смотрите на f7'] };
+    const first = await build({ steps: [idea, drill, puzzle] });
+    expect(first.problems.map(({ at }: { at: string }) => at)).toEqual(expect.arrayContaining(['steps[2].explain', 'steps[2].hints']));
+    await live.call('build_lesson', { draft: first.draft, fixes: [{ at: 'steps[2]', value: null }] });
+    expect((await saved())[0].steps.map(({ orientation }: { orientation: string }) => orientation)).toEqual(['white', 'white']);
+  });
+
   it('adds lessons to one module', async () => {
     await build({ steps: [idea] });
     const { lesson } = await build({ title: 'Второй', steps: [idea] });

@@ -13,6 +13,8 @@ const LAST = 6;
 const STEPS = 12;
 const DRAFTS = 10;
 
+const SQUARE = /(?<![\w-])[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?![\w-])/;
+
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const words = (value) => (typeof value === 'string' ? value.trim() : '');
 const without = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)));
@@ -105,6 +107,9 @@ export function readDraft({ title, summary, steps }, at) {
     });
   }
 
+  // The board does not turn round between the steps: the player looks from the side they play.
+  const played = (Array.isArray(steps) ? steps : []).filter(isObject).map(({ play, side }) => play ?? side).find(Boolean);
+
   const ready = (Array.isArray(steps) ? steps : []).map((step, i) => {
     const where = `steps[${i}]`;
     if (!isObject(step)) return step;
@@ -122,7 +127,7 @@ export function readDraft({ title, summary, steps }, at) {
       fen,
       text: marked(step.text, step.opinion),
       ...(step.explain && { explain: marked(step.explain, step.opinion) }),
-      ...(['text', 'line'].includes(step.type) && { orientation: step.orientation ?? step.play ?? at.view ?? undefined }),
+      ...(['text', 'line'].includes(step.type) && { orientation: step.play ?? played ?? step.orientation ?? at.view ?? undefined }),
       // A lesson about one position is not a drill: one clean run is enough unless the teacher wants more.
       ...(step.play && { repeat: step.repeat ?? 1 }),
       ...(step.moves !== undefined && { moves: line(step.moves, story, `${where}.moves`) }),
@@ -185,6 +190,14 @@ export function createWorkshop({ courses, checker, analyse }) {
     const [ready] = course.sections[0].lessons;
     const found = new Map();
     const add = (at, wrong) => wrong.length && found.set(at, [...(found.get(at) ?? []), ...wrong]);
+    // These make a lesson better, but it can do without them, so they are asked for once.
+    if (draft.tries === 1) {
+      draft.steps.forEach((step, i) => {
+        if (step?.type !== 'puzzle') return;
+        if (!words(step.explain)) add(`steps[${i}].explain`, ['Объясните решение: почему ход работает']);
+        if (step.hints?.some?.((hint) => SQUARE.test(hint))) add(`steps[${i}].hints`, ['Подсказка не называет ходов и полей: она говорит, на что смотреть']);
+      });
+    }
     for (const { at, fen, shapes, played } of pictures) {
       const lost = lostArrows(fen, shapes, played);
       if (lost.length) add(at, [`Стрелки ${lost.join(', ')}: ни одна фигура так не ходит. Начинайте стрелку с фигуры или с конца другой стрелки`]);
@@ -239,12 +252,13 @@ export function createWorkshop({ courses, checker, analyse }) {
         result = await examine(draft, read);
       }
       if (result.problems.length) {
+        if (process.env.COACH_TIMING) console.log(`[claude] разбор, попытка ${draft.tries}: ${JSON.stringify(result.problems)}`);
         return { saved: false, draft: draft.id, problems: result.problems, next: 'Исправьте только эти места: build_lesson с draft и fixes [{at, value}]. at берите отсюда, value это новое значение целиком; для хода или шага пришлите весь объект, null убирает его.' };
       }
       if (!wanted()) throw new RequestError('Ученик остановил ответ', 409);
       await courses.savePersonal(result.ready);
       drafts.delete(draft.id);
-      return { saved: true, course: PERSONAL, lesson: draft.id, title: draft.title, steps: result.ready.steps.length, ...(removed.length ? { removed, note: 'Эти места не прошли проверку и убраны, не упоминайте их.' } : {}) };
+      return { saved: true, course: PERSONAL, lesson: draft.id, title: draft.title, summary: draft.summary, steps: result.ready.steps.length, ...(removed.length ? { removed, note: 'Эти места не прошли проверку и убраны, не упоминайте их.' } : {}) };
     },
   };
 }

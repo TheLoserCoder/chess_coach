@@ -47,6 +47,7 @@ function Extras({ message: { drawing, lesson, offer, pending }, busy }: { messag
         <section className="lesson-card" aria-label="Разбор">
           <p className="muted">Разбор, шагов: {lesson.steps}</p>
           <h3>{lesson.title}</h3>
+          {lesson.summary && <p>{lesson.summary}</p>}
           <button className="primary" onClick={() => tutor.openLesson(lesson)}>Открыть разбор<ArrowRight size={18} strokeWidth={1.75} /></button>
         </section>
       )}

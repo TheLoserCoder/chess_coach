@@ -358,7 +358,8 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
     },
     build_lesson: {
       description: `Собрать отдельный разбор: личный урок по шагам, который ученик откроет из разговора и пройдёт в своём темпе. Он сохраняется в модуле «Разборы с тренером».
-Шаги (steps, лучше 3–7) имеют type:
+summary это одна-две фразы о том, чему учит разбор: ученик увидит их на карточке.
+Шаги (steps, лучше 4–7) имеют type:
 - text: статья о позиции. text, shapes.
 - line: ходы с объяснениями. moves: [{san, comment, claims, shapes, variations, risky}]; variations это списки ходов вместо этого хода. С play ("white" или "black") ученик сначала смотрит линию, потом повторяет ходы этой стороны сам.
 - puzzle: ученик сам находит ход. solution (SAN, ходы ученика через один, начиная с первого; ход ученика должен быть единственным сильным), hints, wrong {"ход": "почему плох"}, explain.
@@ -381,9 +382,10 @@ claims стоят рядом с каждым comment, text и explain, как у
             if (answer && !answer.text) extend(answer, { step: 'lesson' });
             return result;
           }
-          const { course, lesson: id, title, steps } = result;
-          if (answer) extend(answer, { lesson: { course, id, title, steps } });
-          else say('claude', '', { lesson: { course, id, title, steps } }, who);
+          const { course, lesson: id, title, summary, steps } = result;
+          const lesson = { course, id, title, summary, steps };
+          if (answer) extend(answer, { lesson });
+          else say('claude', '', { lesson }, who);
           return result;
         } finally {
           building--;
