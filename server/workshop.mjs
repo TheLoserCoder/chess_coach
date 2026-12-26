@@ -191,7 +191,8 @@ export function createWorkshop({ courses, checker, analyse }) {
     const found = new Map();
     const add = (at, wrong) => wrong.length && found.set(at, [...(found.get(at) ?? []), ...wrong]);
     // These make a lesson better, but it can do without them, so they are asked for once.
-    if (draft.tries === 1) {
+    if (!draft.asked) {
+      draft.asked = true;
       draft.steps.forEach((step, i) => {
         if (step?.type !== 'puzzle') return;
         if (!words(step.explain)) add(`steps[${i}].explain`, ['Объясните решение: почему ход работает']);

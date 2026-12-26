@@ -85,7 +85,9 @@ describe('a lesson made by the teacher', () => {
   it('looks from one side and asks once for what makes a puzzle better', async () => {
     const drill = { ...move('d4'), play: 'white' };
     const puzzle = { type: 'puzzle', title: 'Задача', text: 'Найдите ход.', opinion: true, solution: ['a3'], hints: ['Смотрите на f7'] };
-    const first = await build({ steps: [idea, drill, puzzle] });
+    // A draft that is no lesson yet does not use up the question.
+    const broken = await build({ steps: [idea, { ...drill, moves: ['Qh8'] }, puzzle] });
+    const first = await live.call('build_lesson', { draft: broken.draft, fixes: [{ at: 'steps[1].moves', value: ['d4'] }] });
     expect(first.problems.map(({ at }: { at: string }) => at)).toEqual(expect.arrayContaining(['steps[2].explain', 'steps[2].hints']));
     await live.call('build_lesson', { draft: first.draft, fixes: [{ at: 'steps[2]', value: null }] });
     expect((await saved())[0].steps.map(({ orientation }: { orientation: string }) => orientation)).toEqual(['white', 'white']);
