@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { move } from './helpers';
 import { expect, test, type Page } from './test';
 
@@ -29,7 +30,7 @@ test('the board, its own colours and the pieces are chosen in the settings', asy
   await pick(page, 'Доска', 'Синяя');
   await pick(page, 'Доска', /^Своя/);
   const classic = await variable(page, '--wK');
-  await page.getByRole('group', { name: 'Фигуры' }).getByRole('button', { name: 'Мерида' }).click();
+  await pick(page, 'Фигуры', 'Мерида');
   expect(await variable(page, '--wK')).not.toBe(classic);
 
   await page.reload();
@@ -37,6 +38,42 @@ test('the board, its own colours and the pieces are chosen in the settings', asy
   await expect(page.locator('cg-board piece.king.white')).toHaveCSS('background-image', /^url\(/);
   // Letters keep the colour of the other squares.
   await expect(page.locator('.files .coord-light').first()).toHaveCSS('color', 'rgb(18, 52, 86)');
+});
+
+test('own pieces are loaded from pictures, kept and removed', async ({ page }) => {
+  await page.goto('/#/play');
+  await open(page);
+  const input = page.getByLabel('Файлы с фигурами');
+  const words: Record<string, string> = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+  const files = await Promise.all(
+    ['w', 'b'].flatMap((color) =>
+      Object.entries(words).map(async ([letter, word]) => ({
+        name: `${color === 'w' ? 'white' : 'black'}_${word}.svg`, mimeType: 'image/svg+xml', buffer: await readFile(`src/pieces/pixel/${color}${letter}.svg`),
+      })),
+    ),
+  );
+  await input.setInputFiles(files.slice(1));
+  await expect(page.getByText('Не хватает: белый король.')).toBeVisible();
+  // A picture that is no drawing gets into the set as well.
+  const png = await page.locator('.preview').screenshot();
+  await input.setInputFiles([{ name: 'white_king.png', mimeType: 'image/png', buffer: png }, ...files.slice(1)]);
+  await page.getByLabel('Название набора фигур').fill('Клубные');
+  await page.getByRole('button', { name: 'Добавить', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Фигуры: Клубные' })).toBeVisible();
+  expect(await variable(page, '--wK')).toMatch(/\/api\/pieces\/own-/);
+
+  await page.reload();
+  const king = page.locator('cg-board piece.king.white');
+  await expect(king).toHaveCSS('background-image', /own-/);
+  const url = (await variable(page, '--wK')).slice(5, -2);
+  expect((await page.request.get(url)).headers()['content-type']).toBe('image/webp');
+  expect((await page.request.get(url.replace('wK', 'bN'))).headers()['content-security-policy']).toContain('sandbox');
+
+  await open(page);
+  await page.getByRole('button', { name: 'Фигуры: Клубные' }).click();
+  await page.getByRole('button', { name: 'Удалить «Клубные»' }).click();
+  await expect(page.getByRole('button', { name: 'Фигуры: Обычные' })).toBeVisible();
+  expect((await page.request.get(url)).status()).toBe(404);
 });
 
 test('arrows are tuned on their own sample and changed on the board', async ({ page }) => {
@@ -104,13 +141,13 @@ test('own presets are saved, written to a file, removed and loaded back', async 
   await page.getByRole('button', { name: 'Удалить «Club»' }).click();
   await expect(mine).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.locator('input[type=file]').setInputFiles(path);
+  await page.locator('input[accept*=json]').setInputFiles(path);
   await expect(page.getByRole('status')).toHaveText('Загружено: Club');
   await pick(page, 'Доска', 'Мрамор');
   await pick(page, 'Доска', 'Club');
   await expect(list).toBeFocused();
 
-  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await page.locator('input[accept*=json]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await expect(page.getByRole('status')).toHaveText('В этом файле нет пресетов тренажёра.');
 });
 

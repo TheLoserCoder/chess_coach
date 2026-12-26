@@ -1,4 +1,4 @@
-import { PIECES, TEXTURES, type BoardLook, type PieceSet } from './look';
+import { PIECES, TEXTURES, type BoardLook, type OwnPieces, type PieceSet } from './look';
 import { SOUND_SETS, SOUNDS, type SoundLook } from './sound';
 
 export type BoardPreset = { id: string; name: string; kind: 'board'; board: BoardLook; pieces: PieceSet };
@@ -19,14 +19,16 @@ const listed = <T extends string>(list: readonly (readonly [T, ...unknown[]])[],
 const color = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 const object = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' ? (value as Record<string, unknown>) : {});
 
-function readPreset(value: unknown): Preset | null {
+function readPreset(value: unknown, own: OwnPieces[]): Preset | null {
   const { name: title, kind, board: rawBoard, pieces, sound: rawSound } = object(value);
   const name = typeof title === 'string' ? cleanName(title) : '';
   if (!name) return null;
   if (kind === 'board') {
     const { light, dark, last, texture } = object(rawBoard);
-    if (!color(light) || !color(dark) || !color(last) || !listed(TEXTURES, texture) || !listed(PIECES, pieces)) return null;
-    return { id: presetId(), name, kind, board: { light, dark, last, texture }, pieces };
+    if (!color(light) || !color(dark) || !color(last) || !listed(TEXTURES, texture)) return null;
+    // Loaded pieces stay in the trainer they were loaded into; elsewhere the board comes with the usual ones.
+    const set: PieceSet = listed(PIECES, pieces) ? pieces : (own.find(({ id }) => id === pieces)?.id ?? 'classic');
+    return { id: presetId(), name, kind, board: { light, dark, last, texture }, pieces: set };
   }
   if (kind === 'sound') {
     const { soundSet, sounds, volume } = object(rawSound);
@@ -38,10 +40,10 @@ function readPreset(value: unknown): Preset | null {
 }
 
 /** Reads a file with presets. Entries that make no sense are left out; an unknown file gives an empty list. */
-export function readPresets(text: string): Preset[] {
+export function readPresets(text: string, own: OwnPieces[] = []): Preset[] {
   try {
     const { format, presets } = object(JSON.parse(text));
-    return format === FORMAT && Array.isArray(presets) ? presets.flatMap((preset) => readPreset(preset) ?? []) : [];
+    return format === FORMAT && Array.isArray(presets) ? presets.flatMap((preset) => readPreset(preset, own) ?? []) : [];
   } catch {
     return [];
   }

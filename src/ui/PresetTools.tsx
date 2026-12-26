@@ -1,6 +1,7 @@
 import { ChevronDown, Download, Save, Trash2, Upload } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { IconButton, Popover } from './kit';
+import type { OwnPieces } from './look';
 import { cleanName, readPresets, writePresets, type Preset } from './presets';
 
 export function saveFile(name: string, presets: Preset[]) {
@@ -13,6 +14,8 @@ export function saveFile(name: string, presets: Preset[]) {
 }
 
 interface ToolsProps {
+  /** Loaded sets of pieces that a board from a file may use. */
+  pieces?: OwnPieces[];
   /** The player's own presets of this kind. */
   presets: Preset[];
   fileName: string;
@@ -21,13 +24,13 @@ interface ToolsProps {
   add: (presets: Preset[]) => void;
 }
 
-function PresetTools({ presets, fileName, save, add }: ToolsProps) {
+function PresetTools({ pieces, presets, fileName, save, add }: ToolsProps) {
   const [name, setName] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const load = async (chosen?: File) => {
     if (!chosen) return;
-    const read = readPresets(await chosen.text());
+    const read = readPresets(await chosen.text(), pieces);
     add(read);
     setMessage(read.length ? `Загружено: ${read.map((preset) => preset.name).join(', ')}` : 'В этом файле нет пресетов тренажёра.');
   };
@@ -58,6 +61,8 @@ function PresetTools({ presets, fileName, save, add }: ToolsProps) {
 }
 
 export interface PickProps {
+  /** Needed where two lines can have one name. */
+  id?: string;
   media?: ReactNode;
   name: string;
   text?: string;
@@ -77,18 +82,18 @@ export function PickLine({ media, name, text, chosen, onChoose, preset, remove, 
         {media}
         <span className="text"><strong>{name}</strong>{text && <span className="muted">{text}</span>}</span>
       </button>
-      {(action || preset) && (
+      {(action || preset || remove) && (
         <span className="pick-tools">
           {action}
           {preset && <IconButton icon={Download} label={`Выгрузить «${name}»`} onClick={() => saveFile(name, [preset])} />}
-          {preset && <IconButton icon={Trash2} label={`Удалить «${name}»`} onClick={remove} />}
+          {remove && <IconButton icon={Trash2} label={`Удалить «${name}»`} onClick={remove} />}
         </span>
       )}
     </li>
   );
 }
 
-interface PresetsProps extends ToolsProps {
+interface PickListProps {
   label: string;
   /** What is chosen now: shown while the list is closed. */
   now: Pick<PickProps, 'media' | 'name' | 'text'>;
@@ -96,28 +101,41 @@ interface PresetsProps extends ToolsProps {
   ready: PickProps[];
 }
 
+/** Brings the open list into the view first, then the chosen line to its middle. */
 const showChosen = (list: HTMLElement | null) => {
-  list?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+  const view = list?.closest('.popover-window');
+  if (!list || !view) return;
+  view.scrollIntoView({ block: 'nearest' });
+  const line = list.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+  const frame = view.getBoundingClientRect();
+  if (line) view.scrollTop += line.top + line.height / 2 - frame.top - frame.height / 2;
 };
 
-/** Presets as a drop-down list, with saving and files next to it. */
-export function Presets({ label, now, own, ready, ...tools }: PresetsProps) {
+/** A drop-down list with pictures: the player's own lines first, then the ready ones. */
+export function PickList({ label, now, own, ready }: PickListProps) {
   const face = <>{now.media}<span className="text"><strong>{now.name}</strong>{now.text && <span className="muted">{now.text}</span>}</span><ChevronDown size={20} strokeWidth={1.75} /></>;
   return (
+    <Popover label={`${label}: ${now.name}`} trigger={face} className="presets-now">
+      {(close) => {
+        const line = (item: PickProps) => <PickLine key={item.id ?? item.name} {...item} onChoose={() => { item.onChoose(); close(); }} />;
+        return (
+          <ul ref={showChosen} className="picks" role="group" aria-label={label}>
+            {own.length > 0 && <li className="picks-title">Мои</li>}
+            {own.map(line)}
+            {own.length > 0 && <li className="picks-title">Готовые</li>}
+            {ready.map(line)}
+          </ul>
+        );
+      }}
+    </Popover>
+  );
+}
+
+/** Presets as a drop-down list, with saving and files next to it. */
+export function Presets({ label, now, own, ready, ...tools }: PickListProps & ToolsProps) {
+  return (
     <div className="presets">
-      <Popover label={`${label}: ${now.name}`} trigger={face} className="presets-now">
-        {(close) => {
-          const line = (item: PickProps) => <PickLine key={item.preset?.id ?? item.name} {...item} onChoose={() => { item.onChoose(); close(); }} />;
-          return (
-            <ul ref={showChosen} className="picks" role="group" aria-label={label}>
-              {own.length > 0 && <li className="picks-title">Мои</li>}
-              {own.map(line)}
-              {own.length > 0 && <li className="picks-title">Готовые</li>}
-              {ready.map(line)}
-            </ul>
-          );
-        }}
-      </Popover>
+      <PickList label={label} now={now} own={own} ready={ready} />
       <PresetTools {...tools} />
     </div>
   );

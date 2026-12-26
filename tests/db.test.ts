@@ -28,6 +28,17 @@ function judgeAll(lossOf: (move: Pending) => number, now?: number): Pending[] {
 }
 
 describe('database', () => {
+  it('keeps a loaded set of pieces only when it is whole', () => {
+    const picture = `data:image/svg+xml;base64,${Buffer.from('<svg/>').toString('base64')}`;
+    const files = Object.fromEntries([...'wb'].flatMap((color) => [...'KQRBNP'].map((role) => [color + role, picture])));
+    expect(() => db.savePieces({ files: { ...files, bN: undefined } })).toThrow('bN');
+    expect(() => db.savePieces({ files: { ...files, bN: 'data:text/html;base64,AA==' } })).toThrow('bN');
+    const { id } = db.savePieces({ files });
+    expect(Buffer.from(db.piece({ id, piece: 'bN' }).data).toString()).toBe('<svg/>');
+    expect(db.removePieces({ id })).toEqual({ removed: 12 });
+    expect(db.piece({ id, piece: 'bN' })).toBeUndefined();
+  });
+
   it('keeps only the first answer in a position of one game', () => {
     expect(db.addGame({ game: game('a'), moves: [move('p1'), move('p2')] })).toEqual({ added: 2 });
     expect(db.addGame({ game: game('a'), moves: [move('p1', 'a2a4')] })).toEqual({ added: 0 });

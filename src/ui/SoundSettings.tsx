@@ -29,6 +29,7 @@ export function SoundSettings({ settings, change }: SettingsProps) {
     change({ presets: [...settings.presets.filter((old) => old.kind !== 'sound' || old.name !== name), preset] });
   };
   const own: PickProps[] = mine.map((preset) => ({
+    id: preset.id,
     preset,
     name: preset.name,
     chosen: same(preset.sound, now),
