@@ -93,6 +93,17 @@
       ]
     },
     {
+      "id": "four-questions",
+      "title": "Четыре вопроса на ход",
+      "text": "Знать тактику мало: в партии никто не скажет, что удар есть. Сегодня порядок мыслей на каждый ход и партия, где чемпион мира пропустил последнюю проверку.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-why"},
+        {"kind": "tactics", "course": "practice-play", "lesson": "p-order"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
       "id": "opponent-idea",
       "title": "Чего хочет соперник",
       "text": "Перед своим ходом спрашиваем, что задумал другой. Сначала разбираем все угрозы на f7, потом учимся у Нимцовича срывать план заранее.",
@@ -228,6 +239,19 @@
       "parts": [
         {"kind": "endgame", "course": "endgames", "lesson": "e-opposition"},
         {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 4}
+      ]
+    },
+    {
+      "id": "clock-and-review",
+      "title": "Время и разбор своей партии",
+      "text": "Первая ступень пройдена. Прежде чем идти дальше, две привычки на всю жизнь: тратить время там, где оно нужно, и доставать из каждой проигранной партии один вывод.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-time"},
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-analysis"},
+        {"kind": "tactics", "course": "practice-play", "lesson": "p-mix"},
+        {"kind": "play", "course": "practice-play", "lesson": "p-play"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
       ]
     },
     {
