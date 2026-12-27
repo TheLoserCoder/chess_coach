@@ -1432,6 +1432,78 @@
       ]
     },
     {
+      "id": "sacrifice-gift-king",
+      "title": "Греческий дар: три ответа короля",
+      "text": "Мат после Bxh7 вы уже знаете. Теперь соперник защищается лучше: король идёт на g6 или h6, и вариант нужно считать дальше.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-how"},
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-gift-king"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-gift-no",
+      "title": "Когда дар не работает",
+      "text": "Одна фигура у короля решает, жертва это или зевок. Учимся проверять дар до хода, потом смотрим, как Полугаевский решился на него против Таля.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-gift-no"},
+        {"kind": "game", "course": "sacrifice", "lesson": "sc-gift-game"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-h6",
+      "title": "Слон берёт на h6",
+      "text": "Пешка h6 служит крючком для атаки. Широв отдаёт за неё слона, и чёрным приходится защищаться двумя конями.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-h6"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-g7",
+      "title": "Два слона и удар на g7",
+      "text": "Каспаров сначала отдаёт пешку, чтобы открыть диагональ, и только потом слона. Важен порядок: линии раньше жертвы.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-g7"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-e6",
+      "title": "Удар на e6 по королю в центре",
+      "text": "Король не успел рокировать, а пешку e6 держит только f7. Компьютер Deep Blue отдаёт коня, хотя мата не видно.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-e6"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-d5",
+      "title": "Прыжок коня на d5",
+      "text": "Чёрные в сицилианской откладывают рокировку. Конь отдаёт себя, чтобы ладья получила линию e.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-d5"},
+        {"kind": "puzzles", "title": "Открытая линия и король", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-f5",
+      "title": "Конь на f5",
+      "text": "Каспаров отдаёт коня за линию g и десять ходов только усиливает давление. Мата не видно, и это нормально.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-f5"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
       "id": "calc-four",
       "title": "Три хода: задачи труднее",
       "text": "Третья ступень лестницы: те же три хода, но задачи труднее. Запишите решение до первого хода и сравните.",
@@ -1471,6 +1543,78 @@
       "parts": [
         {"kind": "tactics", "course": "attack", "lesson": "a-mix-2"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-exchange-centre",
+      "title": "Качество за центр",
+      "text": "Ботвинник отдаёт ладью за коня c3, и белый центр рассыпается. Жертва, которая встречается в сицилианской постоянно.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-exch"},
+        {"kind": "puzzles", "title": "Убрать защитника", "theme": "capturingDefender", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-piece",
+      "title": "Фигура за инициативу",
+      "text": "Топалов отдаёт коня чемпиону мира и не получает ни мата, ни быстрого выигрыша. Смотрим, что он получил вместо этого.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-piece"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-knight-d3",
+      "title": "Пешка за коня на d3",
+      "text": "Каспаров за пешку получает коня, которого нельзя прогнать. Белым постепенно становится нечем ходить.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-pawn"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-rook-offer",
+      "title": "Ладья под боем",
+      "text": "Алехин ставит ладью под удар пешки: брать её хуже, чем не брать. Учимся проверять такие предложения.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-fire"},
+        {"kind": "puzzles", "title": "Длинные варианты", "theme": "long", "count": 4}
+      ]
+    },
+    {
+      "id": "sacrifice-king-hunt",
+      "title": "Король через всю доску",
+      "text": "Каспаров отдаёт ладью, и король Топалова идёт с седьмого ряда на первый. Следите, как белые отрезают ему дорогу назад.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "game", "course": "sacrifice", "lesson": "sc-hunt"},
+        {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-ran-out",
+      "title": "Атака выдохлась",
+      "text": "Не каждая жертва кончается матом. Фишер и Таль показывают, как вовремя взять ничью, а потом вы ищете жертвы без подсказки.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "strategy", "course": "sacrifice", "lesson": "sc-out"},
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-mix-1"},
+        {"kind": "puzzles", "title": "Точная защита", "theme": "defensiveMove", "count": 3}
+      ]
+    },
+    {
+      "id": "sacrifice-mix",
+      "title": "Жертва или расчёт",
+      "text": "Задачи без названной темы и партии из разобранных позиций. Сначала решите, что вы получаете за фигуру.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "sacrifice", "lesson": "sc-mix-2"},
+        {"kind": "play", "course": "sacrifice", "lesson": "sc-play"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
       ]
     },
     {
