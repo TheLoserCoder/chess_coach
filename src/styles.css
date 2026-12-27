@@ -196,15 +196,15 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 .home-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: var(--space-6) var(--gutter); }
 .home-grid > section { display: grid; align-content: start; gap: var(--space-3); }
 .home-grid > .hero, .home-grid > .due { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--panel); }
-.home-grid > .hero { grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-6); }
-.hero-text { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
-.hero-name { display: grid; align-content: start; gap: var(--space-2); max-width: 100%; }
-.hero h2 { font-size: 24px; line-height: 32px; }
-.hero-progress { display: flex; align-items: center; gap: var(--space-3); }
-.hero-progress .meter { width: 160px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.home-grid > .hero { grid-template-columns: 208px minmax(0, 1fr); gap: var(--space-3) var(--space-6); }
+.hero > .page-header { grid-column: 1 / -1; min-height: 24px; }
+.hero .more { gap: var(--space-1); min-height: 24px; }
+.hero h3 { font-size: 24px; line-height: 32px; }
+.day-board { grid-row: 2 / span 2; display: grid; align-content: start; gap: var(--space-3); }
+.day-name { display: grid; align-content: start; gap: var(--space-1); }
+.hero .day-parts { align-self: end; border-bottom: 0; }
 .due .rows { border-bottom: 0; }
-.due .row:has(.row-link:hover) { background: var(--raised); box-shadow: calc(-1 * var(--space-3)) 0 var(--raised), var(--space-3) 0 var(--raised); }
+:is(.due, .hero, .day-side) .row:has(.row-link:hover) { background: var(--raised); box-shadow: calc(-1 * var(--space-3)) 0 var(--raised), var(--space-3) 0 var(--raised); }
 .figures .media { display: none; }
 .figures .row strong { font-weight: 400; }
 .tiles { display: grid; gap: var(--gutter); }
@@ -435,6 +435,11 @@ img.mini { background: none; }
 .lesson-side { position: fixed; left: 0; top: calc(var(--top) + (100dvh - var(--top) - var(--size) - var(--bar)) / 2); width: max(0px, var(--shared) - var(--side)); height: calc(var(--size) + var(--bar)); pointer-events: none; }
 .lesson-list { position: absolute; left: var(--rest); width: var(--list-width); height: 100%; display: flex; flex-direction: column; border-radius: var(--radius-lg); background: var(--panel); pointer-events: auto; }
 .lesson-list > header { flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--bar); padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
+.day-side { flex: none; display: grid; gap: var(--space-2); max-height: 50%; padding: var(--space-3) var(--space-4) var(--space-2); overflow-y: auto; scrollbar-width: thin; border-top: 1px solid var(--line); }
+.panel-body .day-side { padding: var(--space-4) 0 0; max-height: none; }
+.day-side .rows { border-bottom: 0; }
+.day-side .row .muted svg, .day-side .row-link > svg { display: none; }
+.day-side [aria-current] strong { color: var(--accent); }
 .lesson-list > .step-list { flex: 1; padding: var(--space-2); }
 .lesson-list .step-list :is(button, a) { padding: var(--space-2); }
 .step-list { list-style: none; display: grid; align-content: start; overflow-y: auto; scrollbar-width: thin; }
@@ -721,14 +726,13 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .home-grid { gap: var(--space-6); }
   .home-grid > .hero, .home-grid > .due, .home-grid > .puzzles { order: -1; }
   .home-grid > .due.none { display: none; }
-  .home-grid > .hero { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); }
-  .hero-text { display: contents; }
-  .hero-name { gap: var(--space-1); }
-  .hero h2 { font-size: 17px; line-height: 24px; }
-  .hero-progress { flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
-  .hero-progress .meter { flex: 1 0 96px; width: auto; }
-  .hero-actions { grid-column: 1 / -1; }
-  .hero-actions .button { flex: 1; }
+  .home-grid > .hero { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
+  .hero h3 { font-size: 17px; line-height: 24px; }
+  .day-board { display: contents; }
+  .day-board > .hero-board { grid-area: 2 / 1; }
+  .day-name { grid-area: 2 / 2; }
+  .hero .day-parts { grid-area: 3 / 1 / 4 / -1; }
+  .day-board > .button { grid-area: 4 / 1 / 5 / -1; }
   .home-grid, .tasks, .history, .awards, .module { grid-template-columns: minmax(0, 1fr); }
   .module-side { gap: var(--space-4); }
   /* All the categories stay in sight, like the sections at the bottom of the screen. */
