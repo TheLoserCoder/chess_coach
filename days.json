@@ -388,6 +388,20 @@
       ]
     },
     {
+      "id": "nimzowitsch-black",
+      "title": "Быстрое развитие важнее центра",
+      "text": "Защита Нимцовича за чёрных: слон, ферзь и ладья бьют на d4 уже к шестому ходу. Бакро выиграл так за тринадцать ходов.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nb-what"},
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nb-exd5"},
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nb-nf3"},
+        {"kind": "tactics", "course": "nimzowitsch-defence", "lesson": "nb-t-win"},
+        {"kind": "game", "course": "nimzowitsch-defence", "lesson": "nb-game-bacrot"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 4}
+      ]
+    },
+    {
       "id": "give-back",
       "title": "Вернуть лишнее",
       "text": "Вчера пешку отдавали за темпы. Сегодня смотрим с другой стороны: взятую пешку возвращают, чтобы погасить атаку, а лишнюю фигуру доводят до победы разменами.",
@@ -575,6 +589,19 @@
       ]
     },
     {
+      "id": "nimzowitsch-chain",
+      "title": "Как подорвать цепь",
+      "text": "Белые закрыли центр пешкой e5. Готовим подрыв пешкой f и смотрим, как Кнаак вскрыл центр против гроссмейстера.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nb-e5"},
+        {"kind": "strategy", "course": "nimzowitsch-defence", "lesson": "nb-plan"},
+        {"kind": "tactics", "course": "nimzowitsch-defence", "lesson": "nb-puz"},
+        {"kind": "game", "course": "nimzowitsch-defence", "lesson": "nb-game-knaak"},
+        {"kind": "puzzles", "title": "Отвлечение", "theme": "deflection", "count": 4}
+      ]
+    },
+    {
       "id": "plan-wedge",
       "title": "Клин и рычаги",
       "text": "Пешечная цепь показывает, где играть: чёрные во французской бьют по её основанию на d4, а в староиндийской обе стороны атакуют там, куда смотрят их пешки.",
@@ -596,6 +623,19 @@
         {"kind": "strategy", "course": "french", "lesson": "f-strategy"},
         {"kind": "tactics", "course": "tactics", "lesson": "t-mate-gift"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "english-mikenas",
+      "title": "Пешка e бежит вперёд",
+      "text": "Атака Микенаса: пешка e за три хода доходит до f6, пока чёрные думают о защите. Непомнящий закончил такую партию конём на f7.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "english", "lesson": "ew-mikenas"},
+        {"kind": "opening", "course": "english", "lesson": "ew-d5"},
+        {"kind": "strategy", "course": "english", "lesson": "ew-x-safe"},
+        {"kind": "game", "course": "english", "lesson": "ew-game-nepo"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
       ]
     },
     {
@@ -695,6 +735,18 @@
       ]
     },
     {
+      "id": "nimzowitsch-chase",
+      "title": "Пешка гонит коня",
+      "text": "Против защиты Нимцовича пешка d забирает пространство с нападением. Каждый прыжок коня стоит чёрным времени, а иногда и фигуры.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nw-what"},
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nw-d5"},
+        {"kind": "tactics", "course": "nimzowitsch-defence", "lesson": "nw-puz"},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
       "id": "plan-space",
       "title": "Больше места: атака на фланге",
       "text": "У кого больше места, тот не меняет фигуры и атакует. Против крепости в скандинавской белые рокируют в длинную сторону и идут пешками, а при неподвижном центре хватает коня на e5 и ферзя на линии h.",
@@ -707,6 +759,19 @@
       ]
     },
     {
+      "id": "nimzowitsch-storm",
+      "title": "Центр закрыт, пешки идут на короля",
+      "text": "Пешка d закрыла центр, и ферзь с пешками f и g может идти в атаку. Спасский показывает, чем это кончается.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "nimzowitsch-defence", "lesson": "nw-e5"},
+        {"kind": "strategy", "course": "nimzowitsch-defence", "lesson": "nw-plan"},
+        {"kind": "tactics", "course": "nimzowitsch-defence", "lesson": "nw-t-knight"},
+        {"kind": "game", "course": "nimzowitsch-defence", "lesson": "nw-game-spassky"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "closed-lever",
       "title": "Закрытая позиция: где ключ",
       "text": "Когда пешки сцепились, линии открывает рычаг. Сегодня пять способов вскрыть игру и партия, где пешка g сломала каменную стену.",
@@ -715,6 +780,18 @@
         {"kind": "strategy", "course": "closed", "lesson": "cl-how"},
         {"kind": "strategy", "course": "closed", "lesson": "cl-lever"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 5}
+      ]
+    },
+    {
+      "id": "english-centre",
+      "title": "Слон сбоку и удар в центре",
+      "text": "В английском начале белые сначала расставляют фигуры, а потом бьют пешкой d. Ловушки показывают, как соперник попадает под слона g2.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "english", "lesson": "ew-what"},
+        {"kind": "opening", "course": "english", "lesson": "ew-e5"},
+        {"kind": "tactics", "course": "english", "lesson": "ew-t-win"},
+        {"kind": "puzzles", "title": "Двойной удар", "theme": "fork", "count": 4}
       ]
     },
     {
@@ -740,6 +817,19 @@
         {"kind": "strategy", "course": "closed", "lesson": "cl-storm"},
         {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-2", "steps": ["cl-r-1", "cl-r-2", "cl-r-3", "cl-r-4"]},
         {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 5}
+      ]
+    },
+    {
+      "id": "english-botvinnik",
+      "title": "Расстановка Ботвинника",
+      "text": "Пешки c4 и e4 запирают поле d5, а пешка f начинает штурм. Ботвинник выиграл так без единой жертвы.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "english", "lesson": "ew-nc6"},
+        {"kind": "strategy", "course": "english", "lesson": "ew-plan"},
+        {"kind": "tactics", "course": "english", "lesson": "ew-puz"},
+        {"kind": "game", "course": "english", "lesson": "ew-game-botvinnik"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
       ]
     },
     {
@@ -942,6 +1032,20 @@
         {"kind": "strategy", "course": "closed", "lesson": "cl-black"},
         {"kind": "play", "course": "closed", "lesson": "cl-play"},
         {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 5}
+      ]
+    },
+    {
+      "id": "english-black",
+      "title": "Против тихой игры",
+      "text": "Соперник начал пешкой c и хочет спокойной партии. Пешки e5 и f5 и ферзь на h5 её не дают, а Маршалл доводит дело до мата.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "english", "lesson": "eb-what"},
+        {"kind": "opening", "course": "english", "lesson": "eb-g3"},
+        {"kind": "strategy", "course": "english", "lesson": "eb-plan"},
+        {"kind": "tactics", "course": "english", "lesson": "eb-puz"},
+        {"kind": "game", "course": "english", "lesson": "eb-game-marshall"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
       ]
     },
     {
