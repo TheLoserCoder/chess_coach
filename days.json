@@ -1040,6 +1040,18 @@
       ]
     },
     {
+      "id": "hippo-owen",
+      "title": "Соперник отдал центр",
+      "text": "Чёрные ходят крайними пешками и ждут. Ставим слона на d3, ферзя на e2 и ловим коня, а на жадность отвечаем матом.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "hippo", "lesson": "hw-what"},
+        {"kind": "opening", "course": "hippo", "lesson": "hw-line"},
+        {"kind": "tactics", "course": "hippo", "lesson": "hw-t-win"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -1061,6 +1073,30 @@
         {"kind": "opening", "course": "dutch", "lesson": "db-quiet"},
         {"kind": "game", "course": "dutch", "lesson": "db-game-najdorf"},
         {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 4}
+      ]
+    },
+    {
+      "id": "hippo-storm",
+      "title": "Взломать «бегемота»",
+      "text": "Пешка h идёт до конца, слон g7 уходит с доски, а терпеливый соперник остаётся без защитников. В конце партия Маршалла.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "hippo", "lesson": "hw-hippo"},
+        {"kind": "strategy", "course": "hippo", "lesson": "hw-plan"},
+        {"kind": "game", "course": "hippo", "lesson": "hw-game-marshall"},
+        {"kind": "opening", "course": "hippo", "lesson": "hw-odd"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "hippo-tasks",
+      "title": "Удары по тесной позиции",
+      "text": "Семь задач из защиты Оуэна и партия, где король не успел рокировать.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "hippo", "lesson": "hw-puz"},
+        {"kind": "game", "course": "hippo", "lesson": "hw-game-bologan"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 5}
       ]
     },
     {
@@ -1097,6 +1133,44 @@
         {"kind": "strategy", "course": "dutch", "lesson": "db-plan"},
         {"kind": "game", "course": "dutch", "lesson": "db-game-botvinnik"},
         {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "hippo-black",
+      "title": "Слон на b7 и связка на b4",
+      "text": "Теперь за чёрных: отбираем пешку e4 у соперника, который развивается по привычке.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "hippo", "lesson": "hb-what"},
+        {"kind": "opening", "course": "hippo", "lesson": "hb-line"},
+        {"kind": "tactics", "course": "hippo", "lesson": "hb-t-win"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "hippo-black-build",
+      "title": "Расставить и ждать",
+      "text": "Десять тихих ходов, три удара и партия Ивкова, где белые не выдержали первыми.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "hippo", "lesson": "hb-quiet"},
+        {"kind": "opening", "course": "hippo", "lesson": "hb-bc4"},
+        {"kind": "opening", "course": "hippo", "lesson": "hb-hippo"},
+        {"kind": "strategy", "course": "hippo", "lesson": "hb-plan"},
+        {"kind": "game", "course": "hippo", "lesson": "hb-game-ivkov"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "hippo-black-tasks",
+      "title": "Кони у чужого короля",
+      "text": "Задачи на диагональ слона b7 и партия МакШейна с жертвой на g2.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "hippo", "lesson": "hb-odd"},
+        {"kind": "tactics", "course": "hippo", "lesson": "hb-puz"},
+        {"kind": "game", "course": "hippo", "lesson": "hb-game-mcshane"},
+        {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 4}
       ]
     },
     {
