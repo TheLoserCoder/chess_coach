@@ -511,6 +511,45 @@
       ]
     },
     {
+      "id": "italian-centre",
+      "title": "Центр за пешку e4",
+      "text": "Итальянская партия белыми: пешки c3 и d4 вскрывают центр, а ладья с e1 ловит короля, который не успел рокировать.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "italian", "lesson": "iw-what"},
+        {"kind": "opening", "course": "italian", "lesson": "iw-centre"},
+        {"kind": "strategy", "course": "italian", "lesson": "iw-strategy", "steps": ["iw-pl-king"]},
+        {"kind": "tactics", "course": "italian", "lesson": "iw-tasks", "steps": ["iw-p1", "iw-p4"]},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 5}
+      ]
+    },
+    {
+      "id": "italian-fried",
+      "title": "Жареная печень",
+      "text": "Чёрные выводят коня на f6, мы прыгаем на g5 и жертвуем коня на f7. Учим атаку, смотрим, как её провёл Морфи, и разбираем ранние ошибки чёрных.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "italian", "lesson": "iw-fried"},
+        {"kind": "tactics", "course": "italian", "lesson": "iw-t-win"},
+        {"kind": "tactics", "course": "italian", "lesson": "iw-tasks", "steps": ["iw-p2", "iw-p5", "iw-p6"]},
+        {"kind": "game", "course": "italian", "lesson": "iw-game-morphy"},
+        {"kind": "puzzles", "title": "Удары на f2 и f7", "theme": "attackingF2F7", "count": 4}
+      ]
+    },
+    {
+      "id": "italian-greedy",
+      "title": "Белые торопятся",
+      "text": "Теперь играем чёрными. Белые прыгают на f7, рано рокируют или жертвуют на четвёртом ходу, а мы забираем то, что они оставили без защиты.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "italian", "lesson": "ib-quiet", "steps": ["ib-q-ng5", "ib-q-f7"]},
+        {"kind": "opening", "course": "italian", "lesson": "ib-castle"},
+        {"kind": "tactics", "course": "italian", "lesson": "ib-t-small"},
+        {"kind": "tactics", "course": "italian", "lesson": "ib-x-early"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -679,6 +718,20 @@
       ]
     },
     {
+      "id": "italian-closed",
+      "title": "Закрытая итальянская: ход d4",
+      "text": "Центр стоит, поэтому сначала переводим фигуры, а потом бьём d4. Ананд показывает, как таким ударом отвечают на атаку сбоку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "italian", "lesson": "iw-closed"},
+        {"kind": "game", "course": "italian", "lesson": "iw-game-anand"},
+        {"kind": "strategy", "course": "italian", "lesson": "iw-strategy", "steps": ["iw-pl-centre", "iw-pl-mind"]},
+        {"kind": "opening", "course": "italian", "lesson": "iw-calm"},
+        {"kind": "opening", "course": "italian", "lesson": "iw-na5"},
+        {"kind": "puzzles", "title": "Убрать защитника", "theme": "capturingDefender", "count": 4}
+      ]
+    },
+    {
       "id": "closed-storm",
       "title": "Замок в центре и штурм",
       "text": "Если центр заперт, пешки у короля могут идти вперёд. А в тесноте фигуры соперника легко поймать: этому посвящены задачи.",
@@ -687,6 +740,19 @@
         {"kind": "strategy", "course": "closed", "lesson": "cl-storm"},
         {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-2", "steps": ["cl-r-1", "cl-r-2", "cl-r-3", "cl-r-4"]},
         {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 5}
+      ]
+    },
+    {
+      "id": "italian-storm",
+      "title": "Штурм рокировки в итальянской",
+      "text": "Центр закрыт, белые рокировали первыми. Пешки h6, g5 и g4 открывают линию, а в одной из ловушек мы отдаём ферзя за мат.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "italian", "lesson": "ib-storm"},
+        {"kind": "tactics", "course": "italian", "lesson": "ib-t-queen"},
+        {"kind": "tactics", "course": "italian", "lesson": "ib-tasks", "steps": ["ib-p1", "ib-p2", "ib-p3"]},
+        {"kind": "game", "course": "italian", "lesson": "ib-game-almasi"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
       ]
     },
     {
@@ -804,6 +870,20 @@
         {"kind": "strategy", "course": "danish", "lesson": "db-plan"},
         {"kind": "strategy", "course": "tarrasch", "lesson": "r-iqp"},
         {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "italian-strike",
+      "title": "Удар d5 в ответ",
+      "text": "Белые строят центр в итальянской партии, а мы разбиваем его пешкой d5 и получаем одинокую пешку d4 как цель.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "italian", "lesson": "ib-what"},
+        {"kind": "opening", "course": "italian", "lesson": "ib-centre"},
+        {"kind": "opening", "course": "italian", "lesson": "ib-e5"},
+        {"kind": "strategy", "course": "italian", "lesson": "ib-strategy", "steps": ["ib-pl-iqp"]},
+        {"kind": "game", "course": "italian", "lesson": "ib-game-sokolov"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 5}
       ]
     },
     {
