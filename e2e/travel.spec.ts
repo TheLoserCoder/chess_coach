@@ -91,13 +91,25 @@ test('the sandbox takes the moves of the game along, so that they can be taken b
   await expect(page.locator('.move[aria-current]')).toHaveCount(0);
   await move(page, 'd2d4', 'white');
   await expect(moves).toHaveCount(4);
-  await page.getByRole('button', { name: 'Сбросить партию' }).click();
+  // A new start leads to the first move of the whole game, not to the position that was brought.
+  const reset = page.getByRole('button', { name: 'Сбросить партию' });
+  await reset.click();
   await expect(moves).toHaveCount(3);
-  await expect(page.locator('.move[aria-current]')).toHaveText('e5');
+  await expect(page.locator('.move[aria-current]')).toHaveCount(0);
+  await expect(reset).toBeDisabled();
   // A look at the setup does not lose the game.
   await page.getByRole('tab', { name: 'Расстановка' }).click();
   await page.getByRole('tab', { name: 'Анализ' }).click();
   await expect(moves).toHaveCount(3);
+});
+
+test('a finished game starts over in the sandbox right after it was brought', async ({ page }) => {
+  await page.goto('/#/sandbox?moves=f2f3+e7e5+g2g4+d8h4&fen=' + encodeURIComponent('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'));
+  await expect(page.getByText('Мат, победили чёрные.')).toBeVisible();
+  await page.getByRole('button', { name: 'Сбросить партию' }).click();
+  await expect(page.locator('.move')).toHaveCount(4);
+  await expect(page.locator('.move[aria-current]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Назад', exact: true })).toBeDisabled();
 });
 
 test('a lesson brings its game to the sandbox from the first move', async ({ page }) => {
