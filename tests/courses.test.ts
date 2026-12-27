@@ -115,8 +115,7 @@ describe('course storage', () => {
     expect(paths({ variant: 'Дракон' })).toEqual(['course.family']);
   });
 
-  // The copy in `content` is older than the rule, so it holds for the branch `lessons`.
-  it.skipIf(!process.env.COACH_LESSONS).each(readdirSync(coursesDir))('%s does not lead again through a line the lesson has taught', async (name) => {
+  it.each(readdirSync(coursesDir))('%s does not lead again through a line the lesson has taught', async (name) => {
     const { sections }: Course = JSON.parse(await readFile(path.join(coursesDir, name), 'utf8'));
     const twice = sections.flatMap(({ lessons }) => lessons).flatMap(({ steps }) => {
       const seen = new Set<string>();
