@@ -30,6 +30,13 @@ describe('moves in texts', () => {
     expect(moves('План: ...d6 и Qe8.', [], at('e4 e5 Nf3'))).toEqual(['d7d6']);
     expect(moves('План: ...d6.', [], at('e4 e5'))).toEqual(['d7d6']);
   });
+  it('takes a lone square for a move of a pawn only within a list of moves', () => {
+    const french = at('e4 e6 d4 d5 e5 c5');
+    expect(moves('Рычаг ...f6. Ферзь с b6 давит на d4, конь идёт через h6 на f5.', [], french)).toEqual(['f7f6', 'b6', 'd4', 'h6', 'f5']);
+    expect(moves('Ферзь выходит ходом ...Qb6, конь идёт на f5: ...Nh6 и ...Nf5.', [], french)).toEqual(['d8b6', 'f5', 'g8h6', 'h6f5']);
+    expect(moves('План: Bc4, рокировка, c3 и d4.', [], at('e4 e5 Nf3 Nc6'))).toEqual(['f1c4', 'c2c3', 'd2d4']);
+    expect(moves('На ...c5 идём d5, на ...e5 тоже, но не бьём dxc5.', [], at('d4 Nf6 c4 g6 Nc3'))).toEqual(['c7c5', 'd5', 'e7e5', 'd4c5']);
+  });
 });
 
 const courses = readdirSync(coursesDir).map((file) => JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8')) as Course);

@@ -18,6 +18,9 @@ export interface TextPart {
 const SAN = 'O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?';
 const TOKEN = new RegExp(`(?<![\\w-])(?:(\\d+)(\\.{3}|…|\\.)\\s?|(\\.{3}|…))?(${SAN})[+#]?(?![\\w-])`, 'g');
 
+/** What stands between the moves of one list: «...d6, рокировка и f5». */
+const LIST = /^[\s,]*(?:(?:и|или|затем|потом|короткая|длинная|рокировка)[\s,]+)*$/;
+
 /** The move that comes next in a position, counted by halves: 2 is White's first, 3 is Black's. */
 export const plyOf = (fen: string): number => {
   const [, turn, , , , full] = fen.split(' ');
@@ -85,11 +88,14 @@ export function createReader(line: string[], current: string, book: (ply: number
         if (plan || !isSquare) next.push(...[...(last ? [last.fen] : []), current, passed(current)].filter((fen) => !plan || fen.split(' ')[1] === 'b'));
         for (const fen of next) if ((move ??= tryMove(fen, san))) break;
         // Later moves of a plan need the earlier ones: ...d6 lets the bishop out to g4.
-        const ahead = plans && tryMove(plans, san);
+        // A lone square is a move only within a list of them: in «...f6, а ферзь с b6» no pawn goes to b6.
+        const ahead: TextMove | null = plans && (plan || !isSquare || (last && LIST.test(gap))) ? tryMove(plans, san) : null;
         if (ahead) {
           move ??= ahead;
           plans = passed(ahead.fen);
         } else if (move) plans = passed(move.fen);
+        // The other side answers a plan: ...c5 and then dxc5.
+        if (!move && plans && !plan && !isSquare) move = tryMove(passed(plans), san);
         // Otherwise the text looks back at the moves that led here.
         if (!move && (plan || !isSquare)) {
           for (const [i, fen] of line.entries()) {
