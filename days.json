@@ -563,6 +563,17 @@
       ]
     },
     {
+      "id": "pawn-hole",
+      "title": "Пешка не ходит назад",
+      "text": "Каждый ход пешкой меняет позицию навсегда. Учимся задавать себе четыре вопроса перед таким ходом, а Смыслов показывает, что бывает, когда соперник их не задал.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-how"},
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-hole"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 5}
+      ]
+    },
+    {
       "id": "chain",
       "title": "Пешечная цепь",
       "text": "Во французской защите цепь d4 и e5 решает, где кому играть. Берём пространство гамбитом крыла, а у Нимцовича учимся бить цепь и блокировать её.",
@@ -584,6 +595,17 @@
         {"kind": "strategy", "course": "plans", "lesson": "p-chain"},
         {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-b-1", "p-task-b-2", "p-task-b-3"]},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "pawn-tension",
+      "title": "Держать, брать или идти мимо",
+      "text": "Пешки стоят друг против друга, и хочется скорее взять. Ботвинник ждёт и выигрывает от чужих разменов. Потом задачи, где решает нападение пешкой.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-tension"},
+        {"kind": "tactics", "course": "pawns", "lesson": "pn-fork"},
+        {"kind": "puzzles", "title": "Фигуре некуда уйти", "theme": "trappedPiece", "count": 4}
       ]
     },
     {
@@ -624,6 +646,17 @@
       ]
     },
     {
+      "id": "pawn-strike",
+      "title": "Удар в центре и пешки у короля",
+      "text": "Соперник бросил пешки вперёд, и Каспаров отвечает в центре. А затем смотрим, какие ходы пешками перед своим королём полезны, а какие дарят атаку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-strike"},
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-king"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "plan-symmetry",
       "title": "Нарушить симметрию",
       "text": "В разменной французской пешки стоят одинаково, и план нужно придумать самому. Алехин бросает вперёд пешки королевского фланга, а Карпов в спокойной позиции находит новую работу худшей фигуре.",
@@ -633,6 +666,17 @@
         {"kind": "strategy", "course": "plans", "lesson": "p-worst"},
         {"kind": "play", "course": "plans", "lesson": "p-play", "steps": ["p-play-sym"]},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 6}
+      ]
+    },
+    {
+      "id": "pawn-weak",
+      "title": "Слабая пешка",
+      "text": "Пешку, которую не защитить другой пешкой, сначала останавливают, а потом забирают. Так играл Рубинштейн. Во второй части пешка уходит с дороги и открывает удар своей фигуре.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-weak"},
+        {"kind": "tactics", "course": "pawns", "lesson": "pn-open"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 4}
       ]
     },
     {
@@ -838,6 +882,17 @@
       ]
     },
     {
+      "id": "pawn-majority",
+      "title": "Из трёх пешек сделать одну",
+      "text": "Где пешек больше, там можно создать проходную. Капабланка показывает порядок ходов, а потом вы сами играете три позиции, где план начинается с пешки.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-majority"},
+        {"kind": "play", "course": "pawns", "lesson": "pn-play"},
+        {"kind": "puzzles", "title": "Проходная идёт вперёд", "theme": "advancedPawn", "count": 5}
+      ]
+    },
+    {
       "id": "passed-pawn",
       "title": "Проходная пешка",
       "text": "В контргамбите Альбина чёрная пешка уже на седьмом ходу превращается в коня. Нимцович учит продвигать проходную и держать чужую под замком.",
@@ -847,6 +902,18 @@
         {"kind": "opening", "course": "tactics", "lesson": "t-trap-lasker"},
         {"kind": "strategy", "course": "nimzo", "lesson": "n-passed"},
         {"kind": "puzzles", "title": "Проходная пешка", "theme": "advancedPawn", "count": 3}
+      ]
+    },
+    {
+      "id": "pawn-passed",
+      "title": "Пешка дороже фигур",
+      "text": "Полугаевский отдаёт пешку за атаку, Алехин отдаёт ферзя и обе ладьи за одну проходную. В конце задачи, где пешка доходит до последнего ряда.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-sac"},
+        {"kind": "strategy", "course": "pawns", "lesson": "pn-passed"},
+        {"kind": "tactics", "course": "pawns", "lesson": "pn-queen"},
+        {"kind": "puzzles", "title": "Превращение", "theme": "promotion", "count": 3}
       ]
     },
     {
