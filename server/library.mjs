@@ -95,7 +95,7 @@ async function clean(folder, name) {
 const open = async (folder, source) => createLibrary(new DatabaseSync(await unpack(folder, source), { readOnly: true }));
 let opening;
 /** `source` holds the packed files. */
-export function openLibrary(folder = path.join(root, 'data'), source = path.join(root, 'content')) {
+export function openLibrary(folder = path.join(root, 'data'), source = path.resolve(process.env.COACH_LESSONS ?? path.join(root, 'lessons'))) {
   opening ??= open(folder, source).catch((error) => {
     opening = undefined;
     throw error;

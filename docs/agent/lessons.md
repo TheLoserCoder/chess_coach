@@ -13,7 +13,7 @@
 7. **Проверить движком:** `POST /courses/:id/check` с полем `lesson`. Исправьте каждое замечание или отметьте ход `risky` и объясните риск.
 8. **Перечитать глазами ученика** по списку «Как писать тексты» и открыть урок: `<адрес тренажёра>/#/lessons/<курс>/<урок>`.
 
-В репозитории есть ещё три проверки. Папку с уроками им задаёт `COACH_LESSONS`: `npm test` (ходы в текстах, стрелки, одна партия на весь курс), `node tools/reasons.mjs list <курс>` (ходы без объяснения), `node tools/coverage.mjs <курс> "<ходы дебюта>"` (на какую долю ответов соперника курс отвечает).
+В репозитории есть ещё три проверки. Они читают папку `lessons` (её создаёт `npm run lessons`) или ту, что задана в `COACH_LESSONS`: `npm test` (ходы в текстах, стрелки, одна партия на весь курс), `node tools/reasons.mjs list <курс>` (ходы без объяснения), `node tools/coverage.mjs <курс> "<ходы дебюта>"` (на какую долю ответов соперника курс отвечает).
 
 ## Как писать тексты
 
@@ -27,7 +27,7 @@
 
 ## Библиотека
 
-Данные взяты из открытой базы Lichess (CC0): рейтинговые партии с контролем от 3 минут. Дебюты, которые учит тренажёр, просмотрены в 8 раз глубже; они лежат отдельно в `content/packs`. Точные числа, даты и список таких дебютов (`packs`: сколько партий просмотрено): `GET /api/library`.
+Данные взяты из открытой базы Lichess (CC0): рейтинговые партии с контролем от 3 минут. Дебюты, которые учит тренажёр, просмотрены в 8 раз глубже; они лежат отдельно в `packs` ветки `lessons`. Точные числа, даты и список таких дебютов (`packs`: сколько партий просмотрено): `GET /api/library`.
 
 Рейтинг везде от Lichess, он обычно выше, чем на Chess.com. `band` задаёт диапазон среднего рейтинга партии: 0 до 1300, 1 от 1300, 2 от 1700, 3 от 2100. Без `band` считаются все.
 
@@ -198,10 +198,10 @@
 **Единственный источник текстов это ветка `lessons`**, а не `main`. В ней папка `courses`, дни `days.json`, партии и задачи `packs`, `library.db.br` и `needs.json`.
 
 ```
-git fetch origin lessons
-git worktree add -b моя-ветка ../lessons origin/lessons
-PORT=4180 COACH_DB=/tmp/coach.db COACH_PACKAGES=/tmp/packages COACH_LESSONS=../lessons COACH_COURSES=../lessons/courses node server/index.mjs
-COACH_LESSONS=../lessons npm test
+npm run lessons
+git -C lessons switch -c моя-ветка
+PORT=4180 COACH_DB=/tmp/coach.db COACH_PACKAGES=/tmp/packages COACH_LESSONS=lessons COACH_COURSES=lessons/courses node server/index.mjs
+npm test
 ```
 
 Такой сервер сохраняет курсы прямо в ветку. Pull request открывайте в `lessons`. После слияния пакеты соберутся сами, и тренажёр ученика заберёт их без обновления программы.
