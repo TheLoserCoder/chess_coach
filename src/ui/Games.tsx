@@ -3,8 +3,8 @@ import { rebuildGame } from '../lib/rebuild';
 import { api, type StoredGame } from './api';
 import { BoneEmpty, BoneRows, usualRows } from './bones';
 import { Choice, Empty, Row } from './kit';
-import { go, href } from './router';
-import { loadNick, newGameId, save } from './storage';
+import { href, replace } from './router';
+import { loadNick, openGame, save } from './storage';
 import { useLoaded, useShape } from './useLoaded';
 
 const sites = [['chess.com', 'Chess.com'], ['lichess', 'Lichess'], ['pgn', 'PGN']] as const;
@@ -48,9 +48,9 @@ export function Games({ id }: { id?: string }) {
     if (!id) return;
     api.gameMoves(id).then((moves) => {
       if (!moves.length) throw new Error('Такой партии нет в базе');
-      newGameId();
-      save('tree', rebuildGame(moves));
-      go('#/play');
+      openGame(rebuildGame(moves));
+      // This address only opens the game: a step to it would open the game again on the way back.
+      replace('#/play');
     }).catch((reason) => setError(reason.message));
   }, [id]);
 

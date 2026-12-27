@@ -23,9 +23,10 @@ import { BoardScreen } from './BoardScreen';
 import { Choice, IconButton, Popover, useToast } from './kit';
 import { MoveList } from './MoveList';
 import { MoveReview } from './MoveReview';
-import { go } from './router';
+import { keepMove, keepResult, STUCK, useStuck } from './outbox';
+import { replace } from './router';
 import { play as playSound, soundOf } from './sound';
-import { loadGameId, loadTree, newGameId, save, type Assists, type Settings } from './storage';
+import { loadGameId, loadTree, newGameId, openGame, save, takeReplaced, type Assists, type Settings } from './storage';
 import { REVIEW_DEPTH, useEngine } from './useEngine';
 import { isRare, Popular, useStats } from './Popular';
 import { tutor, useScreen, useTutor } from './tutor/store';
@@ -51,20 +52,38 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
 
   useEffect(() => save('tree', tree), [tree]);
 
+  /** After another game has taken the board. */
+  const offerBack = () => {
+    const old = takeReplaced();
+    if (!old) return;
+    setNotice('Прежняя партия убрана с доски', () => {
+      gameId.current = old.game;
+      save('game', old.game);
+      setTree(old.tree);
+      change(old.settings);
+    }, 10_000);
+  };
+  // A game opened from another screen is on the board already.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(offerBack, []);
+
   // An address with a position, such as #/play?fen=…, opens it once and then becomes the plain one.
   useEffect(() => {
     if (!startFen) return;
     try {
       const opened = parseGame(startFen);
-      gameId.current = newGameId();
+      gameId.current = openGame(opened);
       setTree(opened);
+      offerBack();
     } catch (reason) {
       setNotice((reason as Error).message);
     }
-    go('#/play');
+    // Not a step of its own: «back» would come to the position again and start the game anew.
+    replace('#/play');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startFen]);
 
+  const stuck = useStuck();
   const node = currentNode(tree);
   const parent = node.parent ? tree.nodes[node.parent] : null;
   const { assists } = settings;
@@ -102,9 +121,10 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   }, []);
 
   const restart = (next: GameTree) => {
-    gameId.current = newGameId();
+    gameId.current = openGame(next);
     playSound('start');
     update(() => next);
+    offerBack();
   };
 
   // Maia's moves and the player's own are explained next to the board while the game goes on.
@@ -120,7 +140,10 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     again: () => restart(createTree()),
   });
   useEffect(() => {
-    if (coached) tutor.toggle(true);
+    if (!coached) return;
+    tutor.toggle(true);
+    // The next lesson must not open under the panel of this game.
+    return () => tutor.toggle(false);
   }, [coached]);
   useEffect(() => {
     if (!claude) return;
@@ -151,9 +174,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       opponent: claude ? 'Claude' : `Maia-3 ${rating}`,
       result: '*',
     } as const;
-    api
-      .addGame(game, [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted }])
-      .catch((error) => setNotice(`Ход не попал к аналитику: ${error.message}`));
+    void keepMove(game, [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted }]);
   };
 
   /** Takes back the player's last move, together with the reply to it. */
@@ -212,9 +233,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   useEffect(() => {
     if (!end || rival === 'none' || !node.move) return;
     const result = end !== 'checkmate' ? '1/2-1/2' : sideToMove === 'white' ? '0-1' : '1-0';
-    // The last move may still be on its way to the database.
-    const timer = setTimeout(() => void api.finishGame(gameId.current, result).catch(() => {}), 500);
-    return () => clearTimeout(timer);
+    void keepResult(gameId.current, result);
   }, [end, rival, node, sideToMove]);
   const check = useMemo(() => new Chess(node.fen).isCheck(), [node.fen]);
   const score = finalScore(node.fen) ?? analysis?.lines[0]?.score;
@@ -285,21 +304,21 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
       }
       tools={[
         <>
+          <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={!parent} />
+          <IconButton icon={Lightbulb} label={hintNames[Math.min(hint, 2)]} onClick={() => setHint((h) => h + 1)} disabled={!best || !!end || hint >= 2} />
+        </>,
+        <>
           <IconButton className="wide-only" icon={ChevronFirst} label="В начало" onClick={() => update((t) => goTo(t, t.root))} disabled={!parent} />
           <IconButton icon={ChevronLeft} label="Назад" onClick={() => update(goBack)} disabled={!parent} />
           <IconButton icon={ChevronRight} label="Вперёд" onClick={() => update(goForward)} disabled={!node.children.length} />
           <IconButton className="wide-only" icon={ChevronLast} label="В конец" onClick={() => update(goToEnd)} disabled={!node.children.length} />
         </>,
         <>
-          <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={!parent} />
-          <IconButton icon={Lightbulb} label={hintNames[Math.min(hint, 2)]} onClick={() => setHint((h) => h + 1)} disabled={!best || !!end || hint >= 2} />
-          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => change({ orientation: settings.orientation === 'white' ? 'black' : 'white' })} />
-        </>,
-        <>
           <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => toggle('bar')} />
           <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={assists.arrows} onClick={() => toggle('arrows')} />
           <IconButton icon={Users} label="Ходы людей" pressed={assists.people} onClick={() => toggle('people')} />
           <IconButton icon={MessageSquareText} label="Разбор хода" pressed={assists.review} onClick={() => toggle('review')} />
+          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => change({ orientation: settings.orientation === 'white' ? 'black' : 'white' })} />
         </>,
       ]}
       header={
@@ -405,6 +424,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
         </>
       )}
 
+      {stuck && <p className="error" role="alert">{STUCK}</p>}
       {status.state === 'error' && (
         <p className="error" role="alert">
           Движок не запустился: {status.message}. <button onClick={retry}>Повторить</button>

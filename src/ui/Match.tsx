@@ -7,16 +7,16 @@ import { afterMove, clockText, flagged, isTicking, nameOf, newMatch, other, pace
 import { moveSquares, pickHumanMove } from '../lib/maia';
 import { lineOf } from '../lib/line';
 import { currentNode, goBack, goForward, goTo, outcome, playMove, type MoveInput } from '../lib/tree';
-import { api } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { Empty, IconButton } from './kit';
 import { sound, squares } from './lesson/frame';
 import { MoveList } from './MoveList';
+import { keepMove, keepResult, STUCK, useStuck } from './outbox';
 import type { SettingsProps } from './Play';
 import { go } from './router';
 import { play as playSound } from './sound';
-import { loadMatch, makeId, newGameId, save } from './storage';
+import { loadMatch, makeId, openGame, save } from './storage';
 import { useMaia } from './useMaia';
 
 const endings: Record<Ending, string> = { checkmate: 'Мат', stalemate: 'Пат', draw: 'Ничья', time: 'Время вышло', resign: 'Вы сдались' };
@@ -49,7 +49,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   const [view, setView] = useState<string | null>(null);
   const [orientation, setOrientation] = useState<Side>(start.side);
   const [sure, setSure] = useState(false);
-  const [problem, setProblem] = useState('');
+  const stuck = useStuck();
   const [, tick] = useReducer((n: number) => n + 1, 0);
 
   const { tree, side, control, rating, end } = match;
@@ -101,7 +101,6 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     if (!start.end && !currentNode(start.tree).parent) playSound('start');
   }, [start]);
 
-  const stored = useRef<Promise<unknown>>(Promise.resolve());
   const play = useCallback((input: MoveInput) => {
     const mover = sideOf(currentNode(match.tree).fen);
     const played = playMove(match.tree, input);
@@ -118,9 +117,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
       id: match.id, source: 'maia' as const, playedAt: new Date().toISOString(), side, opponent: `Maia-3 ${rating}`, result: '*',
       clock: control ? nameOf(control) : undefined,
     };
-    stored.current = stored.current
-      .then(() => api.addGame(game, [{ fen: before, uci: move!.uci, san: move!.san, after: fen, assisted: false }]))
-      .catch((error) => setProblem(`Ход не сохранён: ${error.message}`));
+    void keepMove(game, [{ fen: before, uci: move!.uci, san: move!.san, after: fen, assisted: false }]);
   }, [match, side, rating, control]);
 
   useEffect(() => {
@@ -134,8 +131,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
 
   const over = end?.result;
   useEffect(() => {
-    if (!over) return;
-    stored.current = stored.current.then(() => api.finishGame(match.id, over)).catch((error) => setProblem(`Результат не сохранён: ${error.message}`));
+    if (over) void keepResult(match.id, over);
   }, [over, match.id]);
   useEffect(() => {
     // A mate or a stalemate on the board has sounded with its move.
@@ -168,8 +164,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   });
 
   const review = () => {
-    newGameId();
-    save('tree', goTo(tree, tree.root));
+    openGame(goTo(tree, tree.root));
     change({ opponent: 'none', orientation: side });
     go('#/play');
   };
@@ -195,13 +190,14 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
       orientation={orientation}
       board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}
       tools={[
+        null,
         <>
           <IconButton icon={ChevronLeft} label="Назад" onClick={() => select(goBack(look).current)} disabled={!shown.parent} />
           <IconButton icon={ChevronRight} label="Вперёд" onClick={() => select(goForward(look).current)} disabled={!shown.children.length} />
         </>,
-        null,
         <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(other(orientation))} />,
       ]}
+      clocks={[clock(other(orientation)), clock(orientation)]}
       header={<><h2 className="crop">Maia {rating}</h2><span className="muted count-text">{control ? `${paceOf(control)} ${nameOf(control)}` : 'Без часов'}</span></>}
       footer={end ? (
         <>
@@ -217,9 +213,8 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
         </>
       )}
     >
-      <div className="clocks">{clock(other(side))}{clock(side)}</div>
       <p className={tone} role="status">{verdict}</p>
-      {problem && <p className="error" role="alert">{problem}</p>}
+      {stuck && <p className="error" role="alert">{STUCK}</p>}
       {node.parent && <MoveList tree={look} onSelect={select} />}
     </BoardScreen>
   );

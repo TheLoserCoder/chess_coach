@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import type { Lesson } from '../lib/course';
 import { lessonKey, partAfter, partDone, stepsOf, type DayState } from '../lib/day';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
-import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
+import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control, type Match } from '../lib/match';
 import { RATINGS } from '../lib/maia';
 import { createTree, currentNode, START_FEN } from '../lib/tree';
 import { api, type PuzzleRuns, type StoredGame } from './api';
@@ -11,13 +11,13 @@ import { BoardPicture } from './BoardPicture';
 import { Bone, BoneRows, usualRows } from './bones';
 import { addressOfPart, DayParts, todayHere, usePlan } from './days';
 import { GameRow } from './Games';
-import { Choice, Row } from './kit';
+import { Choice, Question, Row } from './kit';
 import { Ring } from './Lessons';
 import { Cover } from './lesson/Cover';
 import { learntSides, saveDay, summaryOf, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
 import { go, href } from './router';
-import { loadMatch, loadPlaces, makeId, newGameId, save } from './storage';
+import { loadMatch, loadPlaces, makeId, openGame, save } from './storage';
 import { useLoaded, useShape } from './useLoaded';
 import { useReport } from './useReport';
 
@@ -177,7 +177,11 @@ function Dial({ minutes = 60 }: { minutes?: number }) {
 
 function NewGame({ settings, change }: SettingsProps) {
   const [side, setSide] = useState<(typeof sides)[number][0]>('random');
-  const start = (control: Control | null) => {
+  /** The unfinished game that a new one would replace, and what the new one is. */
+  const [asked, setAsked] = useState<{ left: Match; control: Control | null }>();
+  const start = (control: Control | null, sure = false) => {
+    const left = loadMatch();
+    if (!sure && left && !left.end && left.tree.root !== left.tree.current) return setAsked({ left, control });
     const own = side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side;
     save('match', newMatch(makeId(), control, own, settings.rating));
     go('#/match');
@@ -185,8 +189,7 @@ function NewGame({ settings, change }: SettingsProps) {
   /** An untimed game in which the coach explains the moves of both sides. */
   const train = () => {
     const own = side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side;
-    newGameId();
-    save('tree', createTree());
+    openGame(createTree());
     change({ coach: true, opponent: own === 'white' ? 'black' : 'white', orientation: own });
     go('#/play');
   };
@@ -220,6 +223,16 @@ function NewGame({ settings, change }: SettingsProps) {
           </span>
         </button>
       </div>
+      {asked && (
+        <Question
+          title="Партия не закончена"
+          text={`${asked.left.control ? nameOf(asked.left.control) : 'Без часов'}, ход ${currentNode(asked.left.tree).fen.split(' ')[5]}. Если начать новую, эта останется в «Партиях» без результата.`}
+          close={() => setAsked(undefined)}
+        >
+          <button onClick={() => start(asked.control, true)}>Начать новую</button>
+          <button className="primary" onClick={() => go('#/match')}>Продолжить</button>
+        </Question>
+      )}
     </section>
   );
 }

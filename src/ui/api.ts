@@ -1,7 +1,6 @@
 import type { Bookmark } from '../lib/bookmark';
 import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course';
 import type { Day } from '../lib/day';
-import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
 import type { OwnPieces } from './look';
@@ -76,7 +75,10 @@ export interface AppInfo {
 
 export const SILENT = 'Сервер тренажёра не отвечает';
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+/** The trainer has answered and does not accept the request. */
+export class Refused extends Error {}
+
+export async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, body === undefined ? undefined : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -86,7 +88,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new Error(SILENT);
   });
   const data = await response.json().catch(() => ({ error: SILENT }));
-  if (!response.ok) throw new Error(data.error);
+  if (!response.ok) throw new (response.status >= 400 && response.status < 500 && data.error !== SILENT ? Refused : Error)(data.error);
   return data;
 }
 
@@ -103,8 +105,6 @@ export const api = {
   stopApp: () => call('app/stop', {}),
   /** The latest games from a site, or games from a PGN text. */
   importGames: (from: { nick: string; site?: string; pgn?: string }) => call<{ found: number; added: number; skipped: number }>('games/import', from),
-  addGame: (game: NewGame, moves: NewMove[]) => call<{ added: number }>('games', { game, moves }),
-  finishGame: (id: string, result: string) => call('games/finish', { id, result }),
   games: () => call<StoredGame[]>('games'),
   gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
   progress: () => call<{ total: number; done: number }>('progress'),

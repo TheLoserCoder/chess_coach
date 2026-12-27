@@ -5,7 +5,7 @@ import { api, type LibraryGame } from './api';
 import { BoneRows, usualRows } from './bones';
 import { Choice, Empty, Row } from './kit';
 import { go } from './router';
-import { newGameId, save } from './storage';
+import { openGame } from './storage';
 import { useLoaded } from './useLoaded';
 
 const PAGE = 30;
@@ -29,8 +29,7 @@ interface FamousGame {
 }
 
 function open(moves: string) {
-  newGameId();
-  save('tree', treeOf(moves));
+  openGame(treeOf(moves));
   go('#/play');
 }
 

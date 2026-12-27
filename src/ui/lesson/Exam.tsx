@@ -1,11 +1,11 @@
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course, StepProgress } from '../../lib/course';
 import type { Item, ProgressMap } from '../../lib/lesson';
 import { draw, toPass, type Exam as ExamOf } from '../../lib/module';
 import { Row } from '../kit';
 import { href } from '../router';
-import type { Settings } from '../storage';
+import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
 import { Stage } from './Stage';
@@ -20,12 +20,44 @@ interface Props {
   home: string;
 }
 
+/** An exam that was left before its end. */
+interface ExamSpot {
+  /** Steps in the order they were drawn. */
+  lines: string[];
+  index: number;
+  results: number[];
+  run?: unknown;
+}
+
+function resume(course: string, { lesson, pool }: ExamOf) {
+  const spot = loadPlace(course, lesson.id)?.spot as ExamSpot | undefined;
+  const items = spot?.lines.map((id) => pool.find(({ step }) => step.id === id));
+  // The module may have changed since.
+  return spot && items?.length && items.every((item) => !!item) ? { ...spot, items } : undefined;
+}
+
 /** Lines of the module in random order: one run each, from memory. */
 export function Exam({ course, exam, progress, save, settings, change, home }: Props) {
-  const [items, setItems] = useState(() => draw(exam));
-  const [index, setIndex] = useState(0);
+  const [begun] = useState(() => resume(course.id, exam));
+  const [items, setItems] = useState(() => begun?.items ?? draw(exam));
+  const [index, setIndex] = useState(begun?.index ?? 0);
   /** Mistakes in every finished line. */
-  const [results, setResults] = useState<number[]>([]);
+  const [results, setResults] = useState<number[]>(begun?.results ?? []);
+  /** The run on the board. */
+  const [run, setRun] = useState<unknown>(begun?.run);
+  const opened = useRef(run);
+  const over = index === items.length;
+  // An exam that was left goes on from the same line with the same mistakes.
+  useEffect(() => {
+    const id = exam.lesson.id;
+    if (over) forgetPlace(course.id, id);
+    else savePlace(course.id, id, id, { lines: items.map(({ step }) => step.id), index, results, run } satisfies ExamSpot);
+  }, [course.id, exam.lesson.id, over, items, index, results, run]);
+  const open = (next: number) => {
+    opened.current = undefined;
+    setRun(undefined);
+    setIndex(next);
+  };
   // The evaluation bar would tell which moves are good.
   const quiet = useMemo(() => ({ ...settings, assists: { ...settings.assists, bar: false, branch: false } }), [settings]);
   const { lesson } = exam;
@@ -33,7 +65,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
   const clean = results.filter((mistakes) => !mistakes).length;
   const need = toPass(items.length);
 
-  if (index === items.length) {
+  if (over) {
     const passed = clean >= need;
     return (
       <main className="page">
@@ -56,7 +88,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
             onClick={() => {
               setItems(draw(exam));
               setResults([]);
-              setIndex(0);
+              open(0);
             }}
           >
             <RotateCcw size={18} />Ещё раз
@@ -80,7 +112,8 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
     settings: quiet,
     change,
     progress: progress[step.id],
-    keep: () => {},
+    spot: opened.current,
+    keep: setRun,
     save: (mistakes, repeat) => {
       const all = [...results, mistakes];
       setResults(all);
@@ -104,7 +137,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
       <>
         <span className="gap" />
         {action}
-        {done && <button className="primary" onClick={() => setIndex(index + 1)}>{last ? 'Результат' : 'Дальше'}<ArrowRight size={18} /></button>}
+        {done && <button className="primary" onClick={() => open(index + 1)}>{last ? 'Результат' : 'Дальше'}<ArrowRight size={18} /></button>}
       </>
     ),
   };

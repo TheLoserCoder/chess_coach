@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Bookmark, BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { readLine } from '../lib/line';
 import { Bookmarks } from './Bookmarks';
 import { Collection } from './Collection';
@@ -21,6 +21,7 @@ import { applyTheme } from './themes';
 import { Tip } from './Tip';
 import { Today } from './Today';
 import { Training } from './Training';
+import { useScrollBack } from './useScrollBack';
 
 const sections = [
   ['', 'Главная', House],
@@ -40,6 +41,8 @@ export function App() {
   const travel = useTravel();
   const visit = useVisit();
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
+  const screen = useRef<HTMLDivElement>(null);
+  useScrollBack(screen, visit);
   useEffect(() => save('settings', settings), [settings]);
   useLayoutEffect(() => applyLook(settings.look), [settings.look]);
   useLayoutEffect(() => applyTheme(settings.theme), [settings.theme]);
@@ -51,7 +54,7 @@ export function App() {
       case 'lessons': return <Lessons path={path.slice(1)} query={query} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
       case 'match': return <Match settings={settings} change={change} />;
-      case 'puzzle': return <Puzzle key={`${path[1]} ${query.get('day')} ${query.get('theme')}`} from={path[1]} side={query.get('side') ?? undefined} day={query.get('day')} theme={query.get('theme') ?? undefined} />;
+      case 'puzzle': return <Puzzle key={`${visit} ${path[1]} ${query.get('day')} ${query.get('theme')}`} visit={visit} from={path[1]} side={query.get('side') ?? undefined} day={query.get('day')} theme={query.get('theme') ?? undefined} />;
       case 'days': return <Programme />;
       case 'sandbox': return <Sandbox key={visit} visit={visit} line={readLine(query)} side={query.get('side') === 'black' ? 'black' : 'white'} settings={settings} change={change} />;
       case 'bookmarks': return <Bookmarks query={query} />;
@@ -104,7 +107,7 @@ export function App() {
           <IconButton className="gear" icon={Gear} label="Настройки" pressed={tuning} onClick={tuning ? closeSettings : openSettings} />
         </header>
         {/* The screen waits under the settings, the bar on top stays in use. */}
-        <div className="view" inert={tuning}>{view()}</div>
+        <div className="view" ref={screen} inert={tuning}>{view()}</div>
         {tuning && <SettingsWindow settings={settings} change={change} close={closeSettings} />}
         <Tip />
       </div>

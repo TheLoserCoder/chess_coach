@@ -103,8 +103,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
         />
       }
       tools={[
-        // While a line is learnt the button stands where the repeating has it.
-        onRepeat ? null : frame.barButton,
+        null,
         away ? (
           <>
             <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => aside.step(-1)} />
@@ -120,7 +119,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
         ),
         <>
           {away?.own && <HelpButton frame={frame} />}
-          {onRepeat && frame.barButton}
+          {frame.barButton}
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}
