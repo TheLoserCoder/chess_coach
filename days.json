@@ -656,6 +656,28 @@
       ]
     },
     {
+      "id": "closed-lever",
+      "title": "Закрытая позиция: где ключ",
+      "text": "Когда пешки сцепились, линии открывает рычаг. Сегодня пять способов вскрыть игру и партия, где пешка g сломала каменную стену.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-how"},
+        {"kind": "strategy", "course": "closed", "lesson": "cl-lever"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 5}
+      ]
+    },
+    {
+      "id": "closed-storm",
+      "title": "Замок в центре и штурм",
+      "text": "Если центр заперт, пешки у короля могут идти вперёд. А в тесноте фигуры соперника легко поймать: этому посвящены задачи.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-storm"},
+        {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-2", "steps": ["cl-r-1", "cl-r-2", "cl-r-3", "cl-r-4"]},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 5}
+      ]
+    },
+    {
       "id": "outpost",
       "title": "Форпост",
       "text": "Чёрные сыграли ...e5, и поле d5 больше не защитить пешкой. Коня оттуда не прогнать, он бьёт во все стороны, и вилки появляются сами.",
@@ -681,6 +703,17 @@
       ]
     },
     {
+      "id": "closed-wedge",
+      "title": "Клин в чужом лагере",
+      "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-wedge"},
+        {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-1", "steps": ["cl-q-1", "cl-q-2", "cl-q-3", "cl-q-4"]},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
       "id": "plan-sicilian",
       "title": "Гонка в сицилианской",
       "text": "Та же гонка глазами чёрных: линия c, кони на ферзевом фланге и жертва качества на c3. Каждый ход должен приближать вас к белому королю.",
@@ -689,6 +722,17 @@
         {"kind": "strategy", "course": "plans", "lesson": "p-sic"},
         {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-d-1", "p-task-d-2", "p-task-d-3"]},
         {"kind": "puzzles", "title": "Атака на ферзевом фланге", "theme": "queensideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "closed-wait",
+      "title": "Ждать и штурмовать",
+      "text": "Против «бегемота» есть два пути: улучшать фигуры, пока стена не откроется сама, или рокировать в длинную сторону и пойти пешками вперёд.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-wait"},
+        {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-1", "steps": ["cl-q-5", "cl-q-6", "cl-q-7"]},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 4}
       ]
     },
     {
@@ -736,6 +780,28 @@
         {"kind": "endgame", "course": "endgames", "lesson": "e-two-weaknesses"},
         {"kind": "game", "course": "endgames", "lesson": "e-game-rubinstein"},
         {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "closed-two-wings",
+      "title": "Две стороны доски",
+      "text": "В тесноте трудно защищать оба фланга сразу. Карпов запер одну линию и ударил на другой стороне.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-two"},
+        {"kind": "tactics", "course": "closed", "lesson": "cl-tasks-2", "steps": ["cl-r-5", "cl-r-6", "cl-r-7", "cl-r-8"]},
+        {"kind": "puzzles", "title": "Освободить линию или поле", "theme": "clearance", "count": 5}
+      ]
+    },
+    {
+      "id": "closed-black",
+      "title": "Стену ломают чёрные",
+      "text": "Каменную стену строят и белые. Маршалл показывает, что делать чёрным, пока король соперника стоит в центре.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "closed", "lesson": "cl-black"},
+        {"kind": "play", "course": "closed", "lesson": "cl-play"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 5}
       ]
     },
     {
