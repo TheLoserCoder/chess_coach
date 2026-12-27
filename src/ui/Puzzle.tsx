@@ -1,17 +1,19 @@
 import { Chess } from 'chess.js';
-import { ArrowRight, Eye, Lightbulb, Swords } from 'lucide-react';
+import { ArrowRight, Check, Eye, Lightbulb, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { puzzleStep, type DayState, type PartState } from '../lib/day';
 import type { PuzzleStep, Side } from '../lib/course';
-import { puzzleMoves } from '../lib/lesson';
+import { puzzleMoves, type ProgressMap } from '../lib/lesson';
 import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
 import { figurine, numbered } from '../lib/uci';
 import { api, type LibraryPuzzle, type PuzzleRuns } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
 import { BoneBoard } from './bones';
+import { DaySide, useDayPart } from './days';
 import { Empty } from './kit';
 import { sound, squares } from './lesson/frame';
-import { learntSides, useCourses } from './lesson/useCourse';
+import { learntSides, saveDay, useCourses } from './lesson/useCourse';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
@@ -27,8 +29,20 @@ interface Task {
   opening?: string;
 }
 
-/** Puzzles from the library one after another: any, only from the openings already learnt, or from those of one module. */
-export function Puzzle({ from, side }: { from?: string; side?: string }) {
+/** The puzzles as a part of a daily lesson. */
+interface Lead {
+  state: DayState;
+  part: PartState;
+  /** The next part, or the start screen. */
+  onward: string;
+  last: boolean;
+}
+
+/** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. */
+export function Puzzle({ from, side, day, theme = '' }: { from?: string; side?: string; day: string | null; theme?: string }) {
+  const [rows, setRows] = useState<ProgressMap>();
+  const plan = useDayPart(day, theme, { rows });
+  const lead = plan.state && plan.part && { state: plan.state, part: plan.part, onward: plan.next ?? '#/', last: !plan.next };
   const learnt = !!from;
   const { courses, error } = useCourses(learnt);
   const [task, setTask] = useState<Task>();
@@ -41,7 +55,7 @@ export function Puzzle({ from, side }: { from?: string; side?: string }) {
 
   const next = useCallback(async () => {
     try {
-      if (!learnt) return setTask({ puzzle: await api.puzzle({}) });
+      if (!learnt) return setTask({ puzzle: await api.puzzle(theme ? { theme } : {}) });
       if (!openings) return;
       const one = openings[Math.floor(Math.random() * openings.length)];
       if (!one) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основы модуля.');
@@ -51,16 +65,23 @@ export function Puzzle({ from, side }: { from?: string; side?: string }) {
     } catch (reason) {
       setProblem((reason as Error).message);
     }
-  }, [learnt, openings]);
+  }, [learnt, openings, theme]);
   useEffect(() => void next(), [next]);
 
-  if (problem || (learnt && error)) {
-    return <main className="page"><Empty text={problem || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
+  /** One more puzzle of the day, however it was solved. */
+  const count = async (clean: boolean) => {
+    if (!day || !plan.part) return;
+    const { have, need } = plan.part;
+    if (have < need) setRows(await saveDay(day, puzzleStep(day, theme), have + 1 >= need, clean));
+  };
+
+  if (problem || plan.error || (learnt && error)) {
+    return <main className="page"><Empty text={problem || plan.error || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
   }
-  return task ? <Solve key={task.puzzle.id} task={task} next={next} /> : <BoneBoard />;
+  return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} next={next} lead={lead} count={count} /> : <BoneBoard />;
 }
 
-function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: () => void }) {
+function Solve({ task: { puzzle, course, opening }, next, lead, count }: { task: Task; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
   const [at, setAt] = useState(0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
@@ -104,6 +125,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
     // A mate has a sound of its own.
     if (!shown && !new Chess(board.fen).isCheckmate()) play('correct', ANSWER_AFTER);
     api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));
+    count(clean).catch((reason) => setMessage(`Не сохранено: ${reason.message}`));
     // Once, when the last move is on the board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -139,6 +161,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
   };
 
   const verdict = done && !message ? (clean ? 'Решено.' : shown ? 'Решение показано.' : 'Решено не с первого раза.') : message;
+  const enough = !!lead && lead.part.have >= lead.part.need;
   return (
     <BoardScreen
       game={() => ({ start: puzzle.fen, moves: made, at: made.length })}
@@ -162,12 +185,14 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
         </>,
         null,
       ]}
-      header={<><h2 className="crop">{course ?? 'Случайная задача'}</h2>{done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
+      header={<><h2 className="crop">{lead?.part.title ?? course ?? 'Случайная задача'}</h2>{lead ? <span className="muted count-text">{lead.part.have} / {lead.part.need}</span> : done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
       footer={
         <>
           <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><Swords size={18} strokeWidth={1.75} />Играть отсюда</a>
           <span className="gap" />
-          {done && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
+          {done && enough && <button onClick={next}>Ещё задача</button>}
+          {done && enough && <a className="button primary" href={lead.onward}>{lead.last ? 'Готово' : 'Дальше по плану'}{lead.last ? <Check size={18} /> : <ArrowRight size={18} />}</a>}
+          {done && !enough && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
         </>
       }
     >
@@ -176,6 +201,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
       {done && <p>{figurine(line)}</p>}
       {runs && <p className="muted">Ваш рейтинг в задачах: {runs.rating}. Решено {runs.solved} из {runs.total}.</p>}
       {done && <p><a className="muted" href={puzzle.url} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
+      {lead && <DaySide state={lead.state} current={lead.part.key} />}
     </BoardScreen>
   );
 }

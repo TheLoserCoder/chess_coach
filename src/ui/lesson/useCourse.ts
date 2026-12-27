@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Course, Lesson, StepProgress } from '../../lib/course';
+import { DAYS } from '../../lib/day';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
 import { expand, withoutRemoved } from '../../lib/module';
 import { lastPlace } from '../../lib/place';
@@ -24,6 +25,8 @@ export interface RemovedItem {
   lesson?: Lesson;
 }
 let gone: RemovedItem[] = [];
+/** Progress of the daily lessons. */
+let days: ProgressMap = {};
 
 /** Whether `seen` holds every course. */
 let complete = false;
@@ -44,8 +47,9 @@ function shelf(): OpenCourse[] {
 interface Shelf {
   courses: OpenCourse[];
   removed: RemovedItem[];
+  days: ProgressMap;
 }
-const known = (): Shelf => ({ courses: shelf(), removed: gone });
+const known = (): Shelf => ({ courses: shelf(), removed: gone, days });
 
 /** Answers may overtake each other; the one asked for last counts. */
 let latest: Promise<Shelf> | undefined;
@@ -72,8 +76,15 @@ async function readShelf(isLatest: () => boolean): Promise<Shelf | undefined> {
     const lesson = allLessons(course).find((item) => item.id === lessonId);
     return lesson ? [{ course, lesson }] : [];
   });
+  days = byStep(rows.get(DAYS) ?? []);
   complete = true;
   return known();
+}
+
+/** Another puzzle of a daily lesson, or with the id of the day alone the whole of it. */
+export async function saveDay(day: string, step: string, done: boolean, clean = true): Promise<ProgressMap> {
+  const row = await api.saveCourseProgress({ course: DAYS, lesson: day, step, mistakes: clean ? 0 : 1, repeat: 1, done });
+  return (days = { ...days, [step]: row });
 }
 
 /** Open pages that show courses. */
@@ -159,7 +170,7 @@ export function useCourses(wanted = true) {
       watchers.delete(update);
     };
   }, [wanted]);
-  return { courses: all?.courses, removed: all?.removed, error };
+  return { courses: all?.courses, removed: all?.removed, days: all?.days, error };
 }
 
 /** Sides whose main part is finished: for them the opening counts as learnt. */

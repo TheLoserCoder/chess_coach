@@ -238,7 +238,7 @@ function createLibrary(db) {
     },
 
     /** One puzzle at random, a new one if there is any. In an opening the solver takes `side` when it is given. */
-    randomPuzzle({ opening: name, side, rating, known = new Set() }) {
+    randomPuzzle({ opening: name, theme, side, rating, known = new Set() }) {
       const around = Number(rating) || 1100;
       const pick = (span) => {
         const where = [name ? '(+rating = 0 OR +rating BETWEEN ? AND ?)' : 'rating BETWEEN ? AND ?'];
@@ -246,6 +246,10 @@ function createLibrary(db) {
         if (name) {
           where.push(`openings LIKE ? ESCAPE '\\'`);
           args.push(tagOf(name));
+        }
+        if (theme) {
+          where.push(`' ' || themes || ' ' LIKE ? ESCAPE '\\'`);
+          args.push(`% ${like(theme)} %`);
         }
         return all(`SELECT id FROM puzzles INDEXED BY puzzles_search WHERE ${where.join(' AND ')} ORDER BY random() LIMIT 1000`, ...args);
       };
@@ -260,7 +264,7 @@ function createLibrary(db) {
       }
       if (old) return this.puzzles({ id: old.id })[0];
       // Some openings have puzzles for one side only.
-      return side ? this.randomPuzzle({ opening: name, rating, known }) : null;
+      return side ? this.randomPuzzle({ opening: name, theme, rating, known }) : null;
     },
 
     /** Looks for tactics in the library games themselves, for openings without ready puzzles. */

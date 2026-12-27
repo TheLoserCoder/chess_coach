@@ -105,7 +105,7 @@ const routes = {
   'GET /api/library/puzzles': async (_, query) => (await library()).puzzles(params(query)),
   'GET /api/puzzle': async (_, query) => {
     const puzzle = (await library()).randomPuzzle({ ...params(query), rating: db().puzzleRuns().rating, known: db().knownPuzzles() });
-    if (!puzzle) throw new RequestError('Задач на этот дебют пока нет', 404);
+    if (!puzzle) throw new RequestError('Таких задач пока нет', 404);
     return puzzle;
   },
   'GET /api/puzzle-runs': () => db().puzzleRuns(),
