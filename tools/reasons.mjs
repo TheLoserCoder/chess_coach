@@ -1,7 +1,7 @@
 // Finds the learner's moves that say too little about their purpose, and puts written reasons into the courses.
 // node tools/reasons.mjs list <course id> [...]      the moves to explain, with facts from the board and the engine
 // node tools/reasons.mjs check <file> [...]          reads reasons (lines «key|text») and compares them with the board
-// node tools/reasons.mjs put <file> [...]            the same, and writes them into the courses of the folder COACH_LESSONS (content without it)
+// node tools/reasons.mjs put <file> [...]            the same, and writes them into the courses of the folder COACH_LESSONS (lessons without it)
 // A key stands for a position and a move in it, so one text serves every line where the move occurs.
 // SCOPE=main leaves only the lines to learn with their continuations, without the side lines and shown games.
 // MAX=60 is the length below which a comment counts as too short, DEPTH=12 the depth of the engine (0 turns it off).
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Chess } from 'chess.js';
 
-const COURSES = process.env.COACH_LESSONS ? pathToFileURL(path.resolve(process.env.COACH_LESSONS, 'courses') + path.sep) : new URL('../content/courses/', import.meta.url);
+const COURSES = pathToFileURL(path.resolve(process.env.COACH_LESSONS ?? path.join(import.meta.dirname, '..', 'lessons'), 'courses') + path.sep);
 const MAX = Number(process.env.MAX ?? 60);
 const MAIN = process.env.SCOPE === 'main';
 const DEPTH = Number(process.env.DEPTH ?? 12);

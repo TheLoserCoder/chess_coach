@@ -19,7 +19,7 @@ interface PuzzlePart {
   count: number;
 }
 
-/** One day of the plan in content/days.json: a few parts about one subject. */
+/** One day of the plan in days.json: a few parts about one subject. */
 export interface Day {
   /** The progress of the day hangs on it. */
   id: string;
