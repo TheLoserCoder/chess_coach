@@ -125,6 +125,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
         </>,
       ]}
       header={frame.header(name && <AsideTitle aside={aside}>{name}</AsideTitle>)}
+      exit={frame.exit}
       footer={frame.footer(
         away ? (
           <button className="primary" onClick={aside.leave}><Undo2 size={18} />К уроку</button>

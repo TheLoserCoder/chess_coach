@@ -475,6 +475,8 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   expect(right.width).toBe(side.width);
   expect([side.x, 1920 - right.x - right.width]).toEqual([16, 16]);
   expect(Math.abs(heading.y + heading.height / 2 - panel.y - panel.height / 2)).toBeLessThanOrEqual(1);
+  // The cross is the last button, after the one that calls the coach.
+  await expect(page.locator('.panel-header > .icon-button').last()).toHaveAccessibleName('Закрыть урок');
   // The card has the name of the lesson, the panel that of the step, and nothing is said twice.
   await expect(page.locator('.panel h2')).toHaveText([(await list.getByRole('button').first().locator('span').last().textContent())!]);
   await page.setViewportSize({ width: 1280, height: 720 });
