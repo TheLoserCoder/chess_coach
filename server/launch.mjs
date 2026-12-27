@@ -6,7 +6,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync
 import path from 'node:path';
 import { buildStamp, port, root, sourceId } from './app.mjs';
 import { ensureMaia, maiaDir } from './maia.mjs';
-import { appId, profileWith } from './window.mjs';
+import { ensureWindow, openWindow } from './window.mjs';
 
 const background = process.argv.includes('--background');
 const address = `http://localhost:${port}`;
@@ -74,13 +74,13 @@ function show() {
   }
 }
 
-/** Opens a window without tabs in the player's usual browser, so that the trainer looks like a program. */
+/** Opens the trainer's own window. Where there is none, a window without tabs in the player's usual browser. */
 function open() {
   if (process.platform !== 'win32') {
     exec(`${process.platform === 'darwin' ? 'open' : 'xdg-open'} ${address}`, () => {});
     return;
   }
-  if (show()) return;
+  if (openWindow(address) || show()) return;
   // New versions of Windows keep the choice in UserChoiceLatest, older ones in UserChoice.
   const key = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http';
   let usual = '';
@@ -90,13 +90,8 @@ function open() {
   } catch {
     // Edge is always there.
   }
-  const [, browser, folder] = [['Chrome', 'chrome', 'Google\\Chrome'], ['Brave', 'brave', 'BraveSoftware\\Brave-Browser'], ['Vivaldi', 'vivaldi', 'Vivaldi']]
-    .find(([name]) => usual.includes(name)) ?? ['', 'msedge', 'Microsoft\\Edge'];
-  // The installed trainer opens as itself: then its bar can stand in place of the window's title.
-  const id = appId(`${address}/`);
-  const profile = profileWith(process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, folder, 'User Data'), id);
-  const what = profile ? `"--profile-directory=${profile}" --app-id=${id}` : `--app=${address}`;
-  exec(`start "" ${browser} ${what}`, { windowsHide: true }, () => {});
+  const browser = [['Chrome', 'chrome'], ['Brave', 'brave'], ['Vivaldi', 'vivaldi']].find(([name]) => usual.includes(name))?.[1] ?? 'msedge';
+  exec(`start "" ${browser} --app=${address}`, { windowsHide: true }, () => {});
 }
 
 const id = sourceId();
@@ -135,4 +130,7 @@ if (!current) {
   } else await import('./index.mjs');
 }
 if (current) console.log(`Тренажёр уже работает: ${address}`);
+await ensureWindow().catch((error) => {
+  console.warn(`Окно тренажёра не скачалось: ${error.message}. Пока открою в браузере, попробую при следующем запуске.`);
+});
 if (!process.argv.includes('--no-open')) open();

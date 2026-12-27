@@ -4,7 +4,7 @@ import type { Lesson } from '../lib/course';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
 import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
 import { RATINGS } from '../lib/maia';
-import { currentNode } from '../lib/tree';
+import { createTree, currentNode } from '../lib/tree';
 import { api, type PuzzleRuns, type StoredGame } from './api';
 import { Bone, BoneRows, usualRows } from './bones';
 import { GameRow } from './Games';
@@ -14,7 +14,7 @@ import { Cover } from './lesson/Cover';
 import { learntSides, summaryOf, useCourses, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
 import { go, href } from './router';
-import { loadMatch, loadPlaces, makeId, save } from './storage';
+import { loadMatch, loadPlaces, makeId, newGameId, save } from './storage';
 import { useLoaded, useShape } from './useLoaded';
 import { useReport } from './useReport';
 
@@ -166,11 +166,20 @@ function NewGame({ settings, change }: SettingsProps) {
     save('match', newMatch(makeId(), control, own, settings.rating));
     go('#/match');
   };
+  /** An untimed game in which the coach explains the moves of both sides. */
+  const train = () => {
+    const own = side === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : side;
+    newGameId();
+    save('tree', createTree());
+    change({ coach: true, opponent: own === 'white' ? 'black' : 'white', orientation: own });
+    go('#/play');
+  };
   return (
     <section>
       <header className="page-header wrap">
         <h2>Новая партия</h2>
         <div className="filters">
+          <button className="with-coach" onClick={train} aria-label="Учебная партия с тренером" data-tip="Без часов, тренер объясняет ходы обеих сторон"><GraduationCap size={18} strokeWidth={1.75} /><span>С тренером</span></button>
           <Choice label="Ваш цвет" value={side} options={sides} onChange={setSide} />
           <select aria-label="Рейтинг Maia" value={settings.rating} onChange={(event) => change({ rating: Number(event.target.value) })}>
             {RATINGS.map((value) => <option key={value} value={value}>Maia {value}</option>)}

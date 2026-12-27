@@ -95,6 +95,8 @@ export function reopen(): void {
 
 export const useRoute = (): Route => useSyncExternalStore(subscribe, current);
 export const useTravel = (): Travel => useSyncExternalStore(subscribe, () => travel);
+/** The same outside of a component. */
+export const visitNow = (): string => entry.key;
 /** Changes with every visit of a screen, also of the same address. Coming back to a visit brings its key back. */
 export const useVisit = (): string => useSyncExternalStore(subscribe, () => entry.key);
 export const useSettingsOpen = (): boolean => useSyncExternalStore(subscribe, () => !!entry.settings);

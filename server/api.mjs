@@ -1,16 +1,17 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createAnalyst } from './analyst.mjs';
-import { app, build, fromThisComputer } from './app.mjs';
-import { openCourses } from './courses.mjs';
+import { app, build, fromThisComputer, root } from './app.mjs';
+import { openCourses, PERSONAL } from './courses.mjs';
 import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
 import { openLibrary } from './library.mjs';
+import { guide } from './guide.mjs';
 import { createLive } from './live.mjs';
 import { maiaDir } from './maia.mjs';
 import { preparePage, searchForPage } from './page-engine.mjs';
+import { readGames } from './pgn.mjs';
+import { createReview } from './review.mjs';
 import { moves, report } from './stats.mjs';
 import { analyse, analyseQuietly } from './stockfish.mjs';
 import { createTutor } from './tutor.mjs';
@@ -19,7 +20,6 @@ const MAX_BODY = 5_000_000;
 let database;
 const db = () => (database ??= openDatabase(process.env.COACH_DB ?? path.join(maiaDir, 'coach.db')));
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const library = () => openLibrary(maiaDir);
 const courses = openCourses({
   ready: path.join(root, 'content', 'courses'),
@@ -30,7 +30,44 @@ const courses = openCourses({
   },
 });
 const statistics = { report: (query) => report(db().moves(), query), moves: (query) => moves(db().moves(), query) };
-const live = createLive({ analyse, library, statistics });
+/** A new lesson is shown even when the player has removed the whole module; the lessons removed with it stay away. */
+const savePersonal = async (lesson) => {
+  const course = await courses.savePersonal(lesson);
+  if (db().removedCourses().some((row) => row.course === PERSONAL && !row.lesson)) {
+    const old = course.sections[0].lessons.filter(({ id }) => id !== lesson.id).map(({ id }) => ({ course: PERSONAL, lesson: id }));
+    db().saveRemovedCourses({ items: old, removed: true });
+    db().saveRemovedCourses({ items: [{ course: PERSONAL }], removed: false });
+  }
+  return course;
+};
+const review = createReview({ analyse, library, stored: (id) => db().storedGame(id) });
+const text = { type: 'string' };
+const live = createLive({
+  analyse, library, statistics,
+  courses: { ...courses, savePersonal },
+  chat: () => db().chat,
+  more: {
+    read_guide: {
+      outside: true,
+      description: 'Руководство для агентов. Читайте первым: без part подключение и правила, architecture устройство приложения, lessons как писать уроки, games как разбирать партии, board живая доска.',
+      input: { part: { type: 'string', enum: guide.parts } },
+      run: ({ part }) => guide.read(part),
+    },
+    review_game: {
+      outside: true,
+      description: 'Разобрать партию целиком: id партии ученика из GET /api/games или pgn любой партии. Возвращает потерю шансов, лучший ход и ответ на каждом ходу. Занимает до минуты.',
+      input: { id: text, pgn: text, depth: { type: 'integer', minimum: 8, maximum: 20 } },
+      run: (body) => review(body),
+    },
+    trainer_request: {
+      outside: true,
+      description: 'Любой запрос к API тренажёра из руководства: курсы, библиотека, партии, статистика, закладки. path вида /api/courses/london/outline.',
+      input: { method: { type: 'string', enum: ['GET', 'POST', 'PUT', 'DELETE'] }, path: text, body: { type: 'object' } },
+      required: ['path'],
+      run: (request) => forAgent(request),
+    },
+  },
+});
 const tutor = createTutor({ live, folder: path.join(maiaDir, 'claude') });
 let analyst;
 /** Goes on judging the player's moves. The server calls it at its start, every new move calls it again. */
@@ -59,7 +96,8 @@ const routes = {
     onlyHere(req);
     return app.stop();
   },
-  'GET /api/guide': () => readFile(path.join(root, 'docs', 'agent-api.md'), 'utf8'),
+  'GET /api/guide': () => guide.read(),
+  'GET /api/guide/:part': (_, __, { part }, req) => (part === 'prompt' ? guide.prompt(`http://${req.headers.host}`, fromThisComputer(req)) : guide.read(part)),
   'GET /api/library': async () => (await library()).about(),
   'GET /api/library/position': async (_, query) => (await library()).position(params(query)),
   'GET /api/library/openings': async (_, query) => (await library()).openings(params(query)),
@@ -81,6 +119,8 @@ const routes = {
   'GET /api/shelf': async () => ({ courses: await courses.outlines(), progress: db().courseProgress({}), removed: db().removedCourses() }),
   'POST /api/courses/validate': (body) => courses.validate(body),
   'GET /api/courses/:id': (_, __, { id }) => courses.get(id),
+  'GET /api/courses/:id/outline': (_, __, { id }) => courses.outline(id),
+  'GET /api/courses/:id/sections/:section/lessons/:lesson': (_, __, { id, section, lesson }) => courses.lesson(id, section, lesson),
   'PUT /api/courses/:id': (body, _, { id }) => courses.save(id, body),
   'DELETE /api/courses/:id': (_, __, { id }) => courses.remove(id),
   'POST /api/courses/:id/check': (body, _, { id }) => courses.check(id, body),
@@ -93,6 +133,22 @@ const routes = {
   'POST /api/course-removed': (body) => db().saveRemovedCourses(body),
   'GET /api/course-categories': () => db().categories(),
   'POST /api/course-categories': (body) => db().saveCategories(body),
+  'GET /api/bookmarks': () => db().bookmarks(),
+  'POST /api/bookmarks': (body) => db().saveBookmark(body),
+  'POST /api/bookmarks/remove': (body) => db().removeBookmark(body),
+  'POST /api/pieces': (body) => db().savePieces(body),
+  'POST /api/pieces/remove': (body) => db().removePieces(body),
+  'GET /api/pieces/:id/:piece': (_, __, args, ___, res) => {
+    const picture = db().piece(args);
+    if (!picture) throw new RequestError('Такой фигуры нет', 404);
+    res.writeHead(200, {
+      'Content-Type': picture.type,
+      'Cache-Control': 'private, max-age=31536000, immutable',
+      // A drawing is a file from anywhere: opened by its address it must not run anything.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+    }).end(picture.data);
+  },
   'GET /api/state': () => db().state(),
   'PUT /api/state/:key': (body, _, { key }) => db().saveState(key, body),
   'POST /api/games': (body) => {
@@ -100,6 +156,14 @@ const routes = {
     if (answer.added) judgeMoves();
     return answer;
   },
+  'POST /api/games/import': async ({ nick, pgn, site, max }) => {
+    if (typeof nick !== 'string' || !nick.trim()) throw new RequestError('Нужно поле nick: по нему видно, чьи ходы разбирать');
+    const { games, skipped } = readGames(pgn ?? (await fetchGames({ site, nick: nick.trim(), max })), nick);
+    const added = games.filter((game) => db().addGame(game).added).length;
+    if (added) judgeMoves();
+    return { found: games.length, added, skipped, ids: games.map(({ game }) => game.id) };
+  },
+  'POST /api/games/review': (body) => review(body),
   'POST /api/games/finish': (body) => db().finishGame(body),
   'GET /api/games': () => db().games(),
   'GET /api/game': (_, query) => db().gameMoves(query.get('id')),
@@ -118,20 +182,40 @@ const routes = {
   'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { build, tutor: tutor.state() }),
   'POST /api/live/tools/:name': (body, _, { name }) => live.call(name, body),
   'POST /api/tutor/ask': (body, _, __, req) => tutor.ask(body, req.socket.localPort),
+  'POST /api/tutor/explain': (body, _, __, req) => tutor.explain(body, req.socket.localPort),
   'POST /api/tutor/stop': () => tutor.interrupt(),
   'POST /api/tutor/reset': () => tutor.reset(),
+  // Clients of MCP ask for a stream of events first; 405 tells them that there is none.
+  'GET /api/mcp': () => {
+    throw new RequestError('MCP отвечает только на POST', 405);
+  },
   'POST /api/mcp': async (body, query, _, req, res) => {
     onlyHere(req);
     // A message without an id is a notification and gets no answer.
     if (body.id === undefined) res.writeHead(202).end();
     else return live.mcp(body, query.get('who') ?? undefined);
   },
-  'POST /api/fetch-games': (body) => fetchGames(body),
 };
+
+/**
+ * What the pages of the trainer send for themselves: open boards, answers of the player, settings. Agents have
+ * no business there. Every other route must be described in docs/agent, tests/guide.test.ts checks it.
+ */
+export const pagesOnly = new Set([
+  'POST /api/app/network', 'POST /api/app/stop', 'POST /api/engine/pages/:page', 'POST /api/engine/pages/:page/search', 'GET /api/shelf',
+  'POST /api/puzzle-runs', 'POST /api/course-progress', 'POST /api/course-progress/reset', 'POST /api/course-progress/restore',
+  'POST /api/course-removed', 'GET /api/course-categories', 'POST /api/course-categories', 'GET /api/state', 'PUT /api/state/:key',
+  'POST /api/games', 'POST /api/games/finish', 'POST /api/training', 'POST /api/answers',
+  'POST /api/pieces', 'POST /api/pieces/remove', 'GET /api/pieces/:id/:piece',
+  'PUT /api/live/board', 'DELETE /api/live/board/:page', 'GET /api/live/events',
+  'POST /api/tutor/ask', 'POST /api/tutor/explain', 'POST /api/tutor/stop', 'POST /api/tutor/reset',
+]);
+export const routeNames = Object.keys(routes);
+export const toolNames = live.toolNames;
 
 const table = Object.entries(routes).map(([route, handler]) => {
   const [method, pattern] = route.split(' ');
-  return { method, parts: pattern.split('/'), handler };
+  return { name: route, method, parts: pattern.split('/'), handler };
 });
 
 function findRoute(method, pathname) {
@@ -145,9 +229,18 @@ function findRoute(method, pathname) {
   for (const route of table) {
     if (route.method !== method || route.parts.length !== parts.length) continue;
     if (!route.parts.every((part, i) => part.startsWith(':') || part === parts[i])) continue;
-    return { handler: route.handler, args: Object.fromEntries(route.parts.flatMap((part, i) => (part.startsWith(':') ? [[part.slice(1), parts[i]]] : []))) };
+    return { name: route.name, handler: route.handler, args: Object.fromEntries(route.parts.flatMap((part, i) => (part.startsWith(':') ? [[part.slice(1), parts[i]]] : []))) };
   }
   return null;
+}
+
+/** A request that came through MCP, which is open to this computer only. */
+async function forAgent({ method = 'GET', path: address, body = {} }) {
+  const url = new URL(String(address), 'http://localhost');
+  const route = findRoute(method, url.pathname);
+  if (!route) throw new RequestError('Нет такого запроса. Список: read_guide', 404);
+  if (pagesOnly.has(route.name) || route.name.endsWith(' /api/mcp')) throw new RequestError('Этот запрос только для окна тренажёра', 403);
+  return route.handler(body, url.searchParams, route.args, { headers: { host: url.host }, socket: { remoteAddress: '127.0.0.1' } });
 }
 
 async function readJson(req) {

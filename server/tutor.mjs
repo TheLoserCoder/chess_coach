@@ -6,16 +6,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { RequestError } from './chess.mjs';
-import { onBoard } from './live.mjs';
+import { onBoard, readPicture } from './live.mjs';
 
 const IDLE = 20 * 60_000;
 const SILENT = 3 * 60_000;
+/** A lesson is checked move by move before the tool answers. */
+const TOOL = 10 * 60_000;
 const ATTEMPTS = 3;
 const SENTENCES = 40;
 /** How long the board has to stand still before it is looked at in advance. */
 const RESTED = 300;
 
-const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера, часто по частям, пока он пишет. Остальные предложения того же ответа даны для связи (context): не оценивайте их, но замечайте, если новое им противоречит. Предложения приходят с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; довод, который верен в начале линии, но не в её конце (сверьтесь с board этой линии); линия, где важный лучший ответ соперника не назван, а вывод без него обманывает; в mistakes видно, какие ходы линии плохи; предложения противоречат друг другу; слово лишено смысла. Если в мнении (opinion) есть факт о позиции, сверьте его с доской: верный факт не ошибка. Факт statistics говорит о прошлых партиях ученика, а не о позиции на доске: сверяйте с ним только число и вид ошибки. Стиль не оценивайте.
+const REVIEWER = `Вы корректор шахматных объяснений. Вам дают позицию и предложения тренера, часто по частям, пока он пишет. Остальные предложения того же ответа даны для связи (context): не оценивайте их, но замечайте, если новое им противоречит. Предложения приходят с проверенными фактами (claims). Факты верны. Для каждого предложения решите, говорит ли его текст что-то неверное о позиции или то, чего нет ни в фактах, ни на доске: перепутаны фигура, сторона или поле; «единственный», «выигрывает», «заперт», «не теряет» без факта; довод, который верен в начале линии, но не в её конце (сверьтесь с board этой линии); линия, где важный лучший ответ соперника не назван, а вывод без него обманывает; в mistakes видно, какие ходы линии плохи; предложения противоречат друг другу; слово лишено смысла. Если в мнении (opinion) есть факт о позиции, сверьте его с доской: верный факт не ошибка. Факт statistics говорит о прошлых партиях ученика, а не о позиции на доске: сверяйте с ним только число и вид ошибки. Поле draw это стрелки и поля, которые рисуются вместе с предложением: они должны показывать то, о чём оно говорит. Стиль не оценивайте.
+Иногда вместо ответа приходят тексты готового урока, у каждого своя позиция, доска и линии; тексты без claims (подсказки, цели, названия, ответы на неверный ход) сверяйте с доской сами. Подсказка вправе не называть ход прямо, но то, на что она указывает, должно быть на доске. В текстах урока отмечайте и опечатки.
 Каждый раз отвечайте только JSON-массивом неверных предложений: [{"index": 0, "why": "коротко, что неверно"}]. Если всё верно: []`;
 const WHO = 'tutor';
 
@@ -34,7 +37,9 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 - Не выдумывайте. Прежде чем назвать вариант, угрозу или оценку, которых в данных нет, проверьте их через analyse. Если проверка мысль опровергла, не высказывайте её.
 - Рокировка, материал и то, что под боем и чем защищено, даны в поле board: сверяйтесь с ним. Каждая фраза должна быть верна и согласована с остальными; в сомнительном случае лучше сказать меньше.
 - Называйте, о чьих фигурах речь. Не путайте свои фигуры и фигуры ученика.
-- Цвета стрелок и полей: good зелёный, other синий, bad красный.
+- Показывайте мысль на доске: у предложения может быть draw с одной-тремя стрелками или полями, они появятся вместе с ним. Рисуйте, когда говорите о плане, угрозе, слабом поле или линии; в коротком ответе хватит одного рисунка. Порядок ходов отмечайте label: "1", "2". Не рисуйте лучший ход, если ученик просит только подсказку или решает задачу.
+- Цвета стрелок и полей (color пишется только так): good зелёный, то, чего хочет ученик; bad красный, то, что грозит ученику, и ошибки; other синий, всё остальное. Удар, на который ученик надеется, это good, даже если он острый.
+- Названия пишите так, как в уроках тренажёра: контратака Тракслера.
 - Числа движка переводите в смысл: что под боем, какая фигура стоит плохо, где король. Поле score со стороны белых, в сотых долях пешки.
 - Если видно, что ученик решает задачу или вспоминает линию, не называйте решение сразу: сначала подсказка, ответ только по прямой просьбе.
 - Не упоминайте проверку и мнение словами: это покажет тренажёр.
@@ -47,7 +52,13 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 - Играйте как живой соперник чуть сильнее ученика: выбирайте между ходами движка и популярными ходами людей, охотно идите на острое. Не отдавайте фигуры просто так. Если просят играть сильнее или слабее, сделайте так.
 - После хода одна-две фразы: в чём ваша мысль или что сделал ученик. Не выдавайте лучший ответ ученика, если он не спрашивает. Если ученик ошибся всерьёз, скажите об этом и предложите вернуть ход.
 
-Если ученик просит разыграть позицию или показать вариант, поставьте его на доску через set_position или play_move, не только словами. draw помогает показать план стрелками: сначала напишите ответ, потом вызовите draw и больше ничего не добавляйте.
+Если ученик просит разыграть позицию или показать вариант, поставьте его на доску через set_position или play_move, не только словами.
+
+Разбор это отдельный урок, который вы собираете под ученика через build_lesson. Он открывается на своём экране, остаётся в модуле «Разборы с тренером», его можно пройти ещё раз.
+- Если тема не помещается в короткий ответ (почему план работает, типичная ошибка, дебютная идея с ветками, эндшпиль), ответьте коротко и предложите разбор последней строкой: {"offer": "Атака на короткую рокировку"}. Это название темы в три-шесть слов, без ходов, полей и оценок. После объяснения плана, дебютной идеи или серьёзной ошибки такое предложение почти всегда уместно. Не повторяйте уже предложенную тему и не предлагайте в модуле «Разборы с тренером».
+- Собирайте разбор, только когда ученик просит его или принял предложение. Сначала проверьте линии через analyse, все сразу, затем один раз вызовите build_lesson. До готовности ничего не пишите: тренажёр сам покажет, что идёт подготовка.
+- Хороший разбор: идея на доске со стрелками, главная линия с объяснением почему у каждого важного хода, ошибка соперника или ученика и её наказание, затем позиция, где ученик находит ход или повторяет линию сам, и, если позиция живая, шаг play: доиграть её с Maia своего уровня. Продолжайте одну партию, а не прыгайте между позициями. Комментарий это одна-две фразы.
+- После сохранения ничего не пишите: карточку с названием, summary и кнопкой покажет тренажёр.
 
 Ученик ждёт, поэтому не тяните:
 - Доска, линии движка и ходы людей уже пришли вместе с вопросом. Не запрашивайте их снова и сразу отвечайте, если их хватает.
@@ -58,8 +69,29 @@ const RULES = `Вы шахматный тренер внутри тренажё�
 - Кавычки внутри text только такие: «».
 - Самое важное первым, коротким предложением: тренажёр проверяет и показывает предложения по одному, пока вы пишете следующие.
 - Все ходы и поля из text должны быть в claims этого же предложения (ходы, уже сделанные в партии, не нужны). Мнение: {"text": "...", "opinion": true}. Новый абзац: "paragraph": true.
+- Рисунок к предложению: "draw": {"arrows": [{"from": "f3", "to": "g5", "color": "good", "label": "1"}], "squares": [{"square": "f7", "color": "bad"}]}. Стрелка начинается с фигуры или с конца другой стрелки. Рисунок показывает доску, какая она сейчас.
 - Неверные предложения вернутся с причинами. Тогда пришлите только исправленные, с полем "replace": номер. Пустой text убирает предложение.
 - `;
+
+const color = { white: 'белыми', black: 'чёрными' };
+
+/** What Claude is asked after every pair of moves of a training game. */
+function commentOn({ at, moves }, over) {
+  const player = at.side === 'white' ? 'black' : 'white';
+  const list = moves.map(({ san, by, best, lost, better, reply, share, mated }, i) => ({
+    move: `${Math.floor((at.moves.length - moves.length + i) / 2) + 1}${by === 'white' ? '.' : '...'}${san}`,
+    by: by === player ? 'ученик' : 'Maia',
+    back: moves.length - i,
+    best, lostChances: lost, ...(mated && { allowsMate: true }), better, strongestReply: reply, ...(share === undefined ? {} : { peoplePlayPercent: share }),
+  }));
+  return `Учебная партия. Ученик играет ${color[player]}, соперник Maia: программа, которая ходит как человек${at.rating ? ` с рейтингом ${at.rating}` : ''}. Объясните новые ходы по порядку. Название оценки («Ошибка», «Хороший ход») ученик уже видит над вашим ответом, поэтому говорите о смысле.
+- Ход ученика: что он даёт. Если он плох, то чем его накажут, какой ход был сильнее и почему.
+- Ход Maia: чего она хочет. Если он плох, то в чём его слабость.
+- ${over ? 'Партия окончена: чем она решилась и что из неё запомнить.' : 'В конце: как теперь обыграть Maia. Цель и план ученика, а если ход Maia можно наказать, назовите ход и покажите его стрелкой good.'}
+Обычным дебютным ходам хватает 2–3 предложений на всё, ошибке или острому моменту 4–5. Небольшой минус известного гамбита не ошибка: скажите, чем он опасен сопернику. Не повторяйте того, что уже говорили о прошлых ходах. Разбор (offer) предлагайте только после серьёзной ошибки. На доске ничего не меняйте.
+Позиция перед ходом это back из списка: claims о том, что было лучше, пишите с этим back.
+Новые ходы: ${JSON.stringify(list)}`;
+}
 
 /** Takes the objects out of a text while it is still being written. */
 export function createCollector() {
@@ -92,7 +124,7 @@ export function createCollector() {
         piece = '';
       }
     }
-    return found.filter((sentence) => typeof sentence?.text === 'string');
+    return found.filter((sentence) => typeof sentence?.text === 'string' || typeof sentence?.offer === 'string');
   };
 }
 
@@ -133,14 +165,29 @@ export function compose(sentences) {
   return paragraphs.map(({ opinion, words }) => `${opinion ? '*Мнение тренера:* ' : ''}${words.join(' ')}`).join('\n\n');
 }
 
+/** One picture out of the shown sentences. When the board has changed between them, the last position counts. */
+export function pictureOf(items) {
+  const pictures = items.flatMap(({ picture }) => picture ?? []);
+  const fen = pictures.at(-1)?.fen;
+  const own = pictures.filter((picture) => picture.fen === fen);
+  const once = (list, key) => [...new Map(list.map((shape) => [shape[key], shape])).values()];
+  return fen && { fen, arrows: once(own.flatMap(({ arrows }) => arrows), 'uci'), marks: once(own.flatMap(({ marks }) => marks), 'square') };
+}
+
 export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MODEL ?? 'opus', find = findClaude }) {
   const rules = RULES + live.claimHelp;
   let running = null;
-  /** Two readers, so that a corrected sentence need not wait until the rest is read. */
-  const readers = [null, null];
+  /** Two readers of the answer, so that a corrected sentence need not wait until the rest is read, and two of a lesson. */
+  const readers = [null, null, null, null];
+  const ANSWER = [0, 1];
+  const LESSON = [2, 3];
   /** Breaks off the answer that is being given. */
   let cancel = null;
   let busy = false;
+  /** What is being answered: a question, or moves of a training game. */
+  let job = null;
+  /** A question that came while moves were being explained. It is answered next. */
+  let queued = null;
   let idle;
 
   const state = () => ({ available: !!find(), busy });
@@ -163,7 +210,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       '--model', model, '--effort', 'low', '--system-prompt', system,
       '--tools', '', '--mcp-config', JSON.stringify(servers), '--strict-mcp-config', '--allowedTools', 'mcp__board',
       '--permission-prompts', 'none', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence',
-    ], { cwd: folder, env: cleanEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    ], { cwd: folder, env: { ...cleanEnv(), MCP_TOOL_TIMEOUT: String(TOOL) }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     const self = { child, listener: null, fail: null, new: true, errors: '' };
     createInterface({ input: child.stdout }).on('line', (line) => {
       let event;
@@ -207,6 +254,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       const alive = () => {
         clearTimeout(silence);
         silence = setTimeout(() => {
+          if (self === running && live.building()) return alive();
           const { fail } = self;
           if (running === self || readers.includes(self)) stop();
           fail?.(new Error('слишком долго нет ответа'));
@@ -245,19 +293,18 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     return !!board?.side && board.fen.split(' ')[1] === board.side[0];
   };
 
-  async function answer(request, port) {
-    const message = live.say('claude', '', { pending: true });
+  async function answer({ words, moment }, port) {
+    const message = live.say('claude', '', { pending: true, ...(moment && { game: moment.game, fen: moment.at.fen, line: moment.at.fens }) });
     const stopped = new Promise((_, reject) => (cancel = reject));
     const show = (part) => {
       if (!message.pending) return;
-      Object.assign(message, part);
-      live.send('update', { message: { id: message.id, ...part } });
+      live.extend(message, part);
     };
     try {
-      await Promise.race([reply(request, port, message, show), stopped]);
+      await Promise.race([reply(words, port, message, show, moment), stopped]);
       show({ pending: false });
     } catch (error) {
-      if (message.text) show({ pending: false });
+      if (message.text || message.lesson || message.moves) show({ pending: false });
       else {
         message.pending = false;
         live.drop(message.id);
@@ -268,11 +315,15 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     }
   }
 
-  async function reply(request, port, message, show) {
+  async function reply(request, port, message, show, moment) {
     began = performance.now();
-    const board = live.board();
+    const board = moment?.at ?? live.board();
     const step = (name) => message.step !== name && !message.text && show({ step: name });
     step('look');
+    // The verdicts come from the engine alone, so they are shown at once and also without Claude.
+    const moves = moment && (await live.judged(moment.at, moment.plies));
+    if (moves) show({ moves });
+    if (moment && !find()) return;
     const facts = board ? await live.facts(board) : null;
     mark('факты о позиции');
     if (board) live.told(WHO, board);
@@ -286,7 +337,8 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       if (before.length) parts.push(`Начало разговора:\n${before.map(({ role, text }) => `${role === 'player' ? 'Ученик' : 'Вы'}: ${text}`).join('\n')}`);
     }
     parts.push(facts ? `Доска ученика:\n${JSON.stringify(facts)}` : 'Доска у ученика сейчас не открыта.');
-    parts.push(request ? `Ученик пишет: ${request}` : 'Ученик ждёт вашего хода. Сделайте ход и коротко скажите о нём.');
+    if (moves) parts.push(commentOn({ at: { ...board, side: moment.rival }, moves }, facts.over));
+    else parts.push(request ? `Ученик пишет: ${request}` : 'Ученик ждёт вашего хода. Сделайте ход и коротко скажите о нём.');
     // Without the reminder the first answer of a new process tends to come as plain text.
     parts.push('Ответ ученику пишите только строками JSON: {"text": "...", "claims": [...]}');
 
@@ -294,17 +346,32 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     // as soon as it and everything before it has turned out to be true.
     const draft = [];
     const read = createReading(port, draft);
+    let offer = '';
+    /** The words of these sentences and what they draw. */
+    const spoken = (items) => {
+      const good = items.filter(({ problems }) => !problems.length);
+      const drawing = pictureOf(good);
+      return { text: compose(good.map(({ sentence }) => sentence)), ...(drawing && { drawing }) };
+    };
     const reveal = () => {
       const waiting = draft.findIndex(({ problems, tries }) => !problems || (problems.length && tries < ATTEMPTS));
-      const text = compose((waiting < 0 ? draft : draft.slice(0, waiting)).filter(({ problems }) => !problems.length).map(({ sentence }) => sentence));
-      if (!text || text === message.text) return;
+      const said = spoken(waiting < 0 ? draft : draft.slice(0, waiting));
+      if (!said.text || said.text === message.text) return;
       if (!message.text) mark('первые слова показаны');
-      show({ text });
+      show(said);
     };
     const examine = async (item) => {
       const { sentence, at, index } = item;
+      const drawn = [];
+      if (sentence.draw && at.fens.length) {
+        try {
+          item.picture = readPicture(at.fens.at(-1), sentence.draw);
+        } catch (error) {
+          drawn.push(`draw: ${error.message}`);
+        }
+      }
       const claims = live.review([sentence], at).then((found) => {
-        const wrong = found[0]?.wrong ?? [];
+        const wrong = [...drawn, ...(found[0]?.wrong ?? [])];
         mark(`предложение ${index}: факты сверены${wrong.length ? `, неверно: ${JSON.stringify(wrong)}` : ''}`);
         return wrong;
       });
@@ -319,6 +386,8 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       reveal();
     };
     const take = ({ replace, ...sentence }) => {
+      if (sentence.offer) return void (offer = String(sentence.offer).trim().slice(0, 80));
+      if (typeof sentence.text !== 'string') return;
       const fixed = Number.isInteger(replace) && draft[replace]?.problems?.length > 0;
       if (!fixed && (Number.isInteger(replace) || draft.length >= SENTENCES || draft.some((item) => item.sentence.text === sentence.text))) return;
       const index = fixed ? replace : draft.length;
@@ -333,7 +402,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     const hear = async (content) => {
       const collect = createCollector();
       const said = await exchange(self, content, ({ text, tool }) => {
-        if (tool) step('count');
+        if (tool) step(tool.endsWith('build_lesson') ? 'lesson' : 'count');
         else collect(text).forEach(take);
       });
       reveal();
@@ -342,8 +411,8 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
 
     step('think');
     await hear(parts.join('\n\n'));
-    if (!request && !facts?.over && myTurn() && live.board()?.fen === board?.fen) await hear('Ход на доске ещё не сделан. Сделайте его через play_move, затем напишите о нём.');
-    if (!draft.length) await hear('Ученик ещё не получил ответа. Напишите его строками JSON, как описано.');
+    if (!request && !moment && !facts?.over && myTurn() && live.board()?.fen === board?.fen) await hear('Ход на доске ещё не сделан. Сделайте его через play_move, затем напишите о нём.');
+    if (!draft.length && !message.lesson) await hear('Ученик ещё не получил ответа. Напишите его строками JSON, как описано.');
     // Corrections do not wait for the rest of the answer: the player waits for them.
     for (;;) {
       const wrong = draft.filter(({ problems, tries }) => problems?.length && tries < ATTEMPTS);
@@ -358,10 +427,38 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       await Promise.race(checking.map(({ checked }) => checked));
     }
     // What could not be put right is left out.
-    const words = compose(draft.filter(({ problems }) => !problems.length).map(({ sentence }) => sentence));
-    show({ text: words || 'Ответ не прошёл проверку по доске и движку, поэтому я его не показываю. Спросите иначе или посмотрите линии движка.' });
+    const said = spoken(draft);
+    // An offer is a name and nothing more: a move or a judgement in it would go unchecked.
+    if (offer && !message.lesson && !(await live.review([{ text: offer, opinion: true }], live.known(WHO))).length) said.offer = offer;
+    show(said.text || message.lesson || moves ? said : { text: 'Ответ не прошёл проверку по доске и движку, поэтому я его не показываю. Спросите иначе или посмотрите линии движка.' });
     mark('готово');
   }
+
+  const verdictOf = (said) => {
+    try {
+      return JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));
+    } catch {
+      throw new Error('проверка ответа не удалась');
+    }
+  };
+
+  /** The same second pair of eyes for the texts of a lesson, each about a position of its own. Two readers share them. */
+  async function proofread(texts) {
+    const all = await Promise.all(texts.map(async ({ text, claims, opinion, fens, moves }, index) => {
+      const fen = fens.at(-1);
+      return { index, text, ...(opinion ? { opinion } : {}), claims, position: fen, lastMoves: moves.slice(-6).join(' '), board: fen && onBoard(fen), lines: await live.evidence([{ claims: claims ?? [] }], { fens }) };
+    }));
+    const half = Math.ceil(all.length / LESSON.length);
+    const found = await Promise.all(LESSON.map(async (place, i) => {
+      const list = all.slice(i * half, (i + 1) * half);
+      if (!list.length) return [];
+      readers[place] ??= start(0, REVIEWER);
+      const context = all.filter((item) => !list.includes(item)).map(({ text }) => text);
+      return verdictOf(await exchange(readers[place], `Тексты готового урока, у каждого своя позиция.\ncontext: ${JSON.stringify(context)}\nПредложения: ${JSON.stringify(list)}`));
+    }));
+    return found.flat();
+  }
+  live.proofreadBy(proofread);
 
   /**
    * A second pair of eyes for slips of the tongue that the claims themselves do not show.
@@ -369,7 +466,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
    */
   function createReading(port, draft) {
     let queue = [];
-    const reading = readers.map(() => false);
+    const reading = ANSWER.map(() => false);
     async function read(place) {
       reading[place] = true;
       while (queue.length) {
@@ -381,16 +478,11 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
           const fen = at.fens?.at(-1);
           const lines = (await Promise.all(batch.map(({ lines: found }) => found))).flat();
           mark(`корректору ${place}: ${numbers}`);
-          const list = batch.map(({ item: { index, sentence: { text, opinion, claims } } }) => ({ index, text, ...(opinion ? { opinion } : {}), claims }));
+          const list = batch.map(({ item: { index, sentence: { text, opinion, claims, draw } } }) => ({ index, text, ...(opinion ? { opinion } : {}), claims, ...(draw && { draw }) }));
           const context = draft.filter(({ index }) => !numbers.includes(index)).map(({ sentence }) => sentence.text);
           readers[place] ??= start(port, REVIEWER);
           const said = await exchange(readers[place], `Позиция: ${fen}\nПоследние ходы: ${at.moves?.slice(-6).join(' ')}\nНа доске: ${fen ? JSON.stringify(onBoard(fen)) : 'ничего'}\nЛинии: ${JSON.stringify(lines)}\ncontext: ${JSON.stringify(context)}\nПредложения: ${JSON.stringify(list)}`);
-          let found;
-          try {
-            found = JSON.parse(said.slice(said.indexOf('['), said.lastIndexOf(']') + 1));
-          } catch {
-            throw new Error('проверка ответа не удалась');
-          }
+          const found = verdictOf(said);
           mark(`корректор ${place} прочитал ${numbers}: ${JSON.stringify(found)}`);
           for (const { item, resolve } of batch) resolve(found.filter(({ index }) => index === item.index).map(({ why }) => String(why)));
         } catch (error) {
@@ -415,6 +507,28 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     idle.unref();
   };
 
+  function run(next, port) {
+    job = next;
+    setBusy(true);
+    clearTimeout(idle);
+    if (next.words) live.turnTo(next.page);
+    answer(next, port)
+      .catch((error) => {
+        if (error.stopped) return;
+        const words = error instanceof RequestError ? error.message : explain(error.message);
+        // In a training game the same trouble would be told after every move.
+        const told = next.moment && live.messages().findLast(({ role, moves }) => role !== 'claude' || !moves);
+        if (told?.role !== 'error' || told.text !== words) live.say('error', words);
+      })
+      .finally(() => {
+        const after = queued;
+        job = queued = null;
+        if (after) return run(after, port);
+        setBusy(false);
+        rest();
+      });
+  }
+
   return {
     state,
     stop,
@@ -424,7 +538,7 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
       warming = setTimeout(() => {
         if (busy || !find()) return;
         running ??= start(port);
-        readers.forEach((reader, i) => void (readers[i] ??= start(port, REVIEWER)));
+        for (const i of ANSWER) readers[i] ??= start(port, REVIEWER);
         rest();
         live.turnTo(page);
         const board = live.board();
@@ -436,25 +550,31 @@ export function createTutor({ live, folder, model = process.env.COACH_CLAUDE_MOD
     /** `text` is what the player wrote; without it Claude makes its move. The answer arrives as events. */
     ask({ text, page }, port) {
       const words = String(text ?? '').trim().slice(0, 4000);
-      if (busy) throw new RequestError('Claude ещё отвечает', 409);
+      if (busy && (!job?.moment || !words || queued)) throw new RequestError('Claude ещё отвечает', 409);
       live.turnTo(page);
       if (!words && !myTurn()) throw new RequestError('Сейчас ход не Claude', 409);
       if (!find()) throw new RequestError('На этом компьютере нет Claude Code. Установите его с claude.com/claude-code и войдите в свой аккаунт.', 409);
       if (words) live.say('player', words);
-      setBusy(true);
-      clearTimeout(idle);
-      answer(words, port)
-        .catch((error) => {
-          if (!error.stopped) live.say('error', error instanceof RequestError ? error.message : explain(error.message));
-        })
-        .finally(() => {
-          setBusy(false);
-          rest();
-        });
+      if (busy) queued = { words, page };
+      else run({ words, page }, port);
+      return { started: true };
+    },
+    /**
+     * Explains the last `plies` moves of a training game that led to `fen`. `rival` is the side of Maia and `game`
+     * tells games apart. Nothing is started when that position is no longer in the game.
+     */
+    explain({ page, game, fen, plies, rival }, port) {
+      if (busy) throw new RequestError('Claude ещё отвечает', 409);
+      if (!['white', 'black'].includes(rival)) throw new RequestError('Нужен rival: white или black');
+      const at = live.atMoment(page, fen);
+      if (!at?.moves.length) return { started: false };
+      live.turnTo(page);
+      run({ page, words: '', moment: { at, plies, rival, game: String(game ?? '').slice(0, 60) || 'game' } }, port);
       return { started: true };
     },
     /** Breaks off the answer. The next question starts a new process with the same conversation. */
     interrupt() {
+      queued = null;
       cancel?.(Object.assign(new Error('остановлено'), { stopped: true }));
       stop();
       return state();

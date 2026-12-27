@@ -7,6 +7,7 @@ import { moveSquares } from '../lib/maia';
 import { finalScore } from '../lib/review';
 import { canCastle, EMPTY_BOARD, readSetup, setupFen, setupProblem, START_SETUP, type Setup } from '../lib/setup';
 import { createTree, currentNode, goBack, goForward, goTo, outcome, playMove, type GameTree, type MoveInput } from '../lib/tree';
+import { PositionBookmark } from './BookmarkButtons';
 import type { BoardArrow } from './Arrows';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
@@ -151,10 +152,13 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
         </>,
       ]}
       header={
-        <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={!tree} onClick={() => setTree(null)}>Расстановка</button>
-          <button role="tab" aria-selected={!!tree} disabled={!playable} onClick={() => setTree((old) => old ?? createTree(fen))}>Анализ</button>
-        </div>
+        <>
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={!tree} onClick={() => setTree(null)}>Расстановка</button>
+            <button role="tab" aria-selected={!!tree} disabled={!playable} onClick={() => setTree((old) => old ?? createTree(fen))}>Анализ</button>
+          </div>
+          <PositionBookmark fen={playable ? shownFen : null} side={orientation} say={setNotice} />
+        </>
       }
       footer={
         <>

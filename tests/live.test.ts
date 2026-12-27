@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
 import { createChecker } from '../server/claims.mjs';
 // @ts-expect-error plain JS module
-import { createLive, onBoard } from '../server/live.mjs';
+import { openDatabase } from '../server/db.mjs';
+// @ts-expect-error plain JS module
+import { createLive, onBoard, readPicture } from '../server/live.mjs';
 // @ts-expect-error plain JS module
 import { createCollector, createTutor } from '../server/tutor.mjs';
 import { wholeWords } from '../src/ui/tutor/useTyped';
@@ -68,6 +70,13 @@ describe('the live board', () => {
     expect(chess.fen()).toBe(start);
   });
 
+  it('checks claims about any position without an open board', async () => {
+    const live = createLive({ analyse, library });
+    const { results } = await live.call('check_claims', { fen: start, moves: 'e4 e5 Nf3', claims: [{ kind: 'attacks', from: 'f3', to: 'e5' }, { kind: 'attacks', from: 'f3', to: 'd5' }] });
+    expect(results.map(({ ok }: { ok: boolean }) => ok)).toEqual([true, false]);
+    await expect(live.call('check_claims', { claims: [] })).rejects.toThrow('не открыта');
+  });
+
   it('does not move in a position the teacher has not seen', async () => {
     const live = createLive({ analyse, library });
     const { chess, show } = openPage(live);
@@ -107,6 +116,32 @@ describe('the live board', () => {
     expect(() => live.show({ start: 'x', moves: [] })).toThrow('FEN');
     expect(() => live.show({ start, moves: ['Qh5'] })).toThrow('Qh5');
     expect(() => live.call('constructor')).toThrow('Нет инструмента');
+  });
+});
+
+describe('pictures and the conversation', () => {
+  it('draws only what a piece can do', () => {
+    expect(readPicture(start, { arrows: [{ from: 'g1', to: 'f3', label: '1' }, { from: 'f3', to: 'g5' }], squares: [{ square: 'f7', color: 'bad' }] })).toEqual({
+      fen: start, arrows: [{ uci: 'g1f3', tone: 'good', label: '1' }, { uci: 'f3g5', tone: 'good' }], marks: [{ square: 'f7', tone: 'bad' }],
+    });
+    expect(() => readPicture(start, { arrows: [{ from: 'e4', to: 'e5' }] })).toThrow('e4e5');
+    expect(() => readPicture(start, { squares: [{ square: 'k9' }] })).toThrow('k9');
+  });
+
+  it('is still there after the trainer was closed, until the player clears it', () => {
+    const db = openDatabase(':memory:');
+    const open = () => createLive({ analyse, library, chat: () => db.chat });
+    const live = open();
+    live.say('player', 'Почему?');
+    const answer = live.say('claude', '', { pending: true });
+    live.extend(answer, { text: 'Потому.', pending: false });
+    live.say('claude', '', { pending: true });
+    const next = open();
+    expect(next.messages().map(({ text }: { text: string }) => text)).toEqual(['Почему?', 'Потому.']);
+    expect(next.say('player', 'Ещё').id).toBeGreaterThan(answer.id);
+    next.clear();
+    expect(open().messages()).toEqual([]);
+    db.close();
   });
 });
 
@@ -290,5 +325,63 @@ describe('the player\'s statistics', () => {
     const live = createLive({ analyse, library, statistics });
     expect(await live.call('player_statistics', {})).toMatchObject({ total: { games: 12 } });
     expect(await live.call('player_mistakes', { color: 'white' })).toMatchObject({ query: { kind: 'mistake', color: 'white' } });
+  });
+});
+
+describe('the coach in a training game', () => {
+  let stop = () => {};
+  afterEach(() => stop());
+  const make = (moves: string[], rival: string, find: () => string | null = () => path.resolve('tests/fake-claude.mjs')) => {
+    const live = createLive({ analyse, library });
+    openPage(live, moves);
+    const tutor = createTutor({ live, folder: os.tmpdir(), find });
+    stop = tutor.stop;
+    const chess = new Chess();
+    const fens = moves.map((san) => (chess.move(san), chess.fen()));
+    return { live, tutor, explain: (at: number, plies: number) => tutor.explain({ page: 'p', game: 'g', rival, fen: fens[at], plies }, 1) };
+  };
+
+  it('explains the moves up to a position even if the game has gone on', async () => {
+    const { live, tutor, explain } = make(['e4', 'e5', 'Nf3'], 'black');
+    expect(explain(1, 2)).toEqual({ started: true });
+    await expect.poll(() => tutor.state().busy, { timeout: 10_000 }).toBe(false);
+    const said = live.messages().at(-1);
+    expect(said).toMatchObject({ game: 'g', pending: false, moves: [{ san: 'e4', by: 'white' }, { san: 'e5', by: 'black' }] });
+    expect(said.text).toContain('Объясняю ученик 1.e4, Maia 1...e5.');
+    expect(said.line).toHaveLength(3);
+  }, 15_000);
+
+  it('gives the verdicts of the engine without Claude', async () => {
+    const { live, tutor, explain } = make(['e4', 'e5'], 'black', () => null);
+    explain(1, 2);
+    await expect.poll(() => tutor.state().busy).toBe(false);
+    // Here the engine always wants the first move there is, a3 and then a6.
+    expect(live.messages()).toMatchObject([{ text: '', pending: false, moves: [{ san: 'e4', best: false, better: ['a3'] }, { san: 'e5', best: false }] }]);
+  });
+
+  it('answers a question once the moves are explained', async () => {
+    const { live, tutor, explain } = make(['e4'], 'white');
+    explain(0, 1);
+    tutor.ask({ text: 'ошибись', page: 'p' }, 1);
+    expect(() => tutor.ask({ text: 'ещё', page: 'p' }, 1)).toThrow('ещё отвечает');
+    await expect.poll(() => tutor.state().busy, { timeout: 10_000 }).toBe(false);
+    expect(live.messages().map(({ role }: { role: string }) => role)).toEqual(['claude', 'player', 'claude']);
+    expect(live.messages().at(-1).text).toContain('Конь g1 держит f3.');
+  }, 15_000);
+
+  it('calls out a move that allows mate in a position that was lost anyway', async () => {
+    const moves = ['f3', 'e5', 'g4'];
+    const mating = async ({ fen }: { fen: string }) => ({ fen, lines: [{ san: ['x'], score: fen.includes('6P1') ? { mate: -1 } : { cp: -900 }, win: 1 }] });
+    const live = createLive({ analyse: mating, library });
+    openPage(live, moves);
+    const at = live.atMoment('p', new Chess('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2').fen());
+    expect(await live.judged(at, 3)).toMatchObject([{ san: 'f3' }, { san: 'e5' }, { san: 'g4', mated: true }]);
+    expect((await live.judged(at, 3))[0].mated).toBeUndefined();
+  });
+
+  it('does nothing about a position that was taken back', () => {
+    const { tutor } = make(['e4', 'e5'], 'black');
+    expect(tutor.explain({ page: 'p', game: 'g', rival: 'black', fen: 'x', plies: 2 }, 1)).toEqual({ started: false });
+    expect(tutor.state().busy).toBe(false);
   });
 });

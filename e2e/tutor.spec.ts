@@ -20,6 +20,10 @@ test('Claude sees a game, draws, and plays one side of it', async ({ page }) => 
   await ask(page, 'Покажи стрелками');
   await expect(page.locator('.arrows polygon')).toHaveCount(1, { timeout: 20_000 });
   await expect(page.locator('.arrows .mark')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Убрать рисунок' }).click();
+  await expect(page.locator('.arrows polygon')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Показать на доске' }).click();
+  await expect(page.locator('.arrows polygon')).toHaveCount(1);
 
   await takeSide(page, 'Чёрные');
   await move(page, 'e2e4');
@@ -60,6 +64,36 @@ test('a lesson waits while its position is played out with Claude', async ({ pag
   await page.getByRole('button', { name: 'Вернуться' }).click();
   await expect(page.locator('.panel-body h2').first()).toHaveText(heading!);
   await expect(page.locator('cg-board')).toBeVisible();
+
+  // Neither the conversation nor the moves are lost with the way back, also after the window was closed.
+  await page.reload();
+  await openTutor(page);
+  await expect(page.locator('.message.claude').last()).toContainText('Мой ход');
+  await page.getByRole('button', { name: 'Сыгранные ветки' }).click();
+  await page.locator('.kept-branches .row-link').first().click();
+  await expect(page.locator('.branch-moves .move')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Вернуться' }).click();
+  await openTutor(page);
+  await page.getByRole('button', { name: 'Сыгранные ветки' }).click();
+  await page.getByRole('button', { name: 'Удалить ветку' }).first().click();
+  await expect(page.getByRole('button', { name: 'Сыгранные ветки' })).toHaveCount(0);
+});
+
+test('Claude makes a lesson out of the position, and the way back leads to the conversation', async ({ page }) => {
+  await page.goto('/#/sandbox');
+  await openTutor(page);
+  await ask(page, 'Покажи стрелками');
+  await expect(page.locator('.arrows polygon')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Убрать рисунок' }).last()).toBeVisible();
+  await page.getByRole('button', { name: 'Сделать разбор', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Открыть разбор' }).last().click({ timeout: 30_000 });
+  await expect(page.locator('.panel-body h2').first()).toHaveText('Идея');
+  await expect(page.locator('.arrows polygon')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await page.getByRole('button', { name: 'Следующий ход' }).click();
+  await expect(page.locator('.transcript')).toContainText('держит d5');
+  await page.goBack();
+  await expect(page.locator('.message.claude').last()).toContainText('Разбор готов');
 });
 
 test('Claude puts another position on the board and the sandbox stays as it was', async ({ page }) => {
@@ -82,4 +116,25 @@ test('shows what people play in any position, and Maia\'s guess where games are 
   await expect(people.locator('p')).toContainText("King's Pawn");
   await page.goto('/#/play?fen=' + encodeURIComponent('8/5pk1/6p1/8/3R4/6P1/5PK1/3r4 w - - 0 40'));
   await expect(people.locator('h2')).toHaveText('Прогноз Maia', { timeout: 20_000 });
+});
+
+test('the coach explains both sides of a training game, and the game does not wait for it', async ({ page }) => {
+  await page.goto('/#/');
+  await page.getByRole('group', { name: 'Ваш цвет' }).getByRole('button', { name: 'Белые' }).click();
+  await page.getByRole('button', { name: 'Учебная партия с тренером' }).click();
+  await expect(page.getByText('Учебная партия: сделайте ход')).toBeVisible();
+  await move(page, 'e2e4');
+  const last = page.locator('.message.claude').last();
+  await expect(last.locator('.judged li')).toHaveCount(2, { timeout: 30_000 });
+  await expect(last.locator('.judged li').first()).toContainText('Вы');
+  await expect(last).toContainText('Объясняю ученик 1', { timeout: 20_000 });
+  await expect(last).toContainText('Партию веду не я.');
+  const told = await page.locator('.judged').count();
+  await move(page, 'd2d3');
+  await expect(page.locator('.judged')).toHaveCount(told + 1, { timeout: 30_000 });
+  await expect(last).toContainText('Объясняю ученик 2', { timeout: 20_000 });
+
+  // Without the explanations it is an ordinary game again.
+  await page.getByLabel('Объяснять ходы').uncheck();
+  await expect(page.getByRole('group', { name: 'Claude играет' })).toBeVisible();
 });

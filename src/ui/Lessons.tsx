@@ -18,6 +18,8 @@ import { go, href } from './router';
 import { useShape } from './useLoaded';
 
 const REVIEW = '~review';
+/** The module with the lessons Claude makes: server/courses.mjs. */
+const PERSONAL = 'coach';
 /** Tests and games with a rival have no steps to choose from. */
 const hasList = (lesson: string) => lesson === REVIEW || !lesson.startsWith('~');
 
@@ -301,9 +303,12 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   // «Следующий урок» stays within its category: after the last one the module is open again.
   const found = review ? undefined : findLesson(sides, lessonId);
   if (!found && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К модулю</a>} /></main>;
+  // Every lesson Claude makes for the player is about a subject of its own.
+  const alone = id === PERSONAL;
   const home = found ? addressOf(id, found.side, found.category) : href('lessons', id);
   const toast = error && <p className="toast floating" role="alert">{error}</p>;
   if (found?.exam) return <><Exam key={lessonId} course={course} exam={found.exam} progress={progress} save={save} settings={settings} change={change} home={home} />{toast}</>;
+  const groups = sides.filter(({ side }) => side === found?.side).flatMap(({ categories }) => categories.filter(({ lessons }) => lessons.length).map(({ id: part, lessons }) => ({ title: about[part][1], lessons })));
   // A game with a rival is played without the evaluation bar.
   const quiet = found?.category === 'rivals' && lessonId.startsWith('~') ? { ...settings, assists: { ...settings.assists, bar: false } } : settings;
   return (
@@ -321,8 +326,9 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         home={home}
         list={hasList(lessonId)}
         review={review}
-        next={found?.next && href('lessons', id, found.next.id)}
-        previous={found?.previous}
+        groups={groups}
+        next={alone ? undefined : found?.next && href('lessons', id, found.next.id)}
+        previous={alone ? undefined : found?.previous}
       />
       {toast}
     </Stage>

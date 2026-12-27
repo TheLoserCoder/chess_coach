@@ -1,9 +1,10 @@
 import type { EngineChoice } from './shared-engine';
 import { withoutPlace, withPlace, type Place, type Places } from '../lib/place';
+import type { KeptBranch } from '../lib/branches';
 import type { Match } from '../lib/match';
 import { createTree, type GameTree } from '../lib/tree';
 import { readSetup, START_SETUP, type Setup } from '../lib/setup';
-import { defaultLook, type Look } from './look';
+import { defaultLook, type Look, type OwnPieces } from './look';
 import type { Preset } from './presets';
 import type { SoundLook } from './sound';
 import { read, store } from './sync';
@@ -28,8 +29,12 @@ export interface Settings extends SoundLook {
   opponent: 'none' | 'white' | 'black';
   /** Maia avoids what the player already answers well. */
   awkward: boolean;
+  /** The coach explains every move of the game with Maia. */
+  coach: boolean;
   muted: boolean;
   look: Look;
+  /** Sets of pieces the player loaded. */
+  ownPieces: OwnPieces[];
   /** Boards and sounds the player saved under a name. */
   presets: Preset[];
 }
@@ -43,11 +48,13 @@ const defaults: Settings = {
   rating: 1100,
   opponent: 'none',
   awkward: false,
+  coach: false,
   soundSet: 'wood',
   muted: false,
   sounds: {},
   volume: 100,
   look: defaultLook,
+  ownPieces: [],
   presets: [],
 };
 
@@ -79,6 +86,12 @@ export const forgetPlace = (course: string, lesson: string) => store('places', w
 export function loadMatch(): Match | null {
   const match = read('match') as Match | null;
   return match?.tree?.nodes?.[match.tree.current] && match.left ? match : null;
+}
+
+/** Games played with Claude apart from the one on the screen. */
+export function loadBranches(): KeptBranch[] {
+  const stored = read('branches');
+  return Array.isArray(stored) ? stored.filter(({ tree }) => tree?.nodes?.[tree.current]) : [];
 }
 
 export function loadNick(): string {

@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookOpen, ChartNoAxesColumn, ChessKnight, FlaskConical, House, Layers, LibraryBig, Settings as Gear, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { Bookmarks } from './Bookmarks';
 import { Collection } from './Collection';
 import { Games } from './Games';
 import { IconButton } from './kit';
@@ -25,6 +26,7 @@ const sections = [
   ['sandbox', 'Песочница', FlaskConical],
   ['games', 'Партии', Layers],
   ['library', 'Библиотека', LibraryBig],
+  ['bookmarks', 'Закладки', Bookmark],
   ['stats', 'Ошибки', ChartNoAxesColumn],
 ] as const;
 
@@ -47,6 +49,7 @@ export function App() {
       case 'match': return <Match settings={settings} change={change} />;
       case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
       case 'sandbox': return <Sandbox key={visit} visit={visit} fen={query.get('fen') ?? undefined} side={query.get('side') === 'black' ? 'black' : 'white'} settings={settings} change={change} />;
+      case 'bookmarks': return <Bookmarks query={query} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats view={path[1]} query={query} />;
@@ -66,10 +69,10 @@ export function App() {
             {sections.map(([key, name, Icon]) => {
               const now = section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle');
               return (
-                // On a phone the library is reached from «Партии».
+                // On a phone the library is reached from «Партии», the bookmarks from «Уроки».
                 <a
                   key={key}
-                  className={key === 'library' ? 'wide-only' : undefined}
+                  className={key === 'library' || key === 'bookmarks' ? 'wide-only' : undefined}
                   href={`#/${key}`}
                   aria-label={name}
                   data-tip={name}

@@ -4,7 +4,7 @@
   --bg: #1b1718; --panel: #282223; --raised: #332b2c; --line: #443a3b; --ink: #f4ece2; --muted: #b9aaa2;
   --accent: #ff6a45; --on-accent: #1b1718; --good: #8fcf7a; --warn: #f2c04e; --bad: #ff7d6b;
   --light: #ecdcbf; --dark: #a9704f; --last: #ffb020; --texture: none; --bar-black: #110e0e;
-  --arrow-good: #2f7d32; --arrow-other: #2c5d8f; --arrow-bad: #b3261e; --arrow-people: #7a3f9c; --arrow-text: #0a8f9c; --arrow-opacity: 0.62; --text-move: #5fd0dc;
+  --arrow-good: #2f7d32; --arrow-other: #2c5d8f; --arrow-bad: #b3261e; --arrow-people: #7a3f9c; --arrow-text: #0a8f9c; --arrow-opacity: 0.62; --text-move: #5fd0dc; --opinion: #c3a2f0;
   /* How fast a game is, from hot to cool. Only for the choice of a game. */
   --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
   --quick: 0.14s; --calm: 0.32s; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -84,10 +84,10 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var
 .side.white { background: var(--ink); }
 .side.black { background: var(--bar-black); }
 
-/* Shell: the bar on top is the title of the window too, so an empty place in it moves the window. */
+/* Shell: in the trainer's own window (window/main.cjs) the bar on top is its title: an empty place in it moves the window, and the buttons of Windows stand at its right end. */
 .app { display: grid; grid-template-rows: var(--top) minmax(0, 1fr); height: 100dvh; }
 .view { display: contents; }
-.top { display: flex; align-items: center; gap: var(--space-1); padding: 0 calc(var(--edge) - var(--space-2)); border-bottom: 1px solid var(--line); app-region: drag; }
+.top { display: flex; align-items: center; gap: var(--space-1); padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--edge) - var(--space-2)) 0 calc(env(titlebar-area-x, 0px) + var(--edge) - var(--space-2)); border-bottom: 1px solid var(--line); app-region: drag; }
 .top a, .top button { app-region: no-drag; }
 .travel { display: flex; margin-right: var(--space-3); }
 nav { flex: 1; display: flex; gap: var(--space-1); }
@@ -95,12 +95,7 @@ nav a { display: flex; align-items: center; justify-content: center; gap: var(--
 nav a:hover { background: var(--panel); color: var(--ink); }
 nav a[aria-current] { color: var(--ink); background: var(--panel); }
 nav a[aria-current] svg { color: var(--accent); }
-@media (max-width: 1099px) { .top nav a span { display: none; } }
-/* The installed trainer has no title of its own: the bar stands in its place, left of the buttons of the window. */
-@media (display-mode: window-controls-overlay) {
-  .top { padding-left: calc(env(titlebar-area-x, 0px) + var(--space-2)); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-2)); }
-}
-@media (display-mode: window-controls-overlay) and (max-width: 1299px) { .top nav a span { display: none; } }
+@media (max-width: 1179px) { .top nav a span { display: none; } }
 
 /* Pages */
 /* The first line of a page is as high as a control: a title, a title with a button, or the way back. */
@@ -147,6 +142,8 @@ button.row-link:hover:not(:disabled) { background: none; }
 .card .mini { margin-bottom: var(--space-3); }
 .card-foot { display: flex; align-items: center; gap: var(--space-2); height: 24px; margin-top: var(--space-3); }
 .card-foot .meter { flex: 1; width: auto; }
+.card-foot > .muted { white-space: nowrap; }
+.card-foot > .icon-button { z-index: 1; margin-right: calc(var(--space-2) * -1); }
 .card-foot .popover { z-index: 1; margin-right: calc(var(--space-2) * -1); }
 .card-foot .popover:not(:last-child) { margin-right: calc(var(--space-1) * -1); }
 /* An open window lies over the side panel and the buttons of the cards below. */
@@ -191,6 +188,7 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 
 /* Start screen: tiles stand on the same edges as the rows under them. */
 .page-header.wrap { flex-wrap: wrap; }
+.page-header > .narrow-only { display: none; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .more { display: inline-flex; align-items: center; min-height: var(--control); color: var(--muted); text-decoration: none; }
 .more:hover { color: var(--ink); }
@@ -399,8 +397,32 @@ img.mini { background: none; }
 .writing > .prose > :last-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
 @keyframes shine { to { background-position: 0 0; } }
 @keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+/* Moves of a training game with the engine's verdict, above the words of the coach. */
+.judged { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.judged:not(:last-child) { margin-bottom: var(--space-2); }
+.judged li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; column-gap: var(--space-2); }
+.judged .verdict { grid-column: 4; text-align: right; }
+.judged .prose { grid-column: 1 / -1; }
+.message > .chip { margin-top: var(--space-2); }
+.lesson-card { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.message > :not(:first-child).lesson-card { margin-top: var(--space-3); }
+.lesson-card > button { margin-top: var(--space-2); }
+.kept-branches { border: 0; max-height: min(400px, 50dvh); overflow-y: auto; scrollbar-width: thin; }
+.kept-branches .row:first-child { border: 0; }
+.kept-branches .text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kept-branches .media { width: 20px; }
+.kept-branches .row-link { gap: var(--space-3); }
+.kept-branches .text, .kept-branches .row-link { min-width: 0; }
 .ask { flex: 1; }
 .branch-moves { flex: none; display: flex; max-height: 116px; }
+
+/* In an answer moves stand out as small plates and squares by colour alone: they are named much more often. */
+.message.claude .move-link { padding: 0 var(--space-1); background: var(--raised); color: var(--text-move); font-weight: 600; text-decoration: none; }
+.message.claude .move-link:hover, .message.claude .move-link:focus-visible { background: var(--line); }
+.message.claude .square { color: var(--text-move); font-weight: 600; }
+.message.claude .square:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* «Мнение тренера» */
+.message.claude .prose i { color: var(--opinion); font-weight: 600; }
 
 /* Lessons */
 .count-text { flex: none; font-variant-numeric: tabular-nums; }
@@ -412,18 +434,31 @@ img.mini { background: none; }
 /* The names of the steps: a card like the panel, on the other side of the board. Its frame is as wide as the list could be at most, which tells whether there is room for it. */
 .lesson-side { position: fixed; left: 0; top: calc(var(--top) + (100dvh - var(--top) - var(--size) - var(--bar)) / 2); width: max(0px, var(--shared) - var(--side)); height: calc(var(--size) + var(--bar)); pointer-events: none; }
 .lesson-list { position: absolute; left: var(--rest); width: var(--list-width); height: 100%; display: flex; flex-direction: column; border-radius: var(--radius-lg); background: var(--panel); pointer-events: auto; }
-.lesson-list > header { flex: none; display: flex; align-items: center; height: var(--bar); padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
+.lesson-list > header { flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--bar); padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
 .lesson-list > .step-list { flex: 1; padding: var(--space-2); }
-.lesson-list .step-list button { padding: var(--space-2); }
+.lesson-list .step-list :is(button, a) { padding: var(--space-2); }
 .step-list { list-style: none; display: grid; align-content: start; overflow-y: auto; scrollbar-width: thin; }
-.step-list button { display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--muted); text-align: left; white-space: normal; overflow-wrap: anywhere; }
-.step-list button:hover { color: var(--ink); }
+.step-list :is(button, a) { display: flex; align-items: flex-start; justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--muted); text-align: left; text-decoration: none; white-space: normal; overflow-wrap: anywhere; border-radius: var(--radius-md); }
+.step-list :is(button, a):hover { color: var(--ink); }
 .step-list [aria-current] { background: var(--raised); color: var(--ink); }
 .step-mark { flex: none; display: grid; place-items: center; width: 20px; height: 24px; }
 button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color: transparent; background: none; color: var(--muted); }
 .popover-window:has(> .step-list) { padding: var(--space-2); }
 .popover-window > .step-list { max-height: min(480px, 60dvh); }
-.popover-window > .step-list [aria-current] { background: var(--panel); }
+.popover-window .step-list [aria-current] { background: var(--panel); }
+/* The name of the lesson opens the list of the others. In the card that window is as wide as the card. */
+.popover:has(> .lesson-name) { flex: 1; }
+.lesson-name { justify-content: flex-start; max-width: calc(100% + var(--space-2)); min-height: 48px; margin-left: calc(var(--space-2) * -1); padding: 0 var(--space-2); border: 0; background: none; text-align: left; white-space: normal; }
+.lesson-name .two-lines { flex: 0 1 auto; }
+.lesson-name svg { color: var(--muted); }
+.lesson-list > header { position: relative; }
+.lesson-list .popover:has(> .lesson-name) { position: static; }
+.lesson-list .popover-window { left: var(--space-2); right: var(--space-2); width: auto; }
+.popover-window:has(> .lesson-menu) { padding: var(--space-2); }
+.lesson-menu { display: grid; gap: var(--space-2); max-height: min(640px, 60dvh); overflow-y: auto; scrollbar-width: thin; }
+.lesson-menu h3 { padding: var(--space-2); color: var(--ink); }
+.lesson-menu .step-list { overflow: visible; }
+.panel-header > .step-title { flex: 1; }
 .step-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .pips { display: flex; gap: var(--space-1); }
 .pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
@@ -549,9 +584,8 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .look-tune { grid-area: 1 / 3; overflow-y: auto; scrollbar-width: thin; display: grid; align-content: start; gap: var(--space-6); margin-top: var(--bar); padding: 0 var(--space-6) var(--space-6); }
 .look-sample { grid-area: 1 / 2; display: grid; place-items: center; padding: var(--space-6); border: solid var(--line); border-width: 0 1px; container-type: size; }
 .preview { position: relative; width: min(100cqw, 100cqh); }
-.preview > i { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; }
+.preview i { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; }
 .picks { display: grid; align-content: start; gap: var(--space-1); }
-.picks.pairs { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .picks-title { padding: var(--space-2) var(--space-2) 0; color: var(--muted); font-size: 13px; line-height: 20px; }
 .pick { display: flex; align-items: center; border: 1px solid transparent; border-radius: var(--radius-md); transition: background 0.12s; }
 .pick:hover { background: var(--raised); }
@@ -566,8 +600,6 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .thumb piece { position: absolute; width: 33.333%; height: 33.333%; background-size: cover; }
 .thumb .king { left: 66.667%; top: 0; }
 .thumb .knight { left: 33.333%; top: 66.667%; }
-.pairs .thumb { width: 42px; height: 42px; }
-.pairs > .pick > button { gap: var(--space-2); }
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .presets > * { flex: 1 1 260px; min-width: 0; }
 .presets-now { width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); gap: var(--space-3); justify-content: flex-start; text-align: left; }
@@ -618,7 +650,8 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .inline-form input { flex: 1; }
 .toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 40; padding: var(--space-3) var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-wrap: anywhere; max-height: 50%; overflow-y: auto; }
 .toast:has(button) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.toast.floating, .page > .toast { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
+.toast-place { display: contents; }
+.toast.floating, .page > .toast, .toast-place > .toast { position: fixed; left: auto; bottom: 72px; max-width: 360px; }
 .add-games { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .add-games p { flex: 1; }
 .add-games textarea { order: 1; }
@@ -628,11 +661,13 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 .qr { width: 176px; background: #fff; border-radius: var(--space-2); }
 
 @media (max-width: 1199px) { .settings-window[open] { grid-template-columns: 208px minmax(0, 1fr) 352px; } }
-@media (max-width: 1199px) { .pairs .thumb { width: 36px; height: 36px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
+@media (min-width: 768px) and (max-width: 1339px) { .with-coach span { display: none; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
-  :root { --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
-  .app { grid-template-rows: minmax(0, 1fr) var(--bar); }
+  /* A narrow window has its sections at the bottom, so its buttons get a strip of their own. */
+  :root { --strip: env(titlebar-area-height, 0px); --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }
+  .app { grid-template-rows: minmax(0, 1fr) var(--bar); padding-top: var(--strip); }
+  .app::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--strip); app-region: drag; }
   .top { grid-row: 2; gap: 0; padding: 0; border-bottom: 0; border-top: 1px solid var(--line); }
   .travel { display: none; }
   nav { gap: 0; height: 100%; }
@@ -645,7 +680,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .back { height: 24px; }
   .tiles { gap: var(--space-2); }
   .add-games p { flex-basis: 100%; min-height: 24px; }
-  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; }
+  .board-screen, .board-screen.no-bar { --bar-place: 0px; --size: round(down, min(100vw, 100dvh - var(--strip) - 340px), 8px); width: auto; justify-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0; }
   .board-row, .no-bar .board-row { grid-template-columns: var(--size); justify-content: center; gap: 0; }
   .bar { height: var(--eval); border-radius: 0; }
   .bar-white { transform: scaleX(var(--share)); transform-origin: left; }
@@ -670,10 +705,10 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .rows.wrap .text { padding: var(--space-2) 0; }
   .popover-window, .panel-header > .popover:first-child .popover-window { position: fixed; inset: auto 0 0 0; width: auto; padding: var(--space-6) var(--space-4) var(--space-8); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .lesson-side { display: none; }
-  .popover-window:has(> .step-list) { padding: var(--space-3) var(--space-1) var(--space-6); }
+  .popover-window:has(> .step-list, > .lesson-menu) { padding: var(--space-3) var(--space-1) var(--space-6); }
   .popover-window:has(> .menu-list) { width: auto; padding: var(--space-3) var(--space-1) var(--space-6); }
   .menu-list button { min-height: var(--touch); }
-  .step-list button { min-height: var(--control); }
+  .step-list :is(button, a) { min-height: var(--control); }
   .presets .popover-window { width: auto; max-height: 56dvh; padding: var(--space-3); }
   .review { height: 116px; }
   .row.wrap { flex-wrap: wrap; padding: var(--space-3) 0; }
@@ -714,12 +749,12 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .shelf-side .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shelf-side + .module-part { gap: var(--space-6); }
   .shelf-side + .module-part > section { gap: var(--space-3); }
-  .shelf-search .narrow-only { display: inline-flex; }
+  .shelf-search .narrow-only, .page-header > .narrow-only { display: inline-flex; }
   .shelf-side + .module-part h2 { min-height: 0; }
   .shelf-filters:not(.open) { display: none; }
   .shelf-filters .chip { min-height: var(--control); }
   .shelf-filters .popover-window { inset: auto 0 0 0; z-index: 50; }
-  .settings-window { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .settings-window { inset: var(--strip) 0 0; width: 100vw; max-width: none; height: calc(100dvh - var(--strip)); max-height: none; margin: 0; border: 0; border-radius: 0; }
   .settings-window[open] { display: flex; flex-direction: column; }
   .settings-window > header { flex: none; gap: 0; padding: 0 var(--space-4); border-bottom: 1px solid var(--line); }
   .settings-window > .icon-button { top: calc((var(--bar) - var(--control)) / 2); }

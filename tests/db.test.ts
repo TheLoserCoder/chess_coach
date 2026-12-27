@@ -28,6 +28,17 @@ function judgeAll(lossOf: (move: Pending) => number, now?: number): Pending[] {
 }
 
 describe('database', () => {
+  it('keeps a loaded set of pieces only when it is whole', () => {
+    const picture = `data:image/svg+xml;base64,${Buffer.from('<svg/>').toString('base64')}`;
+    const files = Object.fromEntries([...'wb'].flatMap((color) => [...'KQRBNP'].map((role) => [color + role, picture])));
+    expect(() => db.savePieces({ files: { ...files, bN: undefined } })).toThrow('bN');
+    expect(() => db.savePieces({ files: { ...files, bN: 'data:text/html;base64,AA==' } })).toThrow('bN');
+    const { id } = db.savePieces({ files });
+    expect(Buffer.from(db.piece({ id, piece: 'bN' }).data).toString()).toBe('<svg/>');
+    expect(db.removePieces({ id })).toEqual({ removed: 12 });
+    expect(db.piece({ id, piece: 'bN' })).toBeUndefined();
+  });
+
   it('keeps only the first answer in a position of one game', () => {
     expect(db.addGame({ game: game('a'), moves: [move('p1'), move('p2')] })).toEqual({ added: 2 });
     expect(db.addGame({ game: game('a'), moves: [move('p1', 'a2a4')] })).toEqual({ added: 0 });
@@ -159,4 +170,18 @@ describe('games and puzzles of the start screen', () => {
     expect([...db.knownPuzzles(2)].sort()).toEqual(['mined', 'x', 'y']);
     expect([...db.knownPuzzles(30 * DAY)].sort()).toEqual(['mined', 'x']);
   });
+});
+
+it('keeps bookmarks, the newest first, and saving a known one changes its title and tags', () => {
+  const place = { course: 'c', lesson: 'l', step: 's', courseTitle: 'C', lessonTitle: 'L', spot: { path: ['e2e4'], at: 1 } };
+  const position = { id: 'position:x', title: 'Моя', fen: 'x', side: 'white', at: 1, tags: ['атака'] };
+  const step = { id: 'step:c/s', title: 'Раздел', fen: 'y', side: 'black', at: 2, tags: [], place };
+  db.saveBookmark(position);
+  db.saveBookmark(step);
+  expect(db.bookmarks()).toEqual([step, position]);
+  db.saveBookmark({ ...position, title: 'Другая', tags: ['атака', 'эндшпиль'], at: 5 });
+  expect(db.bookmarks()[1]).toEqual({ ...position, title: 'Другая', tags: ['атака', 'эндшпиль'] });
+  expect(db.removeBookmark({ id: step.id })).toEqual({ removed: 1 });
+  expect(db.bookmarks()).toHaveLength(1);
+  expect(() => db.saveBookmark({ ...position, title: '' })).toThrow('title');
 });

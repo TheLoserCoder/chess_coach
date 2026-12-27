@@ -4,7 +4,8 @@ import type { Course, Lesson, Step, StepProgress } from '../../lib/course';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { endOfStep } from '../../lib/place';
-import { Empty, IconButton, Popover } from '../kit';
+import { StepBookmark } from '../BookmarkButtons';
+import { Empty, IconButton, Popover, useToast } from '../kit';
 import { go, href } from '../router';
 import { useScreen, useTutor } from '../tutor/store';
 import { describe } from '../tutor/describe';
@@ -12,6 +13,7 @@ import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
 import type { Frame } from './frame';
 import { Learn } from './Learn';
+import { LessonMenu, type LessonGroup } from './LessonMenu';
 import { Reading } from './Reading';
 import { Sparring } from './Sparring';
 import { StepList } from './StepList';
@@ -35,12 +37,14 @@ interface Props {
   list: boolean;
   /** Whether these are steps that are due, not a lesson. */
   review: boolean;
+  /** The lessons to switch between. */
+  groups: LessonGroup[];
   /** The lesson before this one: going back from the first step leads to its last one. */
   previous?: Lesson;
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, review, previous }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, review, groups, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => {
@@ -58,6 +62,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     return place && place.step === stepId ? place.spot : stepId && spots.get(stepId);
   }, [course.id, id, stepId, spots]);
   const [listed, side] = useStepSide(list);
+  const [toast, say] = useToast();
   // A branch has the screen to itself.
   const branch = useTutor((state) => !!state.branch);
   if (!item) {
@@ -105,6 +110,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   const { assists } = settings;
   const several = items.length > 1;
   const count = `${index + 1} / ${items.length}`;
+  const name = <LessonMenu course={course} id={id} title={title} groups={groups} progress={progress} leave={close} />;
   const frame: Frame = {
     course,
     scene: item.step.id,
@@ -120,14 +126,17 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
       savePlace(course.id, id, item.step.id, left);
     },
     save: (mistakes, repeat) => save(item, mistakes, repeat),
-    header: (
+    titled: listed,
+    header: (step) => (
       <>
-        <h2 className="two-lines">{title}</h2>
-        {listed || !several ? <span className="muted count-text">{count}</span> : (
+        {listed ? step || <h2 className="two-lines">{title}</h2> : name}
+        {listed ? null : !several ? <span className="muted count-text">{count}</span> : (
           <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
             {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />}
           </Popover>
         )}
+        {/* Games with a rival are made by the trainer and are no steps of a lesson. */}
+        {!item.lesson.id.startsWith('~') && <StepBookmark course={course} item={item} spot={() => spots.get(item.step.id) ?? spot} say={say} />}
         <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" data-tip="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         {!listed && (
           <span className="steps" aria-hidden="true">
@@ -143,7 +152,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     <>
       {side(!branch && (
         <>
-          <header><h2>Разделы урока</h2></header>
+          <header>{name}<span className="muted count-text">{count}</span></header>
           <StepList items={items} index={index} progress={progress} open={setIndex} />
         </>
       ))}
@@ -151,6 +160,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         : step.type === 'puzzle' ? <Drill key={step.id} step={step} frame={frame} />
         : step.type === 'line' && step.play ? <Learn key={step.id} step={step} frame={frame} />
         : <Reading key={step.id} step={step} frame={frame} />}
+      {toast && <div className="toast-place">{toast}</div>}
     </>
   );
 }

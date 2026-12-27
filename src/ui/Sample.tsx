@@ -13,9 +13,10 @@ export function Sample({ arrows = ARROWS }: { arrows?: BoardArrow[] }) {
   return (
     <div className="look-sample">
       <div className="preview">
-        <MiniBoard fen={FEN} arrows={arrows} />
-        <i className="moved-from" style={place('b1')} />
-        <i className="moved-to" style={place('c3')} />
+        <MiniBoard fen={FEN} arrows={arrows}>
+          <i className="moved-from" style={place('b1')} />
+          <i className="moved-to" style={place('c3')} />
+        </MiniBoard>
       </div>
     </div>
   );

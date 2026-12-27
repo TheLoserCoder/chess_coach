@@ -1,4 +1,4 @@
-/** The course format. The server (server/courses.mjs) checks it, docs/agent-api.md describes it. */
+/** The course format. The server (server/courses.mjs) checks it, docs/agent/lessons.md describes it. */
 export type Side = 'white' | 'black';
 
 export interface Shape {

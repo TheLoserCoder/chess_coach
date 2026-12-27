@@ -115,10 +115,10 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
         rival ? null : <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />,
         rival ? null : frame.barButton,
       ]}
-      header={frame.header}
+      header={frame.header(<h2 className="two-lines">{step.title ?? step.goal}</h2>)}
       footer={frame.footer(end ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button> : undefined)}
     >
-      <h2>{step.title ?? step.goal}</h2>
+      {!frame.titled && <h2>{step.title ?? step.goal}</h2>}
       {step.title && <p>{step.goal}</p>}
       <div className="task" role="status"><p className={end ? (won ? 'good' : 'bad') : 'muted'}>{text}</p></div>
       {step.text && !node.parent && <Prose text={step.text} />}

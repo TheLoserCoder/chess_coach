@@ -1,8 +1,9 @@
-import { ArrowLeft, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Plus, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowLeft, Bookmark, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Bone } from '../bones';
+import { Chips, NewTag, TagPicker } from '../Filters';
 import { Empty, IconButton, Meter, Popover } from '../kit';
 import { href, replace } from '../router';
 import { read, write } from '../sync';
@@ -33,37 +34,6 @@ export const libraryAddress = () => lastAddress;
 
 /** Tags are kept on courses; under this name, which no course can have, are those that must stay without any course. */
 const OWN = '~tags';
-
-/** A field for a new tag. A name that differs only in case is the tag that is there already. */
-function NewTag({ all, onAdd }: { all: string[]; onAdd: (name: string) => void }) {
-  const [name, setName] = useState('');
-  const add = (event: FormEvent) => {
-    event.preventDefault();
-    const clean = name.trim();
-    if (clean) onAdd(all.find((item) => item.toLowerCase() === clean.toLowerCase()) ?? clean);
-    setName('');
-  };
-  return (
-    <form className="inline-form" onSubmit={add}>
-      <input aria-label="Новый тег" placeholder="Новый тег" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-      <IconButton icon={Plus} label="Добавить тег" type="submit" />
-    </form>
-  );
-}
-
-/** Which tags a module has, with a field for a new one. */
-function TagPicker({ chosen, all, onToggle }: { chosen: string[]; all: string[]; onToggle: (name: string, on: boolean) => void }) {
-  return (
-    <div className="tag-window">
-      <NewTag all={all} onAdd={(name) => onToggle(name, true)} />
-      <div className="filters">
-        {all.map((item) => (
-          <button key={item} className="chip" aria-pressed={chosen.includes(item)} onClick={() => onToggle(item, !chosen.includes(item))}>{item}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 interface TagEditorProps {
   all: string[];
@@ -110,29 +80,6 @@ function TagEditor({ all, modules, onAdd, onRename, onToggle }: TagEditorProps) 
       ))}
       <p className="muted">Чтобы убрать тег, сотрите его название. Кнопка справа выбирает модули.</p>
     </div>
-  );
-}
-
-interface ChipsProps {
-  label: string;
-  options: (readonly [string, string])[];
-  chosen: string[];
-  /** Whether anything would be left with this option on. */
-  possible: (key: string) => boolean;
-  onToggle: (key: string) => void;
-  extra?: ReactNode;
-}
-
-function Chips({ label, options, chosen, possible, onToggle, extra }: ChipsProps) {
-  return (
-    <section>
-      <header><h2>{label}</h2>{extra}</header>
-      <div className="filters" role="group" aria-label={label}>
-        {options.map(([key, name]) => (
-          <button key={key} className="chip" aria-pressed={chosen.includes(key)} disabled={!chosen.includes(key) && !possible(key)} onClick={() => onToggle(key)}>{name}</button>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -290,6 +237,7 @@ export function Library({ query }: { query: URLSearchParams }) {
         <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
           {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
+        <a className="button icon-button narrow-only" href="#/bookmarks" aria-label="Закладки"><Bookmark size={20} strokeWidth={1.75} /></a>
         <ManageMenu label="Действия со всеми уроками" actions={allActions(items.some((item) => item.started))} />
       </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}

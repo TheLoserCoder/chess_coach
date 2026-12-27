@@ -1,14 +1,12 @@
 import { ArrowUpDown, RotateCcw, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
-import { pathsOf } from '../../lib/lesson';
-import { matching, ucis, wayOf, type ReadingSpot } from '../../lib/place';
+import { readingAt, ucis, type ReadingSpot } from '../../lib/place';
 import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
-import { AsidePanel, HelpButton } from './AsidePanel';
+import { AsidePanel, AsideTitle, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
-import { MoveText } from './MoveText';
 import { Prose } from './Prose';
 import { StageBoard } from './Stage';
 import { Transcript } from './Transcript';
@@ -22,14 +20,7 @@ const noMoves: CourseMove[] = [];
 export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; frame: Frame; onRepeat?: () => void }) {
   const start = step.fen ?? START_FEN;
   const main = step.type === 'line' ? step.moves : noMoves;
-  const [left] = useState(() => {
-    const spot = frame.spot as ReadingSpot | undefined;
-    if (!spot) return { path: main, at: 0 };
-    const same = matching(main, spot.path);
-    if (same === spot.path.length) return { path: main, at: Math.min(spot.at, main.length) };
-    const way = wayOf(pathsOf(main), spot.path);
-    return way ? { path: way, at: Math.min(spot.at, way.length) } : { path: main, at: Math.min(spot.at, same) };
-  });
+  const [left] = useState(() => readingAt(main, frame.spot as ReadingSpot | undefined));
   const [path, setPath] = useState(left.path);
   const [at, setAt] = useState(left.at);
   const [seen, setSeen] = useState(left.at);
@@ -90,6 +81,10 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
   const game = step.type === 'line' ? step.game : undefined;
   const players = game && [game.white, game.black].filter(Boolean).join(' – ');
   const more = main.length > 0 && !(at === path.length && path === main);
+  const learning = !!onRepeat && step.type === 'line';
+  const name = (step.title || learning) && (
+    <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={learning ? { clean: Math.min(repeat, progress?.streak ?? 0), of: repeat } : undefined} />
+  );
   return (
     <BoardScreen
       orientation={orientation}
@@ -128,7 +123,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}
-      header={frame.header}
+      header={frame.header(name && <AsideTitle aside={aside}>{name}</AsideTitle>)}
       footer={frame.footer(
         away ? (
           <button className="primary" onClick={aside.leave}><Undo2 size={18} />К уроку</button>
@@ -142,9 +137,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
       )}
     >
       <AsidePanel aside={aside} frame={frame}>
-        {onRepeat && step.type === 'line'
-          ? <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={{ clean: Math.min(repeat, progress?.streak ?? 0), of: repeat }} />
-          : step.title && <h2><MoveText text={step.title} reader={story.reader()} /></h2>}
+        {!frame.titled && name}
         {onRepeat && (
           <div className="task">
             <p role="status">{read ? 'Теперь повторите эти ходы сами.' : 'Сначала посмотрите ходы с объяснениями, потом повторите их сами.'}</p>

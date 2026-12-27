@@ -2,9 +2,9 @@ import { LayoutGrid, MoveUpRight, SlidersHorizontal, Volume2, X } from 'lucide-r
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
+import { AgentPrompt } from './AgentPrompt';
 import { api, type AppInfo } from './api';
 import { ArrowSettings } from './ArrowSettings';
-import { install, useWindowState } from './install';
 import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
@@ -71,32 +71,13 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
                 </select>
               </div>
             </section>
-            <WindowTitle />
+            <AgentPrompt />
             <Device />
           </div>
         )}
       </div>
     </dialog>
     </>
-  );
-}
-
-/** How to put the bar on top in place of the window's title. The browser lets only the player do it. */
-function WindowTitle() {
-  const state = useWindowState();
-  if (state === 'none' || state === 'merged') return null;
-  return (
-    <section>
-      <h3>Окно без заголовка</h3>
-      {state === 'offer' ? (
-        <>
-          <p className="muted">Разделы встанут на место заголовка Windows. Для этого тренажёр нужно один раз установить как приложение браузера: уроки и настройки останутся на месте.</p>
-          <button onClick={() => void install()}>Установить</button>
-        </>
-      ) : (
-        <p className="muted">Нажмите стрелку вверх в заголовке установленного окна, рядом с кнопкой «Свернуть». Заголовок спрячется, и разделы встанут на его место.</p>
-      )}
-    </section>
   );
 }
 

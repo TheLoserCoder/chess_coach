@@ -9,11 +9,11 @@ import { analyse } from './stockfish.mjs';
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const SQUARE = /^[a-h][1-8]$/;
 /** Stages of learning: ideas, main moves, traps, puzzles, unusual moves, plans, model games, play against Maia. */
-const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
+export const KINDS = ['article', 'opening', 'traps', 'puzzles', 'offbeat', 'plans', 'games', 'practice'];
 const SIDES = ['white', 'black'];
-const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
+export const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
 /** Fields of each step type besides the common ones. */
-const FIELDS = {
+export const FIELDS = {
   text: ['fen', 'orientation', 'shapes'],
   line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves', 'next'],
   puzzle: ['puzzle', 'fen', 'solution', 'hints', 'wrong', 'explain', 'next', 'rating', 'source'],
@@ -403,6 +403,16 @@ export function outlineOf({ check, sections, ...course }) {
   };
 }
 
+/** The module with the lessons that Claude makes for this player out of their own positions. */
+export const PERSONAL = 'coach';
+const personal = {
+  id: PERSONAL, title: 'Разборы с тренером', side: 'both', group: 'ideas', tags: [], openings: [],
+  summary: 'Личные уроки, которые Claude собрал по вашим позициям и вопросам.',
+  sections: [{ id: 'lessons', title: 'Разборы', kind: 'games', lessons: [] }],
+};
+/** A lesson as the only one of a personal module, for the checks. */
+export const asPersonal = (lesson) => ({ ...personal, sections: [{ ...personal.sections[0], lessons: [lesson] }] });
+
 export function openCourses({ ready, own, puzzles }) {
   const fileOf = (folder, id) => {
     if (!ID.test(id)) throw new RequestError('Неверный id курса');
@@ -477,6 +487,13 @@ export function openCourses({ ready, own, puzzles }) {
   return {
     get,
     validate,
+    /** The course without texts and moves: enough to find the place of a lesson. */
+    outline: async (id) => outlineOf(await get(id)),
+    async lesson(id, sectionId, lessonId) {
+      const lesson = (await get(id)).sections.find((section) => section.id === sectionId)?.lessons.find((item) => item.id === lessonId);
+      if (!lesson) throw new RequestError('Нет такого урока', 404);
+      return lesson;
+    },
     save: (id, input) => inTurn(() => store(id, input)),
 
     async list() {
@@ -502,6 +519,17 @@ export function openCourses({ ready, own, puzzles }) {
         if (index < 0) section.lessons.push(next);
         else section.lessons[index] = next;
         return store(id, course);
+      }),
+
+    /** Adds a lesson to the personal module or replaces the one with the same id. */
+    savePersonal: (lesson) =>
+      inTurn(async () => {
+        const course = (await read(own, PERSONAL)) ?? asPersonal(lesson);
+        const { lessons } = course.sections[0];
+        const index = lessons.findIndex((item) => item.id === lesson.id);
+        if (index < 0) lessons.push(lesson);
+        else lessons[index] = lesson;
+        return store(PERSONAL, course);
       }),
 
     async remove(id) {

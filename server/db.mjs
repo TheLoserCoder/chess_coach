@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -11,7 +12,7 @@ const intervals = [1, 3, 7, 21, 60];
 /** The player's puzzle rating before the first puzzle, if the settings name none. */
 const FIRST_RATING = 1100;
 
-const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'network'];
+const STATE_KEYS = ['tree', 'game', 'sandbox', 'settings', 'nick', 'places', 'match', 'network', 'branches'];
 
 const schema = `
   PRAGMA journal_mode = WAL;
@@ -37,15 +38,22 @@ const schema = `
   CREATE TABLE IF NOT EXISTS course_removed (
     course TEXT NOT NULL, lesson TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (course, lesson)
   );
+  CREATE TABLE IF NOT EXISTS bookmarks (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, fen TEXT NOT NULL, side TEXT NOT NULL, at INTEGER NOT NULL, place TEXT,
+    tags TEXT NOT NULL DEFAULT '[]'
+  );
   CREATE TABLE IF NOT EXISTS puzzle_runs (
     id INTEGER PRIMARY KEY, puzzle TEXT NOT NULL, rating INTEGER, opening TEXT, solved INTEGER NOT NULL, at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY, message TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS own_pieces (id TEXT NOT NULL, piece TEXT NOT NULL, type TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, piece));
   CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS moves_key ON moves (key);
 `;
 
 /** Columns added after the first version. Older databases get them here and keep everything they have. */
 const added = {
+  bookmarks: { tags: "TEXT NOT NULL DEFAULT '[]'" },
   games: { clock: 'TEXT', opening: 'TEXT' },
   moves: {
     at: 'TEXT', chanceBefore: 'REAL', chanceAfter: 'REAL', gift: 'REAL', detail: 'TEXT',
@@ -64,6 +72,8 @@ function upgrade(db, file) {
   if (file !== ':memory:' && db.prepare('SELECT 1 FROM moves LIMIT 1').get() && !existsSync(copy)) db.prepare('VACUUM INTO ?').run(copy);
   db.exec(`BEGIN; ${missing.join('; ')}; UPDATE moves SET at = (SELECT playedAt FROM games WHERE id = gameId) WHERE at IS NULL; COMMIT`);
 }
+
+const PIECES = [...'wb'].flatMap((color) => [...'KQRBNP'].map((role) => color + role));
 
 /** Only mistakes from games come back as tasks: the others are tasks already. */
 const FROM_GAMES = "('maia', 'import')";
@@ -120,6 +130,12 @@ export function openDatabase(file) {
            WHERE g.source IN ${FROM_GAMES} GROUP BY g.id ORDER BY g.playedAt DESC`),
 
     gameMoves: (id) => all('SELECT fen, uci FROM moves WHERE gameId = ? ORDER BY id', id),
+
+    /** One game with all that is known about the player's own moves in it. */
+    storedGame(id) {
+      const [game] = all('SELECT id, source, playedAt, side, opponent, result, clock FROM games WHERE id = ?', id);
+      return game && { game, own: all('SELECT fen, uci, assisted, book, kind, detail FROM moves WHERE gameId = ? ORDER BY id', id) };
+    },
 
     progress: () => all('SELECT count(*) AS total, coalesce(sum(rules >= ?), 0) AS done FROM moves', RULES)[0],
 
@@ -277,6 +293,55 @@ export function openDatabase(file) {
       }
       run('INSERT INTO course_categories VALUES (?, ?) ON CONFLICT (course) DO UPDATE SET names = excluded.names', course, JSON.stringify([...new Set(names)]));
       return { names };
+    },
+
+    /** Positions and steps of lessons to come back to, the newest first. The format is in src/lib/bookmark.ts. */
+    bookmarks: () => all('SELECT * FROM bookmarks ORDER BY at DESC, id').map(({ place, tags, ...row }) => ({ ...row, tags: JSON.parse(tags), ...(place && { place: JSON.parse(place) }) })),
+    /** Adds a bookmark; of a known one the title and the tags change. */
+    saveBookmark({ id, title, fen, side, at, place, tags = [] }) {
+      const texts = [id, title, fen, ...(place ? [place.course, place.lesson, place.step] : [])];
+      const tagged = Array.isArray(tags) && tags.every((tag) => typeof tag === 'string' && tag && tag.length <= 40);
+      if (!tagged || !texts.every((text) => typeof text === 'string' && text) || title.length > 80 || !['white', 'black'].includes(side) || !Number.isInteger(at)) {
+        throw new RequestError('Нужны id, title до 80 символов, fen, side: white или black, at, tags: список до 40 символов, а для раздела урока place: {course, lesson, step}');
+      }
+      run(
+        'INSERT INTO bookmarks (id, title, fen, side, at, place, tags) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, tags = excluded.tags',
+        id, title, fen, side, at, place ? JSON.stringify(place) : null, JSON.stringify([...new Set(tags)]),
+      );
+      return {};
+    },
+    removeBookmark({ id }) {
+      if (typeof id !== 'string') throw new RequestError('Нужно поле id');
+      return { removed: Number(run('DELETE FROM bookmarks WHERE id = ?', id).changes) };
+    },
+
+    /** The conversation with Claude. Only the player clears it. */
+    chat: {
+      all: () => all('SELECT message FROM chat ORDER BY id').map(({ message }) => JSON.parse(message)),
+      put: (message) => void run('INSERT INTO chat VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET message = excluded.message', message.id, JSON.stringify(message)),
+      /** Everything before this id. */
+      forget: (id) => void run('DELETE FROM chat WHERE id < ?', id),
+      drop: (id) => void run('DELETE FROM chat WHERE id = ?', id),
+      clear: () => void run('DELETE FROM chat'),
+    },
+
+    /** A set of pieces the player loaded: twelve pictures as data addresses. */
+    savePieces({ files }) {
+      const rows = PIECES.map((piece) => {
+        const [, type, data] = /^data:(image\/(?:svg\+xml|png|webp));base64,([\w+/=]+)$/.exec(files?.[piece] ?? '') ?? [];
+        if (!data) throw new RequestError(`Нужна картинка ${piece}: SVG, PNG или WebP`);
+        return [piece, type, Buffer.from(data, 'base64')];
+      });
+      const id = `own-${randomUUID()}`;
+      db.exec('BEGIN');
+      for (const row of rows) run('INSERT INTO own_pieces VALUES (?, ?, ?, ?)', id, ...row);
+      db.exec('COMMIT');
+      return { id };
+    },
+    piece: ({ id, piece }) => all('SELECT type, data FROM own_pieces WHERE id = ? AND piece = ?', id, piece)[0],
+    removePieces({ id }) {
+      if (typeof id !== 'string') throw new RequestError('Нужно поле id');
+      return { removed: Number(run('DELETE FROM own_pieces WHERE id = ?', id).changes) };
     },
 
     /** What the player left open: the same game goes on from another device. */

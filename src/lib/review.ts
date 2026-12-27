@@ -21,6 +21,10 @@ export const titles: Record<Verdict, string> = {
   blunder: 'Грубая ошибка',
 };
 
+/** The name of a move that gave away `loss` percent of the chances. */
+export const verdictOf = (loss: number, best: boolean): Verdict =>
+  best ? 'best' : loss >= 15 ? 'blunder' : loss >= 10 ? 'mistake' : loss >= 5 ? 'inaccuracy' : 'good';
+
 /** Score of a finished position, or null when the game goes on. */
 export function finalScore(fen: string): Score | null {
   const end = outcome(fen);
@@ -44,16 +48,7 @@ export function reviewMove(before: Analysis, playedUci: string, afterFen: string
   const white = before.fen.split(' ')[1] === 'w';
   const side = (value: Score) => (white ? winPercent(value) : 100 - winPercent(value));
   const loss = side(best.score) - side(score);
-  const isBest = best.pv[0] === playedUci;
-  const verdict: Verdict = isBest
-    ? 'best'
-    : loss >= 15
-      ? 'blunder'
-      : loss >= 10
-        ? 'mistake'
-        : loss >= 5
-          ? 'inaccuracy'
-          : 'good';
+  const verdict = verdictOf(loss, best.pv[0] === playedUci);
 
   if (verdict === 'best' || verdict === 'good') {
     const text =

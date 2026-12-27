@@ -471,18 +471,38 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   // The list stands at the left edge of the window, the panel at the right one, level and equally far from the board.
   await choose(1);
   const at = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
-  const [side, bar, panel, heading, title] = [await at('.lesson-list'), await at('.bar'), await at('.panel-header h2'), await at('.lesson-side h2'), await at('.panel-body h2')];
+  const [side, bar, panel, heading] = [await at('.lesson-list'), await at('.bar'), await at('.panel-header h2'), await at('.lesson-side h2')];
   expect(bar.x - side.x - side.width).toBe(24);
   const right = await at('.panel');
   expect(right.width).toBe(side.width);
   expect([side.x, 1920 - right.x - right.width]).toEqual([16, 16]);
   expect(Math.abs(heading.y + heading.height / 2 - panel.y - panel.height / 2)).toBeLessThanOrEqual(1);
-  const first = await at('.step-list button span:last-child');
-  expect(Math.abs(first.y - title.y)).toBeLessThanOrEqual(1);
+  // The card has the name of the lesson, the panel that of the step, and nothing is said twice.
+  await expect(page.locator('.panel h2')).toHaveText([(await list.getByRole('button').first().locator('span').last().textContent())!]);
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(list).toHaveCount(0);
   await page.getByRole('button', { name: 'Разделы урока' }).click();
   await expect(list.locator('[aria-current]')).toBeVisible();
+});
+
+test('the name of the lesson leads to the other lessons of the module', async ({ page }, info) => {
+  if (info.project.name !== 'phone') await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/#/lessons/traxler/what-is-it');
+  const name = page.getByRole('button', { name: /^Сменить урок/ });
+  await name.click();
+  const menu = page.getByRole('dialog', { name: /^Сменить урок/ });
+  await expect(menu.getByRole('heading', { name: 'Основы' })).toBeVisible();
+  await expect(menu.getByRole('heading', { name: 'Ловушки' })).toBeAttached();
+  await expect(menu.locator('[aria-current]')).toBeInViewport();
+  const other = menu.locator('a[href$="/first-moves"]');
+  const title = (await other.locator('span').last().textContent())!;
+  await other.click();
+  await expect(page).toHaveURL(/first-moves$/);
+  await expect(name).toHaveText(title);
+  await expect(menu).toHaveCount(0);
+  // Back leads to the lesson before, as after any other link.
+  await page.goBack();
+  await expect(page).toHaveURL(/what-is-it$/);
 });
 
 test('a learnt step picked from the list starts anew, with the showing', async ({ page }, info) => {
