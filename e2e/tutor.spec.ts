@@ -117,3 +117,24 @@ test('shows what people play in any position, and Maia\'s guess where games are 
   await page.goto('/#/play?fen=' + encodeURIComponent('8/5pk1/6p1/8/3R4/6P1/5PK1/3r4 w - - 0 40'));
   await expect(people.locator('h2')).toHaveText('Прогноз Maia', { timeout: 20_000 });
 });
+
+test('the coach explains both sides of a training game, and the game does not wait for it', async ({ page }) => {
+  await page.goto('/#/');
+  await page.getByRole('group', { name: 'Ваш цвет' }).getByRole('button', { name: 'Белые' }).click();
+  await page.getByRole('button', { name: 'Учебная партия с тренером' }).click();
+  await expect(page.getByText('Учебная партия: сделайте ход')).toBeVisible();
+  await move(page, 'e2e4');
+  const last = page.locator('.message.claude').last();
+  await expect(last.locator('.judged li')).toHaveCount(2, { timeout: 30_000 });
+  await expect(last.locator('.judged li').first()).toContainText('Вы');
+  await expect(last).toContainText('Объясняю ученик 1', { timeout: 20_000 });
+  await expect(last).toContainText('Партию веду не я.');
+  const told = await page.locator('.judged').count();
+  await move(page, 'd2d3');
+  await expect(page.locator('.judged')).toHaveCount(told + 1, { timeout: 30_000 });
+  await expect(last).toContainText('Объясняю ученик 2', { timeout: 20_000 });
+
+  // Without the explanations it is an ordinary game again.
+  await page.getByLabel('Объяснять ходы').uncheck();
+  await expect(page.getByRole('group', { name: 'Claude играет' })).toBeVisible();
+});

@@ -29,6 +29,8 @@ export interface Settings extends SoundLook {
   opponent: 'none' | 'white' | 'black';
   /** Maia avoids what the player already answers well. */
   awkward: boolean;
+  /** The coach explains every move of the game with Maia. */
+  coach: boolean;
   muted: boolean;
   look: Look;
   /** Sets of pieces the player loaded. */
@@ -46,6 +48,7 @@ const defaults: Settings = {
   rating: 1100,
   opponent: 'none',
   awkward: false,
+  coach: false,
   soundSet: 'wood',
   muted: false,
   sounds: {},

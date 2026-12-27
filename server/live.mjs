@@ -9,6 +9,10 @@ import { createWorkshop } from './workshop.mjs';
 const KEPT = 200;
 const ANSWER_IN = 6000;
 const COLORS = ['good', 'other', 'bad'];
+/** While the moves of a training game are explained, the game is the player's: the teacher may look things up and no more. */
+const LOOKUP = ['analyse', 'popular_moves', 'player_statistics', 'player_mistakes'];
+const MOVES_AT_ONCE = 6;
+const MATE_SOON = 5;
 
 const sideOf = (fen) => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
 const same = (a, b) => a.split(' ').slice(0, 4).join(' ') === b.split(' ').slice(0, 4).join(' ');
@@ -114,7 +118,7 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
     if (chat || !openChat) return;
     chat = openChat();
     // An answer that was cut off keeps the part that had been shown.
-    messages = chat.all().filter(({ role, text: said, lesson }) => role !== 'claude' || said || lesson).map(({ pending, step, ...message }) => message);
+    messages = chat.all().filter(({ role, text: said, lesson, moves }) => role !== 'claude' || said || lesson || moves).map(({ pending, step, ...message }) => message);
     nextId = (messages.at(-1)?.id ?? 0) + 1;
   };
   /** The position each teacher knows about, so that nobody moves in a position they have not seen. */
@@ -165,7 +169,7 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
   const extend = (message, part) => {
     Object.assign(message, part);
     // Words come many times a second; the whole answer is kept when it is over.
-    if (!message.pending || part.lesson) chat?.put(message);
+    if (!message.pending || part.lesson || part.moves) chat?.put(message);
     send('update', { message: { id: message.id, ...part } });
   };
 
@@ -209,6 +213,41 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
     };
   }
 
+  /** The board of a page as it was when `fen` stood on it: the game may have gone on since. */
+  function atMoment(page, fen) {
+    const board = boards.get(String(page));
+    const last = board ? board.fens.lastIndexOf(fen) : -1;
+    if (last < 0) return null;
+    return { ...board, fen, fens: board.fens.slice(0, last + 1), moves: board.moves.slice(0, last), last: null };
+  }
+
+  /** The last `plies` moves before a position, each with what the engine thinks of it. */
+  async function judged({ fens, moves }, plies) {
+    const count = Math.min(moves.length, MOVES_AT_ONCE, Math.max(1, Math.trunc(Number(plies)) || 1));
+    const first = moves.length - count;
+    const lib = await library();
+    // The same searches as in `facts`, so they are made once.
+    const found = await Promise.all(fens.slice(first).map((fen) => analyse({ fen, depth: 18, lines: 4 })));
+    return moves.slice(first).map((san, i) => {
+      const [before, after] = [found[i], found[i + 1]];
+      const fen = fens[first + i];
+      const sign = sideOf(fen) === 'white' ? 1 : -1;
+      const best = before.lines[0].san[0] === san;
+      // In a lost position the chances hardly fall, yet a move that lets the king be mated is no good move.
+      const mate = after.lines[0].score.mate * sign;
+      const mated = !best && mate < 0 && mate >= -MATE_SOON && !(before.lines[0].score.mate * sign < 0);
+      const share = lib.position({ fen }).moves.find((move) => move.san === san)?.share;
+      return {
+        san, by: sideOf(fen), before: fen, best,
+        lost: best ? 0 : Math.max(0, Math.round(sign * (before.lines[0].win - after.lines[0].win) * 10) / 10),
+        better: best ? [] : before.lines[0].san.slice(0, 5),
+        reply: after.over ? [] : after.lines[0].san.slice(0, 5),
+        ...(mated && { mated }),
+        ...(share === undefined ? {} : { share }),
+      };
+    });
+  }
+
   /** Sends an order to the page with the board and waits until the board shows `fen`. */
   async function order(type, data, fen, who) {
     const { page } = shown(who);
@@ -231,7 +270,8 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
 
   /** Positions of a line from the given position or from the one on the board, the first one included. */
   function along({ fen, moves }, who) {
-    const chess = readFen(fen || shown(who).fen);
+    // Claude inside the trainer speaks of the position it was asked about, even if the player has moved on.
+    const chess = readFen(fen || (who === 'tutor' && known.get(who)?.fen) || shown(who).fen);
     const fens = [chess.fen()];
     for (const san of splitMoves(moves)) {
       try {
@@ -439,6 +479,7 @@ claims стоят рядом с каждым comment, text и explain, как у
     recall();
     const tool = Object.hasOwn(tools, name) ? tools[name] : null;
     if (!tool || (tool.outside && who !== 'outside')) throw new RequestError(`Нет инструмента ${name}. Есть: ${Object.keys(tools).join(', ')}`, 404);
+    if (who === 'tutor' && messages.findLast(({ pending }) => pending)?.game && !LOOKUP.includes(name)) throw new RequestError('Это партия ученика с Maia: сейчас нужно только объяснить ходы. Позиция и линии уже даны.', 409);
     return tool.run(input ?? {}, who);
   };
 
@@ -449,6 +490,8 @@ claims стоят рядом с каждым comment, text и explain, как у
     turnTo: (page) => void (asking = String(page)),
     messages: () => (recall(), messages),
     facts,
+    atMoment,
+    judged,
     say,
     send,
     extend,
