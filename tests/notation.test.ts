@@ -6,6 +6,7 @@ import { createHistory } from '../src/lib/history';
 import { puzzleMoves } from '../src/lib/lesson';
 import { createReader } from '../src/lib/notation';
 import { START_FEN } from '../src/lib/tree';
+import { coursesDir } from './lessons';
 
 const at = (moves: string) => {
   const chess = new Chess();
@@ -31,7 +32,7 @@ describe('moves in texts', () => {
   });
 });
 
-const courses = readdirSync('content/courses').map((file) => JSON.parse(readFileSync(`content/courses/${file}`, 'utf8')) as Course);
+const courses = readdirSync(coursesDir).map((file) => JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8')) as Course);
 test.each(courses.map((course) => [course.title, course] as const))('every move in the texts of «%s» can be shown', (_, course) => {
   const history = createHistory(course);
   const missed: string[] = [];

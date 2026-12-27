@@ -40,6 +40,8 @@ export const OWN_MISTAKES = 3;
 export interface OpenLessons {
   course: Course;
   progress: ProgressMap;
+  /** Only the outline is here, the lessons are still to be loaded. */
+  absent?: boolean;
 }
 
 export interface PartState {
@@ -54,6 +56,8 @@ export interface PartState {
   at: number;
   open?: { course: Course; lesson: Lesson; steps?: string[] };
   theme?: string;
+  /** Its module must be loaded first. */
+  load?: boolean;
 }
 
 export interface DayState {
@@ -100,6 +104,7 @@ export function planOf(days: Day[], courses: OpenLessons[], rows: ProgressMap, m
         need: steps.length,
         at: Math.max(0, ...steps.map((step) => open.progress[step.id]?.at ?? 0)),
         open: { course: open.course, lesson, steps: part.steps },
+        load: open.absent,
       }];
     });
     const own = solved(rows, mistakeStep(day.id), OWN_MISTAKES);
@@ -113,10 +118,11 @@ export function planOf(days: Day[], courses: OpenLessons[], rows: ProgressMap, m
 
 /**
  * The lesson of today: the first unfinished day. A day finished today stays until the next one is begun, so that
- * the player sees that it is done.
+ * the player sees that it is done. Without the internet a day whose modules are not loaded waits for its turn.
  */
-export function todayOf(plan: DayState[], now = Date.now()): { state?: DayState; next?: DayState } {
-  const next = plan.find(({ done }) => !done);
+export function todayOf(plan: DayState[], now = Date.now(), online = true): { state?: DayState; next?: DayState } {
+  const left = plan.filter(({ done }) => !done);
+  const next = (online ? undefined : left.find(({ parts }) => !parts.some((part) => part.load && !partDone(part)))) ?? left[0];
   const last = plan.reduce<DayState | undefined>((best, state) => ((state.finished ?? 0) > (best?.finished ?? 0) ? state : best), undefined);
   const fresh = last && last.finished! >= new Date(now).setHours(0, 0, 0, 0);
   const begun = fresh && next?.parts.some(({ at }) => at > last.finished!);

@@ -1,6 +1,6 @@
 // The offline library: opening statistics, sample games and puzzles from the Lichess open database (CC0).
-// The packed file is in content/, scripts/build-library.py makes it. Files in content/packs/ add more games and
-// puzzles of single openings, scripts/build-packs.py makes them.
+// scripts/build-library.py makes the packed file, library.db.br. Files in packs/ next to it add more games and puzzles
+// of single openings, scripts/build-packs.py makes them. The trainer keeps both in data/packages.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -14,8 +14,6 @@ import { playUci, readFen, RequestError, splitMoves } from './chess.mjs';
 import { analyse } from './stockfish.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const packed = path.join(root, 'content', 'library.db.br');
-const packFolder = path.join(root, 'content', 'packs');
 /** Change it together with addPacks, so that old copies are made again. */
 const LAYOUT = '2';
 const decompress = promisify(brotliDecompress);
@@ -59,7 +57,10 @@ export function addPacks(db, texts) {
 }
 
 /** Unpacks the library next to the player's data. The name depends on the content, so an update replaces it. */
-async function unpack(folder) {
+async function unpack(folder, source) {
+  const packed = path.join(source, 'library.db.br');
+  const packFolder = path.join(source, 'packs');
+  if (!existsSync(packed)) throw new RequestError('База партий и задач ещё не загружена. Для этого один раз нужен интернет', 409);
   const names = (await readdir(packFolder).catch(() => [])).filter((name) => name.endsWith('.txt.br')).sort();
   const [data, ...packs] = await Promise.all([packed, ...names.map((name) => path.join(packFolder, name))].map((file) => readFile(file)));
   const hash = createHash('sha256').update(data);
@@ -67,7 +68,10 @@ async function unpack(folder) {
   hash.update(LAYOUT);
   const name = `library-${hash.digest('hex').slice(0, 12)}.db`;
   const file = path.join(folder, name);
-  if (existsSync(file)) return file;
+  if (existsSync(file)) {
+    await clean(folder, name);
+    return file;
+  }
   await mkdir(folder, { recursive: true });
   const part = `${file}.${process.pid}.part`;
   await writeFile(part, await decompress(data));
@@ -77,21 +81,31 @@ async function unpack(folder) {
   addPacks(db, (await Promise.all(packs.map((pack) => decompress(pack)))).map(String));
   db.close();
   await rename(part, file);
-  for (const old of await readdir(folder)) {
-    if (/^library-[0-9a-f]{12}\.db$/.test(old) && old !== name) await rm(path.join(folder, old), { force: true }).catch(() => {});
-  }
+  await clean(folder, name);
   return file;
 }
 
+/** Older libraries. One that is still open on Windows cannot be removed and goes the next time. */
+async function clean(folder, name) {
+  for (const old of await readdir(folder)) {
+    if (/^library-[0-9a-f]{12}\.db$/.test(old) && old !== name) await rm(path.join(folder, old), { force: true }).catch(() => {});
+  }
+}
+
+const open = async (folder, source) => createLibrary(new DatabaseSync(await unpack(folder, source), { readOnly: true }));
 let opening;
-export function openLibrary(folder = path.join(root, 'data')) {
-  opening ??= unpack(folder)
-    .then((file) => createLibrary(new DatabaseSync(file, { readOnly: true })))
-    .catch((error) => {
-      opening = undefined;
-      throw error;
-    });
+/** `source` holds the packed files. */
+export function openLibrary(folder = path.join(root, 'data'), source = path.join(root, 'content')) {
+  opening ??= open(folder, source).catch((error) => {
+    opening = undefined;
+    throw error;
+  });
   return opening;
+}
+/** After new games and puzzles were loaded. Until they are unpacked the library before them answers. */
+export async function renewLibrary(folder, source) {
+  const fresh = await open(folder, source);
+  opening = Promise.resolve(fresh);
 }
 
 const limited = (value, high, otherwise) => Math.min(high, Math.max(1, Math.trunc(Number(value)) || otherwise));

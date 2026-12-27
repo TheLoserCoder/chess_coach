@@ -10,12 +10,13 @@ import { DaySide, useDayPart } from './days';
 import { Bone, BoneBoard, BoneRows, usualRows, type RowShape } from './bones';
 import { Cover } from './lesson/Cover';
 import { Exam } from './lesson/Exam';
+import { LoadButton } from './lesson/Load';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
-import { ManageMenu, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
+import { ManageMenu, nameOf, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
 import { Stage } from './lesson/Stage';
 import { useStepSide } from './lesson/StepSide';
-import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
+import { summaryOf, useCourse, useCourses, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
 import { useShape } from './useLoaded';
 
@@ -293,6 +294,8 @@ function LessonBones({ list, bar }: { list: boolean; bar: boolean }) {
 
 function CourseView({ id, lessonId, query, settings, change }: { id: string; lessonId?: string; query: URLSearchParams } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
+  const { missing } = useCourses(!!error && !course);
+  const absent = course ? undefined : missing?.find((item) => item.course.id === id);
   const sides = useMemo(() => (course ? moduleOf(course) : []), [course]);
   const open = useMemo(() => (course && progress ? { course, progress } : undefined), [course, progress]);
   const dayId = lessonId ? query.get('day') : null;
@@ -301,6 +304,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   if (!course || !progress || (dayId && !day.state && !day.error)) {
     const early = lessonId ? undefined : lastSeen(id);
     if (early && !error) return <Contents open={early} query={query} />;
+    if (error && absent) return <main className="page"><Empty text={`Модуль «${nameOf(absent.course)}» ещё не загружен.`} action={<LoadButton item={absent} />} /></main>;
     if (error) return <main className="page"><Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} /></main>;
     return lessonId ? <LessonBones list={hasList(lessonId)} bar={settings.assists.bar} /> : <ContentsBones id={id} />;
   }

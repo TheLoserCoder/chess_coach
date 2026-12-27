@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { Course, StepProgress } from '../src/lib/course';
 import { allLessons, dueItems } from '../src/lib/lesson';
 import { awardsOf, countOf, draw, expand, findLesson, moduleOf, RIVALS, toPass, withoutRemoved } from '../src/lib/module';
+import { coursesDir } from './lessons';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const line = (id: string) => ({ id, type: 'line' as const, fen: START, orientation: 'white' as const, play: 'white' as const, moves: [] });
@@ -56,7 +57,7 @@ describe('a module', () => {
   });
 });
 
-const ready = readdirSync('content/courses').map((file) => JSON.parse(readFileSync(`content/courses/${file}`, 'utf8')) as Course);
+const ready = readdirSync(coursesDir).map((file) => JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8')) as Course);
 test.each(ready.map((item) => [item.title, item] as const))('«%s» has puzzles, exams and opponents for both sides, and traps if it is an opening', (_, item) => {
   for (const side of moduleOf(expand(item))) {
     // A module about ideas, not about an opening, has no opening traps to set.
