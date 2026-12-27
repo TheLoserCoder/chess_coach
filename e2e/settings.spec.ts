@@ -3,9 +3,9 @@ import { move } from './helpers';
 import { expect, test, type Page } from './test';
 
 /** The open settings survive a reload, as every step of the history does. */
-const open = async (page: Page, tab?: string) => {
+const open = async (page: Page, tab = 'Доска и фигуры') => {
   if (!(await page.evaluate(() => history.state?.settings))) await page.getByRole('button', { name: 'Настройки' }).click();
-  if (tab) await page.getByRole('tab', { name: tab }).click();
+  await page.getByRole('tab', { name: tab }).click();
 };
 /** Chooses a line in a drop-down list of presets. */
 const pick = async (page: Page, list: string, name: string | RegExp) => {
@@ -38,6 +38,38 @@ test('the board, its own colours and the pieces are chosen in the settings', asy
   await expect(page.locator('cg-board piece.king.white')).toHaveCSS('background-image', /^url\(/);
   // Letters keep the colour of the other squares.
   await expect(page.locator('.files .coord-light').first()).toHaveCSS('color', 'rgb(18, 52, 86)');
+});
+
+test('the theme recolours the whole trainer, stays after a reload and can follow the system', async ({ page }) => {
+  const back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const frame = page.locator('meta[name="theme-color"]');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/#/play');
+  expect(await back()).toBe('rgb(27, 23, 24)');
+  await open(page, 'Тема');
+  const themes = page.getByRole('group', { name: 'Тема' });
+  await expect(themes.getByRole('button', { name: 'Тёплая' })).toHaveAttribute('aria-pressed', 'true');
+  await themes.getByRole('button', { name: 'Снег' }).click();
+  expect(await back()).toBe('rgb(238, 241, 245)');
+  await expect(frame).toHaveAttribute('content', '#eef1f5');
+  // The board keeps its own colours.
+  expect(await variable(page, '--dark')).toBe('#a9704f');
+
+  // The theme is there before the program of the page has started.
+  await page.route('**/assets/*.js', (route) => route.abort());
+  await page.reload();
+  expect(await back()).toBe('rgb(238, 241, 245)');
+  await page.unroute('**/assets/*.js');
+  await page.reload();
+
+  await open(page, 'Тема');
+  await themes.getByRole('button', { name: 'Как в системе' }).click();
+  expect(await back()).toBe('rgb(27, 23, 24)');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(back).toBe('rgb(241, 233, 221)');
+  await themes.getByRole('button', { name: 'Чёрная' }).click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await back()).toBe('rgb(0, 0, 0)');
 });
 
 test('own pieces are loaded from pictures, kept and removed', async ({ page }) => {

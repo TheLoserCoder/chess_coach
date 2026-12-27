@@ -16,6 +16,7 @@ import { SettingsWindow } from './SettingsWindow';
 import { tuneSound } from './sound';
 import { Stats } from './Stats';
 import { loadSettings, save, type Settings } from './storage';
+import { applyTheme } from './themes';
 import { Tip } from './Tip';
 import { Today } from './Today';
 import { Training } from './Training';
@@ -40,6 +41,7 @@ export function App() {
   const change = useCallback((part: Partial<Settings>) => setSettings((all) => ({ ...all, ...part })), []);
   useEffect(() => save('settings', settings), [settings]);
   useLayoutEffect(() => applyLook(settings.look), [settings.look]);
+  useLayoutEffect(() => applyTheme(settings.theme), [settings.theme]);
   useLayoutEffect(() => tuneSound(settings), [settings]);
 
   const section = path[0] ?? '';

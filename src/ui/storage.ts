@@ -7,6 +7,7 @@ import { readSetup, START_SETUP, type Setup } from '../lib/setup';
 import { defaultLook, type Look, type OwnPieces } from './look';
 import type { Preset } from './presets';
 import type { SoundLook } from './sound';
+import type { ThemeChoice } from './themes';
 import { read, store } from './sync';
 
 export interface Assists {
@@ -32,6 +33,8 @@ export interface Settings extends SoundLook {
   /** The coach explains every move of the game with Maia. */
   coach: boolean;
   muted: boolean;
+  /** Colours of the whole interface; the board has its own in `look`. */
+  theme: ThemeChoice;
   look: Look;
   /** Sets of pieces the player loaded. */
   ownPieces: OwnPieces[];
@@ -53,6 +56,7 @@ const defaults: Settings = {
   muted: false,
   sounds: {},
   volume: 100,
+  theme: 'warm',
   look: defaultLook,
   ownPieces: [],
   presets: [],

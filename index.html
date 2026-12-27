@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1b1718" />
+    <script>
+      // The chosen theme is on the page before anything is drawn; src/ui/themes.ts takes over from here.
+      try {
+        const theme = JSON.parse(localStorage.getItem('settings'))?.theme ?? 'warm';
+        document.documentElement.dataset.theme = theme !== 'system' ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'warm';
+      } catch {}
+    </script>
     <title>Шахматный тренажёр</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
