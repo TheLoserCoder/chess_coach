@@ -39,6 +39,8 @@ export interface JudgedMove {
   best: boolean;
   /** Percent of the chances it gave away. */
   lost: number;
+  /** It lets the king be mated in a few moves, which counts more than the chances lost. */
+  mated?: boolean;
   /** The engine's own line from the same position, and its answer to the move. */
   better: string[];
   reply: string[];

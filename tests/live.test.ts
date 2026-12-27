@@ -369,6 +369,16 @@ describe('the coach in a training game', () => {
     expect(live.messages().at(-1).text).toContain('Конь g1 держит f3.');
   }, 15_000);
 
+  it('calls out a move that allows mate in a position that was lost anyway', async () => {
+    const moves = ['f3', 'e5', 'g4'];
+    const mating = async ({ fen }: { fen: string }) => ({ fen, lines: [{ san: ['x'], score: fen.includes('6P1') ? { mate: -1 } : { cp: -900 }, win: 1 }] });
+    const live = createLive({ analyse: mating, library });
+    openPage(live, moves);
+    const at = live.atMoment('p', new Chess('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2').fen());
+    expect(await live.judged(at, 3)).toMatchObject([{ san: 'f3' }, { san: 'e5' }, { san: 'g4', mated: true }]);
+    expect((await live.judged(at, 3))[0].mated).toBeUndefined();
+  });
+
   it('does nothing about a position that was taken back', () => {
     const { tutor } = make(['e4', 'e5'], 'black');
     expect(tutor.explain({ page: 'p', game: 'g', rival: 'black', fen: 'x', plies: 2 }, 1)).toEqual({ started: false });

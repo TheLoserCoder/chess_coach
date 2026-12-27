@@ -78,11 +78,11 @@ const color = { white: 'белыми', black: 'чёрными' };
 /** What Claude is asked after every pair of moves of a training game. */
 function commentOn({ at, moves }, over) {
   const player = at.side === 'white' ? 'black' : 'white';
-  const list = moves.map(({ san, by, best, lost, better, reply, share }, i) => ({
+  const list = moves.map(({ san, by, best, lost, better, reply, share, mated }, i) => ({
     move: `${Math.floor((at.moves.length - moves.length + i) / 2) + 1}${by === 'white' ? '.' : '...'}${san}`,
     by: by === player ? 'ученик' : 'Maia',
     back: moves.length - i,
-    best, lostChances: lost, better, strongestReply: reply, ...(share === undefined ? {} : { peoplePlayPercent: share }),
+    best, lostChances: lost, ...(mated && { allowsMate: true }), better, strongestReply: reply, ...(share === undefined ? {} : { peoplePlayPercent: share }),
   }));
   return `Учебная партия. Ученик играет ${color[player]}, соперник Maia: программа, которая ходит как человек${at.rating ? ` с рейтингом ${at.rating}` : ''}. Объясните новые ходы по порядку. Название оценки («Ошибка», «Хороший ход») ученик уже видит над вашим ответом, поэтому говорите о смысле.
 - Ход ученика: что он даёт. Если он плох, то чем его накажут, какой ход был сильнее и почему.

@@ -12,6 +12,7 @@ const COLORS = ['good', 'other', 'bad'];
 /** While the moves of a training game are explained, the game is the player's: the teacher may look things up and no more. */
 const LOOKUP = ['analyse', 'popular_moves', 'player_statistics', 'player_mistakes'];
 const MOVES_AT_ONCE = 6;
+const MATE_SOON = 5;
 
 const sideOf = (fen) => (fen.split(' ')[1] === 'w' ? 'white' : 'black');
 const same = (a, b) => a.split(' ').slice(0, 4).join(' ') === b.split(' ').slice(0, 4).join(' ');
@@ -232,12 +233,16 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
       const fen = fens[first + i];
       const sign = sideOf(fen) === 'white' ? 1 : -1;
       const best = before.lines[0].san[0] === san;
+      // In a lost position the chances hardly fall, yet a move that lets the king be mated is no good move.
+      const mate = after.lines[0].score.mate * sign;
+      const mated = !best && mate < 0 && mate >= -MATE_SOON && !(before.lines[0].score.mate * sign < 0);
       const share = lib.position({ fen }).moves.find((move) => move.san === san)?.share;
       return {
         san, by: sideOf(fen), before: fen, best,
         lost: best ? 0 : Math.max(0, Math.round(sign * (before.lines[0].win - after.lines[0].win) * 10) / 10),
         better: best ? [] : before.lines[0].san.slice(0, 5),
         reply: after.over ? [] : after.lines[0].san.slice(0, 5),
+        ...(mated && { mated }),
         ...(share === undefined ? {} : { share }),
       };
     });

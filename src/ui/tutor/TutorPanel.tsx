@@ -47,8 +47,8 @@ function Judged({ message: { moves, text, pending, fen, line } }: { message: Mes
   const alone = !text && !pending;
   return (
     <ul className="judged">
-      {moves.map(({ san, by, before, best, lost, better, reply }, i) => {
-        const verdict = verdictOf(lost, best);
+      {moves.map(({ san, by, before, best, lost, better, reply, mated }, i) => {
+        const verdict = mated ? 'blunder' : verdictOf(lost, best);
         const bad = verdict !== 'best' && verdict !== 'good';
         const after = moves[i + 1]?.before ?? fen!;
         const words = [`Сильнее было ${numbered(before, better)}.`, reply.length > 0 && `Теперь сильнее всего ${numbered(after, reply)}.`].filter(Boolean).join(' ');
