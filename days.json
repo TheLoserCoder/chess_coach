@@ -373,6 +373,18 @@
       ]
     },
     {
+      "id": "alekhine-traps",
+      "title": "Кони под пешками",
+      "text": "Чёрные дразнят нас конём с первого хода. Гоним его пешками, ловим второго и жертвуем на f7.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "alekhine", "lesson": "alw-what"},
+        {"kind": "tactics", "course": "alekhine", "lesson": "alw-t-win"},
+        {"kind": "tactics", "course": "alekhine", "lesson": "alw-puz"},
+        {"kind": "puzzles", "title": "Конь нападает на двоих", "theme": "fork", "count": 4}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -1127,6 +1139,18 @@
       ]
     },
     {
+      "id": "alekhine-four",
+      "title": "Атака четырёх пешек",
+      "text": "Занимаем полдоски и прорываемся пешкой d5, пока чёрный король в центре. В конце партия Морозевича.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "alekhine", "lesson": "alw-line"},
+        {"kind": "strategy", "course": "alekhine", "lesson": "alw-plan"},
+        {"kind": "game", "course": "alekhine", "lesson": "alw-game-moro"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -1245,6 +1269,31 @@
         {"kind": "opening", "course": "slav", "lesson": "sb-line"},
         {"kind": "strategy", "course": "slav", "lesson": "sb-plan"},
         {"kind": "game", "course": "slav", "lesson": "sb-game-kramnik"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "alekhine-chase",
+      "title": "Погоня за конём",
+      "text": "Гамбит с пешкой c5 и ферзём на g4, ответы на ранние прыжки коня и короткая победа Рети.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "alekhine", "lesson": "alw-other"},
+        {"kind": "opening", "course": "alekhine", "lesson": "alw-chase"},
+        {"kind": "game", "course": "alekhine", "lesson": "alw-game-reti"},
+        {"kind": "puzzles", "title": "Удар по королю", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "alekhine-black",
+      "title": "Ломаем чужой центр",
+      "text": "За чёрных: конь выманивает пешки, а мы бьём по d4. Партия Бортника кончается за шестнадцать ходов.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "alekhine", "lesson": "alb-what"},
+        {"kind": "opening", "course": "alekhine", "lesson": "alb-line"},
+        {"kind": "strategy", "course": "alekhine", "lesson": "alb-plan"},
+        {"kind": "game", "course": "alekhine", "lesson": "alb-game-bortnyk"},
         {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
       ]
     },
@@ -1386,6 +1435,20 @@
         {"kind": "game", "course": "slav", "lesson": "sb-game-shirov"},
         {"kind": "tactics", "course": "slav", "lesson": "sb-puz"},
         {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "alekhine-black-four",
+      "title": "Против четырёх пешек",
+      "text": "Длинная рокировка, подрыв f6 и размен ферзей с шахом. В конце партия Мамедьярова.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "alekhine", "lesson": "alb-four"},
+        {"kind": "tactics", "course": "alekhine", "lesson": "alb-t-win"},
+        {"kind": "opening", "course": "alekhine", "lesson": "alb-side"},
+        {"kind": "game", "course": "alekhine", "lesson": "alb-game-mamed"},
+        {"kind": "tactics", "course": "alekhine", "lesson": "alb-puz"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
       ]
     },
     {
