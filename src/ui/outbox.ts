@@ -64,6 +64,8 @@ export function flush(): Promise<void> {
 async function send(path: string, body: unknown): Promise<void> {
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   write(BOX, [...letters(), { id, path, body }]);
+  // The browser has no room or keeps nothing, so the letter goes out at once.
+  if (!waits(id)) return void (await call(path, body));
   await flush();
   // It may have come right after the last look into the box.
   if (waits(id) && !stuck) await flush();

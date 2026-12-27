@@ -140,11 +140,17 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     again: () => restart(createTree()),
   });
   useEffect(() => {
-    if (!coached) return;
-    tutor.toggle(true);
-    // The next lesson must not open under the panel of this game.
-    return () => tutor.toggle(false);
+    if (coached) tutor.toggle(true);
   }, [coached]);
+  // The next lesson must not open under the panel of this game.
+  const guided = useRef(coached);
+  guided.current = coached;
+  useEffect(
+    () => () => {
+      if (guided.current) tutor.toggle(false);
+    },
+    [],
+  );
   useEffect(() => {
     if (!claude) return;
     gameId.current = newGameId();

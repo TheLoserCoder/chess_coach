@@ -293,7 +293,7 @@ cg-board square.check { background: radial-gradient(rgb(255 0 0 / 0.9), rgb(230 
 .cg-wrap coords coord { flex: 1 1 0; }
 .cg-wrap coords.files coord { text-align: right; padding-right: 0.15em; }
 .toolbar { display: flex; align-items: center; height: var(--touch); margin-top: var(--space-3); padding-left: var(--bar-place); }
-.toolbar .group { display: flex; gap: var(--space-1); }
+.toolbar .group { display: flex; gap: var(--space-1); min-width: max-content; }
 .toolbar .group:has(> button:not(.icon-button)) { gap: var(--space-2); }
 .toolbar .group:first-child, .toolbar .group:last-child { flex: 1; }
 .toolbar .group:last-child { justify-content: flex-end; }
@@ -377,7 +377,7 @@ img.mini { background: none; }
 .variation { display: block; margin: var(--space-1) 0 var(--space-1) var(--space-2); padding-left: var(--space-2); border-left: 1px solid var(--line); font-size: 14px; }
 
 /* Clocks: each at the edge of the board where its side sits, next to the board or, on a phone, over and under it. */
-.board-screen.timed { grid-template-rows: auto minmax(0, 1fr) auto; row-gap: var(--space-2); }
+.board-screen.timed { grid-template-rows: var(--bar) calc(var(--size) + var(--space-3) + var(--touch) - 2 * (var(--bar) + var(--space-2))) var(--bar); row-gap: var(--space-2); }
 .timed > .table { grid-area: 1 / 1 / 4 / 2; }
 .timed > .panel { grid-area: 2 / 2; height: auto; }
 .timed > .clock { grid-column: 2; }
@@ -713,7 +713,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .bar b.high { left: 50%; right: auto; top: 0; bottom: auto; }
   cg-board { border-radius: 0; }
   .toolbar { margin: 0; padding: 0 var(--space-2); }
-  .toolbar .group { gap: 0; }
+  .toolbar .group { gap: 0; min-width: 0; }
   .toolbar .group:first-child, .toolbar .group:last-child { flex: 1 1 auto; }
   .toolbar button:not(.icon-button) { padding: 0 var(--space-3); border-color: transparent; background: none; }
   .toolbar .icon-button { flex: 0 1 40px; }
