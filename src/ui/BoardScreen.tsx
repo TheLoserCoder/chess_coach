@@ -18,8 +18,10 @@ interface Props {
   staged?: boolean;
   /** A game without help: no Claude and no moves of other people. */
   alone?: boolean;
-  /** Whether the position can be opened in the sandbox. By default everywhere but in a game without help. */
+  /** Whether the position can be opened in the sandbox: everywhere but in the sandbox itself. */
   sandbox?: boolean;
+  /** Called just before the sandbox opens. */
+  onSandbox?: () => void;
   /** The moves that led to the board and those after it that the player may see. The sandbox opens with them. */
   game: () => Line;
   /** The clocks: of the side at the top of the board and of the one at its bottom. */
@@ -59,12 +61,12 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
 }
 
 /** Opens the game on the board in the sandbox; «back» returns to the lesson or the game. */
-export function ToSandbox({ game, orientation }: { game: () => Line; orientation: 'white' | 'black' }) {
-  return <IconButton icon={FlaskConical} label="Открыть в лаборатории" onClick={() => go(sandboxHref(game(), orientation))} />;
+export function ToSandbox({ game, orientation, onOpen }: { game: () => Line; orientation: 'white' | 'black'; onOpen?: () => void }) {
+  return <IconButton icon={FlaskConical} label="Открыть в лаборатории" onClick={() => { onOpen?.(); go(sandboxHref(game(), orientation)); }} />;
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, clocks, tools, header, exit, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = true, onSandbox, game, orientation, board, clocks, tools, header, exit, children, footer }: Props) {
   const open = useTutor((state) => state.open);
   // The game or lesson waits underneath and goes on from the same place.
   const branch = useTutor((state) => state.branch);
@@ -78,7 +80,7 @@ export function BoardScreen({ score, bar = false, staged = false, alone = false,
           {board}
         </div>
         <div className="toolbar">
-          {tools.map((group, i) => <div className="group" key={i}>{group}{i === 2 && sandbox && <ToSandbox game={game} orientation={orientation} />}</div>)}
+          {tools.map((group, i) => <div className="group" key={i}>{group}{i === 2 && sandbox && <ToSandbox game={game} orientation={orientation} onOpen={onSandbox} />}</div>)}
         </div>
       </section>
       <aside className="panel">

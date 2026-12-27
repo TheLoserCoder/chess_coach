@@ -111,13 +111,14 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     const { fen, move } = currentNode(played);
     sound({ san: move!.san, fen }, mover === side);
     setView(null);
-    setMatch(afterMove(match, played, mover, time));
+    const next = afterMove(match, played, mover, time);
+    setMatch(mover === side ? { ...next, helped: false } : next);
     if (mover !== side) return;
     const game = {
       id: match.id, source: 'maia' as const, playedAt: new Date().toISOString(), side, opponent: `Maia-3 ${rating}`, result: '*',
       clock: control ? nameOf(control) : undefined,
     };
-    void keepMove(game, [{ fen: before, uci: move!.uci, san: move!.san, after: fen, assisted: false }]);
+    void keepMove(game, [{ fen: before, uci: move!.uci, san: move!.san, after: fen, assisted: !!match.helped }]);
   }, [match, side, rating, control]);
 
   useEffect(() => {
@@ -163,6 +164,13 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  /** Leaving the board stops the clock, and this is what is kept then. */
+  const onSandbox = () => {
+    if (end) return;
+    kept.current = { ...match, helped: true };
+    save('match', kept.current);
+  };
+
   const review = () => {
     openGame(goTo(tree, tree.root));
     change({ opponent: 'none', orientation: side });
@@ -185,7 +193,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   return (
     <BoardScreen
       alone
-      sandbox={!!end}
+      onSandbox={onSandbox}
       game={() => lineOf(look)}
       orientation={orientation}
       board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}

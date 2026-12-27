@@ -62,6 +62,12 @@ test('only a won game beats a rival', async ({ page }) => {
   await page.addInitScript(([key, spot]) => localStorage.setItem('places', JSON.stringify({ 'scholars-mate': { [key as string]: { step: key, spot, time: 1 } } })), [id, { tree, game: `test-${Date.now()}` }] as const);
   await page.goto(`/#/lessons/scholars-mate/${id}`);
   await expect(page.locator('.move')).toHaveCount(5);
+  // A look into the sandbox leaves the game as it is.
+  await page.getByRole('button', { name: 'Открыть в лаборатории' }).click();
+  await expect(page.getByRole('tab', { name: 'Анализ' })).toHaveAttribute('aria-selected', 'true');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Соперник 1400' })).toBeVisible();
+  await expect(page.locator('.move')).toHaveCount(5);
   await move(page, 'f6f2', 'black');
   await expect(page.getByText('Мат, вы победили.')).toBeVisible();
   await page.getByRole('link', { name: 'Закрыть урок' }).click();
