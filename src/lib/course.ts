@@ -34,6 +34,8 @@ interface StepBase {
   /** Unique in the course and never changes, so progress survives edits. */
   id: string;
   title?: string;
+  /** A long line or puzzle, in an outline only: there the steps have no moves. */
+  hard?: boolean;
 }
 
 export interface TextStep extends StepBase {

@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, RotateCw } from 'lucide-react';
+import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, Mountain, RotateCw } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Lesson } from '../lib/course';
 import { lessonKey, partAfter, partDone, stepsOf, type DayState } from '../lib/day';
@@ -249,9 +249,13 @@ function Tasks({ courses }: { courses?: OpenCourse[] }) {
       <div className="tiles tasks">
         <a className="tile" href="#/puzzle">
           <Dices size={24} strokeWidth={1.75} />
-          <span><strong>Случайная</strong><span className="muted crop">Под ваш рейтинг</span></span>
+          <span><strong>Случайная</strong><span className="muted crop">По рейтингу</span></span>
         </a>
-        <a className="tile" href={learnt.length || !nearest ? '#/puzzle/openings' : href('lessons', nearest.id)}>
+        <a className="tile" href="#/puzzle?hard">
+          <Mountain size={24} strokeWidth={1.75} />
+          <span><strong>Сложная</strong><span className="muted crop">От 4 ходов</span></span>
+        </a>
+        <a className="tile wide" href={learnt.length || !nearest ? '#/puzzle/openings' : href('lessons', nearest.id)}>
           {!courses || learnt.length ? <GraduationCap size={24} strokeWidth={1.75} /> : <Lock size={24} strokeWidth={1.75} />}
           <span>
             <strong>Пройденный дебют</strong>

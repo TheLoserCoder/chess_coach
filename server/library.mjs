@@ -108,11 +108,13 @@ export async function renewLibrary(folder, source) {
   opening = Promise.resolve(fresh);
 }
 
+/** How much harder than the player's rating the long puzzles are. */
+const HARDER = 250;
 const limited = (value, high, otherwise) => Math.min(high, Math.max(1, Math.trunc(Number(value)) || otherwise));
 const offsetOf = (value) => Math.max(0, Math.trunc(Number(value)) || 0);
 const like = (text) => text.replace(/[\\%_]/g, '\\$&');
-/** Lichess writes tags as Italian_Game_Two_Knights_Defense. */
-const tagOf = (name) => `%${like(name.replace(/['’:,.]/g, '').trim().replace(/\s+/g, '_'))}%`;
+/** Lichess writes tags as Italian_Game_Two_Knights_Defense and Grunfeld_Defense. */
+const tagOf = (name) => `%${like(name.normalize('NFD').replace(/[\p{M}'’:,.]/gu, '').trim().replace(/\s+/g, '_'))}%`;
 
 /** Follows the only good moves from `fen`. Null if there is no clear single solution. */
 async function solve(fen, depth) {
@@ -252,8 +254,9 @@ function createLibrary(db) {
     },
 
     /** One puzzle at random, a new one if there is any. In an opening the solver takes `side` when it is given. */
-    randomPuzzle({ opening: name, theme, side, rating, known = new Set() }) {
-      const around = Number(rating) || 1100;
+    /** `hard`: four moves of the player or more, above the rating. */
+    randomPuzzle({ opening: name, theme, side, hard, rating, known = new Set() }) {
+      const around = (Number(rating) || 1100) + (hard ? HARDER : 0);
       const pick = (span) => {
         const where = [name ? '(+rating = 0 OR +rating BETWEEN ? AND ?)' : 'rating BETWEEN ? AND ?'];
         const args = [around - span, around + span];
@@ -261,9 +264,9 @@ function createLibrary(db) {
           where.push(`openings LIKE ? ESCAPE '\\'`);
           args.push(tagOf(name));
         }
-        if (theme) {
+        for (const tag of [theme, hard && 'veryLong'].filter(Boolean)) {
           where.push(`' ' || themes || ' ' LIKE ? ESCAPE '\\'`);
-          args.push(`% ${like(theme)} %`);
+          args.push(`% ${like(tag)} %`);
         }
         return all(`SELECT id FROM puzzles INDEXED BY puzzles_search WHERE ${where.join(' AND ')} ORDER BY random() LIMIT 1000`, ...args);
       };
@@ -277,8 +280,11 @@ function createLibrary(db) {
         old ??= list.find(fits);
       }
       if (old) return this.puzzles({ id: old.id })[0];
+      // Long puzzles are rare: a variation without any takes those of its opening.
+      const cut = hard && name ? Math.max(name.lastIndexOf(','), name.lastIndexOf(':')) : -1;
+      if (cut > 0) return this.randomPuzzle({ opening: name.slice(0, cut), theme, side, hard, rating, known });
       // Some openings have puzzles for one side only.
-      return side ? this.randomPuzzle({ opening: name, theme, rating, known }) : null;
+      return side ? this.randomPuzzle({ opening: name, theme, hard, rating, known }) : null;
     },
 
     /** Looks for tactics in the library games themselves, for openings without ready puzzles. */

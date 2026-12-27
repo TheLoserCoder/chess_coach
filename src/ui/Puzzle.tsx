@@ -43,8 +43,8 @@ interface Lead {
   last: boolean;
 }
 
-/** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. */
-export function Puzzle({ visit, from, side, day, theme = '' }: { visit: string; from?: string; side?: string; day: string | null; theme?: string }) {
+/** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. `hard` ones are long and above the player's rating. */
+export function Puzzle({ visit, from, side, day, theme = '', hard = false }: { visit: string; from?: string; side?: string; day: string | null; theme?: string; hard?: boolean }) {
   const [rows, setRows] = useState<ProgressMap>();
   const plan = useDayPart(day, theme, { rows });
   const lead = plan.state && plan.part && { state: plan.state, part: plan.part, onward: plan.next ?? '#/', last: !plan.next };
@@ -61,22 +61,23 @@ export function Puzzle({ visit, from, side, day, theme = '' }: { visit: string; 
   );
 
   const next = useCallback(async () => {
+    const level: Record<string, string> = hard ? { hard: '1' } : {};
     try {
       const show = (next: Task) => {
         remember(visit, 'puzzle', { task: next } satisfies Kept);
         setTask(next);
       };
-      if (!learnt) return show({ puzzle: await api.puzzle(theme ? { theme } : {}) });
+      if (!learnt) return show({ puzzle: await api.puzzle({ ...(theme && { theme }), ...level }) });
       if (!openings) return;
       const one = openings[Math.floor(Math.random() * openings.length)];
       if (!one) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основы модуля.');
       const { side, title } = one;
-      const puzzle = await api.puzzle({ opening: one.opening, ...(side !== 'both' && { side }) });
+      const puzzle = await api.puzzle({ opening: one.opening, ...(side !== 'both' && { side }), ...level });
       show({ puzzle, course: title, opening: one.opening });
     } catch (reason) {
       setProblem((reason as Error).message);
     }
-  }, [visit, learnt, openings, theme]);
+  }, [visit, learnt, openings, theme, hard]);
   useEffect(() => {
     if (!kept) void next();
   }, [kept, next]);

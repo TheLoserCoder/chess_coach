@@ -12,6 +12,18 @@ export const sideOf = (fen: string): Side => (fen.split(' ')[1] === 'w' ? 'white
 /** Steps the player answers from memory; only these come back for repetition. */
 export const isDrill = (step: Step): boolean => step.type === 'puzzle' || (step.type === 'line' && !!step.play);
 
+/** The steps of an outline have neither moves nor solutions. */
+const isOutline = (step: Step): boolean => (step.type === 'puzzle' ? !step.solution : step.type === 'line' && !step.moves);
+
+/** Moves the player makes in the step. */
+const ownMoves = (step: Step): number => {
+  if (step.type === 'puzzle') return Math.ceil(step.solution.length / 2);
+  return step.type === 'line' && step.play ? Math.floor((step.moves.length + (sideOf(step.fen) === step.play ? 1 : 0)) / 2) : 0;
+};
+
+/** Long enough for the test of hard lines: a puzzle of four moves, a line of eight. */
+export const isHard = (step: Step): boolean => step.hard ?? (!isOutline(step) && ownMoves(step) >= (step.type === 'puzzle' ? 4 : 8));
+
 const isDue = (step: Step, progress: ProgressMap, now: number): boolean =>
   isDrill(step) && !!progress[step.id]?.done && progress[step.id].due <= now;
 

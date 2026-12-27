@@ -1,4 +1,4 @@
-import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Play, Puzzle as PuzzleIcon, RotateCw, Swords, Trophy, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Mountain, Play, Puzzle as PuzzleIcon, RotateCw, Swords, Trophy, type LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Course, Lesson, StepProgress } from '../lib/course';
 import { dueItems, shareDone, type ProgressMap } from '../lib/lesson';
@@ -102,7 +102,7 @@ function CategoryView({ open, module, category, due, next, actionsOf }: { open: 
               href={href('lessons', course.id, lesson.id)}
               media={row?.done ? <Check className="good" size={20} aria-label="Сдана" /> : <Ring share={0} />}
               title={lesson.title}
-              text={`${size === 5 ? '5 линий' : '10 линий и задач'}, без ошибок нужно ${toPass(size)}. ${tried(row, 'Сдана', 'Последний раз не сдана', 'Ещё не пробовали')}`}
+              text={`${lesson.id.startsWith('~exam-hard') ? '5 длинных линий и задач' : size === 5 ? '5 линий' : '10 линий и задач'}, без ошибок нужно ${toPass(size)}. ${tried(row, 'Сдана', 'Последний раз не сдана', 'Ещё не пробовали')}`}
               menu={<ManageMenu label={`Действия: ${lesson.title}`} actions={actionsOf(lesson)} />}
             />
           );
@@ -152,6 +152,12 @@ function CategoryView({ open, module, category, due, next, actionsOf }: { open: 
             title="Ещё задачи на этот дебют"
             text="Из базы Lichess, под ваш рейтинг"
             action={<a className="button action" href={`${href('puzzle', course.id)}?side=${module.side}`}>Решать</a>}
+          />
+          <Row
+            media={<Mountain size={20} strokeWidth={1.75} />}
+            title="Сложные задачи на этот дебют"
+            text="От четырёх своих ходов, труднее вашего рейтинга"
+            action={<a className="button action" href={`${href('puzzle', course.id)}?side=${module.side}&hard`}>Решать</a>}
           />
         </ul>
       )}

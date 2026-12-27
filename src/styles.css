@@ -209,7 +209,8 @@ nav.page-tabs a[aria-current] { color: var(--ink); }
 .figures .row strong { font-weight: 400; }
 .tiles { display: grid; gap: var(--gutter); }
 .paces { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-.tasks { gap: var(--space-3); }
+.tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.tasks .wide { grid-column: 1 / -1; }
 .tile { display: grid; align-content: center; justify-content: stretch; gap: 0; min-height: var(--row); padding: var(--space-3) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--panel); text-align: left; text-decoration: none; white-space: normal; }
 .tile strong { font-weight: 600; }
 .tile .crop { display: block; }
@@ -770,7 +771,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .day-name { grid-area: 2 / 2; }
   .hero .day-parts { grid-area: 3 / 1 / 4 / -1; }
   .day-board > .button { grid-area: 4 / 1 / 5 / -1; }
-  .home-grid, .tasks, .history, .awards, .module { grid-template-columns: minmax(0, 1fr); }
+  .home-grid, .history, .awards, .module { grid-template-columns: minmax(0, 1fr); }
   .module-side { gap: var(--space-4); }
   /* All the categories stay in sight, like the sections at the bottom of the screen. */
   .parts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); margin: 0; }

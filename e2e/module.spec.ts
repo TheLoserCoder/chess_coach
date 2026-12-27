@@ -17,7 +17,7 @@ test('a module opens by categories, and a trap lesson closes back to its own one
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   await page.goto('/#/lessons/traxler?side=black&part=puzzles');
-  await page.getByRole('link', { name: 'Решать' }).click();
+  await page.getByRole('link', { name: 'Решать' }).first().click();
   await expect(page.getByText('Ход чёрных. Найдите лучший ход.')).toBeVisible();
 });
 
