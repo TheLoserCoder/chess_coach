@@ -1,10 +1,11 @@
-import { ArrowLeft, Bookmark, BookOpen, Crown, FileUp, FunnelX, Lightbulb, ListChecks, Pencil, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, Crown, FileUp, FunnelX, Lightbulb, ListChecks, Pencil, Search, Shield, Shuffle, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Bone } from '../bones';
 import { Chips, NewTag, TagPicker } from '../Filters';
 import { Empty, IconButton, Meter, Popover } from '../kit';
+import { canRepeat, kindNames } from '../Repetition';
 import { href, replace } from '../router';
 import { read, write } from '../sync';
 import { useLoaded, useShape } from '../useLoaded';
@@ -184,6 +185,7 @@ export function Library({ query }: { query: URLSearchParams }) {
   const names = useShape('shelf-tags', ready ? [...new Set([...[...items, ...absent].flatMap((item) => themesOf(item.tags)), ...own])].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
   const moves = useShape('shelf-moves', ready ? [...new Set([...items, ...absent].flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
 
+  const repeats = useShape('shelf-repeats', courses && canRepeat(courses), false);
   const removedCount = useShape('shelf-removed', removed?.length, 0);
 
   const one = (key: string) => query.get(key) ?? '';
@@ -254,6 +256,7 @@ export function Library({ query }: { query: URLSearchParams }) {
       <header className="page-header">
         <h1>Уроки</h1>
         <span className="gap" />
+        {repeats && <a className="button shuffle" href="#/repeat/any" aria-label={kindNames.any}><Shuffle size={18} strokeWidth={1.75} /><span>{kindNames.any}</span></a>}
         <select aria-label="Сортировка" value={sort} onChange={(e) => { setSort(e.target.value as SortId); write('shelf-sort', e.target.value); }}>
           {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>

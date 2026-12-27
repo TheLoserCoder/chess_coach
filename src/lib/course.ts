@@ -156,6 +156,8 @@ export interface StepProgress {
   at: number;
   /** When to repeat the step, milliseconds. */
   due: number;
+  /** Runs with mistakes, all together. */
+  failed: number;
 }
 
 /** What the player removed from the lessons. */

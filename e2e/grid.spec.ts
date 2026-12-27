@@ -22,6 +22,7 @@ const screens: [name: string, address: string, ready: string][] = [
   ['Ходы с ошибкой', 'stats/allowed-mate', '.example'],
   ['Урок', 'lessons/traxler/first-moves', '.panel .task'],
   ['Урок дня', 'lessons/tactics/t-see?day=three-questions', '.panel .panel-footer .primary, .panel .panel-footer button:last-child'],
+  ['Повторение', 'repeat/any', '.panel .task'],
   ['Игра', 'play', '.panel .tabs'],
   ['Лаборатория', 'sandbox', '.palette'],
   ['Задача', 'puzzle', '.panel .task'],
@@ -43,6 +44,9 @@ async function fill(page: Page) {
   const course = await (await page.request.get('/api/courses/caro-kann')).json();
   const [lesson] = course.sections[0].lessons;
   await page.request.post('/api/course-progress', { data: { course: course.id, lesson: lesson.id, step: lesson.steps[0].id, mistakes: 0, repeat: 1 } });
+  const tactics = await (await page.request.get('/api/courses/tactics')).json();
+  const puzzles = tactics.sections.flatMap((section: { lessons: { id: string; steps: { id: string; type: string }[] }[] }) => section.lessons.flatMap(({ id, steps }) => steps.filter(({ type }) => type === 'puzzle').map((step) => ({ lesson: id, step: step.id }))));
+  for (const puzzle of puzzles.slice(0, 4)) await page.request.post('/api/course-progress', { data: { course: 'tactics', ...puzzle, mistakes: 1, repeat: 1 } });
   await page.request.post('/api/course-removed', { data: { items: [{ course: 'rousseau' }, { course: 'caro-kann', lesson: course.sections[1].lessons.at(-1).id }], removed: true } });
   const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1';
   const bookmark = { tags: ['Атака', 'Ловушки'], title: 'Итальянская партия', fen, side: 'white', at: Date.now() };

@@ -9,10 +9,12 @@ import { Reading } from './Reading';
 export function Learn({ step, frame }: { step: LineStep; frame: Frame }) {
   const [phase, setPhase] = useState(() => {
     const shown = teaches(frame.spot as ReadingSpot | DrillSpot | undefined);
-    // What is due starts from memory.
-    return { show: shown ? true : !frame.spot && !(frame.review && frame.progress?.tries), spot: shown ?? frame.spot };
+    // A repetition starts from memory.
+    return { show: shown ? true : !frame.spot && !(frame.mixed), spot: shown ?? frame.spot };
   });
-  const turn = (show: boolean) => setPhase({ show, spot: undefined });
+  // Who has looked at the moves again has not repeated them from memory.
+  const seen: DrillSpot | undefined = frame.mixed ? { moves: [], help: 0, mistakes: 1, counted: false, walked: [] } : undefined;
+  const turn = (show: boolean) => setPhase({ show, spot: show ? undefined : seen });
   return phase.show
     ? <Reading step={step} frame={{ ...frame, spot: phase.spot }} onRepeat={() => turn(false)} />
     : <Drill step={step} frame={{ ...frame, spot: phase.spot }} onShow={() => turn(true)} />;

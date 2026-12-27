@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Shuffle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { Item, ProgressMap } from '../../lib/lesson';
 import { figurine } from '../../lib/uci';
@@ -8,10 +8,12 @@ interface Props {
   index: number;
   progress: ProgressMap;
   open: (index: number) => void;
+  /** Address of the random repetition of this lesson. */
+  mix?: string;
 }
 
 /** The steps of a lesson by name: what is done, where the player is, and a way to any of them. */
-export function StepList({ items, index, progress, open }: Props) {
+export function StepList({ items, index, progress, open, mix }: Props) {
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     list.current!.children[index]?.scrollIntoView({ block: 'nearest' });
@@ -26,6 +28,7 @@ export function StepList({ items, index, progress, open }: Props) {
           </button>
         </li>
       ))}
+      {mix && <li><a href={mix}><span className="step-mark"><Shuffle size={18} strokeWidth={1.75} /></span><span>Повторить вразброс</span></a></li>}
     </ol>
   );
 }
