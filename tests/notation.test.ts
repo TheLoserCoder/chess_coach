@@ -54,8 +54,9 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
   for (const section of course.sections) for (const lesson of section.lessons) for (const step of lesson.steps) {
     const fen = step.fen ?? START_FEN;
     const path = history.pathTo(fen);
-    // An endgame with a handful of pieces stands on its own: no line of a course leads to it from the first move.
-    const endgame = fen.split(' ')[0].replace(/[^a-z]/gi, '').length <= 6;
+    // An endgame stands on its own: no line of a course leads to it from the first move.
+    // That is any position of a course of the group `endgame`, and elsewhere a position with a handful of pieces.
+    const endgame = course.group === 'endgame' || fen.split(' ')[0].replace(/[^a-z]/gi, '').length <= 6;
     if (!path && step.type !== 'puzzle' && section.kind !== 'practice' && !endgame) missed.push(`${step.id}: no way from the first move`);
     const before = [START_FEN, ...(path ?? []).map((move) => move.fen), fen];
     if (step.type === 'line') {
