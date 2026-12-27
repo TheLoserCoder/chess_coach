@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, BookOpen, Brain, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
@@ -270,6 +270,12 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
       footer={frame.footer(action)}
     >
       <AsidePanel aside={aside} frame={frame}>
+        {onShow && !(done && learnt) && (
+          <header className="recall">
+            <Brain size={24} strokeWidth={1.75} />
+            <div><h2>Время повторить</h2><p>Делайте ходы на доске по памяти.</p></div>
+          </header>
+        )}
         {!frame.titled && name}
         <div className="task"><div role="status">{status()}</div>{onShow && !wrong && !away && <button onClick={onShow}><BookOpen size={18} />Показать с объяснениями</button>}</div>
         {at === 0 && <StoryLine story={story} />}

@@ -463,6 +463,10 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .pips { display: flex; gap: var(--space-1); }
 .pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .pips .on { background: var(--good); }
+/* The showing is over and the player repeats the line: this part of a step has a heading of its own. */
+.recall { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.recall svg { color: var(--accent); }
+.recall h2 { font-size: 20px; }
 .task { flex: none; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--raised); }
 .task [role='status'] { display: grid; gap: var(--space-1); }
 .task > button { justify-self: start; margin-top: var(--space-2); }
@@ -686,6 +690,9 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .bar b.low { left: auto; right: 50%; top: 0; }
   .bar b.high { left: 50%; right: auto; top: 0; bottom: auto; }
   cg-board { border-radius: 0; }
+  /* The panel is low here: the heading alone is enough. */
+  .recall { padding: var(--space-2) var(--space-4); }
+  .recall p { display: none; }
   .toolbar { margin: 0; padding: 0 var(--space-2); }
   .toolbar .group { gap: 0; }
   .toolbar .group:first-child, .toolbar .group:last-child { flex: 1 1 auto; }
