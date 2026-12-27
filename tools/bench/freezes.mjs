@@ -1,5 +1,7 @@
 // CHANNEL=chrome node tools/bench/freezes.mjs <address> [part of a name] : where the picture stops while the player scrolls and plays.
 // Use a server of your own with an empty base and all the lessons (COACH_LESSONS), never the player's: games are played here.
+// The first scene is an empty page: when it stops too, the computer is busy with something else.
+// TIMES=5 repeats every scene. TRACE=1 also tells what the threads of the browser did in the longest frames.
 // SLOW=4 makes the page's processor four times slower. For every scene: the longest frames, tasks over 50 ms and what they were busy with.
 import { chromium } from '@playwright/test';
 
@@ -11,8 +13,30 @@ const browser = await chromium.launch({
 });
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function scene(name, open, act) {
-  if (!name.includes(only)) return;
+const scene = async (name, open, act) => {
+  if (!only.split(',').some((part) => name.includes(part))) return;
+  for (let i = 0; i < Number(process.env.TIMES ?? 1); i++) await once(name, open, act);
+};
+
+/** What the threads were busy with in the longest frames: `marks` are the frames, [end, length], by the clock of the page. */
+function explain(events, marks) {
+  const zero = events.find((event) => event.name === 'freezes-start')?.ts;
+  if (!zero) return;
+  const names = new Map(events.filter((event) => event.name === 'thread_name').map((event) => [`${event.pid} ${event.tid}`, event.args.name]));
+  for (const [end, length] of marks.sort((a, b) => b[1] - a[1]).slice(0, 3).filter(([, ms]) => ms > 34)) {
+    const [from, to] = [zero + (end - length) * 1000, zero + end * 1000];
+    const busy = new Map();
+    for (const { ph, ts, dur, pid, tid, name } of events) {
+      const part = ph === 'X' ? Math.min(to, ts + dur) - Math.max(from, ts) : 0;
+      if (part < 4000) continue;
+      const key = `${names.get(`${pid} ${tid}`) ?? tid}: ${name}`;
+      busy.set(key, (busy.get(key) ?? 0) + part / 1000);
+    }
+    console.log(`    кадр ${Math.round(length)} мс: ${[...busy].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([key, ms]) => `${key} ${Math.round(ms)}`).join(' | ') || 'все потоки свободны'}`);
+  }
+}
+
+async function once(name, open, act) {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1000 } });
   // Every scene starts from the beginning: nothing left open by the one before it.
   await context.route('**/api/state**', (route) => route.abort());
@@ -20,9 +44,11 @@ async function scene(name, open, act) {
   page.on('pageerror', (error) => console.log('ERR', error.message));
   await page.addInitScript(() => {
     window.__frames = [];
+    window.__ends = [];
     let last = performance.now();
     const frame = (now) => {
       window.__frames.push(now - last);
+      window.__ends.push(now - window.__zero);
       last = now;
       requestAnimationFrame(frame);
     };
@@ -31,18 +57,25 @@ async function scene(name, open, act) {
   });
   const devtools = await context.newCDPSession(page);
   if (slow > 1) await devtools.send('Emulation.setCPUThrottlingRate', { rate: slow });
+  const whole = await browser.newBrowserCDPSession();
+  const events = [];
+  whole.on('Tracing.dataCollected', ({ value }) => value.forEach((event) => events.push(event)));
   try {
     await open(page);
+    if (process.env.TRACE) await whole.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['toplevel', 'cc', 'gpu', 'viz', 'blink', 'blink.user_timing', 'devtools.timeline', 'disabled-by-default-devtools.timeline'] } });
     await devtools.send('Profiler.enable');
     await devtools.send('Profiler.setSamplingInterval', { interval: 500 });
     await devtools.send('Profiler.start');
     await page.evaluate(() => {
       window.__frames = [];
+      window.__ends = [];
       window.__tasks = [];
+      window.__zero = performance.now();
+      performance.mark('freezes-start');
     });
     await act(page);
     await wait(300);
-    const { frames, tasks } = await page.evaluate(() => ({ frames: window.__frames, tasks: window.__tasks }));
+    const { frames, ends, tasks } = await page.evaluate(() => ({ frames: window.__frames, ends: window.__ends, tasks: window.__tasks }));
     const { profile } = await devtools.send('Profiler.stop');
     const nodes = new Map(profile.nodes.map((node) => [node.id, node.callFrame]));
     const busy = new Map();
@@ -56,6 +89,12 @@ async function scene(name, open, act) {
     const sum = [...busy.values()].reduce((a, b) => a + b, 0);
     console.log(`${name}: худшие кадры ${worst.slice(0, 5).map(Math.round)} мс, дольше 34 мс ${frames.filter((ms) => ms > 34).length} из ${frames.length}, задачи ${tasks.length} на ${tasks.reduce((a, b) => a + b, 0)} мс, скрипт ${Math.round(sum)} мс`);
     if (process.env.BUSY) console.log([...busy].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([key, ms]) => `    ${Math.round(ms)} мс ${key}`).join('\n'));
+    if (process.env.TRACE) {
+      const over = new Promise((done) => whole.once('Tracing.tracingComplete', done));
+      await whole.send('Tracing.end');
+      await over;
+      explain(events, frames.map((ms, i) => [ends[i], ms]));
+    }
   } catch (error) {
     console.log(`${name}: не вышло, ${error.message.split('\n')[0]}`);
   }
@@ -104,6 +143,10 @@ console.log('видеокарта:', await (async () => {
   await page.close();
   return name;
 })());
+await scene('пустая страница', async (page) => {
+  await page.goto(`${address}/api/app`);
+  await page.setContent(`<div class="page" style="height:900px;overflow:auto">${'<p>Строка</p>'.repeat(300)}</div>`);
+}, scroll('.page'));
 await scene('уроки, сразу после открытия', at('lessons', '.card', 0), scroll('.page', 0.6));
 await scene('уроки, прокрутка', at('lessons', '.card', 4000), scroll('.page', 0.6));
 await scene('модуль, прокрутка', at('lessons/french', '.row'), scroll('.page', 0.6));

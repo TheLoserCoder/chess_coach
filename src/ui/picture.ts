@@ -1,62 +1,83 @@
+import type { PictureLook, PictureReply, PictureRequest } from '../lib/picture-worker';
 import { boardVariables, pieceVariables, type Look } from './look';
 
 /** A card shows a square of about 24 pixels; twice as many keep it sharp on dense screens. */
 const CELL = 56;
 const SIZE = CELL * 8;
 
-const images = new Map<string, Promise<HTMLImageElement>>();
-
 function load(url: string): Promise<HTMLImageElement> {
-  let image = images.get(url);
-  if (!image) {
-    image = new Promise((done, fail) => {
-      const element = new Image();
-      element.onload = () => done(element);
-      element.onerror = () => fail(new Error(`Не загрузилась картинка ${url}`));
-      element.src = url;
-    });
-    images.set(url, image);
-  }
-  return image;
+  return new Promise((done, fail) => {
+    const element = new Image();
+    element.onload = () => done(element);
+    element.onerror = () => fail(new Error(`Не загрузилась картинка ${url}`));
+    element.src = url;
+  });
 }
 
 /** The address inside `url("…")`, or nothing for `none`. */
 const addressOf = (value: string) => /^url\("(.*)"\)$/.exec(value)?.[1];
 
-async function draw(fen: string, orientation: 'white' | 'black', { board, pieces: set }: Look): Promise<string> {
+/** An image in the size it is drawn in. The worker cannot read SVG itself. */
+async function bitmap(url: string, size: number): Promise<ImageBitmap> {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIZE;
-  const context = canvas.getContext('2d')!;
-  const { light, dark } = board;
-  const texture = addressOf(boardVariables(board)['--texture']);
-  const urls = pieceVariables(set);
-  for (let i = 0; i < 64; i++) {
-    const [x, y] = [i % 8, i >> 3];
-    context.fillStyle = (x + y) % 2 ? dark : light;
-    context.fillRect(x * CELL, y * CELL, CELL, CELL);
+  canvas.width = canvas.height = size;
+  canvas.getContext('2d', { willReadFrequently: true })!.drawImage(await load(url), 0, 0, size, size);
+  return createImageBitmap(canvas);
+}
+
+let worker: Worker | undefined;
+let sent = '';
+let last = 0;
+const waiting = new Map<number, (blob?: Blob) => void>();
+
+/** The worker keeps the images of one look, so they are drawn and sent once. */
+async function prepare(look: Look): Promise<Worker> {
+  if (!worker) {
+    worker = new Worker(new URL('../lib/picture-worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<PictureReply>) => {
+      waiting.get(data.id)?.(data.blob);
+      waiting.delete(data.id);
+    };
+    worker.onerror = () => {
+      // The drawn boards simply stay; the next picture tries again.
+      waiting.forEach((done) => done());
+      waiting.clear();
+      worker = undefined;
+      sent = '';
+    };
   }
-  if (texture) {
-    const image = await load(texture);
-    context.globalCompositeOperation = 'hard-light';
-    context.drawImage(image, 0, 0, SIZE, SIZE);
-    context.globalCompositeOperation = 'source-over';
-  }
-  const pieces: Promise<[HTMLImageElement, number, number]>[] = [];
+  const own = worker;
+  if (sent === lookOf(look)) return own;
+  const texture = addressOf(boardVariables(look.board)['--texture']);
+  const urls = pieceVariables(look.pieces);
+  const pieces = await Promise.all([...'KQRBNPkqrbnp'].map(async (letter) =>
+    [letter, await bitmap(addressOf(urls[`--${letter === letter.toLowerCase() ? 'b' : 'w'}${letter.toUpperCase()}`])!, CELL)] as const));
+  const images: PictureLook = { light: look.board.light, dark: look.board.dark, texture: texture && (await bitmap(texture, SIZE)) || undefined, pieces: Object.fromEntries(pieces) };
+  own.postMessage({ id: 0, cell: CELL, look: images } satisfies PictureRequest, [...pieces.map(([, image]) => image), ...(images.texture ? [images.texture] : [])]);
+  sent = lookOf(look);
+  return own;
+}
+
+/** One at a time: see `makePicture`. */
+async function draw(fen: string, orientation: 'white' | 'black', look: Look): Promise<string> {
+  const own = await prepare(look);
+  const board: PictureRequest['board'] = [];
   fen.split(' ')[0].split('/').forEach((row, y) => {
     let x = 0;
     for (const char of row) {
-      if (char >= '1' && char <= '8') {
-        x += Number(char);
-        continue;
+      if (char >= '1' && char <= '8') x += Number(char);
+      else {
+        const [left, top] = orientation === 'white' ? [x, y] : [7 - x, 7 - y];
+        board.push({ letter: char, x: left, y: top });
+        x++;
       }
-      const url = addressOf(urls[`--${char === char.toLowerCase() ? 'b' : 'w'}${char.toUpperCase()}`])!;
-      const [left, top] = orientation === 'white' ? [x, y] : [7 - x, 7 - y];
-      pieces.push(load(url).then((image) => [image, left * CELL, top * CELL]));
-      x++;
     }
   });
-  for (const [image, left, top] of await Promise.all(pieces)) context.drawImage(image, left, top, CELL, CELL);
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done));
+  const blob = await new Promise<Blob | undefined>((done) => {
+    const id = ++last;
+    waiting.set(id, done);
+    own.postMessage({ id, cell: CELL, board } satisfies PictureRequest);
+  });
   if (!blob) throw new Error('Картинка доски не получилась');
   const url = URL.createObjectURL(blob);
   // Decoded beforehand, the picture takes the place of the drawn board without a blink.
