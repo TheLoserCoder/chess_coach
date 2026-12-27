@@ -175,7 +175,7 @@ export function createLive({ analyse, library, statistics, courses, chat: openCh
 
   const shown = (who) => {
     const board = boardOf(who);
-    if (!board) throw new RequestError('Сейчас не открыта ни одна доска. Попросите ученика открыть партию, урок или песочницу.', 409);
+    if (!board) throw new RequestError('Сейчас не открыта ни одна доска. Попросите ученика открыть партию, урок или лабораторию.', 409);
     return board;
   };
 

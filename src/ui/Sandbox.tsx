@@ -87,7 +87,7 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
   const game = tree ?? base;
   /** The same before its first move: a new start keeps the moves that were brought and drops those tried here. */
   const fresh = base && goTo(base, base.root);
-  useScreen({ title: 'Песочница', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
+  useScreen({ title: 'Лаборатория', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
   const claude = useTutor((state) => state.side);
   useEffect(() => {
     if (claude) setOrientation(claude === 'white' ? 'black' : 'white');

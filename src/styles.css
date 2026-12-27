@@ -95,7 +95,7 @@ nav a { display: flex; align-items: center; justify-content: center; gap: var(--
 nav a:hover { background: var(--panel); color: var(--ink); }
 nav a[aria-current] { color: var(--ink); background: var(--panel); }
 nav a[aria-current] svg { color: var(--accent); }
-@media (max-width: 1179px) { .top nav a span { display: none; } }
+@media (max-width: 1239px) { .top nav a span { display: none; } }
 
 /* Pages */
 /* The first line of a page is as high as a control: a title, a title with a button, or the way back. */
@@ -672,7 +672,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
   .top { grid-row: 2; gap: 0; padding: 0; border-bottom: 0; border-top: 1px solid var(--line); }
   .travel { display: none; }
   nav { gap: 0; height: 100%; }
-  nav a { flex: 1; flex-direction: column; gap: 0; min-width: 0; height: 100%; padding: 0; border-radius: 0; font-size: 11px; line-height: 16px; }
+  nav a { flex: auto; flex-direction: column; gap: 0; min-width: 0; height: 100%; padding: 0; border-radius: 0; font-size: 11px; line-height: 16px; }
   nav a[aria-current] { color: var(--accent); background: none; }
   .top nav a span { display: block; }
   .wide-only, .icon-button.wide-only, nav a.wide-only { display: none; }

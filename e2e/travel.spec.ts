@@ -10,7 +10,7 @@ test('the buttons on top go back and forward through the screens and the setting
   await expect(back(page)).toBeDisabled();
   await expect(forward(page)).toBeDisabled();
   await page.getByRole('link', { name: 'Уроки', exact: true }).click();
-  await page.getByRole('link', { name: 'Песочница' }).click();
+  await page.getByRole('link', { name: 'Лаборатория' }).click();
   await page.getByRole('button', { name: 'Настройки' }).click();
   const settings = page.getByRole('dialog', { name: 'Настройки' });
   await expect(settings).toBeVisible();
@@ -39,7 +39,7 @@ test('the buttons on top go back and forward through the screens and the setting
   await expect(page).toHaveURL(/#\/sandbox$/);
   // From the settings a section opens at once, and the one underneath just closes them.
   await page.getByRole('button', { name: 'Настройки' }).click();
-  await page.getByRole('link', { name: 'Песочница' }).click();
+  await page.getByRole('link', { name: 'Лаборатория' }).click();
   await expect(settings).toHaveCount(0);
   await page.getByRole('button', { name: 'Настройки' }).click();
   await page.getByRole('link', { name: 'Партии' }).click();
@@ -55,10 +55,10 @@ test('the position on the board opens in the sandbox, and the way back finds eve
   await move(page, 'e2e4');
   await expect(page.locator('.move')).toHaveCount(1);
   await page.getByRole('button', { name: 'Перевернуть доску' }).click();
-  await page.getByRole('button', { name: 'Открыть в песочнице' }).click();
+  await page.getByRole('button', { name: 'Открыть в лаборатории' }).click();
   await expect(page.getByRole('tab', { name: 'Анализ' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.cg-wrap')).toHaveClass(/orientation-black/);
-  await expect(page.getByRole('button', { name: 'Открыть в песочнице' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Открыть в лаборатории' })).toHaveCount(0);
   await move(page, 'e7e5', 'black');
   await expect(page.locator('.move')).toHaveText(['e4', 'e5']);
   await page.goBack();
@@ -69,7 +69,7 @@ test('the position on the board opens in the sandbox, and the way back finds eve
 
   // The position set up by hand is still there.
   if (isMobile) await page.goto('/#/sandbox');
-  else await page.getByRole('link', { name: 'Песочница' }).click();
+  else await page.getByRole('link', { name: 'Лаборатория' }).click();
   await expect(page.getByRole('textbox', { name: 'FEN' })).toHaveValue(/^8\/8\/8\/8/);
 });
 
@@ -81,7 +81,7 @@ test('the sandbox takes the moves of the game along, so that they can be taken b
     await expect(moves).toHaveCount(i + 1);
   }
   await page.getByRole('button', { name: 'Назад', exact: true }).click();
-  await page.getByRole('button', { name: 'Открыть в песочнице' }).click();
+  await page.getByRole('button', { name: 'Открыть в лаборатории' }).click();
   await expect(moves).toHaveText(['e4', 'e5', /f3/]);
   await expect(page.locator('.move[aria-current]')).toHaveText('e5');
   await page.reload();
@@ -116,7 +116,7 @@ test('a lesson brings its game to the sandbox from the first move', async ({ pag
   await page.goto('/#/lessons/vienna/vw-exf4');
   // The second step begins in the middle of the opening.
   await page.getByRole('button', { name: 'Дальше' }).or(page.getByRole('button', { name: 'Раздел', exact: true })).first().click();
-  await page.getByRole('button', { name: 'Открыть в песочнице' }).click();
+  await page.getByRole('button', { name: 'Открыть в лаборатории' }).click();
   await expect(page.locator('.move').first()).toHaveText('e4');
   await expect(page.locator('.move[aria-current]')).toBeVisible();
   await page.getByRole('button', { name: 'Назад', exact: true }).click();
@@ -127,5 +127,5 @@ test('a game on the clock does not offer the sandbox', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /5\+0/ }).click();
   await expect(page.locator('.clock')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Открыть в песочнице' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Открыть в лаборатории' })).toHaveCount(0);
 });
