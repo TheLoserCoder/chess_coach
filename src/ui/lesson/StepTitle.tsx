@@ -5,7 +5,7 @@ import { MoveText } from './MoveText';
 export function StepTitle({ title, reader, runs }: { title: string; reader: Reader; runs?: { clean: number; of: number } }) {
   return (
     <div className="step-title">
-      <h2><MoveText text={title} reader={reader} /></h2>
+      <h2 className="two-lines"><MoveText text={title} reader={reader} /></h2>
       {runs && (
         <span className="pips" role="img" aria-label={`Чистых проходов ${runs.clean} из ${runs.of}`}>
           {Array.from({ length: runs.of }, (_, i) => <i key={i} className={i < runs.clean ? 'on' : ''} />)}

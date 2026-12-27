@@ -12,7 +12,7 @@ import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { recordAttempt } from '../record';
 import { ANSWER_AFTER, play } from '../sound';
-import { AsidePanel, HelpButton } from './AsidePanel';
+import { AsidePanel, AsideTitle, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
 import { inline, Prose } from './Prose';
 import { StageBoard, useWalking } from './Stage';
@@ -228,6 +228,9 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     : done && !exam && !learnt
       ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё раз</button>
       : undefined;
+  const name = (step.title || line) && !exam && (
+    <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={line ? { clean: streak, of: repeat } : undefined} />
+  );
   return (
     <BoardScreen
       orientation={orientation}
@@ -263,13 +266,11 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}
-      header={frame.header}
+      header={frame.header(name && <AsideTitle aside={aside}>{name}</AsideTitle>)}
       footer={frame.footer(action)}
     >
       <AsidePanel aside={aside} frame={frame}>
-        {(step.title || line) && !exam && (
-          <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={line ? { clean: streak, of: repeat } : undefined} />
-        )}
+        {!frame.titled && name}
         <div className="task"><div role="status">{status()}</div>{onShow && !wrong && !away && <button onClick={onShow}><BookOpen size={18} />Показать с объяснениями</button>}</div>
         {at === 0 && <StoryLine story={story} />}
         {step.text && !exam && at === 0 && <Prose text={step.text} reader={story.reader()} />}

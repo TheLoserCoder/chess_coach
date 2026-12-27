@@ -39,6 +39,11 @@ function EngineHelp({ aside }: { aside: Aside }) {
   );
 }
 
+/** The name of a step in the header. Its moves are live, except on the player's own line. */
+export function AsideTitle({ aside: { away, pointer }, children }: { aside: Aside; children: ReactNode }) {
+  return <PointerContext value={away?.own ? null : pointer}>{children}</PointerContext>;
+}
+
 /** The text of a step. It falls silent while the player follows a line of their own; there the engine helps instead. */
 export function AsidePanel({ aside, frame, children }: { aside: Aside; frame: Frame; children: ReactNode }) {
   const { away, pointer, select } = aside;

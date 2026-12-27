@@ -19,7 +19,10 @@ export interface Frame {
   review?: boolean;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
-  header: ReactNode;
+  /** The header of the panel. It shows the name of the step when it is `titled`. */
+  header: (name?: ReactNode) => ReactNode;
+  /** The list next to the board has the name of the lesson, so the header has that of the step and the body does not repeat it. */
+  titled?: boolean;
   /** The footer with the step's own main button; «Дальше» is the main one when there is none and the step is done. */
   footer: (action?: ReactNode) => ReactNode;
   progress?: StepProgress;

@@ -90,7 +90,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
       }
       return save({ lesson, step }, mistakes, repeat);
     },
-    header: (
+    header: () => (
       <>
         <h2 className="crop">{title}</h2>
         <span className="muted count-text">{index + 1} / {items.length}</span>

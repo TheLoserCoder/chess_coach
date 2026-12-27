@@ -308,6 +308,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   const home = found ? addressOf(id, found.side, found.category) : href('lessons', id);
   const toast = error && <p className="toast floating" role="alert">{error}</p>;
   if (found?.exam) return <><Exam key={lessonId} course={course} exam={found.exam} progress={progress} save={save} settings={settings} change={change} home={home} />{toast}</>;
+  const groups = sides.filter(({ side }) => side === found?.side).flatMap(({ categories }) => categories.filter(({ lessons }) => lessons.length).map(({ id: part, lessons }) => ({ title: about[part][1], lessons })));
   // A game with a rival is played without the evaluation bar.
   const quiet = found?.category === 'rivals' && lessonId.startsWith('~') ? { ...settings, assists: { ...settings.assists, bar: false } } : settings;
   return (
@@ -325,6 +326,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         home={home}
         list={hasList(lessonId)}
         review={review}
+        groups={groups}
         next={alone ? undefined : found?.next && href('lessons', id, found.next.id)}
         previous={alone ? undefined : found?.previous}
       />
