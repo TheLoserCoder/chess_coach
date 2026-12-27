@@ -13,6 +13,18 @@
       ]
     },
     {
+      "id": "opening-rules",
+      "title": "Три задачи дебюта",
+      "text": "В любом дебюте дел всего три: занять центр, вывести фигуры и спрятать короля. Сегодня первые две задачи и мат Легаля, который получает тот, кто развился быстрее.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-three"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-centre"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-develop"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
       "id": "fork",
       "title": "Вилка",
       "text": "Конь прыгает на d4 и нападает сразу на ферзя и поле c2. Тот же приём разбираем отдельно и ищем в задачах.",
@@ -35,6 +47,17 @@
       ]
     },
     {
+      "id": "safe-king",
+      "title": "Король дома, ферзь не спешит",
+      "text": "Король в центре попадает под открытые линии, а ранний ферзь дарит сопернику ходы развития. Обе ошибки наказывают одинаково: выводят фигуры с нападением.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-king"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-queen"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
       "id": "centre",
       "title": "Пешки в центре",
       "text": "Пешки, захватившие центр, отнимают поля у чужих фигур. Сначала это видно в дебюте, потом у Тарраша, а в задачах фигуре уже некуда уйти.",
@@ -43,6 +66,18 @@
         {"kind": "opening", "course": "scholars-mate", "lesson": "d3"},
         {"kind": "strategy", "course": "tarrasch", "lesson": "r-centre"},
         {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "greedy-pawn",
+      "title": "Жадность и слабые ходы",
+      "text": "Пешку берут, когда посчитали ответ, а ходы соперника не повторяют вслепую. Сегодня две старые ловушки на эту тему и правило для незнакомого дебюта.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-greed"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-weak"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-unknown"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 4}
       ]
     },
     {
@@ -94,6 +129,28 @@
       ]
     },
     {
+      "id": "square-rule",
+      "title": "Король в эндшпиле и правило квадрата",
+      "text": "Когда фигур мало, король сам становится бойцом. Правило квадрата без расчёта отвечает, догонит ли он проходную пешку.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rules"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-square"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 4}
+      ]
+    },
+    {
+      "id": "gambit-pawn",
+      "title": "Брать ли гамбитную пешку",
+      "text": "Гамбит меняет пешку на ходы развития. Сегодня видно обе стороны: как пешку вернуть и уравнять, и как Морфи наказывает того, кто её удерживает.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-gambit"},
+        {"kind": "game", "course": "opening-principles", "lesson": "op-game-morphy"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
       "id": "f7",
       "title": "Слабое поле f7",
       "text": "Начинаем контратаку Тракслера: чёрные отдают f7 и сами бьют по f2. Эти два поля слабее всех в начале партии, потому что их защищает только король.",
@@ -139,6 +196,27 @@
         {"kind": "strategy", "course": "traxler", "lesson": "what-we-get"},
         {"kind": "play", "course": "traxler", "lesson": "spar-hunt"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "opening-check",
+      "title": "Проверка дебютных правил",
+      "text": "Десять ударов из первых пятнадцати ходов настоящих партий и две партии без подсказок. Мерка одна: к десятому ходу пешка в центре, лёгкие фигуры в игре, король за пешками.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "tactics", "course": "opening-principles", "lesson": "op-mix"},
+        {"kind": "play", "course": "opening-principles", "lesson": "op-play"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "opposition",
+      "title": "Оппозиция",
+      "text": "Король и пешка против короля: главный эндшпиль, к которому сводятся остальные. Всё решает, кто из королей должен ходить, когда они стоят друг против друга.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-opposition"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 4}
       ]
     },
     {
@@ -210,6 +288,17 @@
         {"kind": "tactics", "course": "vienna", "lesson": "vw-tasks"},
         {"kind": "game", "course": "vienna", "lesson": "vw-game-spielmann"},
         {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "key-squares",
+      "title": "Ключевые поля и ладейная пешка",
+      "text": "У каждой пешки есть поля, заняв которые король проводит её в ферзи. У ладейной пешки таких полей почти нет, поэтому с ней так часто спасаются.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-key"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-pawn"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 3}
       ]
     },
     {
@@ -286,6 +375,17 @@
         {"kind": "strategy", "course": "kings-gambit", "lesson": "kw-plan"},
         {"kind": "tactics", "course": "tactics", "lesson": "t-mate-patterns", "steps": ["t-an-p-1", "t-an-p-2", "t-an-p-3", "t-an-p-4", "t-ar-p-1", "t-ar-p-2", "t-ar-p-3", "t-ar-p-4"]},
         {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "outside-passer",
+      "title": "Отдалённая проходная и прорыв",
+      "text": "Проходная на краю уводит чужого короля от остальных пешек. А если проходной нет, её создают прорывом, отдав одну или две пешки.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-outside"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-break"},
+        {"kind": "puzzles", "title": "Далеко продвинутая пешка", "theme": "advancedPawn", "count": 3}
       ]
     },
     {
@@ -412,6 +512,18 @@
       ]
     },
     {
+      "id": "bishop-endings",
+      "title": "Когда лишней пешки мало",
+      "text": "Слон не того цвета не выгонит короля из угла, а разноцветные слоны держат ничью и без двух пешек. Заодно сравним слона и коня в эндшпиле.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-wrong-bishop"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-opposite-bishops"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-knight-bishop"},
+        {"kind": "puzzles", "title": "Слоновый эндшпиль", "theme": "bishopEndgame", "count": 3}
+      ]
+    },
+    {
       "id": "plan-symmetry",
       "title": "Нарушить симметрию",
       "text": "В разменной французской пешки стоят одинаково, и план нужно придумать самому. Алехин бросает вперёд пешки королевского фланга, а Карпов в спокойной позиции находит новую работу худшей фигуре.",
@@ -446,6 +558,28 @@
         {"kind": "strategy", "course": "nimzo", "lesson": "n-seventh"},
         {"kind": "endgame", "course": "tarrasch", "lesson": "r-rook"},
         {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "rook-activity",
+      "title": "Активная ладья важнее пешки",
+      "text": "В ладейном эндшпиле ладья должна нападать, а не сторожить. Капабланка отдаёт две пешки, чтобы король и ладья вошли в чужой лагерь, и выигрывает.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-active"},
+        {"kind": "game", "course": "endgames", "lesson": "e-game-capablanca"},
+        {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "lucena-philidor",
+      "title": "Мост и третья горизонталь",
+      "text": "Две позиции, которые решают большинство ладейных окончаний с лишней пешкой. Позиция Лусены выигрывает мостом, позиция Филидора держит ничью.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-lucena"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-philidor"},
+        {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 4}
       ]
     },
     {
@@ -521,6 +655,17 @@
       ]
     },
     {
+      "id": "queen-vs-pawn",
+      "title": "Фигура против пешки",
+      "text": "Ферзь выигрывает у пешки на предпоследней горизонтали, кроме ладейной и слоновой. Ладья справляется с пешкой, когда свой король успевает на помощь.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-queen-pawn"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-vs-pawn"},
+        {"kind": "puzzles", "title": "Ферзевый эндшпиль", "theme": "queenEndgame", "count": 3}
+      ]
+    },
+    {
       "id": "isolated-pawn",
       "title": "Изолированная пешка",
       "text": "Она даёт линии и активность, но в эндшпиле её приходится защищать. Играем против неё в северном гамбите, потом за обе стороны у Тарраша.",
@@ -533,6 +678,18 @@
       ]
     },
     {
+      "id": "two-weaknesses",
+      "title": "Две слабости",
+      "text": "Одну слабость соперник защитит. Вторая на другом фланге растягивает оборону, а передача хода ставит его в цугцванг. Так Рубинштейн выигрывает равный на вид пешечный эндшпиль.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-triangle"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-two-weaknesses"},
+        {"kind": "game", "course": "endgames", "lesson": "e-game-rubinstein"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 3}
+      ]
+    },
+    {
       "id": "intermezzo",
       "title": "Промежуточный ход",
       "text": "Прежде чем брать, посмотрите, нет ли шаха или угрозы сильнее. В гамбите против лондона так возвращают материал: сначала шах с a5, потом взятие слона.",
@@ -542,6 +699,17 @@
         {"kind": "opening", "course": "london", "lesson": "l-gb-b5"},
         {"kind": "tactics", "course": "tactics", "lesson": "t-zwischenzug"},
         {"kind": "puzzles", "title": "Промежуточный ход", "theme": "intermezzo", "count": 3}
+      ]
+    },
+    {
+      "id": "endgame-check",
+      "title": "Проверка эндшпиля",
+      "text": "Двенадцать позиций на все темы эндшпиля и учебные окончания против соперника. Перед каждым ходом вспомните, какое правило здесь работает.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-mix"},
+        {"kind": "play", "course": "endgames", "lesson": "e-play"},
+        {"kind": "puzzles", "title": "Эндшпиль", "theme": "endgame", "count": 3}
       ]
     },
     {
