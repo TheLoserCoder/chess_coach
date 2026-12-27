@@ -325,6 +325,18 @@
       ]
     },
     {
+      "id": "dutch-staunton",
+      "title": "Гамбит против голландской",
+      "text": "Чёрные открыли своего короля первым же ходом. Отдаём пешку, меняем защитника и даём шах с h5.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "dw-what"},
+        {"kind": "opening", "course": "dutch", "lesson": "dw-line"},
+        {"kind": "opening", "course": "dutch", "lesson": "dw-t-win"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -895,6 +907,31 @@
       ]
     },
     {
+      "id": "dutch-stonewall",
+      "title": "Каменная стена",
+      "text": "Пешки на c6, d5, e6 и f5 закрывают центр. Учимся занимать дыру на e5 и ломать стену пешками.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "dw-stonewall"},
+        {"kind": "opening", "course": "dutch", "lesson": "dw-decline"},
+        {"kind": "strategy", "course": "dutch", "lesson": "dw-plan"},
+        {"kind": "game", "course": "dutch", "lesson": "dw-game-marshall"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "dutch-open-king",
+      "title": "Удары по открытому королю",
+      "text": "Когда пешки f нет, каждый шах опасен. Семь задач из голландской защиты и партия Геллера.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "dw-odd"},
+        {"kind": "tactics", "course": "dutch", "lesson": "dw-puz"},
+        {"kind": "game", "course": "dutch", "lesson": "dw-game-geller"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -906,6 +943,19 @@
       ]
     },
     {
+      "id": "dutch-black-wall",
+      "title": "Стена за чёрных",
+      "text": "Теперь стену строим мы. Слон смотрит на h2, конь стоит на e4, ладья идёт на h6. В конце бессмертная партия Найдорфа.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "db-what"},
+        {"kind": "opening", "course": "dutch", "lesson": "db-wall"},
+        {"kind": "opening", "course": "dutch", "lesson": "db-quiet"},
+        {"kind": "game", "course": "dutch", "lesson": "db-game-najdorf"},
+        {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 4}
+      ]
+    },
+    {
       "id": "plan-sicilian",
       "title": "Гонка в сицилианской",
       "text": "Та же гонка глазами чёрных: линия c, кони на ферзевом фланге и жертва качества на c3. Каждый ход должен приближать вас к белому королю.",
@@ -914,6 +964,31 @@
         {"kind": "strategy", "course": "plans", "lesson": "p-sic"},
         {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-d-1", "p-task-d-2", "p-task-d-3"]},
         {"kind": "puzzles", "title": "Атака на ферзевом фланге", "theme": "queensideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "dutch-black-sharp",
+      "title": "Если белые нападают первыми",
+      "text": "Слон на f4, гамбит Стаунтона и ранний слон на g5. На каждую попытку есть ответ, а поспешный слон попадает в ловушку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "db-bf4"},
+        {"kind": "opening", "course": "dutch", "lesson": "db-sharp"},
+        {"kind": "tactics", "course": "dutch", "lesson": "db-t-win"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "dutch-botvinnik",
+      "title": "Ботвинник отдаёт ферзя",
+      "text": "Что делать с плохим слоном и когда идти пешкой g. Затем партия, где чёрные пожертвовали ферзя ради пешечной атаки.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dutch", "lesson": "db-odd"},
+        {"kind": "tactics", "course": "dutch", "lesson": "db-puz"},
+        {"kind": "strategy", "course": "dutch", "lesson": "db-plan"},
+        {"kind": "game", "course": "dutch", "lesson": "db-game-botvinnik"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 3}
       ]
     },
     {
