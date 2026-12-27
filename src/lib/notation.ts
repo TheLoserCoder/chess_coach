@@ -21,7 +21,8 @@ const TOKEN = new RegExp(`(?<![\\w-])(?:(\\d+)(\\.{3}|…|\\.)\\s?|(\\.{3}|…))
 /** What stands between the moves of one list: «...d6, рокировка и f5». */
 const LIST = /^[\s,]*(?:(?:и|или|затем|потом|короткая|длинная|рокировка)[\s,]+)*$/;
 
-const plyOf = (fen: string): number => {
+/** The move that comes next in a position, counted by halves: 2 is White's first, 3 is Black's. */
+export const plyOf = (fen: string): number => {
   const [, turn, , , , full] = fen.split(' ');
   return Number(full) * 2 + (turn === 'b' ? 1 : 0);
 };
@@ -45,14 +46,20 @@ function passed(fen: string): string {
 /**
  * Finds the moves in a text and the position each one belongs to. Texts of one article share a reader:
  * «5.Nxf7 Bxf2+» in one paragraph is where «6.Kf1» in the next one is played.
- * `line` leads to the current position and on, `book` holds other positions of the course, the likelier first.
+ * `line` leads to the current position and on, `book` gives other positions of the course before a move, the likelier first.
+ * A big lesson has hundreds of readers and most never need the book, so it is asked only for a move nothing else explains.
  */
-export function createReader(line: string[], current: string, book: string[] = []) {
-  /** Positions by the ply played in them, the ones from the text first. */
-  const known = new Map<number, string[]>();
-  const learn = (fen: string) => known.set(plyOf(fen), [fen, ...(known.get(plyOf(fen)) ?? []).filter((other) => other !== fen)]);
+export function createReader(line: string[], current: string, book: (ply: number) => string[] = () => []) {
+  /** Positions by the ply played in them, the ones from the text last. */
+  const known = new Map<number, Set<string>>();
+  const learn = (fen: string) => {
+    const ply = plyOf(fen);
+    const same = known.get(ply) ?? new Set();
+    same.delete(fen);
+    known.set(ply, same.add(fen));
+  };
   // A threat such as «4.Qxf7#» is a move of the side that has just moved.
-  [...[...book].reverse(), passed(current), ...line, current].forEach(learn);
+  [passed(current), ...line, current].forEach(learn);
   let plans = '';
   const unresolved: string[] = [];
 
@@ -70,7 +77,9 @@ export function createReader(line: string[], current: string, book: string[] = [
       const black = plan !== undefined || (dots !== undefined && dots !== '.');
       let move: TextMove | null = null;
       if (number) {
-        for (const fen of known.get(Number(number) * 2 + (black ? 1 : 0)) ?? []) if ((move ??= tryMove(fen, san))) break;
+        const ply = Number(number) * 2 + (black ? 1 : 0);
+        for (const fen of [...(known.get(ply) ?? [])].reverse()) if ((move ??= tryMove(fen, san))) break;
+        if (!move) for (const fen of book(ply)) if ((move ??= tryMove(fen, san))) break;
         if (!move) unresolved.push(whole);
       } else {
         const next: string[] = last && /^\s+$/.test(gap) && !plan ? [last.fen] : [];

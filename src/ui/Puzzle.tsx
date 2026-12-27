@@ -17,6 +17,7 @@ import { learntSides, saveDay, useCourses } from './lesson/useCourse';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
+import { recall, remember } from './visits';
 
 const REPLY_AFTER = 400;
 /** The wrong move stays in sight for a moment and goes back by itself. */
@@ -29,6 +30,10 @@ interface Task {
   opening?: string;
 }
 
+/** How a puzzle was finished. */
+interface Solved { clean: boolean; shown: boolean }
+interface Kept { task: Task; solved?: Solved }
+
 /** The puzzles as a part of a daily lesson. */
 interface Lead {
   state: DayState;
@@ -39,13 +44,15 @@ interface Lead {
 }
 
 /** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. */
-export function Puzzle({ from, side, day, theme = '' }: { from?: string; side?: string; day: string | null; theme?: string }) {
+export function Puzzle({ visit, from, side, day, theme = '' }: { visit: string; from?: string; side?: string; day: string | null; theme?: string }) {
   const [rows, setRows] = useState<ProgressMap>();
   const plan = useDayPart(day, theme, { rows });
   const lead = plan.state && plan.part && { state: plan.state, part: plan.part, onward: plan.next ?? '#/', last: !plan.next };
   const learnt = !!from;
   const { courses, error } = useCourses(learnt);
-  const [task, setTask] = useState<Task>();
+  /** The way back from the sandbox leads to the same puzzle, also to a solved one. */
+  const [kept] = useState(() => recall<Kept>(visit, 'puzzle'));
+  const [task, setTask] = useState(kept?.task);
   const [problem, setProblem] = useState('');
   const openings = useMemo(
     // Any other puzzle does not wait for the courses, and must not change when they arrive.
@@ -55,18 +62,24 @@ export function Puzzle({ from, side, day, theme = '' }: { from?: string; side?: 
 
   const next = useCallback(async () => {
     try {
-      if (!learnt) return setTask({ puzzle: await api.puzzle(theme ? { theme } : {}) });
+      const show = (next: Task) => {
+        remember(visit, 'puzzle', { task: next } satisfies Kept);
+        setTask(next);
+      };
+      if (!learnt) return show({ puzzle: await api.puzzle(theme ? { theme } : {}) });
       if (!openings) return;
       const one = openings[Math.floor(Math.random() * openings.length)];
       if (!one) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основы модуля.');
       const { side, title } = one;
       const puzzle = await api.puzzle({ opening: one.opening, ...(side !== 'both' && { side }) });
-      setTask({ puzzle, course: title, opening: one.opening });
+      show({ puzzle, course: title, opening: one.opening });
     } catch (reason) {
       setProblem((reason as Error).message);
     }
-  }, [learnt, openings, theme]);
-  useEffect(() => void next(), [next]);
+  }, [visit, learnt, openings, theme]);
+  useEffect(() => {
+    if (!kept) void next();
+  }, [kept, next]);
 
   /** One more puzzle of the day, however it was solved. */
   const count = async (clean: boolean) => {
@@ -78,20 +91,20 @@ export function Puzzle({ from, side, day, theme = '' }: { from?: string; side?: 
   if (problem || plan.error || (learnt && error)) {
     return <main className="page"><Empty text={problem || plan.error || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
   }
-  return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} next={next} lead={lead} count={count} /> : <BoneBoard />;
+  return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} before={task === kept?.task ? kept.solved : undefined} keep={(solved) => remember(visit, 'puzzle', { task, solved } satisfies Kept)} next={next} lead={lead} count={count} /> : <BoneBoard />;
 }
 
-function Solve({ task: { puzzle, course, opening }, next, lead, count }: { task: Task; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
+function Solve({ task: { puzzle, course, opening }, before, keep, next, lead, count }: { task: Task; before?: Solved; keep: (solved: Solved) => void; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(before ? moves.length : 0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
   /** A mate other than the one in the solution, after `at` of its moves. */
   const [mate, setMate] = useState<{ fen: string; uci: string; at: number } | null>(null);
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
   /** Solved without mistakes and hints so far. */
-  const [clean, setClean] = useState(true);
-  const [shown, setShown] = useState(false);
+  const [clean, setClean] = useState(before?.clean ?? true);
+  const [shown, setShown] = useState(before?.shown ?? false);
   const [runs, setRuns] = useState<PuzzleRuns>();
 
   const fen = moves[at - 1]?.fen ?? puzzle.fen;
@@ -121,7 +134,8 @@ function Solve({ task: { puzzle, course, opening }, next, lead, count }: { task:
   }, [wrong]);
 
   useEffect(() => {
-    if (!done) return;
+    if (!done || before) return;
+    keep({ clean, shown });
     // A mate has a sound of its own.
     if (!shown && !new Chess(board.fen).isCheckmate()) play('correct', ANSWER_AFTER);
     api.savePuzzleRun({ puzzle: puzzle.id, rating: puzzle.rating, opening, solved: clean }).then(setRuns, (reason) => setMessage(`Не сохранено: ${reason.message}`));

@@ -13,13 +13,14 @@ import { openPackages } from './packages.mjs';
 import { preparePage, searchForPage } from './page-engine.mjs';
 import { readGames } from './pgn.mjs';
 import { createReview } from './review.mjs';
-import { moves, report } from './stats.mjs';
+import { openStatistics } from './statistics.mjs';
 import { analyse, analyseQuietly } from './stockfish.mjs';
 import { createTutor } from './tutor.mjs';
 
 const MAX_BODY = 5_000_000;
 let database;
-const db = () => (database ??= openDatabase(process.env.COACH_DB ?? path.join(maiaDir, 'coach.db')));
+const databaseFile = path.resolve(process.env.COACH_DB ?? path.join(maiaDir, 'coach.db'));
+const db = () => (database ??= openDatabase(databaseFile));
 
 const packageDir = process.env.COACH_PACKAGES ? path.resolve(process.env.COACH_PACKAGES) : path.join(maiaDir, 'packages');
 const library = () => openLibrary(maiaDir, packageDir);
@@ -44,7 +45,9 @@ const courses = openCourses({
     return (id) => puzzles({ id: String(id) })[0];
   },
 });
-const statistics = { report: (query) => report(db().moves(), query), moves: (query) => moves(db().moves(), query) };
+const counted = openStatistics(databaseFile);
+/** The first question may come before anything has made the database. */
+const statistics = { report: (query) => (db(), counted.report(query)), moves: (query) => (db(), counted.moves(query)) };
 /** A new lesson is shown even when the player has removed the whole module; the lessons removed with it stay away. */
 const savePersonal = async (lesson) => {
   const course = await courses.savePersonal(lesson);

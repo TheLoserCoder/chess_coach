@@ -30,6 +30,12 @@ test('an exam asks lines without hints and tells the result', async ({ page }) =
   await page.goto('/#/lessons/scholars-mate?side=white&part=exam');
   await page.locator('.module-part .row-link').first().click();
   for (const [i, line] of lines.entries()) {
+    if (i === 2) {
+      // An exam that was left goes on from the same line and remembers the mistakes.
+      await page.evaluate(() => (location.hash = '#/'));
+      await expect(page.locator('main.home')).toBeVisible();
+      await page.goBack();
+    }
     await expect(page.locator('.count-text')).toHaveText(`${i + 1} / 5`);
     await expect(page.locator('.pips, .step-title')).toHaveCount(0);
     const first = line.fen.split(' ')[1] === 'w' ? 0 : 1;

@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
 import { matching, ucis, wayOf, type DrillSpot } from '../../lib/place';
@@ -49,6 +49,8 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   const [help, setHelp] = useState(left?.help ?? 0);
   const [mistakes, setMistakes] = useState(left?.mistakes ?? 0);
   const [wrong, setWrong] = useState<Wrong | null>(null);
+  /** Grows with every new start: what the engine says about an earlier one comes too late. */
+  const start = useRef(0);
   const [saved, setSaved] = useState<StepProgress>();
   /** One finished run is saved once, also when the window is closed on it and opened again. */
   const [counted, setCounted] = useState(!!left?.counted && at === moves.length);
@@ -137,6 +139,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   }, [idea, ways, done]);
 
   const restart = () => {
+    start.current++;
     leave();
     setWalked(none);
     setAt(0);
@@ -173,6 +176,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
       return setWrong({ ...tried, text: `${san}: ${why}`, tone: 'bad', checking: false });
     }
     setWrong({ ...tried, text: 'Проверяю…', tone: 'muted', checking: true });
+    const asked = start.current;
     let text = `${san} не тот ход.`;
     let tone: Wrong['tone'] = 'bad';
     try {
@@ -187,11 +191,13 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     } catch {
       // Without the engine the move is simply not the one from the lesson.
     }
+    if (start.current !== asked) return;
     if (tone === 'bad') {
       setMistakes((n) => n + 1);
       play('wrong');
     }
-    setWrong({ ...tried, text, tone, checking: false });
+    // The move may be taken back already.
+    setWrong((now) => (now?.checking && now.fen === tried.fen ? { ...tried, text, tone, checking: false } : now));
   };
 
   const back = () => setWrong(null);

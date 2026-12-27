@@ -135,6 +135,21 @@ export function Empty({ text, action }: { text: string; action?: ReactNode }) {
   );
 }
 
+/** A question that must be answered before going on. Escape and a click beside it leave everything as it is. */
+export function Question({ title, text, close, children }: { title: string; text: string; close: () => void; children: ReactNode }) {
+  const window = useRef<HTMLDialogElement>(null);
+  useEffect(() => window.current!.showModal(), []);
+  return (
+    <dialog ref={window} className="question" aria-label={title} onClose={close} onClick={(event) => event.target === event.currentTarget && close()}>
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <div className="question-answers">{children}</div>
+      </div>
+    </dialog>
+  );
+}
+
 /** A short message above the page that takes no place in it. */
 export function useToast(): [ReactNode, (text: string, undo?: () => void, time?: number) => void] {
   const [toast, setToast] = useState<{ text: string; undo?: () => void; time: number } | null>(null);

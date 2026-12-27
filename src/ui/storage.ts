@@ -117,3 +117,26 @@ export function newGameId(): string {
   store('game', id);
   return id;
 }
+
+/** The game that stood on the board of «Игра» before another took its place. */
+export interface Replaced {
+  tree: GameTree;
+  game: string;
+  settings: Pick<Settings, 'opponent' | 'orientation' | 'coach'>;
+}
+let replaced: Replaced | undefined;
+
+/** Puts another game on the board of «Игра». That screen then offers to bring the old one back. Returns the id of the new game. */
+export function openGame(tree: GameTree): string {
+  const old = loadTree();
+  const { opponent, orientation, coach } = loadSettings();
+  replaced = old.nodes[old.root].children.length ? { tree: old, game: loadGameId(), settings: { opponent, orientation, coach } } : undefined;
+  store('tree', tree);
+  return newGameId();
+}
+/** Tells about the old game once. */
+export function takeReplaced(): Replaced | undefined {
+  const old = replaced;
+  replaced = undefined;
+  return old;
+}

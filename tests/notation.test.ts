@@ -47,7 +47,7 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
     if (!texts.some(Boolean)) return;
     // Other positions of the course serve numbered moves only, and gathering them for every move of a big course takes minutes.
     const numbered = texts.some((text) => text && /\d(\.|…)/.test(text));
-    const reader = createReader(line, current, numbered ? history.around(line[line.length - 1]) : []);
+    const reader = createReader(line, current, numbered ? (ply) => history.around(line[line.length - 1], ply) : undefined);
     for (const text of texts) if (text) reader.read(text);
     missed.push(...reader.unresolved.map((move) => `${step}: ${move}`));
   };

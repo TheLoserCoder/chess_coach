@@ -78,6 +78,12 @@ const PIECES = [...'wb'].flatMap((color) => [...'KQRBNP'].map((role) => color + 
 /** Only mistakes from games come back as tasks: the others are tasks already. */
 const FROM_GAMES = "('maia', 'import')";
 
+/** All judged moves with their games, the oldest first; stats.mjs counts them. */
+export const judgedMoves = (db) =>
+  db.prepare(`SELECT m.id, m.gameId, g.source, g.side, g.opponent, g.result, g.opening, m.at, m.assisted, m.fen, m.uci, m.san, m.after,
+             m.loss, m.kind, m.detail, m.book, m.phase, m.chanceBefore, m.chanceAfter, m.gift, m.best, m.bestLine, m.replyLine, m.solved
+           FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY m.at, m.id`).all();
+
 export function openDatabase(file) {
   if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
@@ -166,11 +172,8 @@ export function openDatabase(file) {
       return {};
     },
 
-    /** All judged moves with their games, the oldest first; stats.mjs counts them. */
-    moves: () =>
-      all(`SELECT m.id, m.gameId, g.source, g.side, g.opponent, g.result, g.opening, m.at, m.assisted, m.fen, m.uci, m.san, m.after,
-             m.loss, m.kind, m.detail, m.book, m.phase, m.chanceBefore, m.chanceAfter, m.gift, m.best, m.bestLine, m.replyLine, m.solved
-           FROM moves m JOIN games g ON g.id = m.gameId WHERE m.loss IS NOT NULL ORDER BY m.at, m.id`),
+    /** The server itself asks statistics.mjs, which reads them in a thread of its own. */
+    moves: () => judgedMoves(db),
 
     /** Next own mistake to solve, the most costly first. */
     training: ({ kind }, now = Date.now()) => {

@@ -185,8 +185,8 @@ export function createChecker({ analyse, library, statistics }) {
       about: 'в статистике ошибок ученика число name (поле из total или вид ошибки из patterns) равно value; filter тот же, что в player_statistics; most: true значит, что этот вид ошибки самый частый',
       /** It is about the player's history, not about the board. */
       anywhere: true,
-      run: ({ name, value, filter, most }) => {
-        const { total, patterns } = statistics.report(filter);
+      run: async ({ name, value, filter, most }) => {
+        const { total, patterns } = await statistics.report(filter);
         const count = (kind) => patterns.find((pattern) => pattern.kind === kind)?.count;
         const real = Object.hasOwn(total, name) ? total[name] : count(name);
         if (real === undefined) return fail(`в статистике нет ${name}`);

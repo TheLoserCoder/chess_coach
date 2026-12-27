@@ -22,6 +22,7 @@ import { loadSandbox, save } from './storage';
 import { useScreen, useTutor } from './tutor/store';
 import { useEngine } from './useEngine';
 import { useLast } from './useLast';
+import { recall, remember } from './visits';
 
 const roles: [Role, string][] = [['king', 'король'], ['queen', 'ферзь'], ['rook', 'ладья'], ['bishop', 'слон'], ['knight', 'конь'], ['pawn', 'пешка']];
 const colors: [Color, string][] = [['white', 'Белый'], ['black', 'Чёрный']];
@@ -42,7 +43,13 @@ interface Kept {
   /** The game that was brought, and the setup it stands for. */
   brought?: { setup: Setup; tree: GameTree };
 }
-const visits = new Map<string, Kept>();
+
+/** After a reload the kept parts are copies, but the setup that was brought must be the very same one. */
+function kept(visit: string): Kept | undefined {
+  const found = recall<Kept>(visit, 'sandbox');
+  const same = found?.brought && JSON.stringify(found.brought.setup) === JSON.stringify(found.setup);
+  return same ? { ...found, setup: found.brought!.setup } : found;
+}
 
 function begin(line: Line | undefined, side: 'white' | 'black'): Kept {
   const tree = line && treeOf(line);
@@ -53,7 +60,7 @@ function begin(line: Line | undefined, side: 'white' | 'black'): Kept {
 
 /** Any position: set the pieces up by hand, then try moves with the engine watching. */
 export function Sandbox({ line, side: from, visit, settings, change }: Props) {
-  const [first] = useState(() => visits.get(visit) ?? begin(line, from));
+  const [first] = useState(() => kept(visit) ?? begin(line, from));
   const [setup, setSetup] = useState(first.setup);
   const [tree, setTree] = useState(first.tree);
   const { brought } = first;
@@ -65,7 +72,7 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
   useEffect(() => {
     if (setup !== first.setup) save('sandbox', setup);
   }, [setup, first]);
-  useEffect(() => void visits.set(visit, { setup, tree, orientation, brought }), [visit, setup, tree, orientation, brought]);
+  useEffect(() => remember(visit, 'sandbox', { setup, tree, orientation, brought } satisfies Kept), [visit, setup, tree, orientation, brought]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -151,24 +158,24 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
       }
       tools={[
         tree ? (
-          <>
-            <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
-            <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
-            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={tree.nextId === fresh?.nextId && tree.current === fresh.current} />
-          </>
+          <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={tree.nextId === fresh?.nextId && tree.current === fresh.current} />
         ) : (
           <>
             <IconButton icon={Hand} label="Двигать фигуры" pressed={tool === null} onClick={() => setTool(null)} />
             <IconButton icon={Eraser} label="Убирать фигуры" pressed={tool === 'erase'} onClick={() => setTool('erase')} />
           </>
         ),
+        tree && (
+          <>
+            <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
+            <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
+          </>
+        ),
         <>
-          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
           <IconButton icon={Copy} label="Скопировать FEN" onClick={copy} disabled={!playable} />
-        </>,
-        <>
           <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => toggle('bar')} />
           <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={assists.arrows} onClick={() => toggle('arrows')} disabled={!tree} />
+          <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}
       header={

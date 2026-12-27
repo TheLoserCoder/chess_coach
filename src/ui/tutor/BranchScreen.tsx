@@ -77,16 +77,16 @@ export function BranchScreen({ tree, game }: { tree: GameTree; game: () => Line 
         </div>
         <div className="toolbar">
           <div className="group">
+            <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={!node.parent} />
+          </div>
+          <div className="group">
             <IconButton icon={ChevronLeft} label="Назад" onClick={() => tutor.change(goBack)} disabled={!node.parent} />
             <IconButton icon={ChevronRight} label="Вперёд" onClick={() => tutor.change(goForward)} disabled={!node.children.length} />
           </div>
           <div className="group">
-            <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={!node.parent} />
-            <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setTurned(!turned)} />
-          </div>
-          <div className="group">
             <IconButton icon={Thermometer} label="Градусник" pressed={bar} onClick={() => setBar(!bar)} />
             <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={arrows} onClick={() => setArrows(!arrows)} />
+            <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setTurned(!turned)} />
             <ToSandbox game={game} orientation={orientation} />
           </div>
         </div>

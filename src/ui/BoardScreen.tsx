@@ -22,7 +22,12 @@ interface Props {
   sandbox?: boolean;
   /** The moves that led to the board and those after it that the player may see. The sandbox opens with them. */
   game: () => Line;
-  /** Buttons under the board: at its left edge, in the middle and at its right edge. */
+  /** The clocks: of the side at the top of the board and of the one at its bottom. */
+  clocks?: [top: ReactNode, bottom: ReactNode];
+  /**
+   * Buttons under the board, in the same order everywhere. At the left edge what changes the game: take back, start anew.
+   * In the middle the way through the moves, or the hint in a task. At the right edge the view: bar, arrows, turned board, sandbox.
+   */
   tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
   header: ReactNode;
@@ -59,13 +64,14 @@ export function ToSandbox({ game, orientation }: { game: () => Line; orientation
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, tools, header, exit, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, clocks, tools, header, exit, children, footer }: Props) {
   const open = useTutor((state) => state.open);
   // The game or lesson waits underneath and goes on from the same place.
   const branch = useTutor((state) => state.branch);
   if (branch) return <BranchScreen tree={branch} game={() => joinLines(game(), lineOf(branch)) ?? lineOf(branch)} />;
   return (
-    <main className={`board-screen${bar || staged ? '' : ' no-bar'}`}>
+    <main className={`board-screen${bar || staged ? '' : ' no-bar'}${clocks ? ' timed' : ''}`}>
+      {clocks?.[0]}
       <section className="table" aria-label="Доска">
         <div className="board-row">
           {bar && <Bar score={score} orientation={orientation} />}
@@ -88,6 +94,7 @@ export function BoardScreen({ score, bar = false, staged = false, alone = false,
           </>
         )}
       </aside>
+      {clocks?.[1]}
     </main>
   );
 }

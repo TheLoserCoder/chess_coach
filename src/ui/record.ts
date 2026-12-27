@@ -1,6 +1,6 @@
 import type { NewGame } from '../lib/games';
 import type { TreeNode } from '../lib/tree';
-import { api } from './api';
+import { keepMove } from './outbox';
 
 const names = { task: 'Свои ошибки', puzzle: 'Задачи' };
 
@@ -15,6 +15,5 @@ export function recordAttempt(source: 'task' | 'puzzle', fen: string, node: Tree
     opponent: names[source],
     result: '*',
   };
-  // A lost record must not disturb the task itself.
-  api.addGame(game, [{ fen, uci: node.move!.uci, san: node.move!.san, after: node.fen, assisted }]).catch(() => {});
+  void keepMove(game, [{ fen, uci: node.move!.uci, san: node.move!.san, after: node.fen, assisted }]);
 }

@@ -78,6 +78,20 @@ export function soundOf(san: string, end: Outcome, lost: boolean): Sound {
 
 const known = (set: string | undefined): set is SoundSet => SOUND_SETS.some(([id]) => id === set);
 
+/** Opening the sound card takes up to half a second, so it happens while nobody waits and not at the first move. */
+export function prepareSound(): void {
+  const open = () => {
+    if (tuned.muted) return;
+    try {
+      context ??= new AudioContext();
+    } catch {
+      // No sound here: `hear` keeps quiet about it too.
+    }
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(open, { timeout: 3000 });
+  else setTimeout(open, 1500);
+}
+
 /** Plays a sound from the settings even when the trainer is muted: that is how they are tried on. */
 export async function hear(sound: Sound, { soundSet, sounds, volume }: SoundLook = tuned): Promise<void> {
   const own = sounds[sound];

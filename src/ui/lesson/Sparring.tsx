@@ -1,5 +1,5 @@
 import { RotateCcw, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { PlayStep } from '../../lib/course';
 import { sideOf } from '../../lib/lesson';
 import { isRival } from '../../lib/module';
@@ -7,10 +7,10 @@ import { endOf } from '../../lib/match';
 import { moveSquares, pickHumanMove } from '../../lib/maia';
 import { lineOf } from '../../lib/line';
 import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
-import { api } from '../api';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { MoveList } from '../MoveList';
+import { keepMove, keepResult } from '../outbox';
 import { useMaia } from '../useMaia';
 import { makeId } from '../storage';
 import { sound, squares, type Frame } from './frame';
@@ -46,7 +46,6 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   const mine = sideOf(node.fen) === step.side;
   const own = path.slice(1).filter((_, i) => sideOf(path[i].fen) === step.side).length;
 
-  const stored = useRef<Promise<unknown>>(Promise.resolve());
   const play = (move: MoveInput) => {
     const played = playMove(tree, move);
     if (!played) return;
@@ -55,12 +54,10 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     setView(null);
     setTree(played);
     if (!mine) return;
-    stored.current = stored.current
-      .then(() => api.addGame(
-        { id: game, source: 'maia', playedAt: new Date().toISOString(), side: step.side, opponent: `Maia-3 ${step.rating}`, result: '*' },
-        [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted: false }],
-      ))
-      .catch(() => {});
+    void keepMove(
+      { id: game, source: 'maia', playedAt: new Date().toISOString(), side: step.side, opponent: `Maia-3 ${step.rating}`, result: '*' },
+      [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted: false }],
+    );
   };
 
   const walking = useWalking();
@@ -82,7 +79,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   useEffect(() => {
     if (!enough || (rival && over && game === left?.game)) return;
     void frame.save(strict && !won ? 1 : 0);
-    if (result) stored.current = stored.current.then(() => api.finishGame(game, result.result)).catch(() => {});
+    if (result) void keepResult(game, result.result);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enough]);
 
@@ -113,8 +110,11 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       game={() => story.game([], lineOf(look))}
       board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[
-        <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,
-        rival ? null : <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />,
+        <>
+          {!rival && <IconButton icon={Undo2} label="Вернуть ход" onClick={undo} disabled={own === 0 || !mine} />}
+          <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />
+        </>,
+        null,
         rival ? null : frame.barButton,
       ]}
       header={frame.header(<h2 className="two-lines">{step.title ?? step.goal}</h2>)}

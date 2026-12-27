@@ -1,5 +1,6 @@
 import type { Course, CourseMove } from './course';
 import { allLessons } from './lesson';
+import { plyOf } from './notation';
 import { START_FEN } from './tree';
 
 /** Positions are the same when only the move counters differ. */
@@ -39,12 +40,13 @@ export function createHistory(course: Course) {
     const undone = back.slice(shared).map((_, i) => back[back.length - 2 - i] ?? { fen: START_FEN });
     return [...undone, ...forth.slice(shared)];
   };
-  /** Other positions of the course for texts that speak of them, those that share the most moves first. */
-  const around = (fen: string): string[] => {
+  /** The paths by the move that comes next in their last position. */
+  const byPly = Map.groupBy([...paths.values()].filter((path) => path.length), (path) => plyOf(path[path.length - 1].fen));
+  /** Positions of the course before the move `ply`, for texts that speak of them, those that share the most moves with `fen` first. */
+  const around = (fen: string, ply: number): string[] => {
     const here = new Set(pathTo(fen)?.map((move) => move.fen));
     const shared = (path: Played[]) => path.filter((move) => here.has(move.fen)).length;
-    return [...paths.values()]
-      .filter((path) => path.length)
+    return (byPly.get(ply) ?? [])
       .map((path) => ({ fen: path[path.length - 1].fen, shared: shared(path) }))
       .sort((a, b) => b.shared - a.shared)
       .map((position) => position.fen);

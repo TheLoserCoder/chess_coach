@@ -102,7 +102,7 @@ export function useStory(frame: Frame, start: string, moves: { fen: string }[]) 
     const reader = (line: { fen: string }[] = moves, count = 0): Reader => {
       const positions = [...lead, ...line.map((move) => move.fen)];
       const key = [count, ...positions].join('|');
-      const known = readers.get(key) ?? createReader(positions, line[count - 1]?.fen ?? start, history.around(positions[positions.length - 1]));
+      const known = readers.get(key) ?? createReader(positions, line[count - 1]?.fen ?? start, (ply) => history.around(positions[positions.length - 1], ply));
       readers.set(key, known);
       return known;
     };
