@@ -4,7 +4,7 @@ import { mistakeStep, OWN_MISTAKES, partDone } from '../lib/day';
 import type { ProgressMap } from '../lib/lesson';
 import { joinLines, type Line } from '../lib/line';
 import { lossOf } from '../lib/mistakes';
-import { createReader, type TextMove } from '../lib/notation';
+import { createReader } from '../lib/notation';
 import { lineTo } from '../lib/rebuild';
 import { createTree, currentNode, outcome, playMove, type MoveInput } from '../lib/tree';
 import { numbered } from '../lib/uci';
@@ -16,12 +16,13 @@ import { BoardScreen } from './BoardScreen';
 import { BoneBoard } from './bones';
 import { DaySide, useDayPart } from './days';
 import { Empty, IconButton } from './kit';
-import { sound, squares } from './lesson/frame';
-import { MoveText, PointerContext, type Pointer } from './lesson/MoveText';
+import { squares } from './lesson/frame';
+import { MoveText, PointerContext } from './lesson/MoveText';
 import { saveDay } from './lesson/useCourse';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play, soundOf } from './sound';
 import { useScreen } from './tutor/store';
+import { useTextMoves } from './useTextMoves';
 
 /** A move that loses less than this also solves the task. */
 const ACCEPTED_LOSS = 4;
@@ -33,10 +34,7 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
   const filter = isMistakeKind(kind) ? kind : undefined;
   const [task, setTask] = useState<{ left: number; move: TrainingMove | null } | null>(null);
   const [tried, setTried] = useState<{ fen: string; uci: string } | null>(null);
-  /** The move of the text under the pointer. */
-  const [target, setTarget] = useState<Parameters<Pointer['point']>[0]>(null);
-  /** A move of the text that was opened on the board: only a look, not an answer. */
-  const [visit, setVisit] = useState<TextMove | null>(null);
+  const { pointer, visit, leave, arrows, marks } = useTextMoves();
   /** How the game came to the position. */
   const [lead, setLead] = useState<Line | null>(null);
   const [stage, setStage] = useState<Stage>('think');
@@ -54,8 +52,7 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
       const loaded = await api.training(filter);
       setTask(loaded);
       setTried(null);
-      setTarget(null);
-      setVisit(null);
+      leave();
       setStage('think');
       setHint(0);
       setFailed(false);
@@ -63,7 +60,7 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
     } catch (reason) {
       setMessage((reason as Error).message);
     }
-  }, [filter]);
+  }, [filter, leave]);
   useEffect(() => void next(), [next]);
 
   const move = task?.move;
@@ -94,14 +91,6 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
 
   // With its number a pawn move is read as a move and not as a square.
   const inGame = numbered(move.fen, [move.san]);
-  const pointer: Pointer = {
-    point: setTarget,
-    play: (next) => {
-      sound(next);
-      setTarget(null);
-      setVisit(next);
-    },
-  };
 
   const finish = async (solved: boolean) => {
     setScore((all) => ({ solved: all.solved + Number(solved), total: all.total + 1 }));
@@ -154,7 +143,7 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
 
   const show = async () => {
     setTried(null);
-    setVisit(null);
+    leave();
     setStage('shown');
     setMessage(`Сильнее ${move.bestLine}.${move.replyLine ? ` На ${inGame} соперник ответил бы ${move.replyLine}.` : ''}`);
     await finish(false);
@@ -188,16 +177,16 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
           orientation={side}
           arrows={[
             ...(stage === 'shown' && !visit ? [{ uci: move.best, tone: 'good' as const, main: true }] : []),
-            ...(target?.move ? [{ uci: target.move.uci, tone: 'text' as const, main: true }] : []),
+            ...arrows,
           ]}
-          marks={target?.square ? [{ square: target.square, tone: 'text' }] : []}
+          marks={marks}
           marked={stage === 'think' && !visit && hint >= 2 ? move.best.slice(0, 2) : undefined}
           onMove={answer}
           locked={stage !== 'think' || !!visit}
         />
       }
       tools={[
-        <IconButton icon={RotateCcw} label="Вернуть ход" onClick={visit ? () => setVisit(null) : again} disabled={!visit && stage !== 'retry'} />,
+        <IconButton icon={RotateCcw} label="Вернуть ход" onClick={visit ? leave : again} disabled={!visit && stage !== 'retry'} />,
         <>
           <button onClick={() => setHint((h) => h + 1)} disabled={hint >= 2 || stage !== 'think' || !!visit}><Lightbulb size={18} strokeWidth={1.75} />{hint === 0 ? 'Подсказка' : 'Показать фигуру'}</button>
           <button onClick={show} disabled={done || stage === 'checking'}><Eye size={18} strokeWidth={1.75} />Показать ответ</button>
@@ -209,7 +198,7 @@ export function Training({ kind, day }: { kind?: string; day: string | null }) {
         <>
           <a className="button" href="#/stats">К ошибкам</a>
           <span className="gap" />
-          {visit && <button className={done ? '' : 'primary'} onClick={() => setVisit(null)}><Undo2 size={18} />К задаче</button>}
+          {visit && <button className={done ? '' : 'primary'} onClick={leave}><Undo2 size={18} />К задаче</button>}
           {stage === 'retry' && !visit && <button className="primary" onClick={again}><RotateCcw size={18} />Ещё раз</button>}
           {done && enough && <button onClick={next}>Ещё позиция</button>}
           {done && enough && <a className="button primary" href={onward ?? '#/'}>{onward ? 'Дальше по плану' : 'Готово'}{onward ? <ArrowRight size={18} /> : <Check size={18} />}</a>}
