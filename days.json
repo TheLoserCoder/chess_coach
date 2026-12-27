@@ -349,6 +349,18 @@
       ]
     },
     {
+      "id": "pirc-f7",
+      "title": "Чёрные ждут, мы бьём",
+      "text": "Соперник прячется за слоном на g7. Учимся наказывать его ударом на f7 и ловить фигуры под батареей.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "iw-what"},
+        {"kind": "opening", "course": "pirc", "lesson": "iw-bc4"},
+        {"kind": "tactics", "course": "pirc", "lesson": "iw-t-win"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -1077,6 +1089,19 @@
       ]
     },
     {
+      "id": "pirc-battery",
+      "title": "Батарея против слона g7",
+      "text": "Слон e3, ферзь d2, длинная рокировка и пешка h. В конце партия Вэй И по той же схеме.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "iw-line"},
+        {"kind": "opening", "course": "pirc", "lesson": "iw-modern"},
+        {"kind": "strategy", "course": "pirc", "lesson": "iw-plan"},
+        {"kind": "game", "course": "pirc", "lesson": "iw-game-wei"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -1145,6 +1170,31 @@
         {"kind": "opening", "course": "petrov", "lesson": "pb-what"},
         {"kind": "opening", "course": "petrov", "lesson": "pb-knights"},
         {"kind": "opening", "course": "petrov", "lesson": "pb-taken"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "pirc-tal",
+      "title": "Время дороже пешки",
+      "text": "Чёрные ходят ферзём за пешкой, а белые выводят фигуры. Партия Таля и задачи на пойманные фигуры.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "iw-other"},
+        {"kind": "game", "course": "pirc", "lesson": "iw-game-tal"},
+        {"kind": "tactics", "course": "pirc", "lesson": "iw-puz"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "pirc-black",
+      "title": "Удар конём на e4",
+      "text": "Теперь за чёрных: отдаём центр, рокируем и возвращаем фигуру вилкой.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "ib-what"},
+        {"kind": "opening", "course": "pirc", "lesson": "ib-bc4"},
+        {"kind": "opening", "course": "pirc", "lesson": "ib-quiet"},
+        {"kind": "tactics", "course": "pirc", "lesson": "ib-t-bc4"},
         {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
       ]
     },
@@ -1246,6 +1296,32 @@
         {"kind": "strategy", "course": "petrov", "lesson": "pb-plan"},
         {"kind": "game", "course": "petrov", "lesson": "pb-game-anand"},
         {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "pirc-black-centre",
+      "title": "Ломаем широкий центр",
+      "text": "Три пешки белых в центре, ранний ход пешкой e5 и партия Конквеста против Бронштейна.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "ib-f4"},
+        {"kind": "tactics", "course": "pirc", "lesson": "ib-t-win"},
+        {"kind": "game", "course": "pirc", "lesson": "ib-game-conquest"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "pirc-black-king",
+      "title": "Не спешим с рокировкой",
+      "text": "Белые готовят атаку по линии h, а мы встречаем их короля пешкой b. В конце партия Спасского.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "pirc", "lesson": "ib-be3"},
+        {"kind": "opening", "course": "pirc", "lesson": "ib-odd"},
+        {"kind": "strategy", "course": "pirc", "lesson": "ib-plan"},
+        {"kind": "game", "course": "pirc", "lesson": "ib-game-spassky"},
+        {"kind": "tactics", "course": "pirc", "lesson": "ib-puz"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
       ]
     },
     {
