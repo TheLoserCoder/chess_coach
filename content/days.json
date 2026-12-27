@@ -289,6 +289,19 @@
       ]
     },
     {
+      "id": "plan-questions",
+      "title": "Три вопроса после дебюта",
+      "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-three"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-lead"},
+        {"kind": "play", "course": "plans", "lesson": "p-play", "steps": ["p-play-evans"]},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-a-1", "p-task-a-2", "p-task-a-3"]},
+        {"kind": "puzzles", "title": "Удар по f7", "theme": "attackingF2F7", "count": 4}
+      ]
+    },
+    {
       "id": "chain",
       "title": "Пешечная цепь",
       "text": "Во французской защите цепь d4 и e5 решает, где кому играть. Берём пространство гамбитом крыла, а у Нимцовича учимся бить цепь и блокировать её.",
@@ -298,6 +311,18 @@
         {"kind": "opening", "course": "french", "lesson": "f-gambit"},
         {"kind": "strategy", "course": "nimzo", "lesson": "n-chain"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-wedge",
+      "title": "Клин и рычаги",
+      "text": "Пешечная цепь показывает, где играть: чёрные во французской бьют по её основанию на d4, а в староиндийской обе стороны атакуют там, куда смотрят их пешки.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-wedge"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-chain"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-b-1", "p-task-b-2", "p-task-b-3"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
       ]
     },
     {
@@ -323,6 +348,18 @@
         {"kind": "strategy", "course": "french", "lesson": "r-strategy"},
         {"kind": "strategy", "course": "strategy", "lesson": "s-bishop"},
         {"kind": "puzzles", "title": "Слоновый эндшпиль", "theme": "bishopEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-symmetry",
+      "title": "Нарушить симметрию",
+      "text": "В разменной французской пешки стоят одинаково, и план нужно придумать самому. Алехин бросает вперёд пешки королевского фланга, а Карпов в спокойной позиции находит новую работу худшей фигуре.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-sym"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-worst"},
+        {"kind": "play", "course": "plans", "lesson": "p-play", "steps": ["p-play-sym"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 6}
       ]
     },
     {
@@ -363,6 +400,18 @@
       ]
     },
     {
+      "id": "plan-space",
+      "title": "Больше места: атака на фланге",
+      "text": "У кого больше места, тот не меняет фигуры и атакует. Против крепости в скандинавской белые рокируют в длинную сторону и идут пешками, а при неподвижном центре хватает коня на e5 и ферзя на линии h.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-tri"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-pyramid"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-c-1", "p-task-c-2", "p-task-c-3"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "outpost",
       "title": "Форпост",
       "text": "Чёрные сыграли ...e5, и поле d5 больше не защитить пешкой. Коня оттуда не прогнать, он бьёт во все стороны, и вилки появляются сами.",
@@ -385,6 +434,17 @@
         {"kind": "strategy", "course": "strategy", "lesson": "s-storm"},
         {"kind": "game", "course": "dragon", "lesson": "w-game-fischer"},
         {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-sicilian",
+      "title": "Гонка в сицилианской",
+      "text": "Та же гонка глазами чёрных: линия c, кони на ферзевом фланге и жертва качества на c3. Каждый ход должен приближать вас к белому королю.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-sic"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-d-1", "p-task-d-2", "p-task-d-3"]},
+        {"kind": "puzzles", "title": "Атака на ферзевом фланге", "theme": "queensideAttack", "count": 4}
       ]
     },
     {
