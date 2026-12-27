@@ -104,6 +104,17 @@
       ]
     },
     {
+      "id": "five-answers",
+      "title": "Пять ответов на угрозу",
+      "text": "Угрозу можно взять, обойти, защитить, перекрыть или встретить своей угрозой. Сегодня учимся перебирать все пять ответов и выбирать тот, что заодно делает что-то для нас.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "defence", "lesson": "d-two"},
+        {"kind": "tactics", "course": "defence", "lesson": "d-threat"},
+        {"kind": "puzzles", "title": "Единственная защита", "theme": "defensiveMove", "count": 5}
+      ]
+    },
+    {
       "id": "after-opening",
       "title": "Дебют кончился: что дальше",
       "text": "Пять вопросов к позиции помогают выбрать план. Смотрим на них в знакомом дебюте, а потом доигрываем его против Maia.",
@@ -338,6 +349,20 @@
         {"kind": "tactics", "course": "evans", "lesson": "ew-puz"},
         {"kind": "game", "course": "evans", "lesson": "ew-game-evergreen"},
         {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "give-back",
+      "title": "Вернуть лишнее",
+      "text": "Вчера пешку отдавали за темпы. Сегодня смотрим с другой стороны: взятую пешку возвращают, чтобы погасить атаку, а лишнюю фигуру доводят до победы разменами.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "defence", "lesson": "d-return"},
+        {"kind": "opening", "course": "defence", "lesson": "d-centre"},
+        {"kind": "strategy", "course": "defence", "lesson": "d-simplify"},
+        {"kind": "tactics", "course": "defence", "lesson": "d-mix"},
+        {"kind": "play", "course": "defence", "lesson": "d-play"},
+        {"kind": "puzzles", "title": "Единственная защита", "theme": "defensiveMove", "count": 3}
       ]
     },
     {
@@ -710,6 +735,18 @@
         {"kind": "endgame", "course": "endgames", "lesson": "e-mix"},
         {"kind": "play", "course": "endgames", "lesson": "e-play"},
         {"kind": "puzzles", "title": "Эндшпиль", "theme": "endgame", "count": 3}
+      ]
+    },
+    {
+      "id": "never-resign",
+      "title": "Хуже не значит проиграно",
+      "text": "Эванс спасает партию без фигуры патом, Петросян отдаёт ладью ради защиты, а Фишер показывает обратное: как перевес превращают в победу без приключений.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "defence", "lesson": "d-swindle"},
+        {"kind": "game", "course": "defence", "lesson": "d-game-petrosian"},
+        {"kind": "game", "course": "defence", "lesson": "d-game-fischer"},
+        {"kind": "puzzles", "title": "Спасти партию", "theme": "equality", "count": 3}
       ]
     },
     {
