@@ -397,6 +397,12 @@ img.mini { background: none; }
 .writing > .prose > :last-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
 @keyframes shine { to { background-position: 0 0; } }
 @keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+/* Moves of a training game with the engine's verdict, above the words of the coach. */
+.judged { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.judged:not(:last-child) { margin-bottom: var(--space-2); }
+.judged li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; column-gap: var(--space-2); }
+.judged .verdict { grid-column: 4; text-align: right; }
+.judged .prose { grid-column: 1 / -1; }
 .message > .chip { margin-top: var(--space-2); }
 .lesson-card { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .message > :not(:first-child).lesson-card { margin-top: var(--space-3); }
@@ -639,6 +645,7 @@ input.hues::-moz-range-thumb { background: var(--hue); }
 
 @media (max-width: 1199px) { .settings-window[open] { grid-template-columns: 208px minmax(0, 1fr) 352px; } }
 @media (max-width: 1199px) { :root { --side: 320px; } }
+@media (min-width: 768px) and (max-width: 1339px) { .with-coach span { display: none; } }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
   /* A narrow window has its sections at the bottom, so its buttons get a strip of their own. */
   :root { --strip: env(titlebar-area-height, 0px); --top: 0px; --control: 44px; --eval: 20px; --gutter: var(--space-4); --frame: calc(100vw - 2 * var(--space-4)); }

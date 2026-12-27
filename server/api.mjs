@@ -182,6 +182,7 @@ const routes = {
   'GET /api/live/events': (_, query, ___, req, res) => live.listen(req, res, query.get('page'), { build, tutor: tutor.state() }),
   'POST /api/live/tools/:name': (body, _, { name }) => live.call(name, body),
   'POST /api/tutor/ask': (body, _, __, req) => tutor.ask(body, req.socket.localPort),
+  'POST /api/tutor/explain': (body, _, __, req) => tutor.explain(body, req.socket.localPort),
   'POST /api/tutor/stop': () => tutor.interrupt(),
   'POST /api/tutor/reset': () => tutor.reset(),
   // Clients of MCP ask for a stream of events first; 405 tells them that there is none.
@@ -207,7 +208,7 @@ export const pagesOnly = new Set([
   'POST /api/games', 'POST /api/games/finish', 'POST /api/training', 'POST /api/answers',
   'POST /api/pieces', 'POST /api/pieces/remove', 'GET /api/pieces/:id/:piece',
   'PUT /api/live/board', 'DELETE /api/live/board/:page', 'GET /api/live/events',
-  'POST /api/tutor/ask', 'POST /api/tutor/stop', 'POST /api/tutor/reset',
+  'POST /api/tutor/ask', 'POST /api/tutor/explain', 'POST /api/tutor/stop', 'POST /api/tutor/reset',
 ]);
 export const routeNames = Object.keys(routes);
 export const toolNames = live.toolNames;

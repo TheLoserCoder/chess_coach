@@ -32,6 +32,12 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
   if (content.startsWith('Эти предложения не показаны')) {
     reply(content.includes('ОГОВОРКА') ? { text: 'Исправлено.', opinion: true, replace: 0 } : { ...wrong, replace: 1 });
+  } else if (content.includes('Учебная партия. ')) {
+    const moves = JSON.parse(content.split('Новые ходы: ')[1].split('\n')[0]);
+    // The game belongs to the player, so this has to be refused.
+    const touched = await tool('play_move', { san: 'a3' }).catch((error) => ({ error: error.message }));
+    if (content.includes('Ученик играет чёрными')) await new Promise((resolve) => setTimeout(resolve, 700));
+    reply({ text: `Объясняю ${moves.map(({ by, move }) => `${by} ${move}`).join(', ')}.`, claims: moves.map(({ move, back }) => ({ kind: 'line', back, moves: move.replace(/^[0-9.]+/, '') })) }, { text: touched.error ? 'Партию веду не я.' : 'Я сходил сам.', opinion: true });
   } else if (content.includes('Ученик ждёт вашего хода')) {
     const board = await tool('look_at_board');
     const san = board.engine[0].line[0];

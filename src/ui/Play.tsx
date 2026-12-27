@@ -100,7 +100,27 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     setTree(next);
   }, []);
 
-  useScreen({ title: 'Обычная партия', tree, setTree: update });
+  const restart = (next: GameTree) => {
+    gameId.current = newGameId();
+    playSound('start');
+    update(() => next);
+  };
+
+  // Maia's moves and the player's own are explained next to the board while the game goes on.
+  const training = claude || opponent === 'none' ? undefined : { on: settings.coach, game: gameId.current, rival: opponent, rating };
+  const coached = !!training?.on;
+  useScreen({
+    title: coached ? 'Учебная партия' : 'Обычная партия',
+    note: coached ? `Ученик играет ${opponent === 'white' ? 'чёрными' : 'белыми'} против Maia ${rating}, тренер объясняет ходы обеих сторон.` : undefined,
+    tree,
+    setTree: update,
+    training,
+    setCoach: (coach) => change({ coach }),
+    again: () => restart(createTree()),
+  });
+  useEffect(() => {
+    if (coached) tutor.toggle(true);
+  }, [coached]);
   useEffect(() => {
     if (!claude) return;
     gameId.current = newGameId();
@@ -115,10 +135,12 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     play(move);
     if (!played) return;
     const next = currentNode(played);
-    const assisted = hint > 0 || assists.arrows || assists.people || tab === 'engine';
+    const assisted = coached || hint > 0 || assists.arrows || assists.people || tab === 'engine';
     if (assisted && warned.current !== gameId.current) {
       warned.current = gameId.current;
-      setNotice('Ход с подсказкой хранится отдельно. В статистику ошибок идут ходы без стрелок и линий движка.');
+      setNotice(coached
+        ? 'Ходы учебной партии хранятся отдельно и не идут в статистику ошибок: тренер подсказывает.'
+        : 'Ход с подсказкой хранится отдельно. В статистику ошибок идут ходы без стрелок и линий движка.');
     }
     const game = {
       id: gameId.current,
@@ -231,12 +253,6 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
   }, [tree.current, node, end, rival, sideToMove]);
 
   const toggle = (key: keyof Assists) => change({ assists: { ...assists, [key]: !assists[key] } });
-  const restart = (next: GameTree) => {
-    gameId.current = newGameId();
-    playSound('start');
-    update(() => next);
-  };
-
   const copyPgn = async () => {
     const pgn = toPgn(tree);
     try {
@@ -321,6 +337,8 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
                 </select>
                 <label htmlFor="awkward" title="Реже то, на что вы уже хорошо отвечаете, и чаще то, где ошибались">Неудобные ходы</label>
                 <input id="awkward" type="checkbox" checked={awkward} onChange={(e) => change({ awkward: e.target.checked })} />
+                <label htmlFor="coach">Тренер объясняет ходы</label>
+                <input id="coach" type="checkbox" checked={settings.coach} disabled={opponent === 'none'} onChange={(e) => change({ coach: e.target.checked })} />
               </div>
             )}
           </Popover>

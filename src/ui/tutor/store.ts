@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { moveSquares } from '../../lib/maia';
 import type { TextMove } from '../../lib/notation';
-import { createTree, currentNode, goTo, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
+import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import type { BoardArrow, BoardMark } from '../Arrows';
 import { SILENT } from '../api';
 import { go, href, visitNow } from '../router';
@@ -26,6 +26,31 @@ export interface Message {
   lesson?: { course: string; id: string; title: string; summary?: string; steps: number };
   /** The subject of a lesson Claude could make. */
   offer?: string;
+  /** The training game whose moves are explained here, and what the engine thinks of them. */
+  game?: string;
+  moves?: JudgedMove[];
+}
+
+export interface JudgedMove {
+  san: string;
+  by: Side;
+  /** The position it was made in. */
+  before: string;
+  best: boolean;
+  /** Percent of the chances it gave away. */
+  lost: number;
+  /** The engine's own line from the same position, and its answer to the move. */
+  better: string[];
+  reply: string[];
+}
+
+/** A game with Maia whose moves the coach can explain. */
+export interface Training {
+  on: boolean;
+  game: string;
+  /** The side of Maia. */
+  rival: Side;
+  rating: number;
 }
 
 export interface Drawing {
@@ -43,6 +68,10 @@ export interface Screen {
   tree?: GameTree;
   /** Set only where moves may be added to the game itself. Elsewhere play goes on in a branch. */
   setTree?: (change: (tree: GameTree) => GameTree) => void;
+  training?: Training;
+  setCoach?: (on: boolean) => void;
+  /** Starts another training game. */
+  again?: () => void;
 }
 
 interface Shown {
@@ -67,6 +96,7 @@ interface State {
   /** Branches the player has left. They stay until the player removes them. */
   kept: KeptBranch[];
   drawing: Drawing | null;
+  training: Training | null;
   /** The move or square in a text that the mouse is on. */
   target: { move?: TextMove; square?: string } | null;
   /** The position on the board, whichever board it is. */
@@ -76,7 +106,7 @@ interface State {
 
 let state: State = {
   open: false, tab: 'chat', messages: [], busy: false, available: true, connected: false, error: '',
-  side: null, branch: null, kept: loadBranches(), drawing: null, target: null, fen: null, orientation: 'white',
+  side: null, branch: null, kept: loadBranches(), drawing: null, training: null, target: null, fen: null, orientation: 'white',
 };
 const listeners = new Set<() => void>();
 const set = (part: Partial<State>) => {
@@ -109,7 +139,7 @@ function pathOf(tree: GameTree) {
   return path;
 }
 
-async function call(method: string, path: string, body?: unknown): Promise<void> {
+async function call<T = void>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -118,6 +148,7 @@ async function call(method: string, path: string, body?: unknown): Promise<void>
     throw new Error(SILENT);
   });
   if (!response.ok) throw new Error((await response.json().catch(() => null))?.error ?? SILENT);
+  return response.json();
 }
 
 /** The board as the teacher should see it. While the player is `talking`, Claude gets ready for a question in advance. */
@@ -162,6 +193,7 @@ function refresh() {
   if (fen !== state.fen) set({ fen });
   publish();
   void claudeMoves();
+  void explainMoves();
 }
 
 /** Asks Claude for its move when it is its turn at the end of the game. */
@@ -172,6 +204,35 @@ async function claudeMoves() {
   if (currentNode(tree).children.length || asked === fen) return;
   asked = fen;
   await tutor.ask('');
+}
+
+/** Positions of training games up to which the moves have been explained. */
+const explained = new Set<string>();
+
+/** Asks for a word on the new moves of a training game once Maia has answered. The game itself never waits for it. */
+async function explainMoves() {
+  const { training, open, branch, busy, connected } = state;
+  const tree = screen?.tree;
+  if (!training?.on || !open || branch || busy || !connected || !tree) return;
+  const path = pathOf(tree);
+  const { fen, children } = path.at(-1)!;
+  if (path.length < 2 || children.length || (sideToMove(fen) === training.rival && !outcome(fen))) return;
+  const key = (at: string) => `${training.game} ${at}`;
+  const known = (at: string) => explained.has(key(at)) || state.messages.some((message) => message.game === training.game && message.fen === at);
+  if (known(fen)) return;
+  // After quick moves one answer covers all that are new; a game joined in the middle starts with its last two.
+  const since = path.findLastIndex((node) => known(node.fen));
+  explained.add(key(fen));
+  set({ busy: true, error: '' });
+  try {
+    await flush();
+    const { started } = await call<{ started: boolean }>('POST', 'tutor/explain', { page, game: training.game, rival: training.rival, fen, plies: since < 0 ? 2 : path.length - 1 - since });
+    if (started) return;
+    explained.delete(key(fen));
+    set({ busy: false });
+  } catch (reason) {
+    set({ busy: false, error: (reason as Error).message });
+  }
 }
 
 const changeTree = (change: (tree: GameTree) => GameTree) => {
@@ -224,7 +285,10 @@ function receive(event: Event) {
       break;
     case 'tutor':
       set({ available: event.available, busy: event.busy });
-      if (!state.busy) void claudeMoves();
+      if (!state.busy) {
+        void claudeMoves();
+        void explainMoves();
+      }
       break;
     case 'message':
       set({ messages: [...state.messages, event.message] });
@@ -280,7 +344,7 @@ function connect() {
 export const tutor = {
   toggle(open = !state.open) {
     set({ open, error: '' });
-    publish();
+    refresh();
   },
   tab(tab: State['tab']) {
     set({ tab });
@@ -292,13 +356,14 @@ export const tutor = {
 
   /** Resolves with whether the question has been taken. */
   async ask(text: string): Promise<boolean> {
+    const { busy } = state;
     set({ busy: true, error: '' });
     try {
       await flush();
       await call('POST', 'tutor/ask', { text, page });
       return true;
     } catch (reason) {
-      set({ busy: false, error: (reason as Error).message });
+      set({ busy, error: (reason as Error).message });
       return false;
     }
   },
@@ -312,6 +377,9 @@ export const tutor = {
     set({ side, error: '' });
     refresh();
   },
+  /** Turns the explanations of a game with Maia on or off. */
+  setCoach: (on: boolean) => screen?.setCoach?.(on),
+  again: () => screen?.again?.(),
   /** Asks again for a move that did not come. */
   retry() {
     asked = '';
@@ -374,10 +442,12 @@ export const tutor = {
 
 /** For the screen with the board: tells the teacher what is going on. */
 export function useScreen(next: Screen) {
+  const { on, game, rival, rating } = next.training ?? {};
   useLayoutEffect(() => {
     screen = next;
+    set({ training: next.training ?? null });
     refresh();
-  }, [next.title, next.note, next.tree]);
+  }, [next.title, next.note, next.tree, on, game, rival, rating]);
   // The latest function, without telling anyone about it.
   useLayoutEffect(() => void (screen = next));
   // A layout effect, so that the old screen is gone before the new one reports.
@@ -391,7 +461,7 @@ export function useScreen(next: Screen) {
       keep();
       screen = shown = null;
       asked = '';
-      set({ branch: null, side: null, drawing: null, target: null });
+      set({ branch: null, side: null, drawing: null, training: null, target: null });
       refresh();
     };
   }, []);
