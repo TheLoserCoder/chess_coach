@@ -83,6 +83,8 @@ describe('library', () => {
     expect(last.side).toBe('black');
     expect(library.randomPuzzle({ opening: 'Traxler', side: 'white' }).side).toBe('black');
     expect(library.randomPuzzle({ opening: 'No such opening' })).toBeNull();
+    expect(library.randomPuzzle({ theme: 'smotheredMate', rating: 1100 }).themes).toContain('smotheredMate');
+    expect(library.randomPuzzle({ theme: 'noSuchTheme', rating: 1100 })).toBeNull();
   });
 });
 

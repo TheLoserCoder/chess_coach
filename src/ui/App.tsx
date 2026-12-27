@@ -9,6 +9,7 @@ import { Lessons } from './Lessons';
 import { applyLook, ArrowContext } from './look';
 import { Match } from './Match';
 import { Play } from './Play';
+import { Programme } from './Programme';
 import { Puzzle } from './Puzzle';
 import { closeSettings, goBack, goForward, openSettings, useRoute, useSettingsOpen, useTravel, useVisit } from './router';
 import { Sandbox } from './Sandbox';
@@ -48,13 +49,14 @@ export function App() {
       case 'lessons': return <Lessons path={path.slice(1)} query={query} settings={settings} change={change} />;
       case 'play': return <Play settings={settings} change={change} fen={query.get('fen') ?? undefined} />;
       case 'match': return <Match settings={settings} change={change} />;
-      case 'puzzle': return <Puzzle key={path[1]} from={path[1]} side={query.get('side') ?? undefined} />;
+      case 'puzzle': return <Puzzle key={`${path[1]} ${query.get('day')} ${query.get('theme')}`} from={path[1]} side={query.get('side') ?? undefined} day={query.get('day')} theme={query.get('theme') ?? undefined} />;
+      case 'days': return <Programme />;
       case 'sandbox': return <Sandbox key={visit} visit={visit} line={readLine(query)} side={query.get('side') === 'black' ? 'black' : 'white'} settings={settings} change={change} />;
       case 'bookmarks': return <Bookmarks query={query} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
       case 'stats': return <Stats view={path[1]} query={query} />;
-      case 'train': return <Training key={path[1]} kind={path[1]} />;
+      case 'train': return <Training key={`${path[1]} ${query.get('day')}`} kind={path[1]} day={query.get('day')} />;
       default: return <Today settings={settings} change={change} />;
     }
   };
@@ -68,7 +70,7 @@ export function App() {
           </div>
           <nav aria-label="Разделы">
             {sections.map(([key, name, Icon]) => {
-              const now = section === key || (key === 'stats' && section === 'train') || (key === 'play' && section === 'match') || (key === '' && section === 'puzzle');
+              const now = (section === key && !(key && query.has('day'))) || (key === 'stats' && section === 'train' && !query.has('day')) || (key === 'play' && section === 'match') || (key === '' && (section === 'puzzle' || section === 'days' || query.has('day')));
               return (
                 // On a phone the library is reached from «Партии», the bookmarks from «Уроки».
                 <a

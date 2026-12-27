@@ -68,7 +68,7 @@
 | Запрос | Что делает |
 |---|---|
 | `GET /training?kind=` | собственная ошибка ученика, которую пора решить: `left` и `move` |
-| `GET /puzzle?opening=&side=` | случайная задача под рейтинг ученика |
+| `GET /puzzle?opening=&side=&theme=` | случайная задача под рейтинг ученика, по желанию на дебют или тему (`fork`, `pin`) |
 | `GET /puzzle-runs` | сколько задач решено и рейтинг в них |
 | `GET /bookmarks` | закладки ученика |
 | `POST /bookmarks` | `{id, title, fen, side, at, tags?}`: сохранить позицию. `id` вида `position:<первые четыре поля fen>`, `at` время в миллисекундах, `title` до 80 знаков. Для шага урока ещё `place: {course, lesson, step}`, а `id` вида `step:<курс>/<шаг>` |

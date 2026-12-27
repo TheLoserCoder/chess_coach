@@ -33,6 +33,8 @@ interface Props {
   home: string;
   /** Address of the next lesson, opened after the last step. */
   next?: string;
+  /** The parts of the daily lesson this one belongs to; `next` then leads to the next of them. */
+  day?: ReactNode;
   /** Whether the names of the steps stand next to the board where there is room; elsewhere they are in a window under the count. */
   list: boolean;
   /** Whether these are steps that are due, not a lesson. */
@@ -44,7 +46,7 @@ interface Props {
 }
 
 /** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, list, review, groups, previous }: Props) {
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, day, list, review, groups, previous }: Props) {
   // Repetition shrinks as it goes, so the list is fixed when the player opens.
   const [items] = useState(given);
   const [index, setIndex] = useState(() => {
@@ -70,8 +72,8 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   }
 
   const isLast = index === items.length - 1;
-  const forward = !isLast ? 'Дальше' : next ? 'Следующий урок' : 'Готово';
-  const Forward = isLast ? Check : ArrowRight;
+  const forward = !isLast ? 'Дальше' : next ? (day ? 'Дальше по плану' : 'Следующий урок') : 'Готово';
+  const Forward = isLast && !(day && next) ? Check : ArrowRight;
   // A finished lesson has no place to come back to: next time it opens from its start. A game with a rival goes on.
   const close = () => {
     if (items.every(({ step }) => progress[step.id]?.done && !isRival(step))) forgetPlace(course.id, id);
@@ -103,7 +105,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
           go(next ?? home);
         }}
       >
-        {!action && forward}<Forward size={18} strokeWidth={1.75} />{action && <small>{!isLast ? 'Раздел' : next ? 'Урок' : 'Готово'}</small>}
+        {!action && forward}<Forward size={18} strokeWidth={1.75} />{action && <small>{!isLast ? 'Раздел' : next ? (day ? 'Дальше' : 'Урок') : 'Готово'}</small>}
       </button>
     </>
   );
@@ -133,7 +135,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         {listed ? step || <h2 className="two-lines">{title}</h2> : name}
         {listed ? null : !several ? <span className="muted count-text">{count}</span> : (
           <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
-            {(close) => <StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />}
+            {(close) => <><StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />{day}</>}
           </Popover>
         )}
         {/* Games with a rival are made by the trainer and are no steps of a lesson. */}
@@ -154,6 +156,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         <>
           <header>{name}<span className="muted count-text">{count}</span></header>
           <StepList items={items} index={index} progress={progress} open={setIndex} />
+          {day}
         </>
       ))}
       {step.type === 'play' ? <Sparring key={step.id} step={step} frame={frame} />
