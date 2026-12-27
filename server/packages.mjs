@@ -16,7 +16,7 @@ const HOUR = 3_600_000;
 const unpack = promisify(gunzip);
 export const digest = (data) => createHash('sha256').update(data).digest('hex');
 
-/** Where a package lies in data/packages, the same place as in content. `db` packages are games and puzzles. */
+/** Where a package lies in data/packages, the same place as in the branch `lessons`. `db` packages are games and puzzles. */
 export const KINDS = {
   course: (name) => `courses/${name}.json`,
   db: (name) => (name === 'library' ? 'library.db.br' : `packs/${name}.txt.br`),
@@ -26,7 +26,7 @@ export const keyOf = ({ kind, name }) => `${kind}/${name}`;
 /** The plan of days and the common library belong to every trainer, so they are loaded without asking. */
 const ALWAYS = ['days/days', 'db/library'];
 
-/** All packages that lie in a folder like content. */
+/** All packages that lie in a folder laid out like the branch `lessons`. */
 export async function packagesIn(folder) {
   const names = async (inner, end) =>
     (await readdir(path.join(folder, inner)).catch(() => [])).filter((name) => name.endsWith(end) && NAME.test(name.slice(0, -end.length))).map((name) => name.slice(0, -end.length)).sort();
@@ -51,7 +51,7 @@ async function readJson(file, otherwise) {
 }
 
 /**
- * `seed` is the folder with lessons that came with the program itself, `validate` checks a course like
+ * `seed` is the folder with the few lessons that come with the program itself, `validate` checks a course like
  * readCourse, `onChange` hears the kinds of the packages that were replaced.
  */
 export function openPackages({ folder, seed, validate, site = SITE, onChange = () => {} }) {

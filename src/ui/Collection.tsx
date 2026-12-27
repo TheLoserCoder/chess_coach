@@ -54,7 +54,7 @@ export function Collection() {
 
 /** Games worth knowing: attacks and sacrifices of great players. */
 function Famous() {
-  const { data: games } = useLoaded('famous', async () => (await import('../../content/famous.json')).default as FamousGame[]);
+  const { data: games } = useLoaded('famous', async () => (await import('../lib/famous.json')).default as FamousGame[]);
   const [query, setQuery] = useState('');
   const text = query.trim().toLowerCase();
   const shown = games?.filter((game) => [game.title, game.white, game.black, game.year].join(' ').toLowerCase().includes(text));

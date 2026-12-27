@@ -48,6 +48,7 @@
 
 ```
 npm run dev        # сервер разработки
+npm run lessons    # уроки для тестов, один раз
 npm test           # тесты логики
 npm run test:e2e   # тесты в браузере Chrome
 npm run grid       # проверка сетки: отступы, края и общие линии всех экранов
@@ -57,11 +58,11 @@ npm run grid       # проверка сетки: отступы, края и о
 - `src/ui` — интерфейс.
 - `server` — локальный сервер без зависимостей. `analyst.mjs` разбирает ходы игрока в фоне, `judge.mjs` определяет вид ошибки, `stats.mjs` считает статистику. `live.mjs` знает, что сейчас на доске, `tutor.mjs` запускает Claude Code без доступа к файлам и командам. Другой путь к программе задаёт `COACH_CLAUDE`, модель `COACH_CLAUDE_MODEL`. С `COACH_TIMING=1` сервер печатает, на что уходит время ответа, а `node tools/ask-claude.mjs` задаёт несколько вопросов и измеряет ожидание.
 - `native.mjs` скачивает программу Stockfish из официального релиза и сверяет контрольную сумму, `page-engine.mjs` отдаёт её расчёты окну тренажёра. Пока программы нет или она не запустилась, считает движок внутри браузера; телефон всегда считает сам. `COACH_STOCKFISH` задаёт путь к другой программе, `COACH_STOCKFISH=off` оставляет браузерный движок. `tools/bench` измеряет скорость движков и ожидание на экране.
-- Уроки, партии и задачи отделены от программы: их источник в ветке `lessons`, готовые пакеты в ветке `packages`, у ученика они лежат в `data/packages`. Папка `content` это копия для первого запуска. Подробно: [docs/agent/architecture.md](docs/agent/architecture.md).
-- `content/library.db.br` — сжатая библиотека. При первом обращении распаковывается в `data/` (около 190 МБ). Её собирает `scripts/build-library.py` из [открытой базы Lichess](https://huggingface.co/Lichess), лицензия CC0.
-- `content/famous.json` — памятные партии. Ходы взяты из открытых сборников PGN на GitHub.
-- `content/packs` — больше партий и задач по отдельным дебютам, по файлу на дебют. При распаковке добавляются в библиотеку. Их собирает `scripts/build-packs.py`.
-- `content/courses` — курсы. Созданные через API лежат в `data/courses`.
+- Уроки, партии и задачи отделены от программы: их источник в ветке `lessons`, готовые пакеты в ветке `packages`, у ученика они лежат в `data/packages`. В `starter` стартовый набор для первого запуска без интернета. Для тестов уроки кладёт в папку `lessons` команда `npm run lessons`. Подробно: [docs/agent/architecture.md](docs/agent/architecture.md).
+- `library.db.br` в ветке `lessons` — сжатая библиотека. При первом обращении распаковывается в `data/` (около 190 МБ). Её собирает `scripts/build-library.py` из [открытой базы Lichess](https://huggingface.co/Lichess), лицензия CC0.
+- `src/lib/famous.json` — памятные партии. Ходы взяты из открытых сборников PGN на GitHub.
+- `packs` в той же ветке — больше партий и задач по отдельным дебютам, по файлу на дебют. При распаковке добавляются в библиотеку. Их собирает `scripts/build-packs.py`.
+- `courses` в той же ветке — курсы. Созданные через API лежат в `data/courses`.
 - `public/maia3-5m.onnx` — схема сети Maia-3 без весов. Веса лежат в `data/` и скачиваются с Hugging Face. Схему собирает `scripts/export-maia.py`.
 
 Внутри используются Stockfish и chessground под лицензией GPL-3.0, звуки ходов Kenney и Wyzowl под CC0 (см. `public/sounds`), наборы фигур под свободными лицензиями (см. `src/pieces`), материалы досок Poly Haven под CC0 (см. `src/textures`) и [Maia-3](https://github.com/CSSLab/maia3) под AGPL-3.0.

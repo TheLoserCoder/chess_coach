@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { lessons as folder } from '../tests/lessons';
 import { expect, test } from './test';
 
 test('leads through the lesson of the day and then offers the next one', async ({ page }) => {
   // The mistakes of other tests would add a part of their own.
   await page.route('**/api/training*', (route) => route.fulfill({ json: { left: 0, move: null } }));
-  const { days } = JSON.parse(readFileSync('content/days.json', 'utf8'));
+  const { days } = JSON.parse(readFileSync(`${folder}/days.json`, 'utf8'));
   const [today, tomorrow] = days;
   const lessons = today.parts.filter((part: { kind: string }) => part.kind !== 'puzzles');
   for (const { course: id, lesson: name } of lessons) {

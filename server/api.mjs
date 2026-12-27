@@ -25,7 +25,7 @@ const packageDir = process.env.COACH_PACKAGES ? path.resolve(process.env.COACH_P
 const library = () => openLibrary(maiaDir, packageDir);
 export const packages = openPackages({
   folder: packageDir,
-  seed: path.resolve(process.env.COACH_LESSONS ?? path.join(root, 'content')),
+  seed: path.resolve(process.env.COACH_LESSONS ?? path.join(root, 'starter')),
   site: process.env.COACH_SITE,
   validate: async (input) => {
     const answer = await courses.validate(input);

@@ -1,4 +1,4 @@
-"""Собирает content/library.db.br: дебютную статистику, партии и задачи для работы без интернета.
+"""Собирает lessons/library.db.br (папку lessons создаёт npm run lessons): дебютную статистику, партии и задачи для работы без интернета.
 
 Все источники опубликованы Lichess под CC0 (общественное достояние):
   https://huggingface.co/datasets/Lichess/standard-chess-games
@@ -27,7 +27,7 @@ PLIES = 24  # глубина дебютной статистики
 MIN_GAMES = 5  # позиции, которые встретились реже, не храним
 MAX_MOVES = 12  # ходов на позицию
 BANDS = [1300, 1700, 2100]  # границы среднего рейтинга Lichess
-OUT = Path(__file__).resolve().parent.parent / "content" / "library.db.br"
+OUT = Path(__file__).resolve().parent.parent / "lessons" / "library.db.br"
 
 SCHEMA = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;

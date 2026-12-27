@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { expect, test } from 'vitest';
-import games from '../content/famous.json';
+import games from '../src/lib/famous.json';
 
 test('every famous game can be played through, and a mate matches the result', () => {
   for (const game of games) {

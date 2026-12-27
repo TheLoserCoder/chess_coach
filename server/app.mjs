@@ -20,7 +20,7 @@ export function sourceId() {
     if (info.isDirectory()) for (const child of readdirSync(file).sort()) add(`${name}/${child}`);
     else hash.update(`${name} ${info.size} ${Math.trunc(info.mtimeMs)}\n`);
   };
-  for (const name of ['content', 'index.html', 'package-lock.json', 'public', 'server', 'src', 'vite.config.ts']) add(name);
+  for (const name of ['index.html', 'package-lock.json', 'public', 'server', 'src', 'starter', 'vite.config.ts']) add(name);
   return hash.digest('hex').slice(0, 16);
 }
 
