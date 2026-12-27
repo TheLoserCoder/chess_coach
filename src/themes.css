@@ -1,0 +1,61 @@
+/*
+ * Themes of the whole trainer: every colour of the interface, and nothing else. src/ui/themes.ts names them.
+ * The attribute stands on <html>, and on each picture in the settings, which so shows its own theme.
+ * The board, the pieces and the arrows are chosen apart from it. tests/themes.test.ts checks that all can be read.
+ */
+:root, [data-theme='warm'] {
+  color-scheme: dark;
+  --bg: #1b1718; --panel: #282223; --raised: #332b2c; --line: #443a3b; --ink: #f4ece2; --muted: #b9aaa2;
+  --accent: #ff6a45; --on-accent: #1b1718; --good: #8fcf7a; --warn: #f2c04e; --bad: #ff7d6b; --text-move: #5fd0dc; --opinion: #c3a2f0;
+  --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.3); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-theme='graphite'] {
+  color-scheme: dark;
+  --bg: #17181b; --panel: #222428; --raised: #2d3035; --line: #3d4148; --ink: #eceef1; --muted: #a9aeb7;
+  --accent: #6aa8ff; --on-accent: #10151d; --good: #8fcf7a; --warn: #f2c04e; --bad: #ff7d6b; --text-move: #5fd0dc; --opinion: #c3a2f0;
+  --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.3); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #10172a; --panel: #1a2338; --raised: #243049; --line: #36445f; --ink: #e6ecf7; --muted: #a2b0c8;
+  --accent: #a594ff; --on-accent: #131028; --good: #86d18f; --warn: #f2c04e; --bad: #ff8577; --text-move: #5fd0dc; --opinion: #e3a4dc;
+  --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.3); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-theme='forest'] {
+  color-scheme: dark;
+  --bg: #141b17; --panel: #1e2822; --raised: #29352d; --line: #3b4b40; --ink: #ebf0e6; --muted: #a7b7a9;
+  --accent: #e9a05b; --on-accent: #1a140d; --good: #8fd67f; --warn: #f0cb55; --bad: #ff8672; --text-move: #66d3d6; --opinion: #c9adf0;
+  --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.3); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-theme='black'] {
+  color-scheme: dark;
+  --bg: #000000; --panel: #141414; --raised: #222222; --line: #383838; --ink: #f2f2f2; --muted: #a9a9a9;
+  --accent: #ff6a45; --on-accent: #160b07; --good: #8fcf7a; --warn: #f2c04e; --bad: #ff7d6b; --text-move: #5fd0dc; --opinion: #c3a2f0;
+  --pace-bullet: #ff8f5a; --pace-blitz: #f2c04e; --pace-rapid: #7fcfa0; --pace-classic: #7db4ee; --pace-free: #c3a2f0;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.3); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #f1e9dd; --panel: #fcf8f1; --raised: #ebe0d1; --line: #d5c6b3; --ink: #2a2220; --muted: #6a5a51;
+  --accent: #b9400f; --on-accent: #ffffff; --good: #2f6b22; --warn: #805500; --bad: #b3261e; --text-move: #0b6470; --opinion: #6f3fa8;
+  --pace-bullet: #c2410c; --pace-blitz: #946200; --pace-rapid: #2a7a4b; --pace-classic: #2b66b0; --pace-free: #7a4bb5;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.14); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.22);
+}
+[data-theme='snow'] {
+  color-scheme: light;
+  --bg: #eef1f5; --panel: #ffffff; --raised: #e4e9f0; --line: #cbd3de; --ink: #1b2027; --muted: #55606e;
+  --accent: #2459c9; --on-accent: #ffffff; --good: #286b25; --warn: #7d5600; --bad: #b3261e; --text-move: #0b6470; --opinion: #6f3fa8;
+  --pace-bullet: #c2410c; --pace-blitz: #946200; --pace-rapid: #2a7a4b; --pace-classic: #2b66b0; --pace-free: #7a4bb5;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.14); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.22);
+}
+[data-theme='mint'] {
+  color-scheme: light;
+  --bg: #e8f0ea; --panel: #fafdfa; --raised: #dce8df; --line: #bfd0c4; --ink: #17231b; --muted: #4c5f52;
+  --accent: #1a7048; --on-accent: #ffffff; --good: #356a12; --warn: #7a5700; --bad: #b3261e; --text-move: #0b6470; --opinion: #6f3fa8;
+  --pace-bullet: #c2410c; --pace-blitz: #946200; --pace-rapid: #2a7a4b; --pace-classic: #2b66b0; --pace-free: #7a4bb5;
+  --shadow-low: 0 6px 16px rgb(0 0 0 / 0.14); --shadow-high: 0 12px 32px rgb(0 0 0 / 0.22);
+}

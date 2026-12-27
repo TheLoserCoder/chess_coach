@@ -1,4 +1,4 @@
-import { LayoutGrid, MoveUpRight, SlidersHorizontal, Volume2, X } from 'lucide-react';
+import { LayoutGrid, MoveUpRight, Palette, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { RATINGS } from '../lib/maia';
@@ -9,14 +9,15 @@ import { Choice, IconButton } from './kit';
 import { LookSettings } from './LookSettings';
 import type { SettingsProps } from './Play';
 import { SoundSettings } from './SoundSettings';
+import { ThemeSettings } from './ThemeSettings';
 import { useLoaded, useShape } from './useLoaded';
 
-const TABS = [['look', 'Доска и фигуры', LayoutGrid], ['arrows', 'Стрелки', MoveUpRight], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
+const TABS = [['theme', 'Тема', Palette], ['look', 'Доска и фигуры', LayoutGrid], ['arrows', 'Стрелки', MoveUpRight], ['sound', 'Звуки', Volume2], ['trainer', 'Тренажёр', SlidersHorizontal]] as const;
 
 /** A window over the open screen, so that a lesson or a game stays where it was. */
 export function SettingsWindow({ settings, change, close }: SettingsProps & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('look');
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('theme');
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     // Not a modal one: the bar on top must go back and forward from here too. App.tsx turns the screen underneath off.
@@ -53,6 +54,7 @@ export function SettingsWindow({ settings, change, close }: SettingsProps & { cl
       </header>
       <IconButton icon={X} label="Закрыть" onClick={close} />
       <div className="settings-body" role="tabpanel">
+        {tab === 'theme' && <ThemeSettings settings={settings} change={change} />}
         {tab === 'look' && <LookSettings settings={settings} change={change} />}
         {tab === 'arrows' && <ArrowSettings settings={settings} change={change} />}
         {tab === 'sound' && <SoundSettings settings={settings} change={change} />}
