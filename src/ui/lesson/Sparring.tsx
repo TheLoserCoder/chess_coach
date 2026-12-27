@@ -5,6 +5,7 @@ import { sideOf } from '../../lib/lesson';
 import { isRival } from '../../lib/module';
 import { endOf } from '../../lib/match';
 import { moveSquares, pickHumanMove } from '../../lib/maia';
+import { lineOf } from '../../lib/line';
 import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import { api } from '../api';
 import { BoardScreen } from '../BoardScreen';
@@ -109,6 +110,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       staged
       alone={rival}
       sandbox={!rival || !!end}
+      game={() => story.game([], lineOf(look))}
       board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[
         <IconButton icon={RotateCcw} label="Начать заново" onClick={restart} disabled={!node.parent} />,

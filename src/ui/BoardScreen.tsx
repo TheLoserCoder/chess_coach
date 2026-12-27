@@ -1,5 +1,6 @@
 import { FlaskConical, GraduationCap } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { joinLines, lineOf, sandboxHref, type Line } from '../lib/line';
 import { formatScore, winPercent, type Score } from '../lib/uci';
 import { IconButton } from './kit';
 import { go } from './router';
@@ -19,6 +20,8 @@ interface Props {
   alone?: boolean;
   /** Whether the position can be opened in the sandbox. By default everywhere but in a game without help. */
   sandbox?: boolean;
+  /** The moves that led to the board and those after it that the player may see. The sandbox opens with them. */
+  game: () => Line;
   /** Buttons under the board: at its left edge, in the middle and at its right edge. */
   tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
@@ -48,21 +51,17 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
   );
 }
 
-/** Opens the position on the board in the sandbox; «back» returns to the lesson or the game. */
-export function ToSandbox({ orientation }: { orientation: 'white' | 'black' }) {
-  const open = () => {
-    const fen = tutor.onBoard();
-    if (fen) go(`#/sandbox?${new URLSearchParams({ fen, side: orientation })}`);
-  };
-  return <IconButton icon={FlaskConical} label="Открыть в песочнице" onClick={open} />;
+/** Opens the game on the board in the sandbox; «back» returns to the lesson or the game. */
+export function ToSandbox({ game, orientation }: { game: () => Line; orientation: 'white' | 'black' }) {
+  return <IconButton icon={FlaskConical} label="Открыть в песочнице" onClick={() => go(sandboxHref(game(), orientation))} />;
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, orientation, board, tools, header, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, tools, header, children, footer }: Props) {
   const open = useTutor((state) => state.open);
   // The game or lesson waits underneath and goes on from the same place.
   const branch = useTutor((state) => state.branch);
-  if (branch) return <BranchScreen tree={branch} />;
+  if (branch) return <BranchScreen tree={branch} game={() => joinLines(game(), lineOf(branch)) ?? lineOf(branch)} />;
   return (
     <main className={`board-screen${bar || staged ? '' : ' no-bar'}`}>
       <section className="table" aria-label="Доска">
@@ -71,7 +70,7 @@ export function BoardScreen({ score, bar = false, staged = false, alone = false,
           {board}
         </div>
         <div className="toolbar">
-          {tools.map((group, i) => <div className="group" key={i}>{group}{i === 2 && sandbox && <ToSandbox orientation={orientation} />}</div>)}
+          {tools.map((group, i) => <div className="group" key={i}>{group}{i === 2 && sandbox && <ToSandbox game={game} orientation={orientation} />}</div>)}
         </div>
       </section>
       <aside className="panel">

@@ -3,6 +3,7 @@ import type { Color, Role } from '@lichess-org/chessground/types';
 import { Chess } from 'chess.js';
 import { ArrowUpDown, ChevronLeft, ChevronRight, Copy, Eraser, Hand, MoveUpRight, RotateCcw, Swords, Thermometer, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { lineOf, treeOf, type Line } from '../lib/line';
 import { moveSquares } from '../lib/maia';
 import { finalScore } from '../lib/review';
 import { canCastle, EMPTY_BOARD, readSetup, setupFen, setupProblem, START_SETUP, type Setup } from '../lib/setup';
@@ -27,31 +28,35 @@ const colors: [Color, string][] = [['white', 'Белый'], ['black', 'Чёрн�
 const castles = [['K', 'Белые O-O'], ['Q', 'Белые O-O-O'], ['k', 'Чёрные O-O'], ['q', 'Чёрные O-O-O']] as const;
 
 interface Props extends SettingsProps {
-  /** A position brought from another screen: it opens ready for moves. */
-  fen?: string;
+  /** A game brought from another screen: it opens at the same move, ready for others. */
+  line?: Line;
   side: 'white' | 'black';
   /** The visit in the history: coming back to it finds the moves that were tried. */
   visit: string;
 }
 
-interface Kept { setup: Setup; tree: GameTree | null; orientation: 'white' | 'black' }
+interface Kept {
+  setup: Setup;
+  tree: GameTree | null;
+  orientation: 'white' | 'black';
+  /** The game that was brought, and the setup it stands for. */
+  brought?: { setup: Setup; tree: GameTree };
+}
 const visits = new Map<string, Kept>();
 
-function begin(fen: string | undefined, side: 'white' | 'black'): Kept {
-  const setup = fen ? readSetup(fen) : null;
-  if (!fen || !setup || setupProblem(setup)) return { setup: loadSandbox(), tree: null, orientation: 'white' };
-  try {
-    return { setup, tree: createTree(fen), orientation: side };
-  } catch {
-    return { setup, tree: null, orientation: side };
-  }
+function begin(line: Line | undefined, side: 'white' | 'black'): Kept {
+  const tree = line && treeOf(line);
+  const setup = tree && readSetup(currentNode(tree).fen);
+  if (!setup || setupProblem(setup)) return { setup: loadSandbox(), tree: null, orientation: 'white' };
+  return { setup, tree, orientation: side, brought: { setup, tree } };
 }
 
 /** Any position: set the pieces up by hand, then try moves with the engine watching. */
-export function Sandbox({ fen: brought, side: from, visit, settings, change }: Props) {
-  const [first] = useState(() => visits.get(visit) ?? begin(brought, from));
+export function Sandbox({ line, side: from, visit, settings, change }: Props) {
+  const [first] = useState(() => visits.get(visit) ?? begin(line, from));
   const [setup, setSetup] = useState(first.setup);
   const [tree, setTree] = useState(first.tree);
+  const { brought } = first;
   const [tool, setTool] = useState<Tool>(null);
   const [orientation, setOrientation] = useState(first.orientation);
   const [toast, setNotice] = useToast();
@@ -60,14 +65,26 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
   useEffect(() => {
     if (setup !== first.setup) save('sandbox', setup);
   }, [setup, first]);
-  useEffect(() => void visits.set(visit, { setup, tree, orientation }), [visit, setup, tree, orientation]);
+  useEffect(() => void visits.set(visit, { setup, tree, orientation, brought }), [visit, setup, tree, orientation, brought]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const step = { ArrowLeft: goBack, ArrowRight: goForward }[event.key];
+      if (!step || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || (event.target as HTMLElement).closest('input, textarea, select')) return;
+      event.preventDefault();
+      setTree((old) => old && step(old));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const problem = useMemo(() => setupProblem(setup), [setup]);
   const fen = setupFen(setup);
   const node = tree && currentNode(tree);
   const shownFen = node?.fen ?? fen;
-  // Before the first move the pieces that stand on the board are the whole game.
-  const game = useMemo(() => tree ?? (problem ? undefined : createTree(fen)), [tree, problem, fen]);
+  /** What the moves go on from: the game that was brought, or the pieces as they stand. */
+  const base = useMemo(() => (brought?.setup === setup ? brought.tree : problem ? undefined : createTree(fen)), [brought, setup, problem, fen]);
+  const game = tree ?? base;
   useScreen({ title: 'Песочница', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
   const claude = useTutor((state) => state.side);
   useEffect(() => {
@@ -95,7 +112,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
     setSetup((old) => ({ ...old, ...part }));
   };
   const play = (move: MoveInput) => {
-    const played = playMove(tree ?? createTree(fen), move);
+    const played = game && playMove(game, move);
     if (!played) return;
     const next = currentNode(played);
     playSound(soundOf(next.move!.san, outcome(next.fen), false));
@@ -108,7 +125,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
   };
   const reset = () => {
     if (!tree) return;
-    setTree(createTree(tree.nodes[tree.root].fen));
+    setTree(base ?? null);
     setNotice('Партия сброшена', () => setTree(tree));
   };
   const copy = () => {
@@ -120,6 +137,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
     <BoardScreen
       bar
       sandbox={false}
+      game={() => (game ? lineOf(game) : { start: fen, moves: [], at: 0 })}
       score={assists.bar ? (playable ? shownScore : undefined) : null}
       orientation={orientation}
       board={
@@ -134,7 +152,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
           <>
             <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
             <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
-            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={!tree.nodes[tree.root].children.length} />
+            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={tree.nextId === base?.nextId && tree.current === base.current} />
           </>
         ) : (
           <>
@@ -155,7 +173,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
         <>
           <div className="tabs" role="tablist">
             <button role="tab" aria-selected={!tree} onClick={() => setTree(null)}>Расстановка</button>
-            <button role="tab" aria-selected={!!tree} disabled={!playable} onClick={() => setTree((old) => old ?? createTree(fen))}>Анализ</button>
+            <button role="tab" aria-selected={!!tree} disabled={!playable} onClick={() => setTree((old) => old ?? base ?? null)}>Анализ</button>
           </div>
           <PositionBookmark fen={playable ? shownFen : null} side={orientation} say={setNotice} />
         </>
@@ -166,7 +184,7 @@ export function Sandbox({ fen: brought, side: from, visit, settings, change }: P
             <Swords size={18} strokeWidth={1.75} />Играть отсюда
           </a>
           <span className="gap" />
-          {!tree && <button className="primary" disabled={!playable} onClick={() => setTree(createTree(fen))}>Анализировать</button>}
+          {!tree && <button className="primary" disabled={!playable} onClick={() => setTree(base ?? null)}>Анализировать</button>}
         </>
       }
     >

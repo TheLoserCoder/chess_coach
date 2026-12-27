@@ -1,6 +1,8 @@
 import { ArrowRight, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { joinLines, type Line } from '../lib/line';
 import { lossOf } from '../lib/mistakes';
+import { lineTo } from '../lib/rebuild';
 import { createTree, currentNode, outcome, playMove, type MoveInput } from '../lib/tree';
 import { figurine } from '../lib/uci';
 import { advice, isMistakeKind } from './advice';
@@ -23,7 +25,9 @@ type Stage = 'think' | 'checking' | 'retry' | 'solved' | 'shown';
 export function Training({ kind }: { kind?: string }) {
   const filter = isMistakeKind(kind) ? kind : undefined;
   const [task, setTask] = useState<{ left: number; move: TrainingMove | null } | null>(null);
-  const [fen, setFen] = useState('');
+  const [tried, setTried] = useState<{ fen: string; uci: string } | null>(null);
+  /** How the game came to the position. */
+  const [lead, setLead] = useState<Line | null>(null);
   const [stage, setStage] = useState<Stage>('think');
   const [hint, setHint] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -34,7 +38,7 @@ export function Training({ kind }: { kind?: string }) {
     try {
       const loaded = await api.training(filter);
       setTask(loaded);
-      setFen(loaded.move?.fen ?? '');
+      setTried(null);
       setStage('think');
       setHint(0);
       setFailed(false);
@@ -46,6 +50,16 @@ export function Training({ kind }: { kind?: string }) {
   useEffect(() => void next(), [next]);
 
   const move = task?.move;
+  useEffect(() => {
+    setLead(null);
+    if (!move) return;
+    let current = true;
+    // Without the game the sandbox opens with the position alone.
+    api.gameMoves(move.gameId).then((moves) => current && setLead(lineTo(moves, move.fen)), () => {});
+    return () => {
+      current = false;
+    };
+  }, [move]);
   useScreen({
     title: 'Задача из ошибок ученика',
     note: move ? `Ученик ищет ход сильнее того, что сделал в партии. Позиция задачи: ${move.fen}. В партии было ${move.san}, сильнее ${move.bestLine}.` : undefined,
@@ -76,7 +90,7 @@ export function Training({ kind }: { kind?: string }) {
     const { san, uci } = node.move!;
     play(soundOf(san, outcome(node.fen), false));
     recordAttempt('task', move.fen, node, hint > 0);
-    setFen(node.fen);
+    setTried({ fen: node.fen, uci });
     setStage('checking');
     setMessage('Проверяю…');
     try {
@@ -104,13 +118,13 @@ export function Training({ kind }: { kind?: string }) {
   };
 
   const show = async () => {
-    setFen(move.fen);
+    setTried(null);
     setStage('shown');
     setMessage(`Сильнее ${move.bestLine}.${move.replyLine ? ` На ${move.san} соперник ответил бы ${move.replyLine}.` : ''}`);
     await finish(false);
   };
   const again = () => {
-    setFen(move.fen);
+    setTried(null);
     setStage('think');
     setMessage('');
   };
@@ -119,11 +133,15 @@ export function Training({ kind }: { kind?: string }) {
   const done = stage === 'solved' || stage === 'shown';
   return (
     <BoardScreen
+      game={() => {
+        const line = { start: move.fen, moves: tried ? [tried.uci] : [], at: tried ? 1 : 0 };
+        return (lead && joinLines(lead, line)) ?? line;
+      }}
       orientation={side}
       board={
         <Board
           key={move.id}
-          fen={fen}
+          fen={tried?.fen ?? move.fen}
           check={false}
           orientation={side}
           arrows={stage === 'shown' ? [{ uci: move.best, tone: 'good', main: true }] : []}

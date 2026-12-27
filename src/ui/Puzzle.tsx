@@ -64,8 +64,8 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
   const [at, setAt] = useState(0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
-  /** A mate other than the one in the solution. */
-  const [mate, setMate] = useState<{ fen: string; uci: string } | null>(null);
+  /** A mate other than the one in the solution, after `at` of its moves. */
+  const [mate, setMate] = useState<{ fen: string; uci: string; at: number } | null>(null);
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
   /** Solved without mistakes and hints so far. */
@@ -78,6 +78,8 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
   const done = !expected;
   const mine = !done && at % 2 === 0 && !shown;
   const board = wrong ?? mate ?? { fen, uci: moves[at - 1]?.uci };
+  const extra = wrong ?? mate;
+  const made = [...moves.slice(0, mate?.at ?? at).map((move) => move.uci), ...(extra ? [extra.uci] : [])];
   const line = numbered(puzzle.fen, puzzle.solution);
 
   useScreen({ title: 'Задача из библиотеки', note: done ? undefined : `Ученик решает задачу, ответ ему не говорить. Решение: ${line}.` });
@@ -117,7 +119,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
     // Any mate is as good as the one in the solution.
     if (uci === expected.uci || new Chess(node.fen).isCheckmate()) {
       setMessage('');
-      if (uci !== expected.uci) setMate({ fen: node.fen, uci });
+      if (uci !== expected.uci) setMate({ fen: node.fen, uci, at });
       return setAt(uci === expected.uci ? at + 1 : moves.length);
     }
     setClean(false);
@@ -139,6 +141,7 @@ function Solve({ task: { puzzle, course, opening }, next }: { task: Task; next: 
   const verdict = done && !message ? (clean ? 'Решено.' : shown ? 'Решение показано.' : 'Решено не с первого раза.') : message;
   return (
     <BoardScreen
+      game={() => ({ start: puzzle.fen, moves: made, at: made.length })}
       orientation={puzzle.side}
       board={
         <Board

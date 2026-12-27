@@ -180,7 +180,7 @@ export function openDatabase(file) {
         left: all(`SELECT count(DISTINCT key) AS n FROM moves WHERE due <= ? ${filter}`, ...args)[0].n,
         move:
           all(
-            `SELECT id, fen, uci, san, loss, kind, best, bestLine, replyLine FROM moves WHERE due <= ? ${filter} ORDER BY loss DESC, id LIMIT 1`,
+            `SELECT id, gameId, fen, uci, san, loss, kind, best, bestLine, replyLine FROM moves WHERE due <= ? ${filter} ORDER BY loss DESC, id LIMIT 1`,
             ...args,
           )[0] ?? null,
       };

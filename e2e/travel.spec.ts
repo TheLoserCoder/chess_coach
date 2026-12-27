@@ -60,17 +60,55 @@ test('the position on the board opens in the sandbox, and the way back finds eve
   await expect(page.locator('.cg-wrap')).toHaveClass(/orientation-black/);
   await expect(page.getByRole('button', { name: 'Открыть в песочнице' })).toHaveCount(0);
   await move(page, 'e7e5', 'black');
-  await expect(page.locator('.move')).toHaveText(['e5']);
+  await expect(page.locator('.move')).toHaveText(['e4', 'e5']);
   await page.goBack();
   await expect(page).toHaveURL(/#\/play$/);
   await expect(page.locator('.move')).toHaveText(['e4']);
   await page.goForward();
-  await expect(page.locator('.move')).toHaveText(['e5']);
+  await expect(page.locator('.move')).toHaveText(['e4', 'e5']);
 
   // The position set up by hand is still there.
   if (isMobile) await page.goto('/#/sandbox');
   else await page.getByRole('link', { name: 'Песочница' }).click();
   await expect(page.getByRole('textbox', { name: 'FEN' })).toHaveValue(/^8\/8\/8\/8/);
+});
+
+test('the sandbox takes the moves of the game along, so that they can be taken back', async ({ page }) => {
+  await page.goto('/#/play');
+  const moves = page.locator('.move');
+  for (const [i, uci] of ['e2e4', 'e7e5', 'g1f3'].entries()) {
+    await move(page, uci, 'white');
+    await expect(moves).toHaveCount(i + 1);
+  }
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await page.getByRole('button', { name: 'Открыть в песочнице' }).click();
+  await expect(moves).toHaveText(['e4', 'e5', /f3/]);
+  await expect(page.locator('.move[aria-current]')).toHaveText('e5');
+  await page.reload();
+  await expect(page.locator('.move[aria-current]')).toHaveText('e5');
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.move[aria-current]')).toHaveCount(0);
+  await move(page, 'd2d4', 'white');
+  await expect(moves).toHaveCount(4);
+  await page.getByRole('button', { name: 'Сбросить партию' }).click();
+  await expect(moves).toHaveCount(3);
+  await expect(page.locator('.move[aria-current]')).toHaveText('e5');
+  // A look at the setup does not lose the game.
+  await page.getByRole('tab', { name: 'Расстановка' }).click();
+  await page.getByRole('tab', { name: 'Анализ' }).click();
+  await expect(moves).toHaveCount(3);
+});
+
+test('a lesson brings its game to the sandbox from the first move', async ({ page }) => {
+  await page.goto('/#/lessons/vienna/vw-exf4');
+  // The second step begins in the middle of the opening.
+  await page.getByRole('button', { name: 'Дальше' }).or(page.getByRole('button', { name: 'Раздел', exact: true })).first().click();
+  await page.getByRole('button', { name: 'Открыть в песочнице' }).click();
+  await expect(page.locator('.move').first()).toHaveText('e4');
+  await expect(page.locator('.move[aria-current]')).toBeVisible();
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Вперёд', exact: true })).toBeEnabled();
 });
 
 test('a game on the clock does not offer the sandbox', async ({ page }) => {

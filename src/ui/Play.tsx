@@ -4,6 +4,7 @@ import {
   GitBranch, Lightbulb, MessageSquareText, MoveUpRight, Plus, RotateCcw, Swords, Thermometer, Trash2, Undo2, Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lineOf } from '../lib/line';
 import { moveSquares, pickHumanMove, RATINGS } from '../lib/maia';
 import { candidates, isLearned, pickAwkwardMove } from '../lib/opponent';
 import { finalScore, reviewMove } from '../lib/review';
@@ -269,6 +270,7 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     <BoardScreen
       bar
       score={assists.bar ? shownScore : null}
+      game={() => lineOf(tree)}
       orientation={settings.orientation}
       board={
         <Board
