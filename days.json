@@ -337,6 +337,18 @@
       ]
     },
     {
+      "id": "petrov-greedy",
+      "title": "Соперник повторяет ходы",
+      "text": "Чёрные не защищают пешку, а нападают в ответ. Учимся наказывать того, кто повторяет за нами слишком долго.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pw-what"},
+        {"kind": "opening", "course": "petrov", "lesson": "pw-greedy"},
+        {"kind": "tactics", "course": "petrov", "lesson": "pw-t-win"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -1052,6 +1064,19 @@
       ]
     },
     {
+      "id": "petrov-castles",
+      "title": "Рокировки в разные стороны",
+      "text": "Главная линия против русской партии: длинная рокировка и пешка h. В конце партия Пономарёва.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pw-line"},
+        {"kind": "opening", "course": "petrov", "lesson": "pw-other"},
+        {"kind": "strategy", "course": "petrov", "lesson": "pw-plan"},
+        {"kind": "game", "course": "petrov", "lesson": "pw-game-pono"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -1097,6 +1122,30 @@
         {"kind": "tactics", "course": "hippo", "lesson": "hw-puz"},
         {"kind": "game", "course": "hippo", "lesson": "hw-game-bologan"},
         {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 5}
+      ]
+    },
+    {
+      "id": "petrov-cochrane",
+      "title": "Конь за две пешки",
+      "text": "Гамбит Кохрейна: отдаём коня на f7, строим центр и смотрим, как это делал Морозевич.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pw-cochrane"},
+        {"kind": "game", "course": "petrov", "lesson": "pw-game-moro"},
+        {"kind": "tactics", "course": "petrov", "lesson": "pw-puz"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "petrov-black",
+      "title": "Нападаем в ответ",
+      "text": "Теперь за чёрных: вилка пешкой d, конь на e4 и правило, без которого русскую партию не играют.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pb-what"},
+        {"kind": "opening", "course": "petrov", "lesson": "pb-knights"},
+        {"kind": "opening", "course": "petrov", "lesson": "pb-taken"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
       ]
     },
     {
@@ -1171,6 +1220,32 @@
         {"kind": "tactics", "course": "hippo", "lesson": "hb-puz"},
         {"kind": "game", "course": "hippo", "lesson": "hb-game-mcshane"},
         {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 4}
+      ]
+    },
+    {
+      "id": "petrov-black-f7",
+      "title": "Соперник рвётся к f7",
+      "text": "Слон на c4, ранний ферзь и жертвы на f7: закрываемся пешкой d и бьём с двух сторон.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pb-bc4"},
+        {"kind": "tactics", "course": "petrov", "lesson": "pb-t-win"},
+        {"kind": "opening", "course": "petrov", "lesson": "pb-cochrane"},
+        {"kind": "game", "course": "petrov", "lesson": "pb-game-schlechter"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "petrov-black-tasks",
+      "title": "Конь в центре доски",
+      "text": "Задачи из русской партии, план главной линии и партия молодого Ананда.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "petrov", "lesson": "pb-odd"},
+        {"kind": "tactics", "course": "petrov", "lesson": "pb-puz"},
+        {"kind": "strategy", "course": "petrov", "lesson": "pb-plan"},
+        {"kind": "game", "course": "petrov", "lesson": "pb-game-anand"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
       ]
     },
     {
