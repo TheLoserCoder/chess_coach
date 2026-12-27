@@ -90,11 +90,11 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
       }
       return save({ lesson, step }, mistakes, repeat);
     },
+    exit: <a className="button icon-button" href={home} aria-label="Закрыть проверку" data-tip="Закрыть проверку"><X size={20} strokeWidth={1.75} /></a>,
     header: () => (
       <>
         <h2 className="crop">{title}</h2>
         <span className="muted count-text">{index + 1} / {items.length}</span>
-        <a className="button icon-button" href={home} aria-label="Закрыть проверку" title="Закрыть проверку"><X size={20} strokeWidth={1.75} /></a>
         <span className="steps" aria-hidden="true">
           {items.map((item, i) => <i key={item.step.id} className={i === index && !done ? 'now' : i < results.length ? (results[i] ? 'failed' : 'done') : ''} />)}
         </span>

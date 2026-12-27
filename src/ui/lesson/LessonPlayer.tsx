@@ -127,6 +127,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     },
     save: (mistakes, repeat) => save(item, mistakes, repeat),
     titled: listed,
+    exit: <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" data-tip="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>,
     header: (step) => (
       <>
         {listed ? step || <h2 className="two-lines">{title}</h2> : name}
@@ -137,7 +138,6 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         )}
         {/* Games with a rival are made by the trainer and are no steps of a lesson. */}
         {!item.lesson.id.startsWith('~') && <StepBookmark course={course} item={item} spot={() => spots.get(item.step.id) ?? spot} say={say} />}
-        <a className="button icon-button" href={home} onClick={close} aria-label="Закрыть урок" data-tip="Закрыть урок"><X size={20} strokeWidth={1.75} /></a>
         {!listed && (
           <span className="steps" aria-hidden="true">
             {items.map(({ step }, i) => <i key={step.id} className={i === index ? 'now' : progress[step.id]?.done ? 'done' : ''} />)}

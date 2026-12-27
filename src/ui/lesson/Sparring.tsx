@@ -118,6 +118,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
         rival ? null : frame.barButton,
       ]}
       header={frame.header(<h2 className="two-lines">{step.title ?? step.goal}</h2>)}
+      exit={frame.exit}
       footer={frame.footer(end ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button> : undefined)}
     >
       {!frame.titled && <h2>{step.title ?? step.goal}</h2>}
