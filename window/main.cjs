@@ -9,8 +9,14 @@ const data = process.env.COACH_WINDOW_DATA ?? path.join(root, 'data', 'window');
 const address = process.argv.find((item) => /^http:\/\/localhost:\d+$/.test(item)) ?? 'http://localhost:4173';
 const placeFile = path.join(data, 'place.json');
 const APP_ID = 'ChessCoach.Trainer';
-// As in src/styles.css: --bg, --ink, and --top without its line.
-const COLORS = { color: '#1b1718', symbolColor: '#f4ece2', height: 47 };
+// As in the theme «warm» of src/themes.css; the page then names the colour of its own theme. The height is --top without its line.
+const BACK = '#1b1718';
+
+/** The buttons of Windows on this background: light on a dark one, dark on a light one. */
+function overlay(color) {
+  const [red, green, blue] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+  return { color, symbolColor: red * 0.299 + green * 0.587 + blue * 0.114 > 140 ? '#2a2220' : '#f4ece2', height: 47 };
+}
 
 fs.mkdirSync(data, { recursive: true });
 app.setPath('userData', data);
@@ -61,13 +67,24 @@ function key(event, input) {
   action();
 }
 
+/** The background of the last theme, so that a light window does not open dark. */
+function lastColor() {
+  try {
+    const { color } = JSON.parse(fs.readFileSync(placeFile, 'utf8'));
+    return /^#[0-9a-f]{6}$/i.test(color) ? color : BACK;
+  } catch {
+    return BACK;
+  }
+}
+
 function open() {
+  let back = lastColor();
   const { maximized, bounds } = lastPlace();
   window = new BrowserWindow({
     width: 1440, height: 900, ...bounds, minWidth: 480, minHeight: 600,
-    show: false, title: 'Шахматный тренажёр', backgroundColor: COLORS.color,
+    show: false, title: 'Шахматный тренажёр', backgroundColor: back,
     icon: path.join(root, 'public', process.platform === 'win32' ? 'icon.ico' : 'icon-512.png'),
-    titleBarStyle: 'hidden', titleBarOverlay: COLORS,
+    titleBarStyle: 'hidden', titleBarOverlay: overlay(back),
   });
   if (process.platform === 'win32') {
     // Pinned to the taskbar, the window starts the whole trainer and not an empty Electron.
@@ -80,10 +97,16 @@ function open() {
   window.once('ready-to-show', () => (maximized ? window.maximize() : window.show()));
   window.on('close', () => {
     try {
-      fs.writeFileSync(placeFile, JSON.stringify({ maximized: window.isMaximized(), ...(window.isMaximized() ? window.getNormalBounds() : window.getBounds()) }));
+      fs.writeFileSync(placeFile, JSON.stringify({ color: back, maximized: window.isMaximized(), ...(window.isMaximized() ? window.getNormalBounds() : window.getBounds()) }));
     } catch {
       // Next time the window takes the whole screen.
     }
+  });
+  page.on('did-change-theme-color', (_event, color) => {
+    if (!/^#[0-9a-f]{6}$/i.test(color ?? '')) return;
+    back = color;
+    window.setBackgroundColor(color);
+    window.setTitleBarOverlay?.(overlay(color));
   });
   // Buttons «back» and «forward» of the mouse.
   window.on('app-command', (event, command) => {
