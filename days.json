@@ -361,6 +361,18 @@
       ]
     },
     {
+      "id": "slav-traps",
+      "title": "Ловушки против стены",
+      "text": "Чёрные держатся пешками c6 и d5. Ловим их на белых полях: ферзь на b3, слон на b5 и жертва на f7.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "slav", "lesson": "sw-what"},
+        {"kind": "tactics", "course": "slav", "lesson": "sw-t-win"},
+        {"kind": "tactics", "course": "slav", "lesson": "sw-puz"},
+        {"kind": "puzzles", "title": "Слабая пешка f7", "theme": "attackingF2F7", "count": 3}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -1102,6 +1114,19 @@
       ]
     },
     {
+      "id": "slav-b7",
+      "title": "Слон ушёл, пешка b7 осталась",
+      "text": "Наказываем ранний выход слона и вскрываем стену пешкой e4. В конце партия Алехина.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "slav", "lesson": "sw-line"},
+        {"kind": "opening", "course": "slav", "lesson": "sw-wall"},
+        {"kind": "strategy", "course": "slav", "lesson": "sw-plan"},
+        {"kind": "game", "course": "slav", "lesson": "sw-game-bor"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -1196,6 +1221,31 @@
         {"kind": "opening", "course": "pirc", "lesson": "ib-quiet"},
         {"kind": "tactics", "course": "pirc", "lesson": "ib-t-bc4"},
         {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "slav-gambit",
+      "title": "Пешка за атаку",
+      "text": "Два гамбита против славянской и партия, где Алехин бросил коня под бой в матче с Эйве.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "slav", "lesson": "sw-other"},
+        {"kind": "opening", "course": "slav", "lesson": "sw-gam"},
+        {"kind": "game", "course": "slav", "lesson": "sw-game-euwe"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "slav-black",
+      "title": "Берём пешку и держим её",
+      "text": "За чёрных: взятие на c4, пешка b5 и конь, которого прогнали с c3.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "slav", "lesson": "sb-what"},
+        {"kind": "opening", "course": "slav", "lesson": "sb-line"},
+        {"kind": "strategy", "course": "slav", "lesson": "sb-plan"},
+        {"kind": "game", "course": "slav", "lesson": "sb-game-kramnik"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
       ]
     },
     {
@@ -1322,6 +1372,20 @@
         {"kind": "game", "course": "pirc", "lesson": "ib-game-spassky"},
         {"kind": "tactics", "course": "pirc", "lesson": "ib-puz"},
         {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "slav-black-a5",
+      "title": "Шах с a5",
+      "text": "Белые выбирают спокойный размен, а наш ферзь одним шахом забирает слона. В конце партия Широва.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "slav", "lesson": "sb-exch"},
+        {"kind": "tactics", "course": "slav", "lesson": "sb-t-win"},
+        {"kind": "opening", "course": "slav", "lesson": "sb-odd-l"},
+        {"kind": "game", "course": "slav", "lesson": "sb-game-shirov"},
+        {"kind": "tactics", "course": "slav", "lesson": "sb-puz"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
       ]
     },
     {
