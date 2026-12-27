@@ -89,6 +89,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
     <BoardScreen
       orientation={orientation}
       staged
+      game={() => story.game(path.slice(0, at), aside.line)}
       board={
         <StageBoard
           scene={frame.scene}

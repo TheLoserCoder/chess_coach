@@ -6,7 +6,7 @@ import type { Answers } from '../lib/opponent';
 import type { OwnPieces } from './look';
 import type { MoveRow, Report, StatsQuery } from '../lib/report';
 
-export type TrainingMove = Pick<MoveRow, 'id' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
+export type TrainingMove = Pick<MoveRow, 'id' | 'gameId' | 'fen' | 'uci' | 'san' | 'loss' | 'kind' | 'best' | 'bestLine' | 'replyLine'>;
 
 /** A game from the offline library. */
 export interface LibraryGame {

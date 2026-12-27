@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createHistory } from '../../lib/history';
+import { joinLines, type Line } from '../../lib/line';
 import { createReader, type Reader, type TextMove } from '../../lib/notation';
 import { createTree, currentNode, playMove, START_FEN, type MoveInput } from '../../lib/tree';
 import type { CourseMove } from '../../lib/course';
@@ -62,6 +63,8 @@ export function useAside(frame: Frame, here: string, jump?: (fen: string) => boo
   const marks: BoardMark[] = target?.square ? [{ square: target.square, tone: 'text' }] : [];
   return {
     away,
+    /** The moves away from the lesson, for `story.game`. */
+    line: away ? { start: away.start, moves: away.moves.map((move) => move.uci), at: away.at } : undefined,
     fen,
     pointer,
     /** On an own line the engine helps, if it is asked to. It judges the last move from the position before it. */
@@ -103,7 +106,17 @@ export function useStory(frame: Frame, start: string, moves: { fen: string }[]) 
       readers.set(key, known);
       return known;
     };
-    return { before, last: before[before.length - 1], reader };
+    /** The whole game: the moves that lead to the step, those of the step and then `line`, which may start elsewhere in the course. */
+    const game = (own: { uci: string }[], line?: Line): Line => {
+      const led = (path: { uci: string }[]): Line => ({ start: path === before && !path.length ? start : START_FEN, moves: path.map((move) => move.uci), at: path.length });
+      const here = led(before);
+      here.moves.push(...own.map((move) => move.uci));
+      here.at = here.moves.length;
+      if (!line) return here;
+      const known = history.pathTo(line.start);
+      return joinLines(here, line) ?? (known && joinLines(led(known), line)) ?? line;
+    };
+    return { before, last: before[before.length - 1], reader, game };
   }, [history, start, moves]);
 }
 export type Story = ReturnType<typeof useStory>;

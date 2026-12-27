@@ -1,5 +1,6 @@
 import { ArrowUpDown, ChevronLeft, ChevronRight, MoveUpRight, Thermometer, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Line } from '../../lib/line';
 import { finalScore } from '../../lib/review';
 import { currentNode, goBack, goForward, outcome, takeBack, type GameTree } from '../../lib/tree';
 import { Chess } from 'chess.js';
@@ -14,7 +15,7 @@ import { sideToMove, tutor, useTutor } from './store';
 import { TutorPanel } from './TutorPanel';
 
 /** A game apart from the one on the screen: a variation, or a position played out against Claude. */
-export function BranchScreen({ tree }: { tree: GameTree }) {
+export function BranchScreen({ tree, game }: { tree: GameTree; game: () => Line }) {
   const [settings] = useState(loadSettings);
   const [bar, setBar] = useState(settings.assists.bar);
   const [arrows, setArrows] = useState(false);
@@ -86,7 +87,7 @@ export function BranchScreen({ tree }: { tree: GameTree }) {
           <div className="group">
             <IconButton icon={Thermometer} label="Градусник" pressed={bar} onClick={() => setBar(!bar)} />
             <IconButton icon={MoveUpRight} label="Стрелки движка" pressed={arrows} onClick={() => setArrows(!arrows)} />
-            <ToSandbox orientation={orientation} />
+            <ToSandbox game={game} orientation={orientation} />
           </div>
         </div>
       </section>

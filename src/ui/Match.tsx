@@ -5,6 +5,7 @@ import type { Side } from '../lib/course';
 import { sideOf } from '../lib/lesson';
 import { afterMove, clockText, flagged, isTicking, nameOf, newMatch, other, paceOf, pathOf, thinkTime, winFor, type Ending, type Match as Game } from '../lib/match';
 import { moveSquares, pickHumanMove } from '../lib/maia';
+import { lineOf } from '../lib/line';
 import { currentNode, goBack, goForward, goTo, outcome, playMove, type MoveInput } from '../lib/tree';
 import { api } from './api';
 import { Board } from './Board';
@@ -190,6 +191,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
     <BoardScreen
       alone
       sandbox={!!end}
+      game={() => lineOf(look)}
       orientation={orientation}
       board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}
       tools={[

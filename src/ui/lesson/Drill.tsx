@@ -236,6 +236,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
       orientation={orientation}
       staged
       alone={exam}
+      game={() => story.game([...moves.slice(0, at), ...(wrong ? [wrong] : done ? walked : [])], aside.line)}
       board={
         <StageBoard
           scene={frame.scene}

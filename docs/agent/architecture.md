@@ -51,7 +51,7 @@
 
 ## Страница
 
-Адреса экранов: `#/` главная, `#/lessons/<курс>/<урок>`, `#/play`, `#/match` партия на часах, `#/puzzle`, `#/sandbox?fen=`, `#/games/<id>`, `#/library`, `#/bookmarks`, `#/stats`, `#/train`. Их разбирает `src/ui/App.tsx`.
+Адреса экранов: `#/` главная, `#/lessons/<курс>/<урок>`, `#/play`, `#/match` партия на часах, `#/puzzle`, `#/sandbox?fen=&moves=&at=&side=` (начало партии, ходы в UCI через пробел, сколько из них уже на доске; без `at` все), `#/games/<id>`, `#/library`, `#/bookmarks`, `#/stats`, `#/train`. Их разбирает `src/ui/App.tsx`.
 
 - Панель тренера: `src/ui/tutor`, сохранённые ветки в `src/lib/branches.ts`, переписка в таблице `chat` базы.
 - Урок: `src/ui/lesson`, логика в `src/lib/lesson.ts`, раскладка курса по категориям в `src/lib/module.ts`, типы формата в `src/lib/course.ts`.

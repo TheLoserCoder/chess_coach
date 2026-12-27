@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { positionKey } from './mistakes';
+import { joinLines, lineOf, type Line } from './line';
 import { createTree, goTo, playMove, type GameTree } from './tree';
 
 /** The player's own moves of one game, in order. */
@@ -33,4 +34,10 @@ export function rebuildGame(moves: OwnMove[]): GameTree {
     tree = playMove(tree, input(move.uci)) ?? tree;
   }
   return goTo(tree, tree.root);
+}
+
+/** The game up to one of its positions. Only the position when the game cannot be followed to it. */
+export function lineTo(moves: OwnMove[], fen: string): Line {
+  const here = { start: fen, moves: [], at: 0 };
+  return joinLines(lineOf(rebuildGame(moves)), here) ?? here;
 }
