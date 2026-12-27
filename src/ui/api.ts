@@ -1,3 +1,4 @@
+import type { GameReview } from '../lib/game-review';
 import type { Bookmark } from '../lib/bookmark';
 import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course';
 import type { Day } from '../lib/day';
@@ -107,6 +108,8 @@ export const api = {
   importGames: (from: { nick: string; site?: string; pgn?: string }) => call<{ found: number; added: number; skipped: number }>('games/import', from),
   games: () => call<StoredGame[]>('games'),
   gameMoves: (id: string) => call<{ fen: string; uci: string }[]>(`game?id=${encodeURIComponent(id)}`),
+  /** Every move of a game judged by the engine. */
+  reviewGame: (pgn: string) => call<GameReview>('games/review', { pgn }),
   progress: () => call<{ total: number; done: number }>('progress'),
   stats: (query: StatsQuery = {}) => call<Report>(`stats?${new URLSearchParams(query)}`),
   moves: (query: StatsQuery & { limit?: string }) => call<{ total: number; moves: MoveRow[] }>(`moves?${new URLSearchParams(query)}`),

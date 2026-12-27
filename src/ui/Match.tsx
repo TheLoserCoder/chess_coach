@@ -165,16 +165,17 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   });
 
   /** Leaving the board stops the clock, and this is what is kept then. */
-  const onSandbox = () => {
+  const leave = () => {
     if (end) return;
     kept.current = { ...match, helped: true };
     save('match', kept.current);
   };
 
   const review = () => {
+    leave();
     openGame(goTo(tree, tree.root));
     change({ opponent: 'none', orientation: side });
-    go('#/play');
+    go('#/play?review');
   };
 
   const clock = (who: Side) => {
@@ -193,7 +194,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
   return (
     <BoardScreen
       alone
-      onSandbox={onSandbox}
+      onSandbox={leave}
       game={() => lineOf(look)}
       orientation={orientation}
       board={<Board fen={shown.fen} lastMove={squares(shown.move?.uci)} check={check} orientation={orientation} onMove={play} locked={!mine || !!end || paused || !!view} />}
@@ -217,6 +218,7 @@ function Table({ start, again, change }: { start: Game; again: () => void } & Se
         <>
           <button className={sure ? 'bad' : undefined} onClick={resign}><Flag size={18} />{sure ? 'Точно сдаться?' : 'Сдаться'}</button>
           <span className="gap" />
+          <button onClick={review} disabled={!node.parent}><Search size={18} />Разобрать</button>
           {paused && <button className="primary" onClick={() => setPaused(false)}>Продолжить</button>}
         </>
       )}

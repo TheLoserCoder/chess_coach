@@ -5,6 +5,13 @@ import { play, soundOf } from '../sound';
 import type { Settings } from '../storage';
 import { outcome } from '../../lib/tree';
 
+export interface Aids {
+  /** Words about the next move, or its piece when there are no words. */
+  hints: boolean;
+  /** The arrow of the next move. */
+  arrows: boolean;
+}
+
 /** What the lesson gives to the step on the screen. */
 export interface Frame {
   course: Course;
@@ -15,6 +22,8 @@ export interface Frame {
   lesson: Lesson;
   /** A test: one run from memory, no words about the line and nothing that gives the answer away. */
   exam?: boolean;
+  /** Help the player has turned on in an exam. A line passed with a shown piece or move is not a clean one. */
+  aids?: Aids & { toggle: (key: keyof Aids) => void };
   /** Repeating what is due: a learnt line starts from memory. */
   review?: boolean;
   settings: Settings;

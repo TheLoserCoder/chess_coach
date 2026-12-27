@@ -1,13 +1,16 @@
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
+import { titles, type Verdict } from '../lib/review';
 import { moveLabel, type GameTree } from '../lib/tree';
 import { figurine } from '../lib/uci';
 
 interface Props {
   tree: GameTree;
   onSelect: (id: string) => void;
+  /** Weak moves of a reviewed game. */
+  marks?: Record<string, Verdict>;
 }
 
-export function MoveList({ tree, onSelect }: Props) {
+export function MoveList({ tree, onSelect, marks }: Props) {
   const active = useRef<HTMLButtonElement>(null);
   // scrollIntoView would also scroll the page and pull the board away on a phone.
   useEffect(() => {
@@ -27,7 +30,8 @@ export function MoveList({ tree, onSelect }: Props) {
         {label && <span className="number">{label}</span>}
         <button
           ref={current ? active : undefined}
-          className="move"
+          className={`move ${marks?.[id] ?? ''}`.trim()}
+          data-tip={marks?.[id] && titles[marks[id]]}
           aria-current={current ? 'step' : undefined}
           onClick={() => onSelect(id)}
         >

@@ -1,3 +1,4 @@
+import { createTree, playMove } from '../src/lib/tree';
 import { expect, test, type Page } from './test';
 import { chooseOpponent, move, square } from './helpers';
 
@@ -121,4 +122,33 @@ test('nothing around the board moves while moves are played', async ({ page }) =
   await expect(page.locator('.move')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Разбор' }).click();
   await expect(page.locator('.move')).toHaveCount(5);
+});
+
+test('the whole game is reviewed, and its worst moves open on the board', async ({ page }) => {
+  await page.goto('/#/play');
+  for (const [i, uci] of ['f2f3', 'e7e5', 'g2g4', 'd8h4'].entries()) {
+    await move(page, uci);
+    await expect(page.locator('.move')).toHaveCount(i + 1);
+  }
+  const button = page.getByRole('button', { name: 'Разобрать партию' });
+  await button.click();
+  const review = page.getByRole('region', { name: 'Разбор партии' });
+  await review.getByRole('button', { name: /g4.*Грубая ошибка/ }).click({ timeout: 30_000 });
+  await expect(page.locator('.move[aria-current]')).toHaveText('g4');
+  await expect(page.locator('.move.blunder')).toHaveText('g4');
+  await expect(button).toBeDisabled();
+});
+
+test('a game on the clock can be reviewed before its end and waits for the player', async ({ page }) => {
+  const tree = ['e4', 'e5', 'Nf3', 'Nc6'].reduce((all, san) => playMove(all, san)!, createTree());
+  const game = { id: `test-${Date.now()}`, control: { minutes: 5, increment: 0 }, side: 'white', rating: 1100, tree, left: { white: 200_000, black: 250_000 }, end: null };
+  await page.goto('/');
+  await page.evaluate((game) => localStorage.setItem('match', JSON.stringify(game)), game);
+  await page.goto('/#/match');
+  await page.getByRole('button', { name: 'Разобрать' }).click();
+  await expect(page).toHaveURL(/#\/play$/);
+  await expect(page.locator('.move')).toHaveCount(4);
+  await expect(page.getByRole('region', { name: 'Разбор партии' }).getByRole('table')).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(page.getByText('Часы стоят.')).toBeVisible();
 });

@@ -1,18 +1,19 @@
-import { RotateCcw, Undo2 } from 'lucide-react';
+import { RotateCcw, Search, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PlayStep } from '../../lib/course';
 import { sideOf } from '../../lib/lesson';
 import { isRival } from '../../lib/module';
 import { endOf } from '../../lib/match';
 import { moveSquares, pickHumanMove } from '../../lib/maia';
-import { lineOf } from '../../lib/line';
+import { lineOf, treeOf } from '../../lib/line';
 import { createTree, currentNode, goTo, outcome, playMove, takeBack, type GameTree, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { MoveList } from '../MoveList';
 import { keepMove, keepResult } from '../outbox';
 import { useMaia } from '../useMaia';
-import { makeId } from '../storage';
+import { go } from '../router';
+import { makeId, openGame } from '../storage';
 import { sound, squares, type Frame } from './frame';
 import { Prose } from './Prose';
 import { useKeep, useStory } from './useAside';
@@ -98,6 +99,19 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     setTree(createTree(step.fen));
   };
 
+  const leave = () => {
+    if (!end) frame.keep({ tree, game, helped: true });
+  };
+  /** The whole game, with the moves of the opening before it, goes to the big board. */
+  const review = () => {
+    const whole = treeOf(story.game([], lineOf(tree)));
+    if (!whole) return;
+    leave();
+    openGame(goTo(whole, whole.root));
+    frame.change({ opponent: 'none', orientation: step.side });
+    go('#/play?review');
+  };
+
   const text = end
     ? end !== 'checkmate' ? 'Ничья.' : won ? 'Мат, вы победили.' : 'Мат, победила Maia.'
     : maia.status.state === 'error'
@@ -110,7 +124,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       orientation={step.side}
       staged
       alone={rival}
-      onSandbox={() => !end && frame.keep({ tree, game, helped: true })}
+      onSandbox={leave}
       game={() => story.game([], lineOf(look))}
       board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[
@@ -123,7 +137,12 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       ]}
       header={frame.header(<h2 className="two-lines">{step.title ?? step.goal}</h2>)}
       exit={frame.exit}
-      footer={frame.footer(end ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button> : undefined)}
+      footer={frame.footer(node.parent && (
+        <>
+          <button onClick={review}><Search size={18} />Разобрать</button>
+          {end && <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё партию</button>}
+        </>
+      ))}
     >
       {!frame.titled && <h2>{step.title ?? step.goal}</h2>}
       {step.title && <p>{step.goal}</p>}

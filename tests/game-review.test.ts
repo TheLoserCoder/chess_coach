@@ -1,5 +1,8 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { nodesOf, weakMoves } from '../src/lib/game-review';
+import { lineOf } from '../src/lib/line';
+import { createTree, goTo, playMove, type GameTree } from '../src/lib/tree';
 // @ts-expect-error plain JS module
 import { joinMoves } from '../server/pgn.mjs';
 // @ts-expect-error plain JS module
@@ -55,5 +58,24 @@ describe('the review of a game', () => {
     await expect(review({ id: 'x' })).rejects.toThrow('Нет такой партии');
     await expect(review({})).rejects.toThrow('Нужно поле pgn');
     await expect(review({ pgn: '1. e5' })).rejects.toThrow('PGN не читается');
+  });
+});
+
+describe('a review on the board', () => {
+  it('finds the weak moves in a tree with branches', () => {
+    const play = (tree: GameTree, ...sans: string[]) => sans.reduce((all, san) => playMove(all, san)!, tree);
+    const game = play(createTree(), 'f3', 'e5', 'g4');
+    const line = lineOf(game);
+    const tree = play(goTo(game, 'n2'), 'e4');
+    const ids = nodesOf(tree, line)!;
+    expect(ids).toEqual(['n0', 'n1', 'n2', 'n3']);
+    const side = { moves: 0, averageLoss: 0, inaccuracies: 0, mistakes: 0, blunders: 0 };
+    const moves = [
+      { ply: 1, move: '1.f3', by: 'white' as const, loss: 6, better: '1.e4' },
+      { ply: 2, move: '1...e5', by: 'black' as const, loss: 0 },
+      { ply: 3, move: '2.g4', by: 'white' as const, loss: 40, better: '2.e4' },
+    ];
+    expect(weakMoves({ white: side, black: side, moments: [3], moves }, ids)).toEqual({ n1: 'inaccuracy', n3: 'blunder' });
+    expect(nodesOf(play(createTree(), 'e4'), line)).toBeNull();
   });
 });
