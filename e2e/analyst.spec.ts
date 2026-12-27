@@ -34,11 +34,24 @@ test('finds typical mistakes in imported games and turns them into tasks', async
 
   await page.getByRole('link', { name: 'Тренировать' }).click();
   await expect(page.getByText('Найдите ход сильнее')).toBeVisible();
+  // The move of the game shows its arrow under the pointer and opens on the board, which is not an answer.
+  const played = page.locator('.panel-body .move-link').first();
+  const arrow = page.locator('.arrows .text');
+  await expect(arrow).toHaveCount(0);
+  await played.hover();
+  await expect(arrow).not.toHaveCount(0);
+  await played.click();
+  await expect(page.getByText('Это позиция после хода из партии.')).toBeVisible();
+  await page.getByRole('button', { name: 'К задаче' }).click();
+  await expect(page.getByText('Сделайте ход на доске.')).toBeVisible();
   await move(page, 'g2g4');
   await expect(page.getByText(/уже был в партии/)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Ещё раз' }).click();
   await page.getByRole('button', { name: 'Показать ответ' }).click();
   await expect(page.locator('.task')).toContainText('Сильнее');
+  // The mate that answered it stands after the move of the game.
+  await page.locator('.task .move-link').last().click();
+  await expect(page.locator('.board .moved-to')).toHaveCount(1);
   await page.getByRole('button', { name: 'Дальше' }).click();
   await expect(page.getByText('Решено с первого раза: 0 из 1')).toBeVisible();
 
