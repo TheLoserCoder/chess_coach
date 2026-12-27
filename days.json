@@ -313,6 +313,18 @@
       ]
     },
     {
+      "id": "philidor-opera",
+      "title": "Морфи в опере",
+      "text": "Чёрные связывают коня уже на третьем ходу и тут же теряют партию. Удар ферзём и слоном по f7 и самая известная короткая партия в истории.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "philidor", "lesson": "pw-what"},
+        {"kind": "opening", "course": "philidor", "lesson": "pw-bg4"},
+        {"kind": "opening", "course": "philidor", "lesson": "pw-t-win"},
+        {"kind": "puzzles", "title": "Удар по f7", "theme": "attackingF2F7", "count": 3}
+      ]
+    },
+    {
       "id": "f-file",
       "title": "Атака по линии f",
       "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
@@ -769,6 +781,30 @@
       ]
     },
     {
+      "id": "philidor-storm",
+      "title": "Три пешки против короля",
+      "text": "Чёрные выбрали крепкую защиту. Ответ всегда один: длинная рокировка и пешки f, g и h вперёд. Сначала план, потом партия, где он сыгран до конца.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "philidor", "lesson": "pw-line"},
+        {"kind": "strategy", "course": "philidor", "lesson": "pw-plan"},
+        {"kind": "game", "course": "philidor", "lesson": "pw-game-negi"},
+        {"kind": "puzzles", "title": "Атака на королевском фланге", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "philidor-wall",
+      "title": "Как рушится стена",
+      "text": "Чёрные держат пешку e5 чем придётся: конём, пешкой f, ферзём. На каждый способ есть свой удар.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "philidor", "lesson": "pw-third"},
+        {"kind": "opening", "course": "philidor", "lesson": "pw-odd"},
+        {"kind": "tactics", "course": "philidor", "lesson": "pw-puz"},
+        {"kind": "puzzles", "title": "Вилки", "theme": "fork", "count": 3}
+      ]
+    },
+    {
       "id": "closed-wedge",
       "title": "Клин в чужом лагере",
       "text": "Пешка на e5 делит лагерь соперника пополам, и его фигуры не успевают к королю. Дальше линии открывают жертвы.",
@@ -848,6 +884,30 @@
         {"kind": "strategy", "course": "italian", "lesson": "ib-strategy", "steps": ["ib-pl-iqp"]},
         {"kind": "game", "course": "italian", "lesson": "ib-game-sokolov"},
         {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 5}
+      ]
+    },
+    {
+      "id": "philidor-black",
+      "title": "Пружина за чёрных",
+      "text": "Теперь Филидора играете вы: меняетесь на d4, бьёте конём на e4 и возвращаете фигуру вилкой.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "philidor", "lesson": "pb-what"},
+        {"kind": "opening", "course": "philidor", "lesson": "pb-line"},
+        {"kind": "game", "course": "philidor", "lesson": "pb-game-nis"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "philidor-calm",
+      "title": "Против слона на c4",
+      "text": "Самый частый ответ белых это слон на c4. Один ход слоном на e7 отнимает у них всю атаку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "philidor", "lesson": "pb-bc4"},
+        {"kind": "tactics", "course": "philidor", "lesson": "pb-t-win"},
+        {"kind": "tactics", "course": "philidor", "lesson": "pb-puz"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
       ]
     },
     {
