@@ -38,7 +38,9 @@ interface Wrong {
 /** Moves to find or to learn by heart: the player makes one side's moves, the opponent answers. */
 export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; frame: Frame; onShow?: () => void }) {
   const line = step.type === 'line';
-  const moves = useMemo(() => (step.type === 'line' ? step.moves : puzzleMoves(step)), [step]);
+  /** Another good move that solved the puzzle. */
+  const [found, setFound] = useState<CourseMove>();
+  const moves = useMemo(() => (found ? [found] : step.type === 'line' ? step.moves : puzzleMoves(step)), [step, found]);
   const player = step.type === 'line' ? step.play! : sideOf(step.fen);
   const repeat = step.type === 'line' ? step.repeat ?? 3 : 1;
   const { save, settings, exam = false, aids } = frame;
@@ -151,6 +153,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     setAt(0);
     setHelp(0);
     setMistakes(0);
+    setFound(undefined);
     setWrong(null);
     setSaved(undefined);
     setCounted(false);
@@ -168,7 +171,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     const node = currentNode(played);
     const { san, uci } = node.move!;
     sound({ san, fen: node.fen });
-    if (!line) recordAttempt('puzzle', fen, node, level > 0);
+    if (!line) recordAttempt(frame.anyGood ? 'task' : 'puzzle', fen, node, level > 0);
     if (uci === expected.uci || (!line && at === moves.length - 1 && new Chess(node.fen).isCheckmate())) return advance();
 
     const tried = { fen: node.fen, uci };
@@ -188,6 +191,10 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     try {
       const [before, after] = [await analyst.analyse(fen), await analyst.analyse(node.fen)];
       const loss = before && lossOf(before, uci, node.fen, after ?? undefined);
+      if (loss !== null && loss < GOOD_ENOUGH && frame.anyGood && start.current === asked) {
+        setFound({ san, uci, fen: node.fen });
+        return advance();
+      }
       if (loss !== null && loss < GOOD_ENOUGH) {
         tone = 'muted';
         text = `${san} движок тоже одобряет, но здесь учим другой ход.`;
@@ -222,8 +229,8 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{!mistakes ? 'Верно, без ошибок.' : aids?.hints || aids?.arrows ? 'Пройдено с подсказками, в зачёт не идёт.' : 'Были ошибки.'}</p>;
     if (done && step.type === 'puzzle') return <p className="good">{mistakes ? 'Решено, но с помощью. Задача вернётся.' : 'Решено.'}</p>;
     if (done) {
-      if (mistakes) return <p className="bad">Были ошибки, счёт начинается заново.</p>;
-      return <p className="good">{learnt ? 'Линия выучена. Напомню о ней позже.' : 'Чисто. Ещё раз для закрепления.'}</p>;
+      if (mistakes) return <p className="bad">{frame.mixed ? 'Не по памяти: были ошибка или подсказка. Линия вернётся чуть позже.' : 'Были ошибки, счёт начинается заново.'}</p>;
+      return <p className="good">{learnt ? 'Линия выучена. Напомню о ней позже.' : frame.mixed ? 'Чисто.' : frame.spread ? 'Чисто. Закрепим её вразброс с другими в конце урока.' : 'Чисто. Ещё раз для закрепления.'}</p>;
     }
     if (!mine) return <p className="muted">Ход соперника…</p>;
     const words = texts.slice(0, level);
@@ -237,7 +244,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     ? <button className="primary" onClick={leave}><Undo2 size={18} />К уроку</button>
     : wrong
     ? <button className="primary" onClick={back} disabled={wrong.checking}><RotateCcw size={18} />Вернуть</button>
-    : done && !exam && !learnt
+    : done && !exam && !learnt && !frame.mixed && !(frame.spread && line && !mistakes)
       ? <button className="primary" onClick={restart}><RotateCcw size={18} />Ещё раз</button>
       : undefined;
   const name = (step.title || line) && !exam && (
@@ -286,6 +293,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
       footer={frame.footer(action)}
     >
       <AsidePanel aside={aside} frame={frame}>
+        {frame.from && <p className="muted">{frame.from}</p>}
         {!frame.titled && name}
         <div className="task"><div role="status">{status()}</div>{onShow && !wrong && !away && <button onClick={onShow}><BookOpen size={18} />Показать с объяснениями</button>}</div>
         {at === 0 && <StoryLine story={story} />}

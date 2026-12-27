@@ -3,6 +3,7 @@ import type { Course, Lesson, StepProgress } from '../../lib/course';
 import { DAYS } from '../../lib/day';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
 import { expand, withoutRemoved } from '../../lib/module';
+import { MIXED } from '../../lib/mix';
 import { lastPlace } from '../../lib/place';
 import { api, type MissingCourse } from '../api';
 import { loadPlaces } from '../storage';
@@ -36,11 +37,11 @@ let complete = false;
 
 const byStep = (rows: StepProgress[]): ProgressMap => Object.fromEntries(rows.map((row) => [row.step, row]));
 
-/** The one worked on last comes first. */
+/** The one worked on last comes first. A random repetition is not work on a course. */
 function shelf(): OpenCourse[] {
   const places = loadPlaces();
   const touched = ({ course, progress }: OpenCourse) =>
-    Math.max(lastPlace(places, course.id)?.time ?? 0, ...Object.values(progress).map((row) => row.at));
+    Math.max(lastPlace(places, course.id)?.time ?? 0, ...Object.values(progress).map((row) => (row.lesson === MIXED ? 0 : row.at)));
   return [...seen.values()]
     .map((open) => [open, touched(open)] as const)
     .sort(([a, x], [b, y]) => y - x || a.course.title.localeCompare(b.course.title, 'ru'))
@@ -122,6 +123,14 @@ async function open(id: string): Promise<OpenCourse> {
   return loaded;
 }
 
+/** Records one run of a step, also for the lists: they must not show the old progress when the player comes back to them. */
+export async function saveStep(course: string, { lesson, step }: Item, mistakes: number, repeat = 1): Promise<StepProgress> {
+  const row = await api.saveCourseProgress({ course, lesson: lesson.id, step: step.id, mistakes, repeat });
+  const known = seen.get(course);
+  if (known) seen.set(course, { ...known, progress: { ...known.progress, [step.id]: row } });
+  return row;
+}
+
 export function useCourse(id: string) {
   const [data, setData] = useState<OpenCourse>();
   const [error, setError] = useState('');
@@ -148,14 +157,10 @@ export function useCourse(id: string) {
   }, [id]);
 
   const save = useCallback(
-    async ({ lesson, step }: Item, mistakes: number, repeat = 1) => {
+    async (item: Item, mistakes: number, repeat = 1) => {
       try {
-        const row = await api.saveCourseProgress({ course: id, lesson: lesson.id, step: step.id, mistakes, repeat });
-        const add = (all: OpenCourse) => ({ ...all, progress: { ...all.progress, [step.id]: row } });
-        setData((all) => all && add(all));
-        // The lists must not show the old progress when the player comes back to them.
-        const known = seen.get(id);
-        if (known) seen.set(id, add(known));
+        const row = await saveStep(id, item, mistakes, repeat);
+        setData((all) => all && { ...all, progress: { ...all.progress, [item.step.id]: row } });
         return row;
       } catch (reason) {
         setError(`Прогресс не сохранён: ${(reason as Error).message}`);

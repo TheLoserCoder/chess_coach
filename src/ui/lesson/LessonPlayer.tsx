@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Thermometer, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Shuffle, Thermometer, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Course, Lesson, Step, StepProgress } from '../../lib/course';
+import { isSpread, mixedOf } from '../../lib/mix';
 import { isRival } from '../../lib/module';
 import { firstOpen, type Item, type ProgressMap } from '../../lib/lesson';
 import { endOfStep } from '../../lib/place';
@@ -37,22 +38,29 @@ interface Props {
   day?: ReactNode;
   /** Whether the names of the steps stand next to the board where there is room; elsewhere they are in a window under the count. */
   list: boolean;
-  /** Whether these are steps that are due, not a lesson. */
-  review: boolean;
+  /** Address of the random repetition of the lines and puzzles of this lesson. */
+  mix: string;
   /** The lessons to switch between. */
   groups: LessonGroup[];
   /** The lesson before this one: going back from the first step leads to its last one. */
   previous?: Lesson;
 }
 
-/** Goes through the steps of a lesson, or through everything that is due. */
-export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, day, list, review, groups, previous }: Props) {
-  // Repetition shrinks as it goes, so the list is fixed when the player opens.
+/** Goes through the steps of a lesson. */
+export function LessonPlayer({ course, id, title, items: given, progress, save, settings, change, home, next, day, list, mix, groups, previous }: Props) {
+  // The list is fixed when the player opens.
   const [items] = useState(given);
+  const [spread] = useState(() => isSpread(items.map(({ step }) => step)));
+  /** The line was repeated without a mistake; the other runs it needs come in random order after the lesson. */
+  const cleanRun = (step: Step) => spread && step.type === 'line' && !!progress[step.id]?.tries && !progress[step.id].mistakes;
   const [index, setIndex] = useState(() => {
     const left = loadPlace(course.id, id)?.step;
     const at = items.findIndex(({ step }) => step.id === left);
-    return at >= 0 ? at : firstOpen(items.map((item) => item.step), progress);
+    if (at >= 0) return at;
+    const steps = items.map((item) => item.step);
+    // What only waits for the mixed repetition is behind the player.
+    const open = steps.findIndex((step) => !progress[step.id]?.done && !cleanRun(step));
+    return open < 0 && steps.some((step) => !progress[step.id]?.done) ? steps.length - 1 : firstOpen(steps, progress);
   });
   // Where every visited step was left: going back or on again finds it as it was.
   const [spots] = useState(() => new Map<string, unknown>());
@@ -72,8 +80,12 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
   }
 
   const isLast = index === items.length - 1;
-  const forward = !isLast ? 'Дальше' : next ? (day ? 'Дальше по плану' : 'Следующий урок') : 'Готово';
-  const Forward = isLast && !(day && next) ? Check : ArrowRight;
+  const drills = mixedOf(items.map(({ step }) => step), progress);
+  const mixable = drills.length > 1;
+  /** Something that was tried is not learnt yet: the lesson ends with a random repetition. */
+  const unsure = isLast && mixable && drills.some((step) => !progress[step.id]?.done);
+  const forward = !isLast ? 'Дальше' : unsure ? 'Повторить вразброс' : next ? (day ? 'Дальше по плану' : 'Следующий урок') : 'Готово';
+  const Forward = unsure ? Shuffle : isLast && !(day && next) ? Check : ArrowRight;
   // A finished lesson has no place to come back to: next time it opens from its start. A game with a rival goes on.
   const close = () => {
     if (items.every(({ step }) => progress[step.id]?.done && !isRival(step))) forgetPlace(course.id, id);
@@ -97,15 +109,16 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
       {action}
       {/* The arrows under the board go through the moves. These go through the steps, and a word under them says so. */}
       <button
-        className={action ? 'icon-button captioned' : progress[item.step.id]?.done ? 'primary' : ''}
+        className={action ? 'icon-button captioned' : progress[item.step.id]?.done || cleanRun(item.step) ? 'primary' : ''}
         aria-label={forward}
         onClick={() => {
           if (!isLast) return setIndex(index + 1);
+          if (unsure) return go(mix);
           close();
           go(next ?? home);
         }}
       >
-        {!action && forward}<Forward size={18} strokeWidth={1.75} />{action && <small>{!isLast ? 'Раздел' : next ? (day ? 'Дальше' : 'Урок') : 'Готово'}</small>}
+        {!action && forward}<Forward size={18} strokeWidth={1.75} />{action && <small>{!isLast ? 'Раздел' : unsure ? 'Вразброс' : next ? (day ? 'Дальше' : 'Урок') : 'Готово'}</small>}
       </button>
     </>
   );
@@ -118,7 +131,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
     scene: item.step.id,
     barButton: <IconButton icon={Thermometer} label="Градусник" pressed={assists.bar} onClick={() => change({ assists: { ...assists, bar: !assists.bar } })} />,
     lesson: item.lesson,
-    review,
+    spread,
     settings,
     change,
     progress: progress[item.step.id],
@@ -135,7 +148,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
         {listed ? step || <h2 className="two-lines">{title}</h2> : name}
         {listed ? null : !several ? <span className="muted count-text">{count}</span> : (
           <Popover label="Разделы урока" className="count-text" trigger={<>{count}<ChevronDown size={18} strokeWidth={1.75} /></>}>
-            {(close) => <><StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} />{day}</>}
+            {(close) => <><StepList items={items} index={index} progress={progress} open={(to) => { close(); setIndex(to); }} mix={mixable ? mix : undefined} />{day}</>}
           </Popover>
         )}
         {/* Games with a rival are made by the trainer and are no steps of a lesson. */}
@@ -155,7 +168,7 @@ export function LessonPlayer({ course, id, title, items: given, progress, save, 
       {side(!branch && (
         <>
           <header>{name}<span className="muted count-text">{count}</span></header>
-          <StepList items={items} index={index} progress={progress} open={setIndex} />
+          <StepList items={items} index={index} progress={progress} open={setIndex} mix={mixable ? mix : undefined} />
           {day}
         </>
       ))}

@@ -32,6 +32,7 @@ const schema = `
     course TEXT NOT NULL, lesson TEXT NOT NULL, step TEXT NOT NULL,
     done INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, mistakes INTEGER NOT NULL DEFAULT 0,
     streak INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, due INTEGER NOT NULL,
+    failed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (course, step)
   );
   CREATE TABLE IF NOT EXISTS course_categories (course TEXT PRIMARY KEY, names TEXT NOT NULL);
@@ -54,6 +55,7 @@ const schema = `
 /** Columns added after the first version. Older databases get them here and keep everything they have. */
 const added = {
   bookmarks: { tags: "TEXT NOT NULL DEFAULT '[]'" },
+  course_progress: { failed: 'INTEGER NOT NULL DEFAULT 0' },
   games: { clock: 'TEXT', opening: 'TEXT' },
   moves: {
     at: 'TEXT', chanceBefore: 'REAL', chanceAfter: 'REAL', gift: 'REAL', detail: 'TEXT',
@@ -176,7 +178,8 @@ export function openDatabase(file) {
     moves: () => judgedMoves(db),
 
     /** Next own mistake to solve, the most costly first. */
-    training: ({ kind }, now = Date.now()) => {
+    /** `count` asks for that many different mistakes in random order, for a mixed repetition. */
+    training: ({ kind, count }, now = Date.now()) => {
       const filter = kind ? 'AND kind = ?' : '';
       const args = kind ? [now, kind] : [now];
       return {
@@ -186,6 +189,12 @@ export function openDatabase(file) {
             `SELECT id, gameId, fen, uci, san, loss, kind, best, bestLine, replyLine FROM moves WHERE due <= ? ${filter} ORDER BY loss DESC, id LIMIT 1`,
             ...args,
           )[0] ?? null,
+        ...(count > 0 && {
+          moves: all(
+            `SELECT id, gameId, fen, uci, san, loss, kind, best, bestLine, replyLine FROM moves WHERE due <= ? ${filter} GROUP BY key ORDER BY random() LIMIT ?`,
+            ...args, Math.min(Math.floor(count), 50),
+          ),
+        }),
       };
     },
 
@@ -237,10 +246,10 @@ export function openDatabase(file) {
       const due = early && !mistakes ? old.due : level < 0 ? now : now + intervals[Math.min(level, intervals.length - 1)] * DAY;
       const complete = (done ?? level >= 0) || old?.done ? 1 : 0;
       run(
-        `INSERT INTO course_progress VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?) ON CONFLICT (course, step) DO UPDATE SET
+        `INSERT INTO course_progress (course, lesson, step, done, tries, mistakes, streak, at, due, failed) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?) ON CONFLICT (course, step) DO UPDATE SET
            lesson = excluded.lesson, done = excluded.done, tries = tries + 1, mistakes = excluded.mistakes,
-           streak = excluded.streak, at = excluded.at, due = excluded.due`,
-        course, lesson, step, complete, mistakes, streak, now, due,
+           streak = excluded.streak, at = excluded.at, due = excluded.due, failed = failed + excluded.failed`,
+        course, lesson, step, complete, mistakes, streak, now, due, mistakes ? 1 : 0,
       );
       return all('SELECT * FROM course_progress WHERE course = ? AND step = ?', course, step)[0];
     },
@@ -263,7 +272,7 @@ export function openDatabase(file) {
 
     restoreCourseProgress({ rows }) {
       const texts = ['course', 'lesson', 'step'];
-      const numbers = ['done', 'tries', 'mistakes', 'streak', 'at', 'due'];
+      const numbers = ['done', 'tries', 'mistakes', 'streak', 'at', 'due', 'failed'];
       if (!Array.isArray(rows) || !rows.every((row) => texts.every((key) => typeof row?.[key] === 'string') && numbers.every((key) => Number.isInteger(row[key])))) {
         throw new RequestError('Нужно поле rows: строки из ответа на сброс');
       }

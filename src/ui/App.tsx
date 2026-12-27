@@ -12,6 +12,7 @@ import { Play } from './Play';
 import { Programme } from './Programme';
 import { Puzzle } from './Puzzle';
 import { closeSettings, goBack, goForward, openSettings, useRoute, useSettingsOpen, useTravel, useVisit } from './router';
+import { Repetition } from './Repetition';
 import { Sandbox } from './Sandbox';
 import { SettingsWindow } from './SettingsWindow';
 import { tuneSound } from './sound';
@@ -60,6 +61,7 @@ export function App() {
       case 'bookmarks': return <Bookmarks query={query} />;
       case 'library': return <Collection />;
       case 'games': return <Games id={path[1]} />;
+      case 'repeat': return <Repetition key={path[1]} kind={path[1]} settings={settings} change={change} />;
       case 'stats': return <Stats view={path[1]} query={query} />;
       case 'train': return <Training key={`${path[1]} ${query.get('day')}`} kind={path[1]} day={query.get('day')} />;
       default: return <Today settings={settings} change={change} />;
@@ -75,7 +77,7 @@ export function App() {
           </div>
           <nav aria-label="Разделы">
             {sections.map(([key, name, Icon]) => {
-              const now = (section === key && !(key && query.has('day'))) || (key === 'stats' && section === 'train' && !query.has('day')) || (key === 'play' && section === 'match') || (key === '' && (section === 'puzzle' || section === 'days' || query.has('day')));
+              const now = (section === key && !(key && query.has('day'))) || (key === 'stats' && section === 'train' && !query.has('day')) || (key === 'play' && section === 'match') || (key === '' && (section === 'puzzle' || section === 'repeat' || section === 'days' || query.has('day')));
               return (
                 // On a phone the library is reached from «Партии», the bookmarks from «Уроки».
                 <a

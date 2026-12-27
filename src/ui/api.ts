@@ -114,6 +114,8 @@ export const api = {
   stats: (query: StatsQuery = {}) => call<Report>(`stats?${new URLSearchParams(query)}`),
   moves: (query: StatsQuery & { limit?: string }) => call<{ total: number; moves: MoveRow[] }>(`moves?${new URLSearchParams(query)}`),
   training: (kind?: MistakeKind) => call<{ left: number; move: TrainingMove | null }>(`training${kind ? `?kind=${kind}` : ''}`),
+  /** Different mistakes that are due, in random order. */
+  trainingSet: async (count: number) => (await call<{ moves: TrainingMove[] }>(`training?count=${count}`)).moves,
   saveTraining: (id: number, solved: boolean) => call('training', { id, solved }),
   puzzle: (query: Record<string, string>) => call<LibraryPuzzle>(`puzzle?${new URLSearchParams(query)}`),
   puzzleRuns: () => call<PuzzleRuns>('puzzle-runs'),

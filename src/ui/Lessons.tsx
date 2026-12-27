@@ -1,7 +1,8 @@
-import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Play, Puzzle as PuzzleIcon, RotateCw, Swords, Trophy, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bomb, Brain, Check, ClipboardCheck, Dices, FileText, Flag, ListChecks, Map as MapIcon, Play, Puzzle as PuzzleIcon, RotateCw, Shuffle, Swords, Trophy, type LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Course, Lesson, StepProgress } from '../lib/course';
 import { dueItems, shareDone, type ProgressMap } from '../lib/lesson';
+import { choose, FEWEST, MIX, MIXED, mixedOf, roundsOf, shuffle, triedIn } from '../lib/mix';
 import { awardsOf, countOf, findLesson, moduleOf, toPass, type AwardId, type Category, type CategoryId, type ModuleSide } from '../lib/module';
 import type { SettingsProps } from './Play';
 import { Choice, Empty, Meter, Row } from './kit';
@@ -13,18 +14,20 @@ import { Exam } from './lesson/Exam';
 import { LoadButton } from './lesson/Load';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
+import { Mix } from './lesson/Mix';
 import { ManageMenu, nameOf, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
 import { Stage } from './lesson/Stage';
 import { useStepSide } from './lesson/StepSide';
 import { summaryOf, useCourse, useCourses, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
+import { forgetPlace } from './storage';
 import { useShape } from './useLoaded';
 
 const REVIEW = '~review';
 /** The module with the lessons Claude makes: server/courses.mjs. */
 const PERSONAL = 'coach';
-/** Tests and games with a rival have no steps to choose from. */
-const hasList = (lesson: string) => lesson === REVIEW || !lesson.startsWith('~');
+/** Repetitions, tests and games with a rival have no steps to choose from. */
+const hasList = (lesson: string) => !lesson.startsWith('~');
 
 export function Ring({ share }: { share: number }) {
   const length = 2 * Math.PI * 8;
@@ -215,6 +218,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
   const { side, categories } = module;
   const wanted = query.get('part') ?? (place?.side === side ? place.category : '');
   const category = categories.find(({ id }) => id === wanted) ?? categories[0];
+  const tried = triedIn(course, progress).length;
   const dueLessons = new Set(dueItems(course, progress).map((item) => item.lesson.id));
   const [, title, text] = about[category.id];
   useShape<ContentsShape>('module', {
@@ -240,7 +244,7 @@ function Contents({ open, query }: { open: OpenCourse; query: URLSearchParams })
           <p className="muted">{course.summary}</p>
           <div className="filters">
             {next && <a className="button action primary" href={href('lessons', course.id, next.id)}><Play size={18} strokeWidth={1.75} />{started ? 'Продолжить' : 'Начать'}</a>}
-            {due > 0 && <a className="button action" href={href('lessons', course.id, REVIEW)}><RotateCw size={18} strokeWidth={1.75} />Повторить {due}</a>}
+            {(due > 0 || tried >= FEWEST) && <a className="button action" href={href('lessons', course.id, REVIEW)}><Shuffle size={18} strokeWidth={1.75} />Повторить{due > 0 && ` ${due}`}</a>}
             <ManageMenu label="Действия с модулем" actions={moduleActions(course.variant ?? course.title, [{ ...open, started }], () => go(libraryAddress()))} />
           </div>
         </div>
@@ -320,6 +324,41 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   const home = today ? '#/' : found ? addressOf(id, found.side, found.category) : href('lessons', id);
   const toast = error && <p className="toast floating" role="alert">{error}</p>;
   if (found?.exam) return <><Exam key={lessonId} course={course} exam={found.exam} progress={progress} save={save} settings={settings} change={change} home={home} />{toast}</>;
+  if (review) {
+    /** Everything that is due, or some of what was learnt while nothing is. */
+    const draw = () => {
+      const now = dueItems(course, progress).map(({ step }) => ({ course: id, step: step.id }));
+      return { queue: shuffle(now.length ? now : choose('any', triedIn(course, progress), MIX)) };
+    };
+    return <><Mix key={lessonId} title="Повторение" place={[id, REVIEW]} draw={draw} course={course} save={({ lesson, step }, ...run) => save({ lesson: { ...lesson, id: MIXED }, step }, ...run)} settings={settings} change={change} home={home} onward={{ to: home, name: 'К модулю' }} />{toast}</>;
+  }
+  const items = stepsOf(found!.lesson, day.part?.open?.steps).map((step) => ({ lesson: found!.lesson, step }));
+  const nextUp = today ? day.next : alone ? undefined : found!.next && href('lessons', id, found!.next.id);
+  const own = `${href('lessons', id, lessonId)}${today ? `?day=${encodeURIComponent(dayId!)}` : ''}`;
+  if (query.has('mix')) {
+    const steps = items.map(({ step }) => step);
+    const learnt = steps.every((step) => progress[step.id]?.done);
+    return (
+      <>
+        <Mix
+          key={`mix ${lessonId}`}
+          title={`Вразброс: ${found!.lesson.title}`}
+          place={[id, `${MIXED}-${lessonId}`]}
+          draw={() => ({ queue: roundsOf(id, mixedOf(steps, progress), progress) })}
+          learn
+          course={course}
+          save={save}
+          settings={settings}
+          change={change}
+          home={own}
+          onward={!learnt ? { to: own, name: 'К уроку' } : nextUp ? { to: nextUp, name: today ? 'Дальше по плану' : 'Следующий урок' } : { to: home, name: 'Готово' }}
+          // A finished lesson opens from its start the next time.
+          finish={() => learnt && forgetPlace(id, lessonId)}
+        />
+        {toast}
+      </>
+    );
+  }
   const groups = sides.filter(({ side }) => side === found?.side).flatMap(({ categories }) => categories.filter(({ lessons }) => lessons.length).map(({ id: part, lessons }) => ({ title: about[part][1], lessons })));
   // A game with a rival is played without the evaluation bar.
   const quiet = found?.category === 'rivals' && lessonId.startsWith('~') ? { ...settings, assists: { ...settings.assists, bar: false } } : settings;
@@ -329,18 +368,18 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         key={lessonId}
         course={course}
         id={lessonId}
-        title={found ? found.lesson.title : 'Повторение'}
-        items={found ? stepsOf(found.lesson, day.part?.open?.steps).map((step) => ({ lesson: found.lesson, step })) : dueItems(course, progress)}
+        title={found!.lesson.title}
+        items={items}
         progress={progress}
         save={save}
         settings={settings}
         change={change}
         home={home}
         list={hasList(lessonId)}
-        review={review}
+        mix={`${own}${today ? '&' : '?'}mix`}
         groups={groups}
         day={today && <DaySide state={today} current={day.part!.key} />}
-        next={today ? day.next : alone ? undefined : found?.next && href('lessons', id, found.next.id)}
+        next={nextUp}
         previous={alone || today ? undefined : found?.previous}
       />
       {toast}
