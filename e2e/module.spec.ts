@@ -84,3 +84,29 @@ test('a game with a rival has no help and is kept when the window closes', async
   await page.reload();
   await expect(page.locator('.move')).toHaveCount(1);
 });
+
+test('an exam gives hints and arrows when they are turned on, and does not count such a line', async ({ page }) => {
+  await page.addInitScript(() => (Math.random = () => 0));
+  const course = await (await page.request.get('/api/courses/scholars-mate')).json();
+  const [line] = course.sections.filter((s: { side?: string; kind: string }) => s.side === 'white' && s.kind === 'opening')
+    .flatMap((s: { lessons: { steps: { play?: string; fen: string; moves: { uci: string }[] }[] }[] }) => s.lessons.flatMap((l) => l.steps)).filter((s: { play?: string }) => s.play);
+  await page.goto('/#/lessons/scholars-mate?side=white&part=exam');
+  await page.locator('.module-part .row-link').first().click();
+  const arrows = page.getByRole('button', { name: 'Стрелка верного хода' });
+  const hints = page.getByRole('button', { name: 'Подсказки к ходам' });
+  await expect(arrows).toHaveAttribute('aria-pressed', 'false');
+  await expect(hints).toHaveAttribute('aria-pressed', 'false');
+  await arrows.click();
+  const first = line.fen.split(' ')[1] === 'w' ? 0 : 1;
+  for (let ply = first; ply < line.moves.length; ply += 2) {
+    await expect(page.locator('.transcript .ply')).toHaveCount(ply);
+    await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+    await move(page, line.moves[ply].uci);
+  }
+  await expect(page.locator('.task')).toContainText('Пройдено с подсказками, в зачёт не идёт.');
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  // The next line keeps the choice, until it is turned off.
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(1);
+  await arrows.click();
+  await expect(page.locator('.arrows polygon.good')).toHaveCount(0);
+});

@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, CircleQuestionMark, Lightbulb, MoveUpRight, RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseMove, LineStep, PuzzleStep, StepProgress } from '../../lib/course';
 import { pathsOf, puzzleMoves, sideOf } from '../../lib/lesson';
@@ -41,7 +41,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   const moves = useMemo(() => (step.type === 'line' ? step.moves : puzzleMoves(step)), [step]);
   const player = step.type === 'line' ? step.play! : sideOf(step.fen);
   const repeat = step.type === 'line' ? step.repeat ?? 3 : 1;
-  const { save, settings, exam = false } = frame;
+  const { save, settings, exam = false, aids } = frame;
 
   const [orientation, setOrientation] = useState(player);
   const [left] = useState(() => frame.spot as DrillSpot | undefined);
@@ -77,10 +77,16 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   });
   const { away } = aside;
 
-  const texts = exam ? [] : step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
+  const texts = exam && !aids?.hints ? [] : step.type === 'puzzle' ? (at === 0 ? step.hints : []) : expected?.hint ? [expected.hint] : [];
   // Hints go from words to the piece and then to the move itself.
-  const marked = mine && help === texts.length + 1;
-  const shown = mine && help >= texts.length + 2;
+  // What is turned on in an exam gives as much on every move without asking.
+  const level = Math.max(help, aids?.arrows ? texts.length + 2 : aids?.hints ? texts.length || 1 : 0);
+  const marked = mine && level === texts.length + 1;
+  const shown = mine && level >= texts.length + 2;
+  const given = exam && (marked || shown);
+  useEffect(() => {
+    if (given) setMistakes((n) => n || 1);
+  }, [given]);
 
   useEffect(() => {
     if (done || mine || walking || away) return;
@@ -162,7 +168,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
     const node = currentNode(played);
     const { san, uci } = node.move!;
     sound({ san, fen: node.fen });
-    if (!line) recordAttempt('puzzle', fen, node, help > 0);
+    if (!line) recordAttempt('puzzle', fen, node, level > 0);
     if (uci === expected.uci || (!line && at === moves.length - 1 && new Chess(node.fen).isCheckmate())) return advance();
 
     const tried = { fen: node.fen, uci };
@@ -203,8 +209,8 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   const back = () => setWrong(null);
   const hint = () => {
     // Words are free; showing the piece or the move means the run is not from memory.
-    if (help === texts.length) setMistakes((n) => n + 1);
-    setHelp(exam ? 2 : help + 1);
+    if (level === texts.length) setMistakes((n) => n + 1);
+    setHelp(exam && !aids?.hints ? 2 : level + 1);
   };
 
   const streak = Math.min(repeat, (saved ?? frame.progress)?.streak ?? 0);
@@ -213,14 +219,14 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
   const color = player === 'white' ? 'белых' : 'чёрных';
   const status = () => {
     if (wrong) return <p className={wrong.tone}>{inline(wrong.text, story.reader([...moves.slice(0, at), wrong], at + 1))}</p>;
-    if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{mistakes ? 'Были ошибки.' : 'Верно, без ошибок.'}</p>;
+    if (done && exam) return <p className={mistakes ? 'bad' : 'good'}>{!mistakes ? 'Верно, без ошибок.' : aids?.hints || aids?.arrows ? 'Пройдено с подсказками, в зачёт не идёт.' : 'Были ошибки.'}</p>;
     if (done && step.type === 'puzzle') return <p className="good">{mistakes ? 'Решено, но с помощью. Задача вернётся.' : 'Решено.'}</p>;
     if (done) {
       if (mistakes) return <p className="bad">Были ошибки, счёт начинается заново.</p>;
       return <p className="good">{learnt ? 'Линия выучена. Напомню о ней позже.' : 'Чисто. Ещё раз для закрепления.'}</p>;
     }
     if (!mine) return <p className="muted">Ход соперника…</p>;
-    const words = texts.slice(0, help);
+    const words = texts.slice(0, level);
     // The arrow comes with its reason, so that the move is understood before it is made.
     if (shown && expected.comment) return <><p>Сделайте ход по стрелке.</p><p>{inline(expected.comment, story.reader(moves.slice(0, at + 1), at + 1))}</p></>;
     if (words.length) return words.map((text, i) => <p key={i}>{inline(text, story.reader(moves, at))}</p>);
@@ -265,11 +271,13 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
             <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => stepBy(1)} disabled={away ? away.at === away.moves.length : !ahead.length} />
           </>
         ) : (
-          <IconButton icon={Lightbulb} label={exam ? 'Показать ход' : 'Подсказка'} onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
+          <IconButton icon={Lightbulb} label={exam && !aids?.hints ? 'Показать ход' : 'Подсказка'} onClick={hint} disabled={!mine || shown || !!wrong || !!away} />
         ),
         <>
           {away?.own && <HelpButton frame={frame} />}
           {frame.barButton}
+          {aids && <IconButton icon={CircleQuestionMark} label="Подсказки к ходам" pressed={aids.hints} onClick={() => aids.toggle('hints')} />}
+          {aids && <IconButton icon={MoveUpRight} label="Стрелка верного хода" pressed={aids.arrows} onClick={() => aids.toggle('arrows')} />}
           <IconButton icon={ArrowUpDown} label="Перевернуть доску" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')} />
         </>,
       ]}

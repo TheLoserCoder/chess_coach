@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import {
   ArrowUpDown, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, ClipboardPaste, Copy, Ellipsis,
-  GitBranch, Lightbulb, MessageSquareText, MoveUpRight, Plus, RotateCcw, Swords, Thermometer, Trash2, Undo2, Users,
+  GitBranch, Lightbulb, MessageSquareText, MoveUpRight, Plus, RotateCcw, Search, Swords, Thermometer, Trash2, Undo2, Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lineOf } from '../lib/line';
@@ -18,6 +18,7 @@ import { api } from './api';
 import type { BoardArrow } from './Arrows';
 import { Board } from './Board';
 import { engineArrows, EngineLines } from './EngineLines';
+import { GameReview, useGameReview } from './GameReview';
 import { useLast } from './useLast';
 import { BoardScreen } from './BoardScreen';
 import { Choice, IconButton, Popover, useToast } from './kit';
@@ -40,7 +41,7 @@ export interface SettingsProps {
   change: (part: Partial<Settings>) => void;
 }
 
-export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?: string }) {
+export function Play({ settings, change, fen: startFen, review: reviewAtOnce = false }: SettingsProps & { fen?: string; review?: boolean }) {
   const [tree, setTree] = useState(loadTree);
   const [tab, setTab] = useState<'review' | 'engine'>('review');
   const [hint, setHint] = useState(0);
@@ -82,6 +83,16 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
     replace('#/play');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startFen]);
+
+  const whole = useGameReview(tree);
+  // «Разобрать» on another screen has put its game on the board.
+  useEffect(() => {
+    if (!reviewAtOnce) return;
+    setTab('review');
+    whole.run(tree);
+    replace('#/play');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewAtOnce]);
 
   const stuck = useStuck();
   const node = currentNode(tree);
@@ -389,6 +400,14 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
           </Popover>
         </>
       }
+      footer={
+        <>
+          <span className="gap" />
+          <button onClick={() => { setTab('review'); whole.run(tree); }} disabled={whole.busy || whole.done || !tree.nodes[tree.root].children.length}>
+            <Search size={18} strokeWidth={1.75} />Разобрать партию
+          </button>
+        </>
+      }
     >
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'review'} onClick={() => setTab('review')}>Разбор</button>
@@ -414,7 +433,8 @@ export function Play({ settings, change, fen: startFen }: SettingsProps & { fen?
               )}
             />
           )}
-          <MoveList tree={tree} onSelect={(id) => update((t) => goTo(t, id))} />
+          <MoveList tree={tree} onSelect={(id) => update((t) => goTo(t, id))} marks={whole.marks} />
+          <GameReview review={whole} tree={tree} onSelect={(next) => update(() => next)} />
         </>
       )}
 

@@ -7,7 +7,7 @@ import { Row } from '../kit';
 import { href } from '../router';
 import { forgetPlace, loadPlace, savePlace, type Settings } from '../storage';
 import { Drill } from './Drill';
-import type { Frame } from './frame';
+import type { Aids, Frame } from './frame';
 import { Stage } from './Stage';
 
 interface Props {
@@ -27,7 +27,10 @@ interface ExamSpot {
   index: number;
   results: number[];
   run?: unknown;
+  aids?: Aids;
 }
+
+const noAids: Aids = { hints: false, arrows: false };
 
 function resume(course: string, { lesson, pool }: ExamOf) {
   const spot = loadPlace(course, lesson.id)?.spot as ExamSpot | undefined;
@@ -45,14 +48,16 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
   const [results, setResults] = useState<number[]>(begun?.results ?? []);
   /** The run on the board. */
   const [run, setRun] = useState<unknown>(begun?.run);
+  /** Every exam begins without help. */
+  const [aids, setAids] = useState(begun?.aids ?? noAids);
   const opened = useRef(run);
   const over = index === items.length;
   // An exam that was left goes on from the same line with the same mistakes.
   useEffect(() => {
     const id = exam.lesson.id;
     if (over) forgetPlace(course.id, id);
-    else savePlace(course.id, id, id, { lines: items.map(({ step }) => step.id), index, results, run } satisfies ExamSpot);
-  }, [course.id, exam.lesson.id, over, items, index, results, run]);
+    else savePlace(course.id, id, id, { lines: items.map(({ step }) => step.id), index, results, run, aids } satisfies ExamSpot);
+  }, [course.id, exam.lesson.id, over, items, index, results, run, aids]);
   const open = (next: number) => {
     opened.current = undefined;
     setRun(undefined);
@@ -88,6 +93,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
             onClick={() => {
               setItems(draw(exam));
               setResults([]);
+              setAids(noAids);
               open(0);
             }}
           >
@@ -109,6 +115,7 @@ export function Exam({ course, exam, progress, save, settings, change, home }: P
     barButton: null,
     lesson,
     exam: true,
+    aids: { ...aids, toggle: (key) => setAids((all) => ({ ...all, [key]: !all[key] })) },
     settings: quiet,
     change,
     progress: progress[step.id],
