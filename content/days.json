@@ -289,6 +289,67 @@
       ]
     },
     {
+      "id": "attack-when",
+      "title": "Когда можно атаковать",
+      "text": "Атака получается не из желания, а из признаков в позиции. Называем их и смотрим первый: Морфи обгоняет соперника в развитии и играет каждым ходом с темпом.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-how"},
+        {"kind": "tactics", "course": "attack", "lesson": "a-lead"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-centre",
+      "title": "Король не успел рокировать",
+      "text": "Пока король соперника в центре, линии важнее пешек. Керес отдаёт пешку, потом две фигуры, и король не успевает уйти.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-centre"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-count",
+      "title": "Счёт у короля",
+      "text": "Перед жертвой считаем, сколько фигур атакует и сколько защищает. Алехин сначала подводит ферзя, коня и ладью, и только потом бьёт.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-count"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-hook",
+      "title": "Открыть линию пешкой",
+      "text": "Пешка у короля, ушедшая вперёд, это крючок: за него цепляется наша пешка и вскрывает линию для ладьи. Так Маршалл разбил Берна.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-hook"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-lift",
+      "title": "Ладья идёт в атаку",
+      "text": "Ладья попадает к королю не только по открытой линии, но и по третьему ряду. Керес так переводит ладью и бьёт по пешке g7.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-lift"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-closed",
+      "title": "Центр закрыт: все на фланг",
+      "text": "Когда центр закрыт, встречного удара там нет, и фигуры можно спокойно переводить к королю. Фишер делает это ход за ходом и кончает жертвой ферзя.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-closed"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -484,6 +545,97 @@
       ]
     },
     {
+      "id": "calc-method",
+      "title": "Четыре шага перед ходом",
+      "text": "Расчёт это порядок вопросов. Разбираем его и первый приём: список всех шахов, взятий и угроз, из которого Маршалл достал самый знаменитый ход ферзём.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-how"},
+        {"kind": "tactics", "course": "calculation", "lesson": "c-cand"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-last-move",
+      "title": "Что изменил последний ход",
+      "text": "Каждый ход соперника что-то открывает и что-то бросает. Наказываем шесть ошибок, которые люди вашей силы делают чаще всего.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-last"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-threat",
+      "title": "Чем он грозит",
+      "text": "Даём сопернику в уме второй ход подряд и смотрим, что он сделает. Три дебютные позиции и задачи, где нужно найти защиту.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-threat"},
+        {"kind": "puzzles", "title": "Точная защита", "theme": "defensiveMove", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-greed",
+      "title": "Почему он это отдаёт",
+      "text": "Перед взятием считаем до конца: какие фигуры встанут на одну линию и как наша фигура вернётся домой.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-greed"},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-two",
+      "title": "Два хода в уме",
+      "text": "Первая ступень лестницы расчёта: короткие варианты, которые нужно увидеть целиком до первого хода.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l2"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-zwischen",
+      "title": "Брать обратно не обязательно",
+      "text": "Лилиенталь не стал спасать ферзя от Капабланки и взял коня. Учимся спрашивать, обязаны ли мы отвечать на удар.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-zw"},
+        {"kind": "puzzles", "title": "Промежуточный ход", "theme": "intermezzo", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-quiet",
+      "title": "Считать на ход дальше",
+      "text": "Шахи кончились, выигрыша не видно. Рети смотрит на ход дальше и находит тихий ход, который рвёт связь между защитниками.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-end"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-three",
+      "title": "Три хода в уме",
+      "text": "Вторая ступень лестницы: три точных хода с ответами соперника. Решение называем целиком, потом ходим.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l3"},
+        {"kind": "puzzles", "title": "Мат в три хода", "theme": "mateIn3", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-eval",
+      "title": "Где остановиться и оценить",
+      "text": "Вариант кончается не на шахе, а на оценке: короли, активность, материал. Фишер берёт слона вместо ладьи, и соперник сдаётся при лишней фигуре.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-eval"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
       "id": "intuitive-sacrifice",
       "title": "Жертва без расчёта до конца",
       "text": "Таль отдавал фигуру, когда видел не мат, а трудности для соперника. Гамбит Alien построен на том же: движок против, а защищаться человеку трудно.",
@@ -552,6 +704,78 @@
         {"kind": "opening", "course": "latvian", "lesson": "l-nxe5"},
         {"kind": "game", "course": "nezhmetdinov", "lesson": "nz-queen"},
         {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-wedge",
+      "title": "Тихий ход в атаке",
+      "text": "Сильнейший ход атаки не всегда шах. Фишер ставит ладью под бой, чтобы пешка соперника не закрыла диагональ.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-wedge"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-defender",
+      "title": "Главный защитник",
+      "text": "У короля обычно один главный защитник. Спасский находит его у Петросяна и сгоняет любой ценой.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-defender"},
+        {"kind": "puzzles", "title": "Убрать защитника", "theme": "capturingDefender", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-real",
+      "title": "Настоящая жертва",
+      "text": "Бывает жертва, которую нельзя досчитать до конца. Смотрим, на что опирался Спасский, когда отдавал коня Бронштейну.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-real"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-four",
+      "title": "Четыре хода и больше",
+      "text": "Третья ступень лестницы: длинные варианты. Запишите решение до первого хода и сравните.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l4"},
+        {"kind": "puzzles", "title": "Длинные варианты", "theme": "long", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-mix",
+      "title": "Атака без подсказки",
+      "text": "Задачи на атаку вперемешку, тема не названа. В конце партии из разобранных позиций против соперника вашей силы.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-mix-1"},
+        {"kind": "play", "course": "attack", "lesson": "a-play"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-mix",
+      "title": "Удар или защита",
+      "text": "Как в партии: неизвестно, нужно ли здесь бить или защищаться. Сначала вопрос о сопернике, потом кандидаты.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-lmix"},
+        {"kind": "play", "course": "calculation", "lesson": "c-play"},
+        {"kind": "puzzles", "title": "Точная защита", "theme": "defensiveMove", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-mix-2",
+      "title": "Атака без подсказки: вторая серия",
+      "text": "Вторая серия задач на атаку без названной темы. Решайте до конца, не трогая фигур.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-mix-2"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
       ]
     },
     {
