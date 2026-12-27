@@ -111,7 +111,7 @@ export const api = {
   shelf: () => call<{ courses: Course[]; progress: StepProgress[]; removed: Removed[] }>('shelf'),
   course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),
   courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
-  saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
+  saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number; done?: boolean }) =>
     call<StepProgress>('course-progress', run),
   /** Without items the progress of every course is reset. The answer is what `restoreCourseProgress` takes. */
   resetCourseProgress: (items?: { course: string; steps?: string[] }[]) =>

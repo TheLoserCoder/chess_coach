@@ -413,7 +413,7 @@ test('a closed window opens on the same move of the same step', async ({ page })
 
   // From the start screen the lesson goes on from there as well.
   await now.goto('/#/');
-  await now.getByRole('link', { name: 'Продолжить' }).click();
+  await now.locator('.due a[href="#/lessons/traxler/first-moves"]').click();
   await expect(now.locator('.count-text')).toHaveText('2 / 2');
 });
 

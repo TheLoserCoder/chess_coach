@@ -4,6 +4,7 @@ import { draw, survey, type Survey } from './grid';
 /** Every kind of screen: its address and what tells that it is loaded. */
 const screens: [name: string, address: string, ready: string][] = [
   ['Главная', '', '.history .rows'],
+  ['Программа', 'days', '.rows .row'],
   ['Уроки', 'lessons', '.card'],
   ['Модуль', 'lessons/caro-kann?side=white&part=basics', '.module-part .row'],
   ['Модуль с вариантами', 'lessons/sicilian?side=white&part=traps', '.module-part .row'],
@@ -20,9 +21,11 @@ const screens: [name: string, address: string, ready: string][] = [
   ['Ошибки по партиям', 'stats/games', '.table tbody tr'],
   ['Ходы с ошибкой', 'stats/allowed-mate', '.example'],
   ['Урок', 'lessons/traxler/first-moves', '.panel .task'],
+  ['Урок дня', 'lessons/tactics/t-see?day=three-questions', '.panel .panel-footer .primary, .panel .panel-footer button:last-child'],
   ['Игра', 'play', '.panel .tabs'],
   ['Песочница', 'sandbox', '.palette'],
   ['Задача', 'puzzle', '.panel .task'],
+  ['Задача дня', 'puzzle?day=fork&theme=fork', '.day-side .row'],
   ['Тренировка', 'train/allowed-mate', '.panel .task'],
 ];
 
