@@ -23,7 +23,7 @@ const screens: [name: string, address: string, ready: string][] = [
   ['Урок', 'lessons/traxler/first-moves', '.panel .task'],
   ['Урок дня', 'lessons/tactics/t-see?day=three-questions', '.panel .panel-footer .primary, .panel .panel-footer button:last-child'],
   ['Игра', 'play', '.panel .tabs'],
-  ['Песочница', 'sandbox', '.palette'],
+  ['Лаборатория', 'sandbox', '.palette'],
   ['Задача', 'puzzle', '.panel .task'],
   ['Задача дня', 'puzzle?day=fork&theme=fork', '.day-side .row'],
   ['Тренировка', 'train/allowed-mate', '.panel .task'],

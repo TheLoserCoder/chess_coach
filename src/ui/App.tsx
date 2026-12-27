@@ -25,7 +25,7 @@ const sections = [
   ['', 'Главная', House],
   ['lessons', 'Уроки', BookOpen],
   ['play', 'Игра', ChessKnight],
-  ['sandbox', 'Песочница', FlaskConical],
+  ['sandbox', 'Лаборатория', FlaskConical],
   ['games', 'Партии', Layers],
   ['library', 'Библиотека', LibraryBig],
   ['bookmarks', 'Закладки', Bookmark],

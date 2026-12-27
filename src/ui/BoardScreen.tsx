@@ -55,7 +55,7 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
 
 /** Opens the game on the board in the sandbox; «back» returns to the lesson or the game. */
 export function ToSandbox({ game, orientation }: { game: () => Line; orientation: 'white' | 'black' }) {
-  return <IconButton icon={FlaskConical} label="Открыть в песочнице" onClick={() => go(sandboxHref(game(), orientation))} />;
+  return <IconButton icon={FlaskConical} label="Открыть в лаборатории" onClick={() => go(sandboxHref(game(), orientation))} />;
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
