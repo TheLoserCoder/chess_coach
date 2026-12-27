@@ -518,3 +518,25 @@ test('a learnt step picked from the list starts anew, with the showing', async (
   await expect(page.locator('.task')).toContainText('Сначала посмотрите');
   await expect(page.locator('.panel')).not.toContainText('Напомню о ней позже');
 });
+
+test('other moves of the opponent wait inside the line that is learnt', async ({ page }) => {
+  await page.goto('/#/lessons/vienna/vw-nc6');
+  await page.getByRole('button', { name: 'Разделы урока' }).or(page.locator('.step-list')).first().waitFor();
+  if (!(await page.locator('.step-list').isVisible())) await page.getByRole('button', { name: 'Разделы урока' }).click();
+  await page.locator('.step-list').getByRole('button').nth(1).click();
+  const next = page.getByRole('button', { name: 'Следующий ход' });
+  const others = page.getByRole('button', { name: /^Другие ходы чёрных/ });
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(others).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.transcript .ply')).toHaveCount(5);
+  await others.click();
+  const branch = page.locator('.variation').first();
+  await branch.getByRole('button').first().click();
+  await expect(branch.locator('.current')).toHaveCount(1);
+  // The side line ends, and the lesson goes on from the move it replaced.
+  await next.click();
+  await page.getByRole('button', { name: 'К основной линии' }).click();
+  await expect(page.locator('.transcript > .current')).toHaveCount(1);
+  await next.click();
+  await expect(page.locator('.transcript > .ply')).toHaveCount(6);
+});

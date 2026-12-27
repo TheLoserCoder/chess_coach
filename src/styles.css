@@ -485,6 +485,11 @@ button.count-text { gap: var(--space-1); padding: 0 var(--space-2); border-color
 .transcript .comment { line-height: 24px; margin-left: var(--space-1); }
 .transcript .prose { margin: var(--space-2) 0 var(--space-3); padding: var(--space-3) var(--space-4); background: var(--raised); border-radius: var(--radius-md); line-height: 24px; }
 .transcript .variation { white-space: normal; }
+.transcript .others { display: block; white-space: normal; }
+.fold { justify-content: flex-start; align-items: flex-start; gap: var(--space-1); min-height: 0; padding: var(--space-1) 0; border: 0; background: none; color: var(--muted); font-size: 14px; line-height: 24px; text-align: left; white-space: normal; }
+.fold:hover:not(:disabled) { background: none; color: var(--ink); }
+.fold > svg { flex: none; margin-top: var(--space-1); }
+.fold[aria-expanded='true'] > svg { transform: rotate(90deg); }
 .ahead { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 /* A module: its categories stand under the cover, the lessons under the text. */
 .module { display: grid; grid-template-columns: 208px minmax(0, 1fr); align-items: start; gap: var(--gutter); }

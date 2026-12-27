@@ -276,7 +276,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
         <div className="task"><div role="status">{status()}</div>{onShow && !wrong && !away && <button onClick={onShow}><BookOpen size={18} />Показать с объяснениями</button>}</div>
         {at === 0 && <StoryLine story={story} />}
         {step.text && !exam && at === 0 && <Prose text={step.text} reader={story.reader()} />}
-        {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}
+        {line && at > 0 && <Transcript folded start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}
         {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} reader={story.reader()} />}
         {done && !exam && step.next && (
           <section className="ahead">

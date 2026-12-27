@@ -44,6 +44,9 @@ export function matching(moves: CourseMove[], played: string[] = []): number {
 export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
   played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
 
+/** The move of the main line that a side line replaces, counted from 1. */
+export const branchAt = (main: CourseMove[], path: CourseMove[]): number => Math.min(main.length, matching(main, ucis(path)) + 1);
+
 /** The way in a line and the move on it that a spot means today. */
 export function readingAt(main: CourseMove[], spot?: ReadingSpot): { path: CourseMove[]; at: number } {
   if (!spot) return { path: main, at: 0 };

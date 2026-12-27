@@ -115,6 +115,19 @@ describe('course storage', () => {
     expect(paths({ variant: 'Дракон' })).toEqual(['course.family']);
   });
 
+  it.each(readdirSync(coursesDir))('%s does not lead again through a line the lesson has taught', async (name) => {
+    const { sections }: Course = JSON.parse(await readFile(path.join(coursesDir, name), 'utf8'));
+    const twice = sections.flatMap(({ lessons }) => lessons).flatMap(({ steps }) => {
+      const seen = new Set<string>();
+      return steps.filter((step) => step.type === 'line').filter((step) => {
+        if (step.play) for (const fen of [step.fen, ...step.moves.map((move) => move.fen)]) seen.add(fen);
+        return !step.play && !step.game && seen.has(step.fen);
+      }).map((step) => step.id);
+    });
+    // Other moves belong to the line itself, as `variations`.
+    expect(twice).toEqual([]);
+  });
+
   it.each(readdirSync(coursesDir))('ships %s complete', async (name) => {
     const saved = JSON.parse(await readFile(path.join(coursesDir, name), 'utf8'));
     const { course: again, errors } = readCourse(saved);

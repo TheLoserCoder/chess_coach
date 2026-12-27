@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CourseMove, Step } from '../src/lib/course';
-import { endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places, teaches } from '../src/lib/place';
+import { branchAt, endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places, teaches } from '../src/lib/place';
 
 const move = (uci: string): CourseMove => ({ uci, san: uci, fen: uci });
 
@@ -12,6 +12,12 @@ test('a changed line keeps the moves that are still the same', () => {
   expect(matching(line.slice(0, 1), ['e2e4', 'e7e5'])).toBe(1);
   expect(wayOf([line, line.slice(0, 2)], ['e2e4', 'e7e5'])).toHaveLength(2);
   expect(wayOf([line], ['d2d4'])).toBeUndefined();
+});
+
+test('a side line leads back to the move it replaces', () => {
+  const main = ['e2e4', 'e7e5', 'g1f3'].map(move);
+  expect(branchAt(main, [main[0], ...['c7c5', 'g1f3', 'd7d6'].map(move)])).toBe(2);
+  expect(branchAt(main, ['d2d4'].map(move))).toBe(1);
 });
 
 test('going back opens a finished step at its end', () => {
