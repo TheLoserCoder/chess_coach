@@ -19,10 +19,10 @@ export const REMOVED = '~removed';
 export interface MenuAction {
   icon: LucideIcon;
   name: string;
-  /** Asked before anything happens. */
-  question: string;
+  /** Asked before anything happens. Without it the action needs no consent. */
+  question?: string;
   /** The button that does it. */
-  confirm: string;
+  confirm?: string;
   run: () => void;
   disabled?: boolean;
 }
@@ -49,7 +49,7 @@ function ActionList({ actions, close }: { actions: MenuAction[]; close: () => vo
   return (
     <div className="menu-list" ref={root}>
       {actions.map((action) => (
-        <button key={action.name} disabled={action.disabled} onClick={() => setAsked(action)}><action.icon size={20} strokeWidth={1.75} />{action.name}</button>
+        <button key={action.name} disabled={action.disabled} onClick={() => { if (action.question) setAsked(action); else { close(); action.run(); } }}><action.icon size={20} strokeWidth={1.75} />{action.name}</button>
       ))}
     </div>
   );
@@ -171,7 +171,7 @@ export function useManage() {
   };
 }
 
-const nameOf = ({ title, family, variant }: Course) => (family ? `${family}: ${variant}` : title);
+export const nameOf = ({ title, family, variant }: Course) => (family ? `${family}: ${variant}` : title);
 
 const titleOf = ({ course, lesson }: RemovedItem) => lesson?.title ?? nameOf(course);
 const textOf = ({ course, lesson }: RemovedItem) => (lesson ? `Урок модуля «${nameOf(course)}»` : 'Модуль');

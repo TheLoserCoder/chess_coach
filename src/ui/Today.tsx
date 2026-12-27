@@ -1,7 +1,7 @@
 import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, RotateCw } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Lesson } from '../lib/course';
-import { lessonKey, partAfter, partDone, stepsOf, todayOf, type DayState } from '../lib/day';
+import { lessonKey, partAfter, partDone, stepsOf, type DayState } from '../lib/day';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
 import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
 import { RATINGS } from '../lib/maia';
@@ -9,7 +9,7 @@ import { createTree, currentNode, START_FEN } from '../lib/tree';
 import { api, type PuzzleRuns, type StoredGame } from './api';
 import { BoardPicture } from './BoardPicture';
 import { Bone, BoneRows, usualRows } from './bones';
-import { addressOfPart, DayParts, usePlan } from './days';
+import { addressOfPart, DayParts, todayHere, usePlan } from './days';
 import { GameRow } from './Games';
 import { Choice, Row } from './kit';
 import { Ring } from './Lessons';
@@ -59,7 +59,7 @@ const usualDay = { day: 'Урок 10 из 40', title: 'Название урок
 
 /** The lesson of today: an opening, a plan, tactics and puzzles about one subject. It is the one main thing of the screen, so only its button has the accent. */
 function DayLesson({ plan }: { plan?: DayState[] }) {
-  const { state, next } = plan ? todayOf(plan) : {};
+  const { state, next } = plan ? todayHere(plan) : {};
   // A day whose lessons are finished is written down, so that later repetitions do not make it new again.
   useEffect(() => {
     if (state?.done && !state.kept) void saveDay(state.day.id, state.day.id, true).catch(() => undefined);
@@ -68,7 +68,7 @@ function DayLesson({ plan }: { plan?: DayState[] }) {
   const begun = state?.parts.some(({ have }) => have);
   const go = state && (state.done ? next && { state: next, part: partAfter(next) } : { state, part: partAfter(state) });
   const shape = useShape('home-day', state && { day: `Урок ${state.number} из ${plan!.length}`, title: state.day.title, text: state.day.text, parts: state.parts.map(({ title }) => title) }, usualDay);
-  if (plan && !state) return <section className="hero day over"><header className="page-header"><h2>Программа пройдена</h2><a className="more" href="#/days">Программа</a></header><p className="muted">Теперь повторение, партии и любые уроки по выбору.</p></section>;
+  if (plan && !state) return <section className="hero day over"><header className="page-header"><h2>{plan.length ? 'Программа пройдена' : 'Урок на сегодня'}</h2><a className="more" href="#/days">Программа</a></header><p className="muted">{plan.length ? 'Теперь повторение, партии и любые уроки по выбору.' : 'Программа ещё не загружена. Для этого один раз нужен интернет.'}</p></section>;
   return (
     <section className="hero day" aria-label="Урок на сегодня">
       <header className="page-header">
@@ -104,7 +104,7 @@ function Due({ courses, mistakes, plan }: { courses?: OpenCourse[]; mistakes?: n
   const [match] = useState(loadMatch);
   const left = match && !match.end && match.tree.root !== match.tree.current ? match : undefined;
   const lesson = useMemo(() => {
-    const own = plan && todayOf(plan).state?.parts.map(({ key }) => key);
+    const own = plan && todayHere(plan).state?.parts.map(({ key }) => key);
     const open = courses?.map((item) => ({ ...item, ...summaryOf(item) })).find((item) => item.started && item.next);
     return open && !own?.includes(lessonKey(open.course.id, open.next!.id)) ? open : undefined;
   }, [courses, plan]);

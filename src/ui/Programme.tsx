@@ -1,7 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react';
-import { partAfter, partDone, todayOf, type DayState } from '../lib/day';
+import { partAfter, partDone, type DayState } from '../lib/day';
 import { Bone, BoneRows, usualRows } from './bones';
-import { addressOfPart, usePlan } from './days';
+import { addressOfPart, todayHere, usePlan } from './days';
 import { Empty, Row } from './kit';
 import { Ring } from './Lessons';
 import { useShape } from './useLoaded';
@@ -22,7 +22,7 @@ const usual = [{ title: 'Первая ступень', rows: usualRows(8, 'Од�
 export function Programme() {
   const { plan, error } = usePlan();
   const stages = plan && stagesOf(plan.filter(({ parts }) => parts.length));
-  const today = plan && todayOf(plan).state;
+  const today = plan && todayHere(plan).state;
   const shape = useShape('programme', stages?.map(({ title, days }) => ({ title, rows: days.map(({ day, number, parts }) => ({ title: `${number}. ${day.title}`, text: day.text, aside: `${parts.length} / ${parts.length}` })) })), usual);
   return (
     <main className="page programme">

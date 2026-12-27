@@ -1,4 +1,4 @@
-// Courses made by agents. Ready ones are in content/courses, the ones added through the API are in data/courses.
+// Courses made by agents. Loaded ones are in data/packages/courses (packages.mjs), the ones added through the API are in data/courses.
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -487,6 +487,7 @@ export function openCourses({ ready, own, puzzles }) {
   return {
     get,
     validate,
+    isOwn: async (id) => Boolean(await read(own, id)),
     /** The course without texts and moves: enough to find the place of a lesson. */
     outline: async (id) => outlineOf(await get(id)),
     async lesson(id, sectionId, lessonId) {

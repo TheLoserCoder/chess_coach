@@ -5,10 +5,11 @@ import { openCourses, PERSONAL } from './courses.mjs';
 import { RequestError } from './chess.mjs';
 import { openDatabase } from './db.mjs';
 import { fetchGames } from './fetch-games.mjs';
-import { openLibrary } from './library.mjs';
+import { openLibrary, renewLibrary } from './library.mjs';
 import { guide } from './guide.mjs';
 import { createLive } from './live.mjs';
 import { maiaDir } from './maia.mjs';
+import { openPackages } from './packages.mjs';
 import { preparePage, searchForPage } from './page-engine.mjs';
 import { readGames } from './pgn.mjs';
 import { createReview } from './review.mjs';
@@ -20,9 +21,23 @@ const MAX_BODY = 5_000_000;
 let database;
 const db = () => (database ??= openDatabase(process.env.COACH_DB ?? path.join(maiaDir, 'coach.db')));
 
-const library = () => openLibrary(maiaDir);
+const packageDir = process.env.COACH_PACKAGES ? path.resolve(process.env.COACH_PACKAGES) : path.join(maiaDir, 'packages');
+const library = () => openLibrary(maiaDir, packageDir);
+export const packages = openPackages({
+  folder: packageDir,
+  seed: path.resolve(process.env.COACH_LESSONS ?? path.join(root, 'content')),
+  site: process.env.COACH_SITE,
+  validate: async (input) => {
+    const answer = await courses.validate(input);
+    if (await courses.isOwn(answer.course.id)) throw new RequestError(`Модуль с id ${answer.course.id} уже создан в тренажёре. Удалите его или измените id в файле`, 409);
+    return answer;
+  },
+  onChange: (kinds) => {
+    if (kinds.has('db')) renewLibrary(maiaDir, packageDir).catch((error) => console.warn(`Новые партии и задачи не распакованы: ${error.message}`));
+  },
+});
 const courses = openCourses({
-  ready: path.join(root, 'content', 'courses'),
+  ready: path.join(packageDir, 'courses'),
   own: process.env.COACH_COURSES ? path.resolve(process.env.COACH_COURSES) : path.join(maiaDir, 'courses'),
   puzzles: async () => {
     const { puzzles } = await library();
@@ -73,7 +88,7 @@ let analyst;
 /** Goes on judging the player's moves. The server calls it at its start, every new move calls it again. */
 export function judgeMoves() {
   analyst ??= createAnalyst({ db: db(), analyse: analyseQuietly, courses, library });
-  return void analyst.wake();
+  packages.ready().then(() => analyst.wake(), (error) => console.error(error));
 }
 /** Whether the player let phones connect the last time. */
 export const networkAllowed = () => db().state().network?.value === true;
@@ -116,7 +131,17 @@ const routes = {
   'POST /api/engine/pages/:page': (_, __, { page }) => preparePage(page),
   'POST /api/engine/pages/:page/search': (body, _, { page }, ___, res) => searchForPage(page, body, res),
   'GET /api/courses': () => courses.list(),
-  'GET /api/shelf': async () => ({ courses: await courses.outlines(), progress: db().courseProgress({}), removed: db().removedCourses() }),
+  'GET /api/shelf': async () => {
+    packages.refresh();
+    const all = await courses.outlines();
+    const here = new Set(all.map(({ id }) => id));
+    return { courses: all, missing: packages.missing().filter(({ course }) => !here.has(course.id)), progress: db().courseProgress({}), removed: db().removedCourses() };
+  },
+  'GET /api/days': () => packages.days(),
+  'GET /api/packages': () => packages.list(),
+  'POST /api/packages/update': () => packages.update(),
+  'POST /api/packages/import': (body) => packages.importCourse(body),
+  'POST /api/packages/:name/install': (_, __, { name }) => packages.install(name),
   'POST /api/courses/validate': (body) => courses.validate(body),
   'GET /api/courses/:id': (_, __, { id }) => courses.get(id),
   'GET /api/courses/:id/outline': (_, __, { id }) => courses.outline(id),
@@ -287,6 +312,7 @@ export async function handleApi(req, res) {
   else {
     try {
       const body = req.method === 'POST' || req.method === 'PUT' ? await readJson(req) : null;
+      await packages.ready();
       const answer = await route.handler(body, url.searchParams, route.args, req, res);
       if (!res.headersSent && !res.destroyed) send(200, answer);
     } catch (error) {

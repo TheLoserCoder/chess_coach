@@ -1,6 +1,6 @@
-import { Check, ChevronRight, Puzzle, RotateCw } from 'lucide-react';
+import { Check, ChevronRight, Download, Puzzle, RotateCw } from 'lucide-react';
 import { useMemo } from 'react';
-import { partAfter, partDone, planOf, type Day, type DayState, type PartKind, type PartState } from '../lib/day';
+import { partAfter, partDone, planOf, todayOf, type DayState, type PartKind, type PartState } from '../lib/day';
 import type { ProgressMap } from '../lib/lesson';
 import { api } from './api';
 import { Row } from './kit';
@@ -29,17 +29,24 @@ interface Fresh {
 
 /** The plan of all days; `undefined` until everything it is counted from is known. */
 export function usePlan(wanted = true, { open, rows: newer, mistakes: left }: Fresh = {}) {
-  const { courses, days, error } = useCourses(wanted);
-  const { data: list, error: noDays } = useLoaded('days', async () => (wanted ? ((await import('../../content/days.json')).default.days as Day[]) : undefined));
+  const { courses, missing, days, error } = useCourses(wanted);
+  const { data: list, error: noDays } = useLoaded('days', () => (wanted ? api.days() : Promise.resolve(undefined)));
   const { data: training, error: noTraining } = useLoaded('training', () => (wanted ? api.training() : Promise.resolve(undefined)));
   const mistakes = left ?? training?.left;
   const rows = newer ?? days;
   const plan = useMemo(
-    () => (wanted && list && courses && rows && mistakes !== undefined ? planOf(list, courses.map((item) => (item.course.id === open?.course.id ? open : item)), rows, mistakes) : undefined),
-    [wanted, list, courses, rows, mistakes, open],
+    () => {
+      if (!wanted || !list || !courses || !missing || !rows || mistakes === undefined) return undefined;
+      const here = courses.map((item) => (item.course.id === open?.course.id ? open : item));
+      return planOf(list, [...here, ...missing.filter(({ course }) => course.id !== open?.course.id).map((item) => ({ ...item, absent: true }))], rows, mistakes);
+    },
+    [wanted, list, courses, missing, rows, mistakes, open],
   );
   return { plan, courses, rows, mistakes, error: error || noDays || noTraining };
 }
+
+/** The lesson of today on this computer, which may be without the internet now. */
+export const todayHere = (plan: DayState[]) => todayOf(plan, Date.now(), navigator.onLine);
 
 /** A screen opened as a part of a day: where it stands in it and where to go on. */
 export function useDayPart(id: string | null, key: string, fresh?: Fresh) {
@@ -52,6 +59,7 @@ export function useDayPart(id: string | null, key: string, fresh?: Fresh) {
 
 const mark = (part: PartState) => {
   if (partDone(part)) return <Check className="good" size={20} aria-label="Пройдено" />;
+  if (part.load) return <Download size={20} strokeWidth={1.75} aria-label="Модуль нужно загрузить" />;
   if (part.have) return <Ring share={part.have / part.need} />;
   return part.kind === 'puzzles' ? <Puzzle size={20} strokeWidth={1.75} /> : part.kind === 'mistakes' ? <RotateCw size={20} strokeWidth={1.75} /> : <Ring share={0} />;
 };

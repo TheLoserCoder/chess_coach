@@ -1,10 +1,12 @@
+import { pathToFileURL } from 'node:url';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
 import { lostArrows } from '../server/arrows.mjs';
 import type { Shape } from '../src/lib/course';
+import { coursesDir } from './lessons';
 
-const dir = new URL('../content/courses/', import.meta.url);
+const dir = pathToFileURL(`${coursesDir}/`);
 
 /** Every picture of a course with the position it is drawn on. */
 function pictures(node: unknown, path = '', fen = ''): string[] {

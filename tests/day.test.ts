@@ -6,6 +6,7 @@ import type { ProgressMap } from '../src/lib/lesson';
 import { expand } from '../src/lib/module';
 // @ts-expect-error plain JS module of the server
 import { openLibrary } from '../server/library.mjs';
+import { coursesDir, lessons } from './lessons';
 
 const NOW = new Date(2026, 0, 10, 12).getTime();
 const YESTERDAY = NOW - 86_400_000;
@@ -27,6 +28,15 @@ describe('the plan of days', () => {
 
   it('leaves out lessons that are not there', () => {
     expect(plan()[2].parts.map(({ kind }) => kind)).toEqual(['puzzles']);
+  });
+
+  it('keeps parts whose module is not loaded, and offers another day without the internet', () => {
+    const outline = { ...course, id: 'far' };
+    const list = [{ ...day('x', 'one'), parts: [{ kind: 'opening', course: 'far', lesson: 'one' }] } as Day, ...days];
+    const state = planOf(list, [{ course, progress: {} }, { course: outline, progress: {}, absent: true }], {}, 0);
+    expect(state[0]).toMatchObject({ done: false, parts: [{ load: true, have: 0 }] });
+    expect(todayOf(state, NOW).state?.day.id).toBe('x');
+    expect(todayOf(state, NOW, false).state?.day.id).toBe('a');
   });
 
   it('goes on to what is left behind the part, then to what was skipped', () => {
@@ -61,12 +71,12 @@ describe('the plan of days', () => {
   });
 });
 
-describe('content/days.json', () => {
-  const list = (JSON.parse(readFileSync('content/days.json', 'utf8')) as { days: Day[] }).days;
-  const courses = readdirSync('content/courses').map((file) => ({ course: expand(JSON.parse(readFileSync(`content/courses/${file}`, 'utf8')) as Course), progress: {} }));
+describe('days.json', () => {
+  const list = (JSON.parse(readFileSync(`${lessons}/days.json`, 'utf8')) as { days: Day[] }).days;
+  const courses = readdirSync(coursesDir).map((file) => ({ course: expand(JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8')) as Course), progress: {} }));
   let library: { puzzles: (query: object) => unknown[] };
   beforeAll(async () => {
-    library = await openLibrary();
+    library = await openLibrary(undefined, lessons);
   }, 30_000);
 
   it('names only lessons and steps that exist, and every day ends with puzzles', () => {

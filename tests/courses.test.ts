@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Course } from '../src/lib/course';
 // @ts-expect-error plain JS module of the server
 import { checkCourse, openCourses, readCourse } from '../server/courses.mjs';
+import { coursesDir } from './lessons';
 
 const course = (...steps: unknown[]) => ({
   id: 'demo',
@@ -114,8 +115,8 @@ describe('course storage', () => {
     expect(paths({ variant: 'Дракон' })).toEqual(['course.family']);
   });
 
-  it.each(readdirSync('content/courses'))('ships %s complete', async (name) => {
-    const saved = JSON.parse(await readFile(path.join('content/courses', name), 'utf8'));
+  it.each(readdirSync(coursesDir))('ships %s complete', async (name) => {
+    const saved = JSON.parse(await readFile(path.join(coursesDir, name), 'utf8'));
     const { course: again, errors } = readCourse(saved);
     expect(errors).toEqual([]);
     const { updatedAt: _, check: __, ...content } = saved;
