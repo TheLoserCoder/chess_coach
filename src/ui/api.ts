@@ -1,5 +1,6 @@
 import type { Bookmark } from '../lib/bookmark';
 import type { Course, CourseSummary, Removed, StepProgress } from '../lib/course';
+import type { Day } from '../lib/day';
 import type { NewGame, NewMove } from '../lib/games';
 import type { MistakeKind } from '../lib/mistakes';
 import type { Answers } from '../lib/opponent';
@@ -48,6 +49,15 @@ export interface PuzzleRuns {
   total: number;
   solved: number;
   rating: number;
+}
+
+/** A module of the catalog that is not on this computer. */
+export interface MissingCourse {
+  course: Course;
+  /** Bytes to load, together with the games and puzzles it needs. */
+  size: number;
+  /** It was made for a newer trainer. */
+  tooNew: boolean;
 }
 
 /** What people played in a position, from the offline library. */
@@ -107,11 +117,14 @@ export const api = {
   savePuzzleRun: (run: { puzzle: string; rating?: number; opening?: string; solved: boolean }) => call<PuzzleRuns>('puzzle-runs', run),
   answers: (keys: string[]) => call<Record<string, Answers>>('answers', { keys }),
   courses: () => call<CourseSummary[]>('courses'),
+  days: async () => (await call<{ days: Day[] }>('days')).days,
+  installCourse: (id: string) => call(`packages/${encodeURIComponent(id)}/install`, {}),
+  importCourse: (course: object) => call<{ name: string; title: string }>('packages/import', course),
   /** Outlines of all courses (no texts, no moves) and the whole progress: one light answer for the lists. */
-  shelf: () => call<{ courses: Course[]; progress: StepProgress[]; removed: Removed[] }>('shelf'),
+  shelf: () => call<{ courses: Course[]; missing: MissingCourse[]; progress: StepProgress[]; removed: Removed[] }>('shelf'),
   course: (id: string) => call<Course>(`courses/${encodeURIComponent(id)}`),
   courseProgress: (course?: string) => call<StepProgress[]>(`course-progress${course ? `?course=${encodeURIComponent(course)}` : ''}`),
-  saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number }) =>
+  saveCourseProgress: (run: { course: string; lesson: string; step: string; mistakes: number; repeat: number; done?: boolean }) =>
     call<StepProgress>('course-progress', run),
   /** Without items the progress of every course is reset. The answer is what `restoreCourseProgress` takes. */
   resetCourseProgress: (items?: { course: string; steps?: string[] }[]) =>

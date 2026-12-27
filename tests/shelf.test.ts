@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Course } from '../src/lib/course';
 import { firstMoveOf, groupOf, matches, modulesOf, sortModules, themesOf, type ShelfItem } from '../src/lib/shelf';
+import { coursesDir } from './lessons';
 
 const course = (data: Partial<Course> = {}): Course => ({ id: 'a', title: 'Защита Алёхина', summary: '', side: 'black', tags: ['1.e4', '1...Nf6', 'атака'], openings: ['Alekhine Defense'], sections: [], ...data });
 const item = (data: Partial<ShelfItem> = {}): ShelfItem => ({ course: course(), tags: ['атака'], share: 0, started: false, due: 0, ...data });
@@ -61,8 +62,8 @@ describe('shelf of the lessons page', () => {
   });
 
   it('every opening that comes with the app has a first move to filter by', () => {
-    for (const file of readdirSync('content/courses')) {
-      const built: Course = JSON.parse(readFileSync(`content/courses/${file}`, 'utf8'));
+    for (const file of readdirSync(coursesDir)) {
+      const built: Course = JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8'));
       if (built.openings.length) expect(firstMoveOf(built), file).toBeDefined();
     }
   });

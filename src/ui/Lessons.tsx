@@ -5,15 +5,18 @@ import { dueItems, shareDone, type ProgressMap } from '../lib/lesson';
 import { awardsOf, countOf, findLesson, moduleOf, toPass, type AwardId, type Category, type CategoryId, type ModuleSide } from '../lib/module';
 import type { SettingsProps } from './Play';
 import { Choice, Empty, Meter, Row } from './kit';
+import { lessonKey, stepsOf } from '../lib/day';
+import { DaySide, useDayPart } from './days';
 import { Bone, BoneBoard, BoneRows, usualRows, type RowShape } from './bones';
 import { Cover } from './lesson/Cover';
 import { Exam } from './lesson/Exam';
+import { LoadButton } from './lesson/Load';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { Library, libraryAddress } from './lesson/Library';
-import { ManageMenu, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
+import { ManageMenu, nameOf, REMOVED, RemovedPage, useManage, type MenuAction } from './lesson/Manage';
 import { Stage } from './lesson/Stage';
 import { useStepSide } from './lesson/StepSide';
-import { summaryOf, useCourse, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
+import { summaryOf, useCourse, useCourses, useFamily, lastSeen, type OpenCourse } from './lesson/useCourse';
 import { go, href } from './router';
 import { useShape } from './useLoaded';
 
@@ -291,10 +294,17 @@ function LessonBones({ list, bar }: { list: boolean; bar: boolean }) {
 
 function CourseView({ id, lessonId, query, settings, change }: { id: string; lessonId?: string; query: URLSearchParams } & SettingsProps) {
   const { course, progress, error, save } = useCourse(id);
+  const { missing } = useCourses(!!error && !course);
+  const absent = course ? undefined : missing?.find((item) => item.course.id === id);
   const sides = useMemo(() => (course ? moduleOf(course) : []), [course]);
-  if (!course || !progress) {
+  const open = useMemo(() => (course && progress ? { course, progress } : undefined), [course, progress]);
+  const dayId = lessonId ? query.get('day') : null;
+  const day = useDayPart(dayId, lessonKey(id, lessonId ?? ''), { open });
+  // The steps of a part are taken once, when the lesson opens.
+  if (!course || !progress || (dayId && !day.state && !day.error)) {
     const early = lessonId ? undefined : lastSeen(id);
     if (early && !error) return <Contents open={early} query={query} />;
+    if (error && absent) return <main className="page"><Empty text={`Модуль «${nameOf(absent.course)}» ещё не загружен.`} action={<LoadButton item={absent} />} /></main>;
     if (error) return <main className="page"><Empty text={error} action={<a className="button" href="#/lessons">К урокам</a>} /></main>;
     return lessonId ? <LessonBones list={hasList(lessonId)} bar={settings.assists.bar} /> : <ContentsBones id={id} />;
   }
@@ -305,7 +315,9 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
   if (!found && !review) return <main className="page"><Empty text="Такого урока нет." action={<a className="button" href={href('lessons', id)}>К модулю</a>} /></main>;
   // Every lesson Claude makes for the player is about a subject of its own.
   const alone = id === PERSONAL;
-  const home = found ? addressOf(id, found.side, found.category) : href('lessons', id);
+  // An address with a day that is not in the plan any more opens the plain lesson.
+  const today = day.part?.open && day.state;
+  const home = today ? '#/' : found ? addressOf(id, found.side, found.category) : href('lessons', id);
   const toast = error && <p className="toast floating" role="alert">{error}</p>;
   if (found?.exam) return <><Exam key={lessonId} course={course} exam={found.exam} progress={progress} save={save} settings={settings} change={change} home={home} />{toast}</>;
   const groups = sides.filter(({ side }) => side === found?.side).flatMap(({ categories }) => categories.filter(({ lessons }) => lessons.length).map(({ id: part, lessons }) => ({ title: about[part][1], lessons })));
@@ -318,7 +330,7 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         course={course}
         id={lessonId}
         title={found ? found.lesson.title : 'Повторение'}
-        items={found ? found.lesson.steps.map((step) => ({ lesson: found.lesson, step })) : dueItems(course, progress)}
+        items={found ? stepsOf(found.lesson, day.part?.open?.steps).map((step) => ({ lesson: found.lesson, step })) : dueItems(course, progress)}
         progress={progress}
         save={save}
         settings={settings}
@@ -327,8 +339,9 @@ function CourseView({ id, lessonId, query, settings, change }: { id: string; les
         list={hasList(lessonId)}
         review={review}
         groups={groups}
-        next={alone ? undefined : found?.next && href('lessons', id, found.next.id)}
-        previous={alone ? undefined : found?.previous}
+        day={today && <DaySide state={today} current={day.part!.key} />}
+        next={today ? day.next : alone ? undefined : found?.next && href('lessons', id, found.next.id)}
+        previous={alone || today ? undefined : found?.previous}
       />
       {toast}
     </Stage>

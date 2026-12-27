@@ -13,7 +13,7 @@ import { useShape } from './useLoaded';
 
 /** Each one: its name in the side panel, its icon and the heading over its cards. */
 const groups = [['steps', 'Разделы', BookOpen, 'Разделы уроков'], ['positions', 'Позиции', FlaskConical, 'Мои позиции']] as const;
-const NOTHING = 'Здесь появятся позиции из песочницы и разделы уроков. Добавляет их значок закладки над панелью справа от доски.';
+const NOTHING = 'Здесь появятся позиции из лаборатории и разделы уроков. Добавляет их значок закладки над панелью справа от доски.';
 
 const aboutOf = ({ place, fen }: Bookmark) => (place ? `${place.courseTitle}. ${place.lessonTitle}` : fen.split(' ')[1] === 'w' ? 'Ход белых' : 'Ход чёрных');
 const day = (at: number) => new Date(at).toLocaleDateString('ru', { day: 'numeric', month: 'short' });
@@ -122,7 +122,7 @@ export function Bookmarks({ query }: { query: URLSearchParams }) {
     <main className="page">
       <header className="page-header"><h1>Закладки</h1></header>
       {error && <p className="error" role="alert">{error}</p>}
-      {total === 0 && (bookmarks ? <Empty text={NOTHING} action={<a className="button" href="#/sandbox">Открыть песочницу</a>} /> : !error && <BoneEmpty text={NOTHING} action />)}
+      {total === 0 && (bookmarks ? <Empty text={NOTHING} action={<a className="button" href="#/sandbox">Открыть лабораторию</a>} /> : !error && <BoneEmpty text={NOTHING} action />)}
       {total > 0 && (
         <div className="module">
           <div className="module-side shelf-side">

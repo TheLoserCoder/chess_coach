@@ -85,7 +85,9 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
   /** What the moves go on from: the game that was brought, or the pieces as they stand. */
   const base = useMemo(() => (brought?.setup === setup ? brought.tree : problem ? undefined : createTree(fen)), [brought, setup, problem, fen]);
   const game = tree ?? base;
-  useScreen({ title: 'Песочница', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
+  /** The same before its first move: a new start keeps the moves that were brought and drops those tried here. */
+  const fresh = base && goTo(base, base.root);
+  useScreen({ title: 'Лаборатория', tree: game, setTree: game && ((next) => setTree((old) => next(old ?? game))) });
   const claude = useTutor((state) => state.side);
   useEffect(() => {
     if (claude) setOrientation(claude === 'white' ? 'black' : 'white');
@@ -125,7 +127,7 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
   };
   const reset = () => {
     if (!tree) return;
-    setTree(base ?? null);
+    setTree(fresh ?? null);
     setNotice('Партия сброшена', () => setTree(tree));
   };
   const copy = () => {
@@ -152,7 +154,7 @@ export function Sandbox({ line, side: from, visit, settings, change }: Props) {
           <>
             <IconButton icon={ChevronLeft} label="Назад" onClick={() => setTree(goBack(tree))} disabled={!node?.parent} />
             <IconButton icon={ChevronRight} label="Вперёд" onClick={() => setTree(goForward(tree))} disabled={!node?.children.length} />
-            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={tree.nextId === base?.nextId && tree.current === base.current} />
+            <IconButton icon={RotateCcw} label="Сбросить партию" onClick={reset} disabled={tree.nextId === fresh?.nextId && tree.current === fresh.current} />
           </>
         ) : (
           <>

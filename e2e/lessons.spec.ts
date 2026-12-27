@@ -413,7 +413,7 @@ test('a closed window opens on the same move of the same step', async ({ page })
 
   // From the start screen the lesson goes on from there as well.
   await now.goto('/#/');
-  await now.getByRole('link', { name: 'Продолжить' }).click();
+  await now.locator('.due a[href="#/lessons/traxler/first-moves"]').click();
   await expect(now.locator('.count-text')).toHaveText('2 / 2');
 });
 
@@ -475,6 +475,8 @@ test('the steps of a lesson are listed by name and open as they were left', asyn
   expect(right.width).toBe(side.width);
   expect([side.x, 1920 - right.x - right.width]).toEqual([16, 16]);
   expect(Math.abs(heading.y + heading.height / 2 - panel.y - panel.height / 2)).toBeLessThanOrEqual(1);
+  // The cross is the last button, after the one that calls the coach.
+  await expect(page.locator('.panel-header > .icon-button').last()).toHaveAccessibleName('Закрыть урок');
   // The card has the name of the lesson, the panel that of the step, and nothing is said twice.
   await expect(page.locator('.panel h2')).toHaveText([(await list.getByRole('button').first().locator('span').last().textContent())!]);
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -518,13 +520,12 @@ test('a learnt step picked from the list starts anew, with the showing', async (
 });
 
 test('other moves of the opponent wait inside the line that is learnt', async ({ page }) => {
-  await page.goto('/#/lessons/queens-gambit/b-traps');
+  await page.goto('/#/lessons/vienna/vw-nc6');
   await page.getByRole('button', { name: 'Разделы урока' }).or(page.locator('.step-list')).first().waitFor();
   if (!(await page.locator('.step-list').isVisible())) await page.getByRole('button', { name: 'Разделы урока' }).click();
-  await expect(page.locator('.step-list li')).toHaveCount(3);
   await page.locator('.step-list').getByRole('button').nth(1).click();
   const next = page.getByRole('button', { name: 'Следующий ход' });
-  const others = page.getByRole('button', { name: /^Другие ходы белых/ });
+  const others = page.getByRole('button', { name: /^Другие ходы чёрных/ });
   for (let i = 0; i < 5; i++) await next.click();
   await expect(others).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.transcript .ply')).toHaveCount(5);
@@ -533,7 +534,7 @@ test('other moves of the opponent wait inside the line that is learnt', async ({
   await branch.getByRole('button').first().click();
   await expect(branch.locator('.current')).toHaveCount(1);
   // The side line ends, and the lesson goes on from the move it replaced.
-  for (let i = 0; i < 5; i++) await next.click();
+  await next.click();
   await page.getByRole('button', { name: 'К основной линии' }).click();
   await expect(page.locator('.transcript > .current')).toHaveCount(1);
   await next.click();

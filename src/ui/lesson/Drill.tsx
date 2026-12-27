@@ -268,6 +268,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
         </>,
       ]}
       header={frame.header(name && <AsideTitle aside={aside}>{name}</AsideTitle>)}
+      exit={frame.exit}
       footer={frame.footer(action)}
     >
       <AsidePanel aside={aside} frame={frame}>

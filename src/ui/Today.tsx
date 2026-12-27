@@ -1,17 +1,20 @@
-import { Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, RotateCw } from 'lucide-react';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, RotateCw } from 'lucide-react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Lesson } from '../lib/course';
+import { lessonKey, partAfter, partDone, stepsOf, type DayState } from '../lib/day';
 import { allLessons, partsOf, shareDone, touched } from '../lib/lesson';
 import { CONTROLS, nameOf, newMatch, paceOf, winFor, type Control } from '../lib/match';
 import { RATINGS } from '../lib/maia';
-import { createTree, currentNode } from '../lib/tree';
+import { createTree, currentNode, START_FEN } from '../lib/tree';
 import { api, type PuzzleRuns, type StoredGame } from './api';
+import { BoardPicture } from './BoardPicture';
 import { Bone, BoneRows, usualRows } from './bones';
+import { addressOfPart, DayParts, todayHere, usePlan } from './days';
 import { GameRow } from './Games';
-import { Choice, Meter, Row } from './kit';
+import { Choice, Row } from './kit';
 import { Ring } from './Lessons';
 import { Cover } from './lesson/Cover';
-import { learntSides, summaryOf, useCourses, type OpenCourse } from './lesson/useCourse';
+import { learntSides, saveDay, summaryOf, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
 import { go, href } from './router';
 import { loadMatch, loadPlaces, makeId, newGameId, save } from './storage';
@@ -43,43 +46,49 @@ function visited(courses: OpenCourse[]) {
     .sort((a, b) => b.at - a.at);
 }
 
-/** The lesson to go on with. It is the one main thing of the screen, so only its button has the accent. */
-function Continue({ courses }: { courses?: OpenCourse[] }) {
-  const next = useMemo(() => {
-    const all = courses?.map((open) => ({ ...open, ...summaryOf(open) }));
-    return all?.find((open) => open.started && open.next) ?? all?.find((open) => open.next);
-  }, [courses]);
-  const part = next && partsOf(next.course).find(({ lessons }) => lessons.includes(next.next!));
-  const done = next && part?.lessons.filter((lesson) => isDone(lesson, next)).length;
-  const progress = part && `${part.core ? 'Основа' : 'Углубление'}: ${done} из ${part.lessons.length} уроков`;
-  const shape = useShape('home-lesson', next && { module: next.course.title, lesson: next.next!.title, progress }, { module: 'Название модуля', lesson: 'Название урока', progress: 'Основа: 5 из 10 уроков' });
-  if (courses && !next) return <section className="hero"><div className="hero-text"><h2>Все уроки пройдены</h2><a className="button action" href="#/lessons">К урокам</a></div></section>;
+/** The board of the part that comes next; a part without a lesson keeps the one before it. */
+function boardOf({ parts }: DayState): ReactNode {
+  const at = parts.findIndex((part) => !partDone(part));
+  const { open } = parts.slice(0, at < 0 ? 1 : at + 1).findLast((part) => part.open) ?? parts.find((part) => part.open) ?? {};
+  if (!open) return <BoardPicture fen={START_FEN} orientation="white" />;
+  const step = stepsOf(open.lesson, open.steps).find(({ fen }) => fen && fen !== START_FEN);
+  return step ? <BoardPicture fen={step.fen!} orientation={step.type !== 'puzzle' && 'orientation' in step && step.orientation ? step.orientation : open.course.side === 'black' ? 'black' : 'white'} /> : <Cover course={open.course} />;
+}
+
+const usualDay = { day: 'Урок 10 из 40', title: 'Название урока', text: 'Одно или два предложения о том, чему учит этот день и как связаны его части между собой.', parts: ['Дебют', 'Стратегия', 'Тактика', 'Задачи'] };
+
+/** The lesson of today: an opening, a plan, tactics and puzzles about one subject. It is the one main thing of the screen, so only its button has the accent. */
+function DayLesson({ plan }: { plan?: DayState[] }) {
+  const { state, next } = plan ? todayHere(plan) : {};
+  // A day whose lessons are finished is written down, so that later repetitions do not make it new again.
+  useEffect(() => {
+    if (state?.done && !state.kept) void saveDay(state.day.id, state.day.id, true).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state?.day.id, state?.done]);
+  const begun = state?.parts.some(({ have }) => have);
+  const go = state && (state.done ? next && { state: next, part: partAfter(next) } : { state, part: partAfter(state) });
+  const shape = useShape('home-day', state && { day: `Урок ${state.number} из ${plan!.length}`, title: state.day.title, text: state.day.text, parts: state.parts.map(({ title }) => title) }, usualDay);
+  if (plan && !state) return <section className="hero day over"><header className="page-header"><h2>{plan.length ? 'Программа пройдена' : 'Урок на сегодня'}</h2><a className="more" href="#/days">Программа</a></header><p className="muted">{plan.length ? 'Теперь повторение, партии и любые уроки по выбору.' : 'Программа ещё не загружена. Для этого один раз нужен интернет.'}</p></section>;
   return (
-    <section className="hero" aria-label={next?.started ? 'Продолжить урок' : 'Первый урок'}>
-      <div className="hero-board">{next ? <Cover course={next.course} /> : <i className="bone mini-place" />}</div>
-      <div className="hero-text">
-        <div className="hero-name">
-          <span className="muted crop">{next?.course.title ?? <Bone text={shape.module} />}</span>
-          <h2>{next?.next!.title ?? <Bone text={shape.lesson} />}</h2>
-          <div className="hero-progress">
-            {part ? <Meter share={done! / part.lessons.length} label="Пройдено" /> : <span className="meter" />}
-            <span className="muted">{progress ?? <Bone text={shape.progress ?? ''} />}</span>
-          </div>
-        </div>
-        <div className="hero-actions">
-          {next ? (
-            <>
-              <a className="button action primary" href={href('lessons', next.course.id, next.next!.id)}>{next.started ? 'Продолжить' : 'Начать'}</a>
-              <a className="button" href={href('lessons', next.course.id)}>Все уроки</a>
-            </>
-          ) : <i className="bone button action" />}
-        </div>
+    <section className="hero day" aria-label="Урок на сегодня">
+      <header className="page-header">
+        <h2>{state?.done ? 'Урок на сегодня пройден' : 'Урок на сегодня'}</h2>
+        <a className="more" href="#/days">{state ? shape.day : <Bone text={shape.day} />}<ChevronRight size={16} /></a>
+      </header>
+      <div className="day-board">
+        <div className="hero-board">{state ? boardOf(state) : <i className="bone mini-place" />}</div>
+        {!plan ? <i className="bone button" /> : go?.part && <a className={`button${state!.done ? '' : ' primary'}`} href={addressOfPart(go.state, go.part)}>{state!.done ? 'Следующий урок' : begun ? 'Продолжить' : 'Начать'}</a>}
       </div>
+      <div className="day-name">
+        <h3>{state?.day.title ?? <Bone text={shape.title} />}</h3>
+        <p className="muted">{state?.day.text ?? <Bone text={shape.text} />}</p>
+      </div>
+      {state ? <DayParts state={state} /> : <BoneRows className="small day-parts" rows={shape.parts.map((title) => ({ title }))} />}
     </section>
   );
 }
 
-const DUE = 4;
+const DUE = 6;
 
 /** When the nearest line comes back: «сегодня», «завтра» or a date. */
 function nextDue(courses?: OpenCourse[]): string | undefined {
@@ -90,28 +99,35 @@ function nextDue(courses?: OpenCourse[]): string | undefined {
   return days === 0 ? 'сегодня' : days === 1 ? 'завтра' : day(at);
 }
 
-/** What waits for the player: a game that was left, own mistakes and lines of the openings, in one list. */
-function Due({ courses, mistakes }: { courses?: OpenCourse[]; mistakes?: number }) {
+/** What waits for the player: a game that was left, the lesson worked on last, own mistakes and lines of the openings, in one list. */
+function Due({ courses, mistakes, plan }: { courses?: OpenCourse[]; mistakes?: number; plan?: DayState[] }) {
   const [match] = useState(loadMatch);
   const left = match && !match.end && match.tree.root !== match.tree.current ? match : undefined;
-  const rows = useMemo(() => courses && mistakes !== undefined ? [
+  const lesson = useMemo(() => {
+    const own = plan && todayHere(plan).state?.parts.map(({ key }) => key);
+    const open = courses?.map((item) => ({ ...item, ...summaryOf(item) })).find((item) => item.started && item.next);
+    return open && !own?.includes(lessonKey(open.course.id, open.next!.id)) ? open : undefined;
+  }, [courses, plan]);
+  const rows = useMemo(() => courses && plan && mistakes !== undefined ? [
     ...(left ? [{ key: 'match', to: '#/match', title: 'Партия не закончена', unit: `${left.control ? nameOf(left.control) : 'без часов'}, ход ${currentNode(left.tree).fen.split(' ')[5]}` }] : []),
+    ...(lesson ? [{ key: 'lesson', to: href('lessons', lesson.course.id, lesson.next!.id), title: lesson.next!.title, unit: 'урок' }] : []),
     ...(mistakes ? [{ key: 'mistakes', to: '#/train', title: 'Мои ошибки', count: mistakes, unit: count(mistakes, 'позиция', 'позиции', 'позиций') }] : []),
     ...courses.map((open) => ({ key: open.course.id, to: href('lessons', open.course.id, '~review'), title: open.course.title, count: summaryOf(open).due })).filter((row) => row.count).map((row) => ({ ...row, unit: count(row.count, 'линия', 'линии', 'линий') })),
-  ] : undefined, [courses, mistakes, left]);
+  ] : undefined, [courses, plan, mistakes, left, lesson]);
   const next = useMemo(() => nextDue(courses), [courses]);
   const shape = useShape('home-due', rows && Math.min(rows.length, DUE), 0);
   const words = useShape('home-due-next', courses && (next ? `Следующее повторение ${next}.` : 'Пройденные линии появятся здесь в свой срок.'), 'Следующее повторение завтра.');
+  const other = useShape('home-due-other', rows && !!(left || lesson), false);
   const waiting = rows ? rows.length : shape;
   return (
     <section className={`due${waiting ? '' : ' none'}`}>
-      <h2>{waiting ? (left ? 'Ждут вас' : 'Пора повторить') : 'Повторение'}</h2>
+      <h2>{!waiting ? 'Повторение' : other ? 'Ждут вас' : 'Пора повторить'}</h2>
       {!rows && (shape ? <BoneRows className="small" rows={usualRows(shape)} /> : <p><Bone text={words} /></p>)}
       {rows?.length === 0 && <p className="muted">{words}</p>}
       {!!rows?.length && (
         <ul className="rows small">
           {rows.slice(0, DUE).map((row) => (
-            <Row key={row.key} href={row.to} media={row.key === 'match' ? <ChessKnight size={20} strokeWidth={1.75} /> : <RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
+            <Row key={row.key} href={row.to} media={row.key === 'match' ? <ChessKnight size={20} strokeWidth={1.75} /> : row.key === 'lesson' ? <BookOpen size={20} strokeWidth={1.75} /> : <RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
           ))}
         </ul>
       )}
@@ -236,11 +252,10 @@ function Tasks({ courses }: { courses?: OpenCourse[] }) {
 
 /** The start screen: how things stand, the lesson to go on with, a game or a puzzle at one click, and what was done lately. */
 export function Today(props: SettingsProps) {
-  const { courses, error } = useCourses();
+  const { plan, courses, mistakes, error } = usePlan();
   const { data: games, error: noGames } = useLoaded('games', api.games);
   const { data: puzzles, error: noPuzzles } = useLoaded('puzzle-runs', api.puzzleRuns);
-  const { data: training, error: noTraining } = useLoaded('training', () => api.training());
-  const problem = error || noGames || noPuzzles || noTraining;
+  const problem = error || noGames || noPuzzles;
   const lessons = useMemo(() => courses && visited(courses).slice(0, HISTORY), [courses]);
   const gameCount = useShape('home-games', games && Math.min(games.length, HISTORY), HISTORY);
   const lessonCount = useShape('home-lessons', lessons?.length, HISTORY);
@@ -250,8 +265,8 @@ export function Today(props: SettingsProps) {
       {problem && <p className="error" role="alert">{problem}</p>}
       <div className="home-grid">
         <h1 className="unseen">Главная</h1>
-        <Continue courses={courses} />
-        <Due courses={courses} mistakes={training?.left} />
+        <DayLesson plan={plan} />
+        <Due courses={courses} mistakes={mistakes} plan={plan} />
         <NewGame {...props} />
         <Tasks courses={courses} />
         <div className="history">

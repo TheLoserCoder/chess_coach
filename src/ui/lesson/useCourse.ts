@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Course, Lesson, StepProgress } from '../../lib/course';
+import { DAYS } from '../../lib/day';
 import { allLessons, dueItems, nextLesson, partsOf, shareDone, type Item, type ProgressMap } from '../../lib/lesson';
 import { expand, withoutRemoved } from '../../lib/module';
 import { lastPlace } from '../../lib/place';
-import { api } from '../api';
+import { api, type MissingCourse } from '../api';
 import { loadPlaces } from '../storage';
 
 export interface OpenCourse {
@@ -24,6 +25,11 @@ export interface RemovedItem {
   lesson?: Lesson;
 }
 let gone: RemovedItem[] = [];
+/** A module that can be loaded. */
+export type MissingItem = OpenCourse & Omit<MissingCourse, 'course'>;
+let absent: MissingItem[] = [];
+/** Progress of the daily lessons. */
+let days: ProgressMap = {};
 
 /** Whether `seen` holds every course. */
 let complete = false;
@@ -44,8 +50,10 @@ function shelf(): OpenCourse[] {
 interface Shelf {
   courses: OpenCourse[];
   removed: RemovedItem[];
+  missing: MissingItem[];
+  days: ProgressMap;
 }
-const known = (): Shelf => ({ courses: shelf(), removed: gone });
+const known = (): Shelf => ({ courses: shelf(), removed: gone, missing: absent, days });
 
 /** Answers may overtake each other; the one asked for last counts. */
 let latest: Promise<Shelf> | undefined;
@@ -55,7 +63,7 @@ function loadShelf(): Promise<Shelf> {
 }
 
 async function readShelf(isLatest: () => boolean): Promise<Shelf | undefined> {
-  const { courses, progress, removed } = await api.shelf();
+  const { courses, missing, progress, removed } = await api.shelf();
   if (!isLatest()) return undefined;
   const rows = Map.groupBy(progress, (row) => row.course);
   seen.clear();
@@ -72,13 +80,24 @@ async function readShelf(isLatest: () => boolean): Promise<Shelf | undefined> {
     const lesson = allLessons(course).find((item) => item.id === lessonId);
     return lesson ? [{ course, lesson }] : [];
   });
+  absent = missing.flatMap(({ course: all, ...about }) => {
+    const course = withoutRemoved(expand(all), removed);
+    return course ? [{ ...about, course, progress: byStep(rows.get(course.id) ?? []) }] : [];
+  });
+  days = byStep(rows.get(DAYS) ?? []);
   complete = true;
   return known();
 }
 
+/** Another puzzle of a daily lesson, or with the id of the day alone the whole of it. */
+export async function saveDay(day: string, step: string, done: boolean, clean = true): Promise<ProgressMap> {
+  const row = await api.saveCourseProgress({ course: DAYS, lesson: day, step, mistakes: clean ? 0 : 1, repeat: 1, done });
+  return (days = { ...days, [step]: row });
+}
+
 /** Open pages that show courses. */
 const watchers = new Set<() => void>();
-/** After lessons were removed or the progress was reset, every open page takes the new state. */
+/** After lessons were loaded or removed or the progress was reset, every open page takes the new state. */
 export async function reloadCourses(): Promise<void> {
   await loadShelf();
   for (const update of watchers) update();
@@ -111,7 +130,11 @@ export function useCourse(id: string) {
     setData(undefined);
     setError('');
     const update = () =>
-      void open(id).then((loaded) => current && setData(loaded), (reason) => {
+      void open(id).then((loaded) => {
+        if (!current) return;
+        setData(loaded);
+        setError('');
+      }, (reason) => {
         if (!current) return;
         setData(undefined);
         setError(reason.message);
@@ -159,7 +182,7 @@ export function useCourses(wanted = true) {
       watchers.delete(update);
     };
   }, [wanted]);
-  return { courses: all?.courses, removed: all?.removed, error };
+  return { courses: all?.courses, removed: all?.removed, missing: all?.missing, days: all?.days, error };
 }
 
 /** Sides whose main part is finished: for them the opening counts as learnt. */

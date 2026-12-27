@@ -26,6 +26,8 @@ interface Props {
   tools: [left: ReactNode, middle: ReactNode, right: ReactNode];
   /** Header, body and footer of the panel. The body scrolls, so the page never grows. */
   header: ReactNode;
+  /** The cross that leaves the screen: always the last one in the header. */
+  exit?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -53,11 +55,11 @@ export function Bar({ score, orientation }: { score?: Score | null; orientation:
 
 /** Opens the game on the board in the sandbox; «back» returns to the lesson or the game. */
 export function ToSandbox({ game, orientation }: { game: () => Line; orientation: 'white' | 'black' }) {
-  return <IconButton icon={FlaskConical} label="Открыть в песочнице" onClick={() => go(sandboxHref(game(), orientation))} />;
+  return <IconButton icon={FlaskConical} label="Открыть в лаборатории" onClick={() => go(sandboxHref(game(), orientation))} />;
 }
 
 /** The one layout for games, lessons and tasks: only the panel differs. */
-export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, tools, header, children, footer }: Props) {
+export function BoardScreen({ score, bar = false, staged = false, alone = false, sandbox = !alone, game, orientation, board, tools, header, exit, children, footer }: Props) {
   const open = useTutor((state) => state.open);
   // The game or lesson waits underneath and goes on from the same place.
   const branch = useTutor((state) => state.branch);
@@ -79,6 +81,7 @@ export function BoardScreen({ score, bar = false, staged = false, alone = false,
             <header className="panel-header">
               {header}
               {!alone && <IconButton icon={GraduationCap} label="Claude и ходы людей" onClick={() => tutor.toggle(true)} />}
+              {exit}
             </header>
             <div className="panel-body">{children}</div>
             {footer && <footer className="panel-footer">{footer}</footer>}

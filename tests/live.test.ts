@@ -103,7 +103,7 @@ describe('the live board', () => {
   it('keeps the boards of two windows apart', async () => {
     const live = createLive({ analyse, library });
     openPage(live, ['e4']);
-    live.show({ page: 'other', title: 'Песочница', start, moves: ['d4'] });
+    live.show({ page: 'other', title: 'Лаборатория', start, moves: ['d4'] });
     live.turnTo('p');
     expect((await live.call('look_at_board', {}, 'tutor')).moves).toBe('1.e4');
     expect((await live.call('look_at_board')).moves).toBe('1.d4');

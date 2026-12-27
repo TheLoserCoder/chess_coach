@@ -1,5 +1,5 @@
-import { ArrowLeft, Bookmark, BookOpen, Crown, FunnelX, Lightbulb, ListChecks, Pencil, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Bookmark, BookOpen, Crown, FileUp, FunnelX, Lightbulb, ListChecks, Pencil, Search, Shield, SlidersHorizontal, Swords, Tags, Trash2, UserRound, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { firstMoveOf, GROUPS, groupOf, matches, modulesOf, shareOf, sortModules, themesOf, type GroupId, type ShelfFilter, type ShelfModule, type SortId, type StateId } from '../../lib/shelf';
 import { api } from '../api';
 import { Bone } from '../bones';
@@ -9,8 +9,9 @@ import { href, replace } from '../router';
 import { read, write } from '../sync';
 import { useLoaded, useShape } from '../useLoaded';
 import { Cover } from './Cover';
-import { ManageMenu, REMOVED, useManage, type MenuAction } from './Manage';
-import { summaryOf, useCourses, type OpenCourse } from './useCourse';
+import { LoadButton, useImport } from './Load';
+import { ManageMenu, nameOf, REMOVED, useManage, type MenuAction } from './Manage';
+import { summaryOf, useCourses, type MissingItem, type OpenCourse } from './useCourse';
 
 type SavedTags = Record<string, string[]>;
 
@@ -145,9 +146,21 @@ function ModuleCard({ module, fit, all, onTag, actions }: ModuleCardProps) {
   );
 }
 
+/** A module of the catalog. It opens once it is loaded. */
+const MissingCard = ({ item }: { item: MissingItem }) => (
+  <article className="card absent">
+    <Cover course={item.course} />
+    <h3>{nameOf(item.course)}</h3>
+    <p className="muted">{item.course.summary}</p>
+    <LoadButton item={item} />
+  </article>
+);
+
 export function Library({ query }: { query: URLSearchParams }) {
-  const { courses, removed, error } = useCourses();
+  const { courses, removed, missing, error } = useCourses();
   const { toast, moduleActions, allActions } = useManage();
+  const picker = useRef<HTMLInputElement>(null);
+  const [imported, take] = useImport();
   const { data: loaded, error: noTags } = useLoaded('categories', api.categories);
   /** Changed here, on top of what came from the server. */
   const [changed, setChanged] = useState<SavedTags>({});
@@ -162,13 +175,14 @@ export function Library({ query }: { query: URLSearchParams }) {
     () => (saved ? courses ?? [] : []).map((item) => ({ ...item, ...summaryOf(item), tags: saved![item.course.id] ?? item.course.tags })),
     [courses, saved],
   );
+  const absent = useMemo(() => (missing ?? []).map((item) => ({ ...item, tags: item.course.tags, share: 0, started: false, due: 0 })), [missing]);
   const [sort, setSort] = useState<SortId>(() => sorts.find(([id]) => id === read('shelf-sort'))?.[0] ?? 'more');
   const modules = useMemo(() => modulesOf(items), [items]);
   const own = saved?.[OWN] ?? [];
   const ready = !!courses && !!saved;
   // Until the courses come, the filters are those of the last time.
-  const names = useShape('shelf-tags', ready ? [...new Set([...items.flatMap((item) => themesOf(item.tags)), ...own])].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
-  const moves = useShape('shelf-moves', ready ? [...new Set(items.flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
+  const names = useShape('shelf-tags', ready ? [...new Set([...[...items, ...absent].flatMap((item) => themesOf(item.tags)), ...own])].sort((a, b) => a.localeCompare(b, 'ru')) : undefined, []);
+  const moves = useShape('shelf-moves', ready ? [...new Set([...items, ...absent].flatMap((item) => firstMoveOf(item.course) ?? []))].sort().reverse() : undefined, ['1.e4', '1.d4']);
 
   const removedCount = useShape('shelf-removed', removed?.length, 0);
 
@@ -182,13 +196,19 @@ export function Library({ query }: { query: URLSearchParams }) {
     // A tag that was removed since then must not hide everything.
     themes: query.getAll('tag').filter((name) => names.includes(name)),
   } satisfies ShelfFilter;
-  const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length;
+  // The filter by progress is about modules that are here.
+  const absentOf = (wanted: ShelfFilter) => (wanted.state ? [] : absent.filter((item) => matches(item, wanted)));
+  const count = (change: ShelfFilter) => modules.filter((module) => module.items.some((item) => matches(item, { ...filter, ...change }))).length + absentOf({ ...filter, ...change }).length;
   // A family stays whole when some of its variants fit; the card leads to one of these.
   const shown = sortModules(modules, sort, items.map((item) => item.course.id)).map((module) => ({ ...module, fit: module.items.filter((item) => matches(item, filter)) })).filter(({ fit }) => fit.length);
+  const offered = absentOf(filter);
   const address = addressOf(query);
   const last = useShape<ShelfShape>('shelf', ready ? {
     address,
-    groups: GROUPS.map((id) => ({ id, cards: shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id)).map(({ title, items: variants }) => ({ title, text: aboutOf(variants) })) })).filter(({ cards }) => cards.length),
+    groups: GROUPS.map((id) => ({ id, cards: [
+      ...shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id)).map(({ title, items: variants }) => ({ title, text: aboutOf(variants) })),
+      ...offered.filter((item) => groupOf(item.course) === id).map(({ course }) => ({ title: nameOf(course), text: course.summary })),
+    ] })).filter(({ cards }) => cards.length),
   } : undefined, usualShelf);
   const used = [filter.side, filter.move, filter.state, ...filter.themes].filter(Boolean).length;
 
@@ -238,11 +258,12 @@ export function Library({ query }: { query: URLSearchParams }) {
           {sorts.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
         <a className="button icon-button narrow-only" href="#/bookmarks" aria-label="Закладки"><Bookmark size={20} strokeWidth={1.75} /></a>
-        <ManageMenu label="Действия со всеми уроками" actions={allActions(items.some((item) => item.started))} />
+        <ManageMenu label="Действия со всеми уроками" actions={[{ icon: FileUp, name: 'Добавить модуль из файла', run: () => picker.current?.click() }, ...allActions(items.some((item) => item.started))]} />
+        <input ref={picker} type="file" accept=".json,.gz" hidden aria-label="Файл модуля" onChange={(e) => { const [file] = e.target.files ?? []; e.target.value = ''; if (file) take(file); }} />
       </header>
       {(error || noTags || problem) && <p className="error" role="alert">{error || noTags || problem}</p>}
-      {courses?.length === 0 && <Empty text={removedCount ? 'Все модули удалены.' : 'Модулей пока нет.'} action={removedCount > 0 && <a className="button" href={href('lessons', REMOVED)}>Удалённые</a>} />}
-      {(!ready || items.length > 0) && (
+      {courses?.length === 0 && !absent.length && <Empty text={removedCount ? 'Все модули удалены.' : 'Модулей пока нет.'} action={removedCount > 0 && <a className="button" href={href('lessons', REMOVED)}>Удалённые</a>} />}
+      {(!ready || items.length + absent.length > 0) && (
         <div className="module">
           <div className="module-side shelf-side">
             <div className="shelf-search">
@@ -293,14 +314,16 @@ export function Library({ query }: { query: URLSearchParams }) {
             </div>
           </div>
           {ready ? <div className="module-part" key="ready">
-            {!shown.length && <Empty text="Ничего не нашлось." />}
+            {!shown.length && !offered.length && <Empty text="Ничего не нашлось." />}
             {GROUPS.map((id) => {
               const list = shown.filter(({ fit }) => fit.some((item) => groupOf(item.course) === id));
-              return list.length > 0 && (
+              const more = offered.filter((item) => groupOf(item.course) === id);
+              return list.length + more.length > 0 && (
                 <section key={id} aria-label={groups[id][2]}>
                   <h2>{groups[id][2]}</h2>
                   <div className="cards">
                     {list.map((module) => <ModuleCard key={module.title} module={module} fit={module.fit} all={names} onTag={mark} actions={moduleActions(module.title, module.items)} />)}
+                    {more.map((item) => <MissingCard key={item.course.id} item={item} />)}
                   </div>
                 </section>
               );
@@ -309,6 +332,7 @@ export function Library({ query }: { query: URLSearchParams }) {
         </div>
       )}
       {toast}
+      {imported}
     </main>
   );
 }
