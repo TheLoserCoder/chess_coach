@@ -1,7 +1,7 @@
 import { ArrowUpDown, RotateCcw, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
-import { readingAt, ucis, type ReadingSpot } from '../../lib/place';
+import { branchAt, readingAt, ucis, type ReadingSpot } from '../../lib/place';
 import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
@@ -23,7 +23,8 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
   const [left] = useState(() => readingAt(main, frame.spot as ReadingSpot | undefined));
   const [path, setPath] = useState(left.path);
   const [at, setAt] = useState(left.at);
-  const [seen, setSeen] = useState(left.at);
+  /** How many moves of the main line have been shown. In a side line it is the move that the side line replaces. */
+  const [seen, setSeen] = useState(() => (left.path === main ? left.at : branchAt(main, left.path)));
   const [orientation, setOrientation] = useState((step.type === 'line' && step.play) || step.orientation || 'white');
   useKeep(frame, { path: ucis(path), at } satisfies ReadingSpot);
   const move = path[at - 1];
@@ -36,7 +37,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
     if (next === at + 1) sound(line[next - 1]);
     setPath(line);
     setAt(next);
-    setSeen(Math.max(seen, next));
+    if (line === main) setSeen(Math.max(seen, next));
   };
   const aside = useAside(frame, fen, (target) => {
     const index = [start, ...main.map((item) => item.fen)].findIndex((item) => same(item, target));
@@ -53,7 +54,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
     if (!away && next && next.uci.slice(0, 4) === input.from + input.to) show(at + 1);
     else aside.onMove(input);
   };
-  const forward = () => (at === path.length && path !== main ? show(0, main) : show(at + 1));
+  const forward = () => (at === path.length && path !== main ? show(branchAt(main, path), main) : show(at + 1));
 
   // An article counts as read when opened, a line when its last move has been seen.
   const read = at === main.length && path === main;
@@ -130,7 +131,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
           <button className="primary" onClick={aside.leave}><Undo2 size={18} />К уроку</button>
         ) : more ? (
           <button className="primary" onClick={forward}>
-            {at === path.length ? 'К началу линии' : 'Следующий ход'}<ChevronRight size={18} />
+            {at === path.length ? 'К основной линии' : 'Следующий ход'}<ChevronRight size={18} />
           </button>
         ) : onRepeat && (
           <button className="primary" onClick={onRepeat}><RotateCcw size={18} />Повторить самому</button>
@@ -154,7 +155,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
         <StoryLine story={story} />
         {step.text && <Prose text={step.text} reader={story.reader()} />}
         {main.length > 0 && (
-          <Transcript start={start} moves={onRepeat ? main.slice(0, seen) : main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
+          <Transcript folded={!!onRepeat} start={start} moves={onRepeat ? main.slice(0, seen) : main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line, rest) => show(line.length, line.every((m, i) => m === main[i]) ? main : [...line, ...rest])} />
         )}
       </AsidePanel>
     </BoardScreen>
