@@ -24,12 +24,14 @@ const ENOUGH = 10;
 /** Plays the position from the lesson against Maia. A game with a rival is a real one: no help, no moves back, and only a win counts. */
 export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   const [left] = useState(() => {
-    const spot = frame.spot as { tree: GameTree; game: string } | undefined;
+    const spot = frame.spot as { tree: GameTree; game: string; helped?: boolean } | undefined;
     return spot?.tree.nodes[spot.tree.root]?.fen === createTree(step.fen).nodes[createTree(step.fen).root].fen ? spot : undefined;
   });
   const [tree, setTree] = useState<GameTree>(() => left?.tree ?? createTree(step.fen));
   const [game, setGame] = useState(() => left?.game ?? makeId());
-  useKeep(frame, { tree, game });
+  /** Opened in the sandbox since the player's last move: the next one is not only their own. */
+  const [helped, setHelped] = useState(!!left?.helped);
+  useKeep(frame, { tree, game, helped });
   const rival = isRival(step);
   /** An earlier position the player looks at during a game with a rival. */
   const [view, setView] = useState<string | null>(null);
@@ -54,9 +56,10 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
     setView(null);
     setTree(played);
     if (!mine) return;
+    setHelped(false);
     void keepMove(
       { id: game, source: 'maia', playedAt: new Date().toISOString(), side: step.side, opponent: `Maia-3 ${step.rating}`, result: '*' },
-      [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted: false }],
+      [{ fen: node.fen, uci: next.move!.uci, san: next.move!.san, after: next.fen, assisted: helped }],
     );
   };
 
@@ -91,6 +94,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
   const restart = () => {
     setView(null);
     setGame(makeId());
+    setHelped(false);
     setTree(createTree(step.fen));
   };
 
@@ -106,7 +110,7 @@ export function Sparring({ step, frame }: { step: PlayStep; frame: Frame }) {
       orientation={step.side}
       staged
       alone={rival}
-      sandbox={!rival || !!end}
+      onSandbox={() => !end && frame.keep({ tree, game, helped: true })}
       game={() => story.game([], lineOf(look))}
       board={<StageBoard scene={frame.scene} fen={shown.fen} lastMove={squares((shown.move ?? story.last)?.uci)} orientation={step.side} onMove={play} locked={!mine || !!end || !!view} />}
       tools={[

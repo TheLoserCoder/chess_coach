@@ -1,3 +1,4 @@
+import { createTree, playMove } from '../src/lib/tree';
 import { move } from './helpers';
 import { expect, test, type Page } from './test';
 
@@ -123,9 +124,44 @@ test('a lesson brings its game to the sandbox from the first move', async ({ pag
   await expect(page.getByRole('button', { name: 'Вперёд', exact: true })).toBeEnabled();
 });
 
-test('a game on the clock does not offer the sandbox', async ({ page }) => {
+test('a game on the clock waits while its position is in the sandbox', async ({ page }) => {
+  // The player is to move with the clock running.
+  const tree = ['e4', 'e5', 'Nf3', 'Nc6'].reduce((all, san) => playMove(all, san)!, createTree());
+  const game = { id: `test-${Date.now()}`, control: { minutes: 5, increment: 0 }, side: 'white', rating: 1100, tree, left: { white: 200_000, black: 250_000 }, end: null };
   await page.goto('/');
-  await page.getByRole('button', { name: /5\+0/ }).click();
-  await expect(page.locator('.clock')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Открыть в лаборатории' })).toHaveCount(0);
+  await page.evaluate((game) => localStorage.setItem('match', JSON.stringify(game)), game);
+  await page.goto('/#/match');
+  await page.getByRole('button', { name: 'Продолжить' }).click();
+  await page.getByRole('button', { name: 'Открыть в лаборатории' }).click();
+  await expect(page.locator('.move')).toHaveText(['e4', 'e5', /f3/, /c6/]);
+  const left = () => page.evaluate(() => JSON.parse(localStorage.getItem('match')!).left.white as number);
+  const before = await left();
+  expect(before).toBeLessThan(200_000);
+  await page.waitForTimeout(1000);
+  await page.goBack();
+  await expect(page.getByText('Часы стоят.')).toBeVisible();
+  expect(await left()).toBe(before);
+  await page.getByRole('button', { name: 'Продолжить' }).click();
+  const sent = page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/api/games'));
+  await move(page, 'f1b5', 'white');
+  expect((await sent).postData()).toContain('"assisted":true');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('match')!).helped)).toBe(false);
+});
+
+test('an exam waits on the same line while its position is in the sandbox', async ({ page }) => {
+  await page.goto('/#/lessons/scholars-mate?side=white&part=exam');
+  await page.locator('.module-part .row-link').first().click();
+  const flask = page.getByRole('button', { name: 'Открыть в лаборатории' });
+  await expect(page.getByText('1 / 5')).toBeVisible();
+  // A shown move is a mistake, and it stays one.
+  await page.getByRole('button', { name: 'Показать ход' }).click();
+  const place = () => page.evaluate(() => JSON.stringify(Object.values(JSON.parse(localStorage.getItem('places')!)['scholars-mate']).map((item) => (item as { spot: unknown }).spot)));
+  await expect.poll(place).toContain('"mistakes":1');
+  const before = await place();
+  await flask.click();
+  await expect(page.getByRole('tab', { name: 'Анализ' })).toHaveAttribute('aria-selected', 'true');
+  await page.goBack();
+  await expect(page.getByText('1 / 5')).toBeVisible();
+  await expect(flask).toBeVisible();
+  expect(await place()).toBe(before);
 });

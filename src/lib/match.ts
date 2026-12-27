@@ -23,6 +23,8 @@ export interface Match {
   /** Milliseconds left at the start of the current move. */
   left: Record<Side, number>;
   end: { by: Ending; result: Result } | null;
+  /** The game was opened in the sandbox since the player's last move, so the next one is not only their own. */
+  helped?: boolean;
 }
 
 export const CONTROLS: Control[] = [
