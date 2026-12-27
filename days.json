@@ -1,0 +1,1025 @@
+{
+  "days": [
+    {
+      "id": "three-questions",
+      "title": "Три вопроса перед ходом",
+      "text": "Учимся видеть угрозу раньше, чем она сработала. Детский мат для этого лучший пример: одна угроза, один точный ответ.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "why-bad"},
+        {"kind": "opening", "course": "scholars-mate", "lesson": "defend"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-see"},
+        {"kind": "puzzles", "title": "Мат в один ход", "theme": "mateIn1", "count": 5}
+      ]
+    },
+    {
+      "id": "opening-rules",
+      "title": "Три задачи дебюта",
+      "text": "В любом дебюте дел всего три: занять центр, вывести фигуры и спрятать короля. Сегодня первые две задачи и мат Легаля, который получает тот, кто развился быстрее.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-three"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-centre"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-develop"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "fork",
+      "title": "Вилка",
+      "text": "Конь прыгает на d4 и нападает сразу на ферзя и поле c2. Тот же приём разбираем отдельно и ищем в задачах.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "jump"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-fork"},
+        {"kind": "puzzles", "title": "Вилки", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "tempo",
+      "title": "Темп дороже пешки",
+      "text": "В дебюте жертвуем пешку ради центра и гоним ферзя. Нимцович показывает, чем кончается погоня за пешками, когда король ещё в центре.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "c3"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-tempo"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "safe-king",
+      "title": "Король дома, ферзь не спешит",
+      "text": "Король в центре попадает под открытые линии, а ранний ферзь дарит сопернику ходы развития. Обе ошибки наказывают одинаково: выводят фигуры с нападением.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-king"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-queen"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "centre",
+      "title": "Пешки в центре",
+      "text": "Пешки, захватившие центр, отнимают поля у чужих фигур. Сначала это видно в дебюте, потом у Тарраша, а в задачах фигуре уже некуда уйти.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "d3"},
+        {"kind": "strategy", "course": "tarrasch", "lesson": "r-centre"},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "greedy-pawn",
+      "title": "Жадность и слабые ходы",
+      "text": "Пешку берут, когда посчитали ответ, а ходы соперника не повторяют вслепую. Сегодня две старые ловушки на эту тему и правило для незнакомого дебюта.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-greed"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-weak"},
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-unknown"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "pin",
+      "title": "Связка",
+      "text": "За белых выигрываем коня f6, который не может уйти: за ним стоит ферзь. Потом учимся видеть любую связку, и настоящую, и мнимую.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "w-line"},
+        {"kind": "opening", "course": "scholars-mate", "lesson": "w-trap-pin"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-pin"},
+        {"kind": "puzzles", "title": "Связки", "theme": "pin", "count": 4}
+      ]
+    },
+    {
+      "id": "four-questions",
+      "title": "Четыре вопроса на ход",
+      "text": "Знать тактику мало: в партии никто не скажет, что удар есть. Сегодня порядок мыслей на каждый ход и партия, где чемпион мира пропустил последнюю проверку.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-why"},
+        {"kind": "tactics", "course": "practice-play", "lesson": "p-order"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "opponent-idea",
+      "title": "Чего хочет соперник",
+      "text": "Перед своим ходом спрашиваем, что задумал другой. Сначала разбираем все угрозы на f7, потом учимся у Нимцовича срывать план заранее.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "antidote-mate"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-prophylaxis"},
+        {"kind": "puzzles", "title": "Найти защиту", "theme": "defensiveMove", "count": 4}
+      ]
+    },
+    {
+      "id": "five-answers",
+      "title": "Пять ответов на угрозу",
+      "text": "Угрозу можно взять, обойти, защитить, перекрыть или встретить своей угрозой. Сегодня учимся перебирать все пять ответов и выбирать тот, что заодно делает что-то для нас.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "defence", "lesson": "d-two"},
+        {"kind": "tactics", "course": "defence", "lesson": "d-threat"},
+        {"kind": "puzzles", "title": "Единственная защита", "theme": "defensiveMove", "count": 5}
+      ]
+    },
+    {
+      "id": "after-opening",
+      "title": "Дебют кончился: что дальше",
+      "text": "Пять вопросов к позиции помогают выбрать план. Смотрим на них в знакомом дебюте, а потом доигрываем его против Maia.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "scholars-mate", "lesson": "middlegame"},
+        {"kind": "strategy", "course": "strategy", "lesson": "s-plan"},
+        {"kind": "game", "course": "scholars-mate", "lesson": "game-e4"},
+        {"kind": "play", "course": "scholars-mate", "lesson": "spar-a"},
+        {"kind": "puzzles", "title": "Взять то, что стоит без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "first-mates",
+      "title": "Довести до мата",
+      "text": "Выигранную партию надо уметь закончить. Ферзь и ладья матуют одинокого короля по простым правилам, без лишних шахов.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "endgame", "course": "mates", "lesson": "m-rules"},
+        {"kind": "endgame", "course": "mates", "lesson": "m-queen"},
+        {"kind": "endgame", "course": "mates", "lesson": "m-rook"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 4}
+      ]
+    },
+    {
+      "id": "square-rule",
+      "title": "Король в эндшпиле и правило квадрата",
+      "text": "Когда фигур мало, король сам становится бойцом. Правило квадрата без расчёта отвечает, догонит ли он проходную пешку.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rules"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-square"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 4}
+      ]
+    },
+    {
+      "id": "gambit-pawn",
+      "title": "Брать ли гамбитную пешку",
+      "text": "Гамбит меняет пешку на ходы развития. Сегодня видно обе стороны: как пешку вернуть и уравнять, и как Морфи наказывает того, кто её удерживает.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "opening-principles", "lesson": "op-gambit"},
+        {"kind": "game", "course": "opening-principles", "lesson": "op-game-morphy"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
+      "id": "f7",
+      "title": "Слабое поле f7",
+      "text": "Начинаем контратаку Тракслера: чёрные отдают f7 и сами бьют по f2. Эти два поля слабее всех в начале партии, потому что их защищает только король.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "traxler", "lesson": "what-is-it"},
+        {"kind": "opening", "course": "traxler", "lesson": "first-moves"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-f7"},
+        {"kind": "puzzles", "title": "Удар по f7 и f2", "theme": "attackingF2F7", "count": 4}
+      ]
+    },
+    {
+      "id": "king-hunt",
+      "title": "Охота на короля",
+      "text": "Белый король вышел из-за пешек, и чёрные гонят его шахами. Линию учим, удары ищем сами, потом смотрим партию, где король прошёл через всю доску.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "traxler", "lesson": "king-e1"},
+        {"kind": "tactics", "course": "traxler", "lesson": "king-hunt"},
+        {"kind": "game", "course": "traxler", "lesson": "game-hunt"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 4}
+      ]
+    },
+    {
+      "id": "skewer",
+      "title": "Сквозной удар",
+      "text": "Король уходит из-под шаха, а за ним стоит фигура. В Тракслере белый король сам выходит вперёд, поэтому такие удары надо видеть сразу.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "traxler", "lesson": "king-e3"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-skewer"},
+        {"kind": "puzzles", "title": "Сквозной удар", "theme": "skewer", "count": 3}
+      ]
+    },
+    {
+      "id": "no-mate-yet",
+      "title": "Атака не дала мата",
+      "text": "Белые защитились лучшим ходом. Учимся не бросать атаку и не спешить: называем, что дал дебют, и выбираем, на что давить.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "opening", "course": "traxler", "lesson": "king-g1"},
+        {"kind": "strategy", "course": "traxler", "lesson": "strategy"},
+        {"kind": "strategy", "course": "traxler", "lesson": "what-we-get"},
+        {"kind": "play", "course": "traxler", "lesson": "spar-hunt"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "opening-check",
+      "title": "Проверка дебютных правил",
+      "text": "Десять ударов из первых пятнадцати ходов настоящих партий и две партии без подсказок. Мерка одна: к десятому ходу пешка в центре, лёгкие фигуры в игре, король за пешками.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "tactics", "course": "opening-principles", "lesson": "op-mix"},
+        {"kind": "play", "course": "opening-principles", "lesson": "op-play"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "opposition",
+      "title": "Оппозиция",
+      "text": "Король и пешка против короля: главный эндшпиль, к которому сводятся остальные. Всё решает, кто из королей должен ходить, когда они стоят друг против друга.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-opposition"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 4}
+      ]
+    },
+    {
+      "id": "clock-and-review",
+      "title": "Время и разбор своей партии",
+      "text": "Первая ступень пройдена. Прежде чем идти дальше, две привычки на всю жизнь: тратить время там, где оно нужно, и доставать из каждой проигранной партии один вывод.",
+      "stage": "Не зевать и развиваться",
+      "parts": [
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-time"},
+        {"kind": "strategy", "course": "practice-play", "lesson": "p-analysis"},
+        {"kind": "tactics", "course": "practice-play", "lesson": "p-mix"},
+        {"kind": "play", "course": "practice-play", "lesson": "p-play"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "attraction",
+      "title": "Завлечение",
+      "text": "В шотландском гамбите слон бьёт на f7, и король вынужден выйти под удар. Это завлечение: фигуру соперника ставят туда, где ей плохо.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "scotch-gambit", "lesson": "g-what"},
+        {"kind": "opening", "course": "scotch-gambit", "lesson": "g-bc5"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-lure", "steps": ["t-lure-what", "t-lure-q-1", "t-lure-q-2", "t-lure-q-3", "t-lure-q-4", "t-lure-q-5"]},
+        {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 4}
+      ]
+    },
+    {
+      "id": "deflection",
+      "title": "Отвлечение",
+      "text": "Защитника уводят с его поста, и то, что он охранял, остаётся без защиты. Начинаем с быстрых ловушек шотландского гамбита.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "scotch-gambit", "lesson": "g-traps"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-lure", "steps": ["t-lure-legal", "t-lure-greco", "t-lure-p-1", "t-lure-p-2", "t-lure-p-3", "t-lure-p-4", "t-lure-p-5"]},
+        {"kind": "puzzles", "title": "Отвлечение", "theme": "deflection", "count": 4}
+      ]
+    },
+    {
+      "id": "open-e-file",
+      "title": "Король застрял в центре",
+      "text": "Рокируем и открываем линию e, пока чужой король ещё на e8. Нежметдинов показывает, чем стоит заплатить за такую линию.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "scotch-gambit", "lesson": "g-nf6"},
+        {"kind": "strategy", "course": "scotch-gambit", "lesson": "g-strategy"},
+        {"kind": "game", "course": "nezhmetdinov", "lesson": "nz-center"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "discovered",
+      "title": "Вскрытое нападение",
+      "text": "Фигура уходит и открывает удар другой. Начинаем с ловушки, где ферзь покинул f3, и на d1 сразу мат.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "scholars-mate", "lesson": "trap-queen-d1"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-discovered"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "defender",
+      "title": "Убрать защитника",
+      "text": "Венский гамбит начинается с того, что пешка гонит коня f6, главного защитника короля. Потом учимся снимать защитника любой фигурой.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "vienna", "lesson": "vw-what"},
+        {"kind": "opening", "course": "vienna", "lesson": "vw-exf4"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-defender"},
+        {"kind": "puzzles", "title": "Убрать защитника", "theme": "capturingDefender", "count": 3}
+      ]
+    },
+    {
+      "id": "f-file",
+      "title": "Атака по линии f",
+      "text": "Чёрные защитили пешку e5, и мы открываем линию f. Смотрим, что делать с ней после дебюта и как этим гамбитом выигрывал Шпильман.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "vienna", "lesson": "vw-d6"},
+        {"kind": "strategy", "course": "vienna", "lesson": "vw-strategy"},
+        {"kind": "tactics", "course": "vienna", "lesson": "vw-tasks"},
+        {"kind": "game", "course": "vienna", "lesson": "vw-game-spielmann"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "key-squares",
+      "title": "Ключевые поля и ладейная пешка",
+      "text": "У каждой пешки есть поля, заняв которые король проводит её в ферзи. У ладейной пешки таких полей почти нет, поэтому с ней так часто спасаются.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-key"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-pawn"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "double-check",
+      "title": "Двойной шах",
+      "text": "Северный гамбит отдаёт две пешки, чтобы напасть раньше, чем соперник разовьётся. Тактика дня самая быстрая: от двойного шаха нельзя закрыться, король обязан отойти.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "danish", "lesson": "dw-what"},
+        {"kind": "opening", "course": "danish", "lesson": "dw-line"},
+        {"kind": "strategy", "course": "danish", "lesson": "dw-plan"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-double-check"},
+        {"kind": "puzzles", "title": "Двойной шах", "theme": "doubleCheck", "count": 3}
+      ]
+    },
+    {
+      "id": "two-bishops",
+      "title": "Два слона в атаке",
+      "text": "В северном гамбите белые слоны вместе бьют на f7 и g7. Когда чужой король уходит в длинную рокировку, два слона ставят мат Бодена, крест-накрест.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "danish", "lesson": "dw-line2"},
+        {"kind": "game", "course": "danish", "lesson": "dw-game-mieses"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-boden"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "initiative",
+      "title": "Пешка за темпы",
+      "text": "Гамбит Эванса учит считать не пешки, а темпы. Линия, план после неё, удары и «вечнозелёная» партия Андерсена.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "evans", "lesson": "ew-what"},
+        {"kind": "opening", "course": "evans", "lesson": "ew-line"},
+        {"kind": "strategy", "course": "evans", "lesson": "ew-plan"},
+        {"kind": "tactics", "course": "evans", "lesson": "ew-puz"},
+        {"kind": "game", "course": "evans", "lesson": "ew-game-evergreen"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "give-back",
+      "title": "Вернуть лишнее",
+      "text": "Вчера пешку отдавали за темпы. Сегодня смотрим с другой стороны: взятую пешку возвращают, чтобы погасить атаку, а лишнюю фигуру доводят до победы разменами.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "defence", "lesson": "d-return"},
+        {"kind": "opening", "course": "defence", "lesson": "d-centre"},
+        {"kind": "strategy", "course": "defence", "lesson": "d-simplify"},
+        {"kind": "tactics", "course": "defence", "lesson": "d-mix"},
+        {"kind": "play", "course": "defence", "lesson": "d-play"},
+        {"kind": "puzzles", "title": "Единственная защита", "theme": "defensiveMove", "count": 3}
+      ]
+    },
+    {
+      "id": "open-file",
+      "title": "Открытая линия",
+      "text": "Королевский гамбит открывает линию f, а открытая линия это дорога для ладьи. У Алехина по ней идут сразу три тяжёлые фигуры, в задачах она кончается матом на последней горизонтали.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "kings-gambit", "lesson": "kw-what"},
+        {"kind": "opening", "course": "kings-gambit", "lesson": "kw-line"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-file"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-back"},
+        {"kind": "puzzles", "title": "Последняя горизонталь", "theme": "backRankMate", "count": 3}
+      ]
+    },
+    {
+      "id": "smothered",
+      "title": "Спёртый мат",
+      "text": "Короля душат собственные фигуры, а мат ставит конь. Продолжаем гамбит Эванса и смотрим старую ловушку, где жадность кончается именно так.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "evans", "lesson": "ew-ba5"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-trap-shilling"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-smothered"},
+        {"kind": "puzzles", "title": "Спёртый мат", "theme": "smotheredMate", "count": 3}
+      ]
+    },
+    {
+      "id": "patterns-1",
+      "title": "Узнать мат с первого взгляда",
+      "text": "Готовые схемы экономят время: удар виден сразу, без долгого счёта. Сегодня удары королевского гамбита, мат Анастасии и арабский мат.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "kings-gambit", "lesson": "kw-t-win"},
+        {"kind": "strategy", "course": "kings-gambit", "lesson": "kw-plan"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-patterns", "steps": ["t-an-p-1", "t-an-p-2", "t-an-p-3", "t-an-p-4", "t-ar-p-1", "t-ar-p-2", "t-ar-p-3", "t-ar-p-4"]},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "outside-passer",
+      "title": "Отдалённая проходная и прорыв",
+      "text": "Проходная на краю уводит чужого короля от остальных пешек. А если проходной нет, её создают прорывом, отдав одну или две пешки.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-outside"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-break"},
+        {"kind": "puzzles", "title": "Далеко продвинутая пешка", "theme": "advancedPawn", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-when",
+      "title": "Когда можно атаковать",
+      "text": "Атака получается не из желания, а из признаков в позиции. Называем их и смотрим первый: Морфи обгоняет соперника в развитии и играет каждым ходом с темпом.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-how"},
+        {"kind": "tactics", "course": "attack", "lesson": "a-lead"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-centre",
+      "title": "Король не успел рокировать",
+      "text": "Пока король соперника в центре, линии важнее пешек. Керес отдаёт пешку, потом две фигуры, и король не успевает уйти.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-centre"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-count",
+      "title": "Счёт у короля",
+      "text": "Перед жертвой считаем, сколько фигур атакует и сколько защищает. Алехин сначала подводит ферзя, коня и ладью, и только потом бьёт.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-count"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-hook",
+      "title": "Открыть линию пешкой",
+      "text": "Пешка у короля, ушедшая вперёд, это крючок: за него цепляется наша пешка и вскрывает линию для ладьи. Так Маршалл разбил Берна.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-hook"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-lift",
+      "title": "Ладья идёт в атаку",
+      "text": "Ладья попадает к королю не только по открытой линии, но и по третьему ряду. Керес так переводит ладью и бьёт по пешке g7.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-lift"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-closed",
+      "title": "Центр закрыт: все на фланг",
+      "text": "Когда центр закрыт, встречного удара там нет, и фигуры можно спокойно переводить к королю. Фишер делает это ход за ходом и кончает жертвой ферзя.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-closed"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "plan-questions",
+      "title": "Три вопроса после дебюта",
+      "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-three"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-lead"},
+        {"kind": "play", "course": "plans", "lesson": "p-play", "steps": ["p-play-evans"]},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-a-1", "p-task-a-2", "p-task-a-3"]},
+        {"kind": "puzzles", "title": "Удар по f7", "theme": "attackingF2F7", "count": 4}
+      ]
+    },
+    {
+      "id": "chain",
+      "title": "Пешечная цепь",
+      "text": "Во французской защите цепь d4 и e5 решает, где кому играть. Берём пространство гамбитом крыла, а у Нимцовича учимся бить цепь и блокировать её.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "french", "lesson": "f-what"},
+        {"kind": "opening", "course": "french", "lesson": "f-gambit"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-chain"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-wedge",
+      "title": "Клин и рычаги",
+      "text": "Пешечная цепь показывает, где играть: чёрные во французской бьют по её основанию на d4, а в староиндийской обе стороны атакуют там, куда смотрят их пешки.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-wedge"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-chain"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-b-1", "p-task-b-2", "p-task-b-3"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "greek-gift",
+      "title": "Жертва слона на h7",
+      "text": "Клин на e5 отнимает у коня поле f6, и слон может бить на h7. Разбираем, когда жертва работает, и считаем её до конца.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "french", "lesson": "f-traps"},
+        {"kind": "strategy", "course": "french", "lesson": "f-strategy"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mate-gift"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "bad-bishop",
+      "title": "Хороший и плохой слон",
+      "text": "Свои пешки могут запереть своего же слона. За чёрных во французской это главный вопрос, и ответов на него несколько.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "french", "lesson": "r-what"},
+        {"kind": "opening", "course": "french", "lesson": "r-exd5"},
+        {"kind": "strategy", "course": "french", "lesson": "r-strategy"},
+        {"kind": "strategy", "course": "strategy", "lesson": "s-bishop"},
+        {"kind": "puzzles", "title": "Слоновый эндшпиль", "theme": "bishopEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "bishop-endings",
+      "title": "Когда лишней пешки мало",
+      "text": "Слон не того цвета не выгонит короля из угла, а разноцветные слоны держат ничью и без двух пешек. Заодно сравним слона и коня в эндшпиле.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-wrong-bishop"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-opposite-bishops"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-knight-bishop"},
+        {"kind": "puzzles", "title": "Слоновый эндшпиль", "theme": "bishopEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-symmetry",
+      "title": "Нарушить симметрию",
+      "text": "В разменной французской пешки стоят одинаково, и план нужно придумать самому. Алехин бросает вперёд пешки королевского фланга, а Карпов в спокойной позиции находит новую работу худшей фигуре.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-sym"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-worst"},
+        {"kind": "play", "course": "plans", "lesson": "p-play", "steps": ["p-play-sym"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 6}
+      ]
+    },
+    {
+      "id": "weak-point",
+      "title": "Давить на слабое место",
+      "text": "Слон белых ушёл с c1, и пешка b2 осталась без защиты. Находим слабость, нападаем на неё и заставляем соперника защищаться.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "london", "lesson": "l-what"},
+        {"kind": "opening", "course": "london", "lesson": "l-e3"},
+        {"kind": "strategy", "course": "london", "lesson": "l-strategy"},
+        {"kind": "tactics", "course": "london", "lesson": "l-tasks"},
+        {"kind": "puzzles", "title": "Взять то, что стоит без защиты", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "active-rook",
+      "title": "Ладья в чужом лагере",
+      "text": "В лондоне ферзи встают друг против друга и могут рано разменяться, тогда многое решают ладьи. Их лучшие места: седьмая горизонталь и поле позади проходной пешки.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "london", "lesson": "l-c3"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-seventh"},
+        {"kind": "endgame", "course": "tarrasch", "lesson": "r-rook"},
+        {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "rook-activity",
+      "title": "Активная ладья важнее пешки",
+      "text": "В ладейном эндшпиле ладья должна нападать, а не сторожить. Капабланка отдаёт две пешки, чтобы король и ладья вошли в чужой лагерь, и выигрывает.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-active"},
+        {"kind": "game", "course": "endgames", "lesson": "e-game-capablanca"},
+        {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "lucena-philidor",
+      "title": "Мост и третья горизонталь",
+      "text": "Две позиции, которые решают большинство ладейных окончаний с лишней пешкой. Позиция Лусены выигрывает мостом, позиция Филидора держит ничью.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-lucena"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-philidor"},
+        {"kind": "puzzles", "title": "Ладейный эндшпиль", "theme": "rookEndgame", "count": 4}
+      ]
+    },
+    {
+      "id": "space",
+      "title": "Простор и теснота",
+      "text": "Против 2...Nf6 белые занимают центр и гоняют коня. У кого меньше места, тому труднее ходить, и его фигуры чаще попадаются.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "scandinavian", "lesson": "s-nf6"},
+        {"kind": "strategy", "course": "tarrasch", "lesson": "r-cramped"},
+        {"kind": "strategy", "course": "scandinavian", "lesson": "s-strategy"},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 4}
+      ]
+    },
+    {
+      "id": "plan-space",
+      "title": "Больше места: атака на фланге",
+      "text": "У кого больше места, тот не меняет фигуры и атакует. Против крепости в скандинавской белые рокируют в длинную сторону и идут пешками, а при неподвижном центре хватает коня на e5 и ферзя на линии h.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-tri"},
+        {"kind": "strategy", "course": "plans", "lesson": "p-pyramid"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-c-1", "p-task-c-2", "p-task-c-3"]},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "outpost",
+      "title": "Форпост",
+      "text": "Чёрные сыграли ...e5, и поле d5 больше не защитить пешкой. Коня оттуда не прогнать, он бьёт во все стороны, и вилки появляются сами.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "najdorf", "lesson": "w-what"},
+        {"kind": "opening", "course": "najdorf", "lesson": "w-e5"},
+        {"kind": "strategy", "course": "strategy", "lesson": "s-outpost"},
+        {"kind": "puzzles", "title": "Вилки", "theme": "fork", "count": 3}
+      ]
+    },
+    {
+      "id": "opposite-castling",
+      "title": "Кто первый у короля",
+      "text": "Короли рокировали в разные стороны, и начинается гонка. Расстановка против Дракона, пешечный штурм и партия, где Фишер вскрыл линию h.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "dragon", "lesson": "w-what"},
+        {"kind": "opening", "course": "dragon", "lesson": "w-setup"},
+        {"kind": "strategy", "course": "strategy", "lesson": "s-storm"},
+        {"kind": "game", "course": "dragon", "lesson": "w-game-fischer"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "plan-sicilian",
+      "title": "Гонка в сицилианской",
+      "text": "Та же гонка глазами чёрных: линия c, кони на ферзевом фланге и жертва качества на c3. Каждый ход должен приближать вас к белому королю.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "plans", "lesson": "p-sic"},
+        {"kind": "tactics", "course": "plans", "lesson": "p-tasks", "steps": ["p-task-d-1", "p-task-d-2", "p-task-d-3"]},
+        {"kind": "puzzles", "title": "Атака на ферзевом фланге", "theme": "queensideAttack", "count": 4}
+      ]
+    },
+    {
+      "id": "passed-pawn",
+      "title": "Проходная пешка",
+      "text": "В контргамбите Альбина чёрная пешка уже на седьмом ходу превращается в коня. Нимцович учит продвигать проходную и держать чужую под замком.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "queens-gambit", "lesson": "b-what"},
+        {"kind": "opening", "course": "tactics", "lesson": "t-trap-lasker"},
+        {"kind": "strategy", "course": "nimzo", "lesson": "n-passed"},
+        {"kind": "puzzles", "title": "Проходная пешка", "theme": "advancedPawn", "count": 3}
+      ]
+    },
+    {
+      "id": "queen-vs-pawn",
+      "title": "Фигура против пешки",
+      "text": "Ферзь выигрывает у пешки на предпоследней горизонтали, кроме ладейной и слоновой. Ладья справляется с пешкой, когда свой король успевает на помощь.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-queen-pawn"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-rook-vs-pawn"},
+        {"kind": "puzzles", "title": "Ферзевый эндшпиль", "theme": "queenEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "isolated-pawn",
+      "title": "Изолированная пешка",
+      "text": "Она даёт линии и активность, но в эндшпиле её приходится защищать. Играем против неё в северном гамбите, потом за обе стороны у Тарраша.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "danish", "lesson": "db-line"},
+        {"kind": "strategy", "course": "danish", "lesson": "db-plan"},
+        {"kind": "strategy", "course": "tarrasch", "lesson": "r-iqp"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "two-weaknesses",
+      "title": "Две слабости",
+      "text": "Одну слабость соперник защитит. Вторая на другом фланге растягивает оборону, а передача хода ставит его в цугцванг. Так Рубинштейн выигрывает равный на вид пешечный эндшпиль.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-triangle"},
+        {"kind": "endgame", "course": "endgames", "lesson": "e-two-weaknesses"},
+        {"kind": "game", "course": "endgames", "lesson": "e-game-rubinstein"},
+        {"kind": "puzzles", "title": "Пешечный эндшпиль", "theme": "pawnEndgame", "count": 3}
+      ]
+    },
+    {
+      "id": "intermezzo",
+      "title": "Промежуточный ход",
+      "text": "Прежде чем брать, посмотрите, нет ли шаха или угрозы сильнее. В гамбите против лондона так возвращают материал: сначала шах с a5, потом взятие слона.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "london", "lesson": "l-gb-what"},
+        {"kind": "opening", "course": "london", "lesson": "l-gb-b5"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-zwischenzug"},
+        {"kind": "puzzles", "title": "Промежуточный ход", "theme": "intermezzo", "count": 3}
+      ]
+    },
+    {
+      "id": "endgame-check",
+      "title": "Проверка эндшпиля",
+      "text": "Двенадцать позиций на все темы эндшпиля и учебные окончания против соперника. Перед каждым ходом вспомните, какое правило здесь работает.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "endgame", "course": "endgames", "lesson": "e-mix"},
+        {"kind": "play", "course": "endgames", "lesson": "e-play"},
+        {"kind": "puzzles", "title": "Эндшпиль", "theme": "endgame", "count": 3}
+      ]
+    },
+    {
+      "id": "never-resign",
+      "title": "Хуже не значит проиграно",
+      "text": "Эванс спасает партию без фигуры патом, Петросян отдаёт ладью ради защиты, а Фишер показывает обратное: как перевес превращают в победу без приключений.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "defence", "lesson": "d-swindle"},
+        {"kind": "game", "course": "defence", "lesson": "d-game-petrosian"},
+        {"kind": "game", "course": "defence", "lesson": "d-game-fischer"},
+        {"kind": "puzzles", "title": "Спасти партию", "theme": "equality", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-method",
+      "title": "Четыре шага перед ходом",
+      "text": "Расчёт это порядок вопросов. Разбираем его и первый приём: список всех шахов, взятий и угроз, из которого Маршалл достал самый знаменитый ход ферзём.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-how"},
+        {"kind": "tactics", "course": "calculation", "lesson": "c-cand"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-last-move",
+      "title": "Что изменил последний ход",
+      "text": "Каждый ход соперника что-то открывает и что-то бросает. Наказываем шесть ошибок, которые люди вашей силы делают чаще всего.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-last"},
+        {"kind": "puzzles", "title": "Фигура без защиты", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-threat",
+      "title": "Чем он грозит",
+      "text": "Даём сопернику в уме второй ход подряд и смотрим, что он сделает. Три дебютные позиции и задачи, где нужно найти защиту.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-threat"},
+        {"kind": "puzzles", "title": "Точная защита", "theme": "defensiveMove", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-greed",
+      "title": "Почему он это отдаёт",
+      "text": "Перед взятием считаем до конца: какие фигуры встанут на одну линию и как наша фигура вернётся домой.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-greed"},
+        {"kind": "puzzles", "title": "Поймать фигуру", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-two",
+      "title": "Два-три хода в уме",
+      "text": "Первая ступень лестницы расчёта: короткие варианты, которые нужно увидеть целиком до первого хода.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l2"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-zwischen",
+      "title": "Брать обратно не обязательно",
+      "text": "Лилиенталь не стал спасать ферзя от Капабланки и взял коня. Учимся спрашивать, обязаны ли мы отвечать на удар.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-zw"},
+        {"kind": "puzzles", "title": "Промежуточный ход", "theme": "intermezzo", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-quiet",
+      "title": "Считать на ход дальше",
+      "text": "Шахи кончились, выигрыша не видно. Рети смотрит на ход дальше и находит тихий ход, который рвёт связь между защитниками.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-end"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-three",
+      "title": "Три хода в уме",
+      "text": "Вторая ступень лестницы: три точных хода с ответами соперника. Решение называем целиком, потом ходим.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l3"},
+        {"kind": "puzzles", "title": "Мат в три хода", "theme": "mateIn3", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-eval",
+      "title": "Где остановиться и оценить",
+      "text": "Вариант кончается не на шахе, а на оценке: короли, активность, материал. Фишер берёт слона вместо ладьи, и соперник сдаётся при лишней фигуре.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-eval"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
+      "id": "intuitive-sacrifice",
+      "title": "Жертва без расчёта до конца",
+      "text": "Таль отдавал фигуру, когда видел не мат, а трудности для соперника. Гамбит Alien построен на том же: движок против, а защищаться человеку трудно.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "caro-kann", "lesson": "w-alien"},
+        {"kind": "game", "course": "tal", "lesson": "tl-intuit"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "hunt-nezhmetdinov",
+      "title": "Нежметдинов охотится на короля",
+      "text": "Четыре правила его атаки и партия, где он оставил ферзя под боем. Перед ней повторяем ту же мысль в Тракслере: король вышел, и его догоняют.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "traxler", "lesson": "king-other"},
+        {"kind": "strategy", "course": "nezhmetdinov", "lesson": "nz-who"},
+        {"kind": "game", "course": "nezhmetdinov", "lesson": "nz-hunt"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "exchange-sacrifice",
+      "title": "Жертва качества",
+      "text": "Ладью отдают за лёгкую фигуру, если та держит всю защиту. В Драконе это ладья на c3, у Нежметдинова та же мысль в партии против Таля.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "dragon", "lesson": "b-what"},
+        {"kind": "strategy", "course": "dragon", "lesson": "b-strategy"},
+        {"kind": "game", "course": "nezhmetdinov", "lesson": "nz-exch"},
+        {"kind": "puzzles", "title": "Завлечение", "theme": "attraction", "count": 3}
+      ]
+    },
+    {
+      "id": "storm",
+      "title": "Пешечный штурм",
+      "text": "Пешки идут вперёд, чтобы открыть линии фигурам. Чёрные в Драконе не спешат, а Таль показывает, как штурм сочетают с прорывом в центре.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "dragon", "lesson": "w-slow"},
+        {"kind": "strategy", "course": "dragon", "lesson": "w-strategy"},
+        {"kind": "game", "course": "tal", "lesson": "tl-storm"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "bishops-f2",
+      "title": "Слоны бьют по f2",
+      "text": "Гамбит Руссо отдаёт пешку f за центр и открытые линии. В партии Таля со Спасским два слона доводят такую игру до удара на f2.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "rousseau", "lesson": "r-what"},
+        {"kind": "opening", "course": "rousseau", "lesson": "r-ng1"},
+        {"kind": "game", "course": "tal", "lesson": "tl-bishops"},
+        {"kind": "puzzles", "title": "Удар по f7 и f2", "theme": "attackingF2F7", "count": 3}
+      ]
+    },
+    {
+      "id": "queen-sacrifice",
+      "title": "Ферзь за две фигуры",
+      "text": "Иногда две дружные фигуры сильнее ферзя. Смотрим, как Нежметдинов решился на это без мата в конце, а перед этим учим дерзкий ответ на 2.Nf3.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "opening", "course": "latvian", "lesson": "l-what"},
+        {"kind": "opening", "course": "latvian", "lesson": "l-nxe5"},
+        {"kind": "game", "course": "nezhmetdinov", "lesson": "nz-queen"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-wedge",
+      "title": "Тихий ход в атаке",
+      "text": "Сильнейший ход атаки не всегда шах. Фишер ставит ладью под бой, чтобы пешка соперника не закрыла диагональ.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-wedge"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-defender",
+      "title": "Главный защитник",
+      "text": "У короля обычно один главный защитник. Спасский находит его у Петросяна и сгоняет любой ценой.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-defender"},
+        {"kind": "puzzles", "title": "Убрать защитника", "theme": "capturingDefender", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-real",
+      "title": "Настоящая жертва",
+      "text": "Бывает жертва, которую нельзя досчитать до конца. Смотрим, на что опирался Спасский, когда отдавал коня Бронштейну.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-real"},
+        {"kind": "puzzles", "title": "Жертвы", "theme": "sacrifice", "count": 4}
+      ]
+    },
+    {
+      "id": "calc-four",
+      "title": "Три хода: задачи труднее",
+      "text": "Третья ступень лестницы: те же три хода, но задачи труднее. Запишите решение до первого хода и сравните.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-l4"},
+        {"kind": "puzzles", "title": "Длинные варианты", "theme": "long", "count": 4}
+      ]
+    },
+    {
+      "id": "attack-mix",
+      "title": "Атака без подсказки",
+      "text": "Задачи на атаку вперемешку, тема не названа. В конце партии из разобранных позиций против соперника вашей силы.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-mix-1"},
+        {"kind": "play", "course": "attack", "lesson": "a-play"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "calc-mix",
+      "title": "Удар или защита",
+      "text": "Как в партии: неизвестно, нужно ли здесь бить или защищаться. Сначала вопрос о сопернике, потом кандидаты.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "calculation", "lesson": "c-lmix"},
+        {"kind": "play", "course": "calculation", "lesson": "c-play"},
+        {"kind": "puzzles", "title": "Точная защита", "theme": "defensiveMove", "count": 3}
+      ]
+    },
+    {
+      "id": "attack-mix-2",
+      "title": "Атака без подсказки: вторая серия",
+      "text": "Вторая серия задач на атаку без названной темы. Решайте до конца, не трогая фигур.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "tactics", "course": "attack", "lesson": "a-mix-2"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "masterpieces",
+      "title": "Комбинации мастеров",
+      "text": "Четыре знаменитые партии. Сначала смотрим каждую, потом сами находим её решающий удар и решаем задачи без подсказки темы.",
+      "stage": "Расчёт и сложные комбинации",
+      "parts": [
+        {"kind": "game", "course": "tactics", "lesson": "t-game-steinitz"},
+        {"kind": "game", "course": "tactics", "lesson": "t-game-rubinstein"},
+        {"kind": "game", "course": "tactics", "lesson": "t-game-thomas"},
+        {"kind": "game", "course": "tactics", "lesson": "t-game-fischer"},
+        {"kind": "tactics", "course": "tactics", "lesson": "t-mix-2"},
+        {"kind": "puzzles", "title": "Мат в три хода", "theme": "mateIn3", "count": 3}
+      ]
+    }
+  ]
+}

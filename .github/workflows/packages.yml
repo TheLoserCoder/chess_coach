@@ -1,0 +1,52 @@
+# Checks the lessons with the program from main. After a merge puts the packages into the branch `packages`,
+# from where the trainer loads them.
+name: Lessons
+on:
+  push:
+    branches: [lessons]
+  pull_request:
+    branches: [lessons]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lessons-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lessons, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: app, persist-credentials: false }
+      - id: tool
+        run: test -f app/tools/packages.mjs && echo "there=true" >> "$GITHUB_OUTPUT" || echo "main has no tools/packages.mjs yet"
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: { ref: packages, path: before, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        if: steps.tool.outputs.there
+        with: { node-version: 24 }
+      - name: Check the lessons
+        if: steps.tool.outputs.there
+        working-directory: app
+        env: { COACH_LESSONS: "${{ github.workspace }}/lessons" }
+        run: |
+          npm ci --no-audit --no-fund
+          npx vitest run tests/courses.test.ts tests/module.test.ts tests/notation.test.ts tests/shelf.test.ts tests/arrows.test.ts tests/day.test.ts
+      - name: Build the packages
+        if: steps.tool.outputs.there
+        run: node app/tools/packages.mjs lessons out before
+      - name: Publish
+        if: steps.tool.outputs.there && github.event_name != 'pull_request' && github.ref == 'refs/heads/lessons'
+        working-directory: out
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          git init -q -b packages
+          git add .
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Packages from $GITHUB_SHA"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" packages
