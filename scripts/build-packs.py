@@ -62,6 +62,13 @@ PACKS = {
     "budapest": (r"d4 Nf6 c4 e5", "Budapest"),
     "stafford": (r"e4 e5 Nf3 Nf6 Nxe5 Nc6", "Stafford"),
     "evans": (r"e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Evans_Gambit"),
+    "philidor": (r"e4 (e5 Nf3 d6|d6 d4 e5|d6 d4 Nf6 Nc3 e5)", "^Philidor"),
+    "petrov": (r"e4 e5 Nf3 Nf6", "^(Petrovs?|Russian)_"),
+    "pirc": (r"(e4 (d6|g6)|d4 (g6|d6) e4)", "^(Pirc|Modern|Rat)_"),
+    "alekhine": (r"e4 Nf6", "^Alekhine"),
+    "dutch": (r"d4 (f5|e6 \S+ f5)", "^Dutch"),
+    "slav": (r"d4 (d5 c4 c6|c6 c4 d5|d5 Nf3 c6 c4)", "^(Slav|Semi-Slav)"),
+    "owen": (r"e4 (b6|e6 d4 b6)", "^(Owen|Hippopotamus)"),
 }
 
 
