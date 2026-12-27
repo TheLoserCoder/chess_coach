@@ -143,12 +143,17 @@ test('a game on the clock can be reviewed before its end and waits for the playe
   const tree = ['e4', 'e5', 'Nf3', 'Nc6'].reduce((all, san) => playMove(all, san)!, createTree());
   const game = { id: `test-${Date.now()}`, control: { minutes: 5, increment: 0 }, side: 'white', rating: 1100, tree, left: { white: 200_000, black: 250_000 }, end: null };
   await page.goto('/');
+  // Another game is on the board of «Игра» already.
+  await page.evaluate((tree) => localStorage.setItem('tree', JSON.stringify(tree)), playMove(createTree(), 'd4')!);
   await page.evaluate((game) => localStorage.setItem('match', JSON.stringify(game)), game);
   await page.goto('/#/match');
   await page.getByRole('button', { name: 'Разобрать' }).click();
   await expect(page).toHaveURL(/#\/play$/);
   await expect(page.locator('.move')).toHaveCount(4);
   await expect(page.getByRole('region', { name: 'Разбор партии' }).getByRole('table')).toBeVisible({ timeout: 30_000 });
+  // The way back to the old game covers nothing.
+  await expect(page.locator('.panel-footer').getByRole('button', { name: 'К прежней партии' })).toBeVisible();
+  await expect(page.locator('.toast')).toHaveCount(0);
   await page.goBack();
   await expect(page.getByText('Часы стоят.')).toBeVisible();
 });

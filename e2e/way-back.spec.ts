@@ -18,8 +18,7 @@ test('a game from the list opens once, the way back leads to the list, and the g
   await page.getByRole('link', { name: /guest/ }).first().click();
   // It opens at the player's last move.
   await expect(moves(page)).toHaveCount(3);
-  await expect(page.getByText('Прежняя партия убрана с доски')).toBeVisible();
-  await page.getByRole('button', { name: 'Вернуть', exact: true }).click();
+  await page.getByRole('button', { name: 'К прежней партии' }).click();
   await expect(moves(page)).toHaveCount(before + 1);
   await page.goBack();
   await expect(page).toHaveURL(/#\/games$/);
