@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext } from 'react';
+import { createContext, Fragment, useContext, type KeyboardEvent } from 'react';
 import type { Reader, TextMove } from '../../lib/notation';
 import { figurine } from '../../lib/uci';
 
@@ -17,10 +17,16 @@ export function MoveText({ text, reader }: { text: string; reader?: Reader }) {
     if (!move && !square) return <Fragment key={i}>{figurine(words)}</Fragment>;
     const events = { onPointerEnter: () => pointer.point({ move, square }), onPointerLeave: () => pointer.point(null) };
     if (!move) return <span key={i} className="square" {...events}>{words}</span>;
+    const press = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      pointer.play(move);
+    };
+    // Not a <button>: after one of those a line may break, and the full stop would start the next line.
     return (
-      <button key={i} className="move-link" {...events} onFocus={() => pointer.point({ move })} onBlur={() => pointer.point(null)} onClick={() => pointer.play(move)}>
+      <span key={i} className="move-link" role="button" tabIndex={0} {...events} onKeyDown={press} onFocus={() => pointer.point({ move })} onBlur={() => pointer.point(null)} onClick={() => pointer.play(move)}>
         {figurine(words)}
-      </button>
+      </span>
     );
   });
 }
