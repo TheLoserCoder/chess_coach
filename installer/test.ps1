@@ -12,7 +12,7 @@ function Check($what, $good) { if (-not $good) { throw "FAILED: $what" }; Write-
 function Run($file, $arguments) {
   $process = Start-Process $file $arguments -PassThru
   if (-not $process.WaitForExit(600000)) { throw "$file did not end" }
-  Check "$(Split-Path $file -Leaf) ended with 0" ($process.ExitCode -eq 0)
+  Check "$(Split-Path $file -Leaf) ended with $($process.ExitCode), 0 is expected" ($process.ExitCode -eq 0)
 }
 function Install { Run (Resolve-Path $Setup).Path '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' }
 function Start-Trainer {

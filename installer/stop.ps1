@@ -1,6 +1,7 @@
-# Stops the installed trainer and its window before an update or removal. Only programs from this folder are touched.
+# Stops the installed trainer and its window before an update or removal. Only programs from this folder are touched,
+# and not the uninstaller, which lies here too and waits for this script.
 $root = $PSScriptRoot.TrimEnd('\') + '\'
-$own = { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } }
+$own = { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and $_.ProcessName -notlike 'unins*' } }
 # The window first: it saves its place when it is closed politely.
 & $own | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }
 if (& $own) {
