@@ -1,9 +1,10 @@
-# Builds the installer for Windows and tries it on a clean machine. A tag such as v0.1.0 also publishes it in Releases;
-# the tag must be the same as the version in package.json.
+# Builds the installer for Windows and tries it on a clean machine. In main it also publishes the installer
+# in Releases when the version in package.json has no release yet.
 name: Installer
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [package.json, .github/workflows/installer.yml]
   pull_request:
     paths: [installer/**, .github/workflows/installer.yml, start.vbs, window/**, server/app.mjs, server/launch.mjs, server/window.mjs, server/native.mjs, package-lock.json]
   workflow_dispatch:
@@ -26,7 +27,6 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version
-          if ($env:GITHUB_REF -like 'refs/tags/*' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, package.json says $version" }
           npm ci --no-audit --no-fund
           if ($LASTEXITCODE) { exit 1 }
           npm run build
@@ -52,7 +52,7 @@ jobs:
           compression-level: 0
   release:
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,4 +62,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: installer, path: out }
       - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" out/installer/out/*.exe --verify-tag --title "Шахматный тренажёр ${GITHUB_REF_NAME#v}" --notes-file installer/release.md
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is published already"; exit 0; fi
+          gh release create "v$version" "$(find out -name 'ChessCoach-Setup-*.exe')" --target "$GITHUB_SHA" --title "Шахматный тренажёр $version" --notes-file installer/release.md

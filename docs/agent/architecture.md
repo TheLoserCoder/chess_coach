@@ -85,7 +85,7 @@
 
 ## Установщик
 
-`.github/workflows/installer.yml` собирает его на Windows: `installer/stage.mjs` складывает в одну папку готовую программу, Node.js, окно и Stockfish, `installer/setup.iss` (Inno Setup) делает из неё один файл, `installer/test.ps1` ставит его на чистую машину, запускает, обновляет и удаляет. Метка `v` с версией из `package.json` выкладывает файл в Releases, текст страницы в `installer/release.md`.
+`.github/workflows/installer.yml` собирает его на Windows: `installer/stage.mjs` складывает в одну папку готовую программу, Node.js, окно и Stockfish, `installer/setup.iss` (Inno Setup) делает из неё один файл, `installer/test.ps1` ставит его на чистую машину, запускает, обновляет и удаляет. Когда в `main` меняется `version` в `package.json`, готовый файл сам появляется в Releases, текст страницы в `installer/release.md`.
 
 Установленную копию сервер узнаёт по файлу `installed.json` в её папке: она не ставит зависимости, не собирает страницу и работает на порту 4273. Новый файл или папку, которые нужны серверу при работе, добавьте в `installer/stage.mjs`, иначе у установленного тренажёра их не будет.
 
