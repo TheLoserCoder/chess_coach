@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import type { Course, StepProgress } from '../src/lib/course';
-import { allLessons, dueItems } from '../src/lib/lesson';
+import { allLessons, dueItems, isHard } from '../src/lib/lesson';
 import { awardsOf, countOf, draw, expand, findLesson, moduleOf, RIVALS, toPass, withoutRemoved } from '../src/lib/module';
+// @ts-expect-error plain JS module of the server
+import { outlineOf } from '../server/courses.mjs';
 import { coursesDir } from './lessons';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -49,12 +51,26 @@ describe('a module', () => {
     expect(findLesson(moduleOf(course), '~rival-black-800')).toMatchObject({ category: 'rivals', next: { id: '~rival-black-1100' } });
     expect(findLesson(moduleOf(course), 'nothing')).toBeUndefined();
   });
+  test('asks long lines and puzzles in a test of their own', () => {
+    const long = (id: string, own: number) => ({ ...line(id), moves: Array.from({ length: own * 2 - 1 }, () => ({ san: '', uci: '', fen: START })) });
+    const puzzle = (id: string, own: number) => ({ id, type: 'puzzle' as const, fen: START, hints: [], solution: Array.from({ length: own * 2 - 1 }, () => '') });
+    const steps = [long('l7', 7), long('l8', 8), long('l9', 9), long('l10', 10), puzzle('p3', 3), puzzle('p4', 4), puzzle('p5', 5)];
+    const [{ exams }] = moduleOf({ ...course, sections: [{ id: 'h', title: '', kind: 'plans', lessons: [{ id: 'hard', title: '', steps }] }] });
+    expect(exams.map(({ lesson, pool }) => [lesson.id, pool.map(({ step }) => step.id)])).toEqual([['~exam-hard-black', ['l8', 'l9', 'l10', 'p4', 'p5']]]);
+  });
   test('counts achievements from the progress', () => {
     const got = (progress: Record<string, StepProgress>) => awardsOf(black, progress).filter(({ have, need }) => have >= need).map(({ id }) => id);
     expect(got({})).toEqual([]);
     expect(got(done('a', 'b', 'c', 'd', 'e'))).toEqual(['first', 'basics', 'memory']);
     expect(got(done('x', 'b', '~exam-basics-black', ...RIVALS.map((rating) => `~rival-black-${rating}`)))).toEqual(['first', 'traps', 'exam', 'rivals']);
   });
+});
+
+test('an outline names the same hard steps as the whole course', () => {
+  for (const item of ready) {
+    const hard = (from: Course) => allLessons(from).flatMap(({ steps }) => steps.filter(isHard).map(({ id }) => id));
+    expect(hard(outlineOf(item)), item.id).toEqual(hard(item));
+  }
 });
 
 const ready = readdirSync(coursesDir).map((file) => JSON.parse(readFileSync(`${coursesDir}/${file}`, 'utf8')) as Course);

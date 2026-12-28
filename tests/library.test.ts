@@ -84,6 +84,16 @@ describe('library', () => {
     expect(library.randomPuzzle({ opening: 'Traxler', side: 'white' }).side).toBe('black');
     expect(library.randomPuzzle({ opening: 'No such opening' })).toBeNull();
     expect(library.randomPuzzle({ theme: 'smotheredMate', rating: 1100 }).themes).toContain('smotheredMate');
+    const hard = library.randomPuzzle({ hard: '1', rating: 1100 });
+    expect(hard.solution.length).toBeGreaterThanOrEqual(7);
+    expect(hard.rating).toBeGreaterThanOrEqual(1200);
+    // The climb: from middling to hard ones.
+    const [low, high] = ['0', '12'].map((level) => library.randomPuzzle({ level, rating: 1100 }));
+    expect([low.solution.length, high.solution.length >= 7]).toEqual([3, true]);
+    expect(high.rating - low.rating).toBeGreaterThan(200);
+    const traxler = library.randomPuzzle({ opening: 'Italian Game: Two Knights Defense, Traxler Counterattack', side: 'black', hard: '1', rating: 1100 });
+    expect([traxler.side, traxler.solution.length >= 7]).toEqual(['black', true]);
+    expect(library.randomPuzzle({ opening: 'Grünfeld Defense', rating: 1100 }).openings.join()).toContain('Grunfeld_Defense');
     expect(library.randomPuzzle({ theme: 'noSuchTheme', rating: 1100 })).toBeNull();
   });
 });

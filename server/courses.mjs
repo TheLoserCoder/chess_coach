@@ -394,8 +394,17 @@ export async function checkCourse(course, { depth = 16, lesson: only, engine = a
 const coverOf = (steps) => steps.find((step) => step.fen && step.fen !== START_FEN)?.fen;
 
 /** What lists need of a course: its lessons and the kinds of their steps, without texts and moves. A tenth of the whole or less. */
+/** The same rule as `isHard` in src/lib/lesson.ts: an outline has no moves to count there. */
+function isHard({ type, play, fen, moves, solution }) {
+  if (type === 'puzzle') return solution.length >= 7;
+  return type === 'line' && !!play && Math.floor((moves.length + (fen.split(' ')[1] === play[0] ? 1 : 0)) / 2) >= 8;
+}
+
 export function outlineOf({ check, sections, ...course }) {
-  const step = ({ id, type, play, fen, side }) => ({ id, type, play, ...(type === 'play' && { fen, side }) });
+  const step = (full) => {
+    const { id, type, play, fen, side } = full;
+    return { id, type, play, ...(type === 'play' && { fen, side }), ...(isHard(full) && { hard: true }) };
+  };
   return {
     ...course,
     cover: coverOf(sections.flatMap((section) => section.lessons.flatMap((lesson) => lesson.steps))),
