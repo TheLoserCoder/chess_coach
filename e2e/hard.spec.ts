@@ -6,6 +6,7 @@ test('hard puzzles open from the start screen and from a module', async ({ page 
   await page.goto('/');
   await page.getByRole('link', { name: /Сложная/ }).click();
   await expect(page.getByText(/Найдите лучший ход/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Сложная задача' })).toBeVisible();
   await page.goto('/#/lessons/traxler?side=black&part=puzzles');
   const row = page.getByRole('listitem').filter({ hasText: 'Сложные задачи на этот дебют' });
   await row.getByRole('link', { name: 'Решать' }).click();

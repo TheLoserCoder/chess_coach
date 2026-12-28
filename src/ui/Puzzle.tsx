@@ -108,10 +108,10 @@ export function Puzzle({ visit, from, side, day, theme = '', hard = false, climb
   if (problem || plan.error || (learnt && error)) {
     return <main className="page"><Empty text={problem || plan.error || error} action={<a className="button primary" href="#/lessons">К урокам</a>} /></main>;
   }
-  return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} before={task === kept?.task ? kept.solved : undefined} keep={(solved) => remember(visit, 'puzzle', { task, solved } satisfies Kept)} next={next} lead={lead} count={count} /> : <BoneBoard />;
+  return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} title={climb ? 'Задачи по нарастанию' : hard ? 'Сложная задача' : 'Случайная задача'} before={task === kept?.task ? kept.solved : undefined} keep={(solved) => remember(visit, 'puzzle', { task, solved } satisfies Kept)} next={next} lead={lead} count={count} /> : <BoneBoard />;
 }
 
-function Solve({ task: { puzzle, course, opening, level }, before, keep, next, lead, count }: { task: Task; before?: Solved; keep: (solved: Solved) => void; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
+function Solve({ task: { puzzle, course, opening, level }, title, before, keep, next, lead, count }: { task: Task; title: string; before?: Solved; keep: (solved: Solved) => void; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
   const [at, setAt] = useState(before ? moves.length : 0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
@@ -225,7 +225,7 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
         </>,
         null,
       ]}
-      header={<><h2 className="crop">{lead?.part.title ?? course ?? (level === undefined ? 'Случайная задача' : 'Задачи по нарастанию')}</h2>{lead ? <span className="muted count-text">{lead.part.have} / {lead.part.need}</span> : level !== undefined ? <span className="muted count-text">Ступень {level + 1} из {TOP + 1}</span> : done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
+      header={<><h2 className="crop">{lead?.part.title ?? course ?? title}</h2>{lead ? <span className="muted count-text">{lead.part.have} / {lead.part.need}</span> : level !== undefined ? <span className="muted count-text">Ступень {level + 1} из {TOP + 1}</span> : done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
       footer={
         <>
           <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><Swords size={18} strokeWidth={1.75} />Играть отсюда</a>
