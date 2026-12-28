@@ -7,11 +7,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const port = Number(process.env.PORT ?? 4173);
+/** Put here by the installer (installer/stage.mjs): everything is built already, and nothing has to be prepared. */
+export const installed = existsSync(path.join(root, 'installed.json'));
+/** An installed trainer has a port of its own, so that it and a copy started from the repository do not stop each other. */
+export const port = Number(process.env.PORT ?? (installed ? 4273 : 4173));
 const stamp = path.join(root, 'dist', '.build');
 
 /** Changes whenever a file the trainer is made of changes. */
 export function sourceId() {
+  if (installed) return buildStamp.read();
   const hash = createHash('sha256');
   const add = (name) => {
     const file = path.join(root, name);

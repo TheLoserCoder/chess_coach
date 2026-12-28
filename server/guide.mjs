@@ -2,12 +2,13 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { RequestError } from './chess.mjs';
-import { root } from './app.mjs';
+import { port, root } from './app.mjs';
 
 const folder = path.join(root, 'docs', 'agent');
 /** The first one is what an agent reads before anything else. */
 const parts = ['start', 'architecture', 'lessons', 'games', 'board'];
-const file = (name) => readFile(path.join(folder, `${name}.md`), 'utf8');
+/** The files name the usual port; an installed trainer has another one. */
+const file = async (name) => (await readFile(path.join(folder, `${name}.md`), 'utf8')).replaceAll('localhost:4173', `localhost:${port}`);
 
 export const guide = {
   parts,

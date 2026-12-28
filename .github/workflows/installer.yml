@@ -1,0 +1,65 @@
+# Builds the installer for Windows and tries it on a clean machine. A tag such as v0.1.0 also publishes it in Releases;
+# the tag must be the same as the version in package.json.
+name: Installer
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: [installer/**, .github/workflows/installer.yml, start.vbs, window/**, server/app.mjs, server/launch.mjs, server/window.mjs, server/native.mjs, package-lock.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build
+        id: build
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, package.json says $version" }
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { exit 1 }
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          node installer/stage.mjs installer/out/app
+          if ($LASTEXITCODE) { exit 1 }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Qp "/DVersion=$version" "/DStage=$PWD\installer\out\app" /Oinstaller\out installer\setup.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem installer\out\*.exe | ForEach-Object { "$($_.Name) $([math]::Round($_.Length / 1MB)) MB $((Get-FileHash $_).Hash)" }
+      - name: Install, start, update and remove
+        shell: powershell
+        run: installer\test.ps1 (Get-ChildItem installer\out\*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer
+          path: |
+            installer/out/*.exe
+            window.png
+          retention-days: 7
+          compression-level: 0
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: out }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" out/installer/out/*.exe --verify-tag --title "Шахматный тренажёр ${GITHUB_REF_NAME#v}" --notes-file installer/release.md
