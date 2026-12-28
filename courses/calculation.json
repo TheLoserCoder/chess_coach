@@ -4379,6 +4379,635 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hard-puzzles",
+      "title": "Задачи по нарастанию: тихие и промежуточные ходы",
+      "kind": "puzzles",
+      "lessons": [
+        {
+          "id": "hard-m",
+          "title": "Средний уровень",
+          "summary": "Рейтинг от 1300 до 1550",
+          "steps": [
+            {
+              "id": "calculation-h-m1",
+              "type": "puzzle",
+              "fen": "rn3rk1/pp2ppb1/5npp/3NNq2/3P4/1P3QP1/PB2RPKP/R7 b - - 0 16",
+              "solution": [
+                "Qxf3+",
+                "Kxf3",
+                "Nxd5"
+              ],
+              "hints": [
+                "Не спешите брать обратно: есть ход сильнее.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: промежуточный ход. По ходу решения вы берёте ферзя и коня, а отдаёте ферзя.",
+              "rating": 1316,
+              "source": "https://lichess.org/training/2e7fP"
+            },
+            {
+              "id": "calculation-h-m2",
+              "type": "puzzle",
+              "fen": "r7/ppq2rpk/2p2pp1/3p4/1P1B4/P3PQPb/2P2P1P/1R2R1K1 w - - 4 26",
+              "solution": [
+                "g4",
+                "Bxg4",
+                "Qxg4"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Первый ход делайте пешкой."
+              ],
+              "explain": "Идея: поимка фигуры и тихий ход. По ходу решения вы берёте слона, а отдаёте пешку.",
+              "rating": 1347,
+              "source": "https://lichess.org/training/P7aG6"
+            },
+            {
+              "id": "calculation-h-m3",
+              "type": "puzzle",
+              "fen": "r1bqr1k1/p1p2p1p/2p3p1/1p6/3P4/bBP1BQ2/Pn1K1PPP/R6R w - - 0 18",
+              "solution": [
+                "Qxf7+",
+                "Kh8",
+                "Bh6",
+                "Re2+",
+                "Kxe2"
+              ],
+              "hints": [
+                "Самый сильный ход здесь тихий, без шаха и взятия.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: тихий ход. По ходу решения вы берёте ладью и пешку и ничего не отдаёте.",
+              "rating": 1378,
+              "source": "https://lichess.org/training/v2ko7"
+            },
+            {
+              "id": "calculation-h-m4",
+              "type": "puzzle",
+              "fen": "r1bqr1k1/p1p3b1/1npp2p1/6Pp/4BP2/1PN1B2P/P1PQ4/2KR3R b - - 0 16",
+              "solution": [
+                "Bxc3",
+                "Qxc3",
+                "Rxe4"
+              ],
+              "hints": [
+                "Найдите главного защитника и уберите его.",
+                "Начните со взятия слоном."
+              ],
+              "explain": "Идея: устранение защитника и промежуточный ход. По ходу решения вы берёте слона и коня, а отдаёте слона.",
+              "rating": 1409,
+              "source": "https://lichess.org/training/BMlew"
+            },
+            {
+              "id": "calculation-h-m5",
+              "type": "puzzle",
+              "fen": "r3k2r/ppp1qppp/2p5/4P3/3P1n2/2BB3P/PPP2P2/R2Q1RK1 b kq - 0 13",
+              "solution": [
+                "Qg5+",
+                "Qg4",
+                "Nxh3+",
+                "Kh2",
+                "Qxg4"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: связка и промежуточный ход. По ходу решения вы берёте ферзя и пешку и ничего не отдаёте.",
+              "rating": 1441,
+              "source": "https://lichess.org/training/P4o8h"
+            },
+            {
+              "id": "calculation-h-m6",
+              "type": "puzzle",
+              "fen": "2kr1b1r/Bp1n1ppp/2p1pnb1/4N3/1q3PP1/2N4P/PPP1Q1B1/2KR3R b - - 0 15",
+              "solution": [
+                "Qxf4+",
+                "Be3",
+                "Qxe5"
+              ],
+              "hints": [
+                "Перекройте линию, на которой держится защита.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: перекрытие. По ходу решения вы берёте коня и пешку и ничего не отдаёте.",
+              "rating": 1472,
+              "source": "https://lichess.org/training/IZE5o"
+            },
+            {
+              "id": "calculation-h-m7",
+              "type": "puzzle",
+              "fen": "r2k4/pb1n4/1p2Qp1p/6q1/2RP4/4PP2/PP3KP1/7R b - - 0 28",
+              "solution": [
+                "Bd5",
+                "Qd6",
+                "Bxc4"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: вилка и перекрытие. По ходу решения вы берёте ладью и ничего не отдаёте.",
+              "rating": 1503,
+              "source": "https://lichess.org/training/qMkav"
+            },
+            {
+              "id": "calculation-h-m8",
+              "type": "puzzle",
+              "fen": "rn1q1k2/pbpp2p1/1p2p1rp/6bQ/2PP1P2/7P/PP4P1/R1B2RK1 w - - 0 17",
+              "solution": [
+                "fxg5+",
+                "Kg8",
+                "Qxg6"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Начните с шаха пешкой."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. По ходу решения вы берёте ладью и слона и ничего не отдаёте.",
+              "rating": 1534,
+              "source": "https://lichess.org/training/6gD3p"
+            }
+          ]
+        },
+        {
+          "id": "hard-u",
+          "title": "Выше среднего",
+          "summary": "Рейтинг от 1550 до 1800",
+          "steps": [
+            {
+              "id": "calculation-h-u1",
+              "type": "puzzle",
+              "fen": "r2q1rk1/1b1nbppp/4p3/p2pN3/Pp1P1B2/5N2/1P3PPP/2RQR1K1 w - - 0 17",
+              "solution": [
+                "Nxd7",
+                "Qxd7",
+                "Rc7",
+                "Qd8",
+                "Rxb7"
+              ],
+              "hints": [
+                "Перекройте линию, на которой держится защита.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: перекрытие. По ходу решения вы берёте слона и коня, а отдаёте коня.",
+              "rating": 1566,
+              "source": "https://lichess.org/training/pBIui"
+            },
+            {
+              "id": "calculation-h-u2",
+              "type": "puzzle",
+              "fen": "rnbqk2r/ppp1p1b1/3p3p/5pNn/3P4/4P1B1/PPPNBPPP/R2QK2R b KQkq - 0 9",
+              "solution": [
+                "Nxg3",
+                "hxg3",
+                "hxg5",
+                "Rxh8+",
+                "Bxh8"
+              ],
+              "hints": [
+                "Не спешите брать обратно: есть ход сильнее.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: промежуточный ход. По ходу решения вы берёте ладью, слона и коня, а отдаёте ладью и коня.",
+              "rating": 1597,
+              "source": "https://lichess.org/training/ADKWG"
+            },
+            {
+              "id": "calculation-h-u3",
+              "type": "puzzle",
+              "fen": "8/8/8/4p3/1P6/3k2K1/6P1/8 b - - 0 56",
+              "solution": [
+                "e4",
+                "Kf2",
+                "Kd2",
+                "b5",
+                "e3+"
+              ],
+              "hints": [
+                "Самый сильный ход здесь тихий, без шаха и взятия.",
+                "Первый ход делайте пешкой."
+              ],
+              "explain": "Идея: тихий ход. Материала вы не выигрываете сразу, но угрозу не отразить.",
+              "rating": 1628,
+              "source": "https://lichess.org/training/0LdrP"
+            },
+            {
+              "id": "calculation-h-u4",
+              "type": "puzzle",
+              "fen": "r1bqr1k1/pp3ppp/5n2/2b5/3n4/1PN2N2/PB2BPPP/R2Q1RK1 b - - 1 12",
+              "solution": [
+                "Nxe2+",
+                "Nxe2",
+                "Qxd1",
+                "Raxd1",
+                "Rxe2"
+              ],
+              "hints": [
+                "Найдите главного защитника и уберите его.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: устранение защитника и вскрытое нападение. По ходу решения вы берёте ферзя, слона и коня, а отдаёте ферзя и коня.",
+              "rating": 1661,
+              "source": "https://lichess.org/training/Xnbjp"
+            },
+            {
+              "id": "calculation-h-u5",
+              "type": "puzzle",
+              "fen": "3qkb1r/2r3pp/2p5/4pbp1/8/1QP5/PP3PPP/R1B1R1K1 w k - 0 18",
+              "solution": [
+                "Rxe5+",
+                "Re7",
+                "Bxg5",
+                "Rxe5",
+                "Bxd8"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: вилка и промежуточный ход. По ходу решения вы берёте ферзя и две пешки, а отдаёте ладью.",
+              "rating": 1690,
+              "source": "https://lichess.org/training/C5cVH"
+            },
+            {
+              "id": "calculation-h-u6",
+              "type": "puzzle",
+              "fen": "2r1k1nr/1p3pQp/p2pp3/1b6/5P2/P1P3P1/1Pq1BK1P/R1B4R w k - 3 16",
+              "solution": [
+                "Re1",
+                "Bxe2",
+                "Rxe2",
+                "Qg6",
+                "Qxh8"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Первый ход делайте ладьёй."
+              ],
+              "explain": "Идея: поимка фигуры и тихий ход. По ходу решения вы берёте ладью и слона, а отдаёте слона.",
+              "rating": 1721,
+              "source": "https://lichess.org/training/bv0YO"
+            },
+            {
+              "id": "calculation-h-u7",
+              "type": "puzzle",
+              "fen": "r3k2r/Bppbbpp1/7p/8/Q7/2PB4/PP1K1Pq1/R3R3 w kq - 1 19",
+              "solution": [
+                "Rxe7+",
+                "Kxe7",
+                "Bc5+",
+                "Kd8",
+                "Qxa8+"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: завлечение и вскрытое нападение. По ходу решения вы берёте ладью и слона, а отдаёте ладью.",
+              "rating": 1753,
+              "source": "https://lichess.org/training/dQTKb"
+            },
+            {
+              "id": "calculation-h-u8",
+              "type": "puzzle",
+              "fen": "r1bqk2r/1p3p2/p2Np2b/4N3/6p1/8/PPPQ2PP/2KR1B1R b kq - 0 16",
+              "solution": [
+                "Qxd6",
+                "Qxh6",
+                "Qxd1+",
+                "Kxd1",
+                "Rxh6"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните со взятия ферзём."
+              ],
+              "explain": "Идея: связка и промежуточный ход. По ходу решения вы берёте ферзя, ладью и коня, а отдаёте ферзя и слона.",
+              "rating": 1783,
+              "source": "https://lichess.org/training/x9je9"
+            }
+          ]
+        },
+        {
+          "id": "hard-h",
+          "title": "Сложные",
+          "summary": "От четырёх ходов, рейтинг от 1700 до 2000",
+          "steps": [
+            {
+              "id": "calculation-h-h1",
+              "type": "puzzle",
+              "fen": "r1bkr3/pppp1ppp/5n2/6B1/8/2qB4/P1P2PPP/R2QR1K1 w - - 4 14",
+              "solution": [
+                "Rxe8+",
+                "Kxe8",
+                "Qe2+",
+                "Kf8",
+                "Re1",
+                "Qxe1+",
+                "Qxe1"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: завлечение и связка. По ходу решения вы берёте ферзя и ладью, а отдаёте две ладьи.",
+              "rating": 1719,
+              "source": "https://lichess.org/training/OpLIS"
+            },
+            {
+              "id": "calculation-h-h2",
+              "type": "puzzle",
+              "fen": "2b5/8/p2Qpkp1/1p5p/1P1p4/P3qP1P/2r2NP1/5RK1 w - - 0 39",
+              "solution": [
+                "Qf8+",
+                "Ke5",
+                "f4+",
+                "Kd5",
+                "Qd8+",
+                "Kc4",
+                "Qxc8+"
+              ],
+              "hints": [
+                "Перекройте линию, на которой держится защита.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: перекрытие. По ходу решения вы берёте слона и ничего не отдаёте.",
+              "rating": 1758,
+              "source": "https://lichess.org/training/ZKN9W"
+            },
+            {
+              "id": "calculation-h-h3",
+              "type": "puzzle",
+              "fen": "r1b2rk1/pp3p2/2n4p/q2p2p1/3P4/p3P1B1/3Q1PPP/R3KBNR b KQ - 1 16",
+              "solution": [
+                "Nb4",
+                "Bd6",
+                "Nc2+",
+                "Kd1",
+                "Qxd2+",
+                "Kxd2",
+                "Nxa1"
+              ],
+              "hints": [
+                "Какой ход откроет удар другой вашей фигуры?",
+                "Первый ход делайте конём."
+              ],
+              "explain": "Идея: вскрытое нападение и связка. По ходу решения вы берёте ферзя и ладью, а отдаёте ферзя.",
+              "rating": 1795,
+              "source": "https://lichess.org/training/Aucdp"
+            },
+            {
+              "id": "calculation-h-h4",
+              "type": "puzzle",
+              "fen": "1r4k1/2q2ppp/2pN4/p3Q3/2P5/1r2B2P/5PP1/1b1R2K1 w - - 0 31",
+              "solution": [
+                "Bd4",
+                "f6",
+                "Qe6+",
+                "Kh8",
+                "Nf7+",
+                "Qxf7",
+                "Qxf7"
+              ],
+              "hints": [
+                "Самый сильный ход здесь тихий, без шаха и взятия.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: тихий ход. По ходу решения вы берёте ферзя, а отдаёте коня.",
+              "rating": 1830,
+              "source": "https://lichess.org/training/hEQwK"
+            },
+            {
+              "id": "calculation-h-h5",
+              "type": "puzzle",
+              "fen": "r4rk1/1pq1bppp/p3pn2/8/2PB4/2NPPQ2/5PPP/R4RK1 b - - 0 17",
+              "solution": [
+                "e5",
+                "Qg3",
+                "Bd6",
+                "c5",
+                "exd4",
+                "cxd6",
+                "Qxc3"
+              ],
+              "hints": [
+                "Найдите главного защитника и уберите его.",
+                "Первый ход делайте пешкой."
+              ],
+              "explain": "Идея: устранение защитника и тихий ход. По ходу решения вы берёте слона и коня, а отдаёте слона.",
+              "rating": 1870,
+              "source": "https://lichess.org/training/p6Ig3"
+            },
+            {
+              "id": "calculation-h-h6",
+              "type": "puzzle",
+              "fen": "r1b4k/pp1p1p1p/2p3r1/q3p3/4P3/P1NP1PP1/2PQ3P/2KR2NR b - - 0 18",
+              "solution": [
+                "Qxa3+",
+                "Kb1",
+                "c5",
+                "Nb5",
+                "Rb6",
+                "c4",
+                "a6"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: связка и освобождение линии. По ходу решения вы берёте пешку и ничего не отдаёте.",
+              "rating": 1907,
+              "source": "https://lichess.org/training/yXeTZ"
+            },
+            {
+              "id": "calculation-h-h7",
+              "type": "puzzle",
+              "fen": "r4rk1/pp1bqp1n/2pp3Q/2b5/2BpP3/3P2NP/PPP2PP1/R4RK1 w - - 1 16",
+              "solution": [
+                "Nh5",
+                "Qg5",
+                "Qxg5+",
+                "Nxg5",
+                "Nf6+",
+                "Kg7",
+                "Nxd7"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Первый ход делайте конём."
+              ],
+              "explain": "Идея: вилка и тихий ход. По ходу решения вы берёте ферзя и слона, а отдаёте ферзя.",
+              "rating": 1948,
+              "source": "https://lichess.org/training/8jQ4z"
+            },
+            {
+              "id": "calculation-h-h8",
+              "type": "puzzle",
+              "fen": "rn3rk1/pppq1ppp/4b3/2bnP1B1/2B5/2N2N2/PPP2PPP/R2Q1RK1 b - - 8 9",
+              "solution": [
+                "Nxc3",
+                "Qxd7",
+                "Nxd7",
+                "Bxe6",
+                "Ne2+",
+                "Kh1",
+                "fxe6"
+              ],
+              "hints": [
+                "Не спешите брать обратно: есть ход сильнее.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: промежуточный ход. По ходу решения вы берёте ферзя, слона и коня, а отдаёте ферзя и слона.",
+              "rating": 1981,
+              "source": "https://lichess.org/training/0MRfz"
+            }
+          ]
+        },
+        {
+          "id": "hard-x",
+          "title": "Очень сложные",
+          "summary": "От четырёх ходов, рейтинг от 2000 до 2400",
+          "steps": [
+            {
+              "id": "calculation-h-x1",
+              "type": "puzzle",
+              "fen": "8/8/8/p2B1P2/2Pk1bPp/5R1P/5r2/7K b - - 4 49",
+              "solution": [
+                "Rxf3",
+                "Bxf3",
+                "a4",
+                "Bd1",
+                "a3",
+                "Bb3",
+                "Kc3",
+                "Ba2",
+                "Kb2",
+                "Kg2",
+                "Kxa2"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: поимка фигуры и тихий ход. По ходу решения вы берёте ладью и слона, а отдаёте ладью.",
+              "rating": 2033,
+              "source": "https://lichess.org/training/wjgRe"
+            },
+            {
+              "id": "calculation-h-x2",
+              "type": "puzzle",
+              "fen": "2N5/2p5/8/6p1/2k2pP1/5K2/8/8 b - - 3 42",
+              "solution": [
+                "Kd3",
+                "Ne7",
+                "c5",
+                "Nc6",
+                "c4",
+                "Ne5+",
+                "Kd4"
+              ],
+              "hints": [
+                "Самый сильный ход здесь тихий, без шаха и взятия.",
+                "Первый ход делайте королём."
+              ],
+              "explain": "Идея: тихий ход и точная защита. Материала вы не выигрываете сразу, но угрозу не отразить.",
+              "rating": 2100,
+              "source": "https://lichess.org/training/bigKZ"
+            },
+            {
+              "id": "calculation-h-x3",
+              "type": "puzzle",
+              "fen": "r5kb/1r1q1p1p/1ppP2p1/p3p3/2PnP3/P1N1B1P1/1P3Q2/1K3R1R w - - 2 30",
+              "solution": [
+                "Rxh7",
+                "Kxh7",
+                "Qh2+",
+                "Kg8",
+                "Rh1",
+                "Bg7",
+                "Qh7+",
+                "Kf8",
+                "Bh6"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: завлечение и тихий ход. По ходу решения вы берёте пешку, а отдаёте ладью.",
+              "rating": 2166,
+              "source": "https://lichess.org/training/AEoJs"
+            },
+            {
+              "id": "calculation-h-x4",
+              "type": "puzzle",
+              "fen": "2r3k1/pb1q1pb1/1p2p1pp/1B1pP3/3n3Q/5N1P/PP3PPB/2R3K1 w - - 0 23",
+              "solution": [
+                "Rxc8+",
+                "Qxc8",
+                "Qxd4",
+                "Qc1+",
+                "Bf1",
+                "Ba6",
+                "Nd2"
+              ],
+              "hints": [
+                "Не спешите брать обратно: есть ход сильнее.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: промежуточный ход и точная защита. По ходу решения вы берёте ладью и коня, а отдаёте ладью.",
+              "rating": 2233,
+              "source": "https://lichess.org/training/CKuHT"
+            },
+            {
+              "id": "calculation-h-x5",
+              "type": "puzzle",
+              "fen": "r2q1r1k/pp1bppbB/3p4/3p4/2n2R2/8/PPQN2PP/R1B3K1 w - - 0 19",
+              "solution": [
+                "Rh4",
+                "Qb6+",
+                "Kh1",
+                "Qf2",
+                "Nf3",
+                "Qxc2",
+                "Bxc2+",
+                "Kg8",
+                "Bh7+"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Первый ход делайте ладьёй."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. По ходу решения вы берёте ферзя, а отдаёте ферзя.",
+              "rating": 2301,
+              "source": "https://lichess.org/training/Kpomb"
+            },
+            {
+              "id": "calculation-h-x6",
+              "type": "puzzle",
+              "fen": "4r1k1/pppq1ppp/2nb4/3N3Q/3p4/7P/PPPB1PP1/4R1K1 w - - 1 19",
+              "solution": [
+                "Nf6+",
+                "gxf6",
+                "Qg4+",
+                "Qxg4",
+                "Rxe8+",
+                "Kg7",
+                "hxg4"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: отвлечение и промежуточный ход. По ходу решения вы берёте ферзя и ладью, а отдаёте ферзя и коня.",
+              "rating": 2367,
+              "source": "https://lichess.org/training/zSbrM"
+            }
+          ]
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-27T17:38:19.527Z"

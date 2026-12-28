@@ -14291,6 +14291,2154 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hard-white-lines",
+      "title": "Сложные варианты",
+      "kind": "plans",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "hard-white-strong",
+          "title": "Соперник играет сильно",
+          "summary": "Длинные линии, где на каждый ход вы получаете лучший ответ",
+          "steps": [
+            {
+              "id": "ruy-lopez-hw-a",
+              "type": "line",
+              "title": "Чёрные защищаются крепко, мы идём пешкой h",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "white",
+              "play": "white",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                  "comment": "Занимаем центр и открываем дорогу ферзю и слону. Все наши удары в испанской партии опираются на эту пешку.",
+                  "hint": "С какой пешки начинаются открытые дебюты?",
+                  "accept": [
+                    "d4",
+                    "Nf3",
+                    "c4",
+                    "e3"
+                  ]
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+                  "comment": "Развиваем коня с нападением на пешку e5. Дальше вся борьба пойдёт вокруг неё.",
+                  "hint": "Какая фигура сразу нападёт на e5?",
+                  "accept": [
+                    "Nc3",
+                    "Bc4"
+                  ]
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "f1b5",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+                  "comment": "Слон нападает на коня, который защищает пешку e5. Давление долгое: чёрным придётся помнить о нём каждый ход.",
+                  "shapes": [
+                    {
+                      "from": "f1",
+                      "to": "b5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "b5",
+                      "to": "c6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какую фигуру чёрных надо потревожить, чтобы ослабить e5?",
+                  "accept": [
+                    "Nc3",
+                    "Bc4",
+                    "d4"
+                  ]
+                },
+                {
+                  "san": "d6",
+                  "uci": "d7d6",
+                  "fen": "r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+                },
+                {
+                  "san": "d4",
+                  "uci": "d2d4",
+                  "fen": "r1bqkbnr/ppp2ppp/2np4/1B2p3/3PP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+                  "comment": "Бьём в центр. Конь c6 связан и защищает e5 только на вид: мы можем снять его в любой момент.",
+                  "shapes": [
+                    {
+                      "from": "d2",
+                      "to": "d4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "e5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Каким ходом сразу ударить по пешке e5?",
+                  "accept": [
+                    "Nc3",
+                    "O-O",
+                    "c3",
+                    "Ba4",
+                    "h3"
+                  ]
+                },
+                {
+                  "san": "exd4",
+                  "uci": "e5d4",
+                  "fen": "r1bqkbnr/ppp2ppp/2np4/1B6/3pP3/5N2/PPP2PPP/RNBQK2R w KQkq - 0 5"
+                },
+                {
+                  "san": "Nxd4",
+                  "uci": "f3d4",
+                  "fen": "r1bqkbnr/ppp2ppp/2np4/1B6/3NP3/8/PPP2PPP/RNBQK2R b KQkq - 0 5",
+                  "comment": "Конь встаёт в центр и второй раз нападает на c6.",
+                  "shapes": [
+                    {
+                      "from": "f3",
+                      "to": "d4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "c6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Верните пешку фигурой, которая усилит давление на c6.",
+                  "accept": [
+                    "O-O",
+                    "Qxd4",
+                    "h3",
+                    "Bf4"
+                  ]
+                },
+                {
+                  "san": "Bd7",
+                  "uci": "c8d7",
+                  "fen": "r2qkbnr/pppb1ppp/2np4/1B6/3NP3/8/PPP2PPP/RNBQK2R w KQkq - 1 6"
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r2qkbnr/pppb1ppp/2np4/1B6/3NP3/2N5/PPP2PPP/R1BQK2R b KQkq - 2 6",
+                  "comment": "Выводим коня и защищаем e4. Теперь можно рокировать в любую сторону.",
+                  "shapes": [
+                    {
+                      "from": "b1",
+                      "to": "c3",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какая фигура ещё не вышла и защитит e4?",
+                  "accept": [
+                    "O-O",
+                    "Nxc6",
+                    "Be3",
+                    "Bf4"
+                  ]
+                },
+                {
+                  "san": "Nxd4",
+                  "uci": "c6d4",
+                  "fen": "r2qkbnr/pppb1ppp/3p4/1B6/3nP3/2N5/PPP2PPP/R1BQK2R w KQkq - 0 7"
+                },
+                {
+                  "san": "Bxd7+",
+                  "uci": "b5d7",
+                  "fen": "r2qkbnr/pppB1ppp/3p4/8/3nP3/2N5/PPP2PPP/R1BQK2R b KQkq - 0 7",
+                  "comment": "Забираем слона с шахом: ферзь чёрных должен взять, и наш конь не теряется.",
+                  "shapes": [
+                    {
+                      "from": "b5",
+                      "to": "d7",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какой размен идёт с шахом?"
+                },
+                {
+                  "san": "Qxd7",
+                  "uci": "d8d7",
+                  "fen": "r3kbnr/pppq1ppp/3p4/8/3nP3/2N5/PPP2PPP/R1BQK2R w KQkq - 0 8"
+                },
+                {
+                  "san": "Qxd4",
+                  "uci": "d1d4",
+                  "fen": "r3kbnr/pppq1ppp/3p4/8/3QP3/2N5/PPP2PPP/R1B1K2R b KQkq - 0 8",
+                  "comment": "Ферзь в центре, и прогнать его некому: коней c6 и слонов c5 больше нет.",
+                  "shapes": [
+                    {
+                      "from": "d1",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Верните коня."
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r3kb1r/pppq1ppp/3p1n2/8/3QP3/2N5/PPP2PPP/R1B1K2R w KQkq - 1 9"
+                },
+                {
+                  "san": "Bg5",
+                  "uci": "c1g5",
+                  "fen": "r3kb1r/pppq1ppp/3p1n2/6B1/3QP3/2N5/PPP2PPP/R3K2R b KQkq - 2 9",
+                  "comment": "Слон грозит забрать коня и разбить пешки перед королём.",
+                  "shapes": [
+                    {
+                      "from": "c1",
+                      "to": "g5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "g5",
+                      "to": "f6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Как нажать на коня f6?",
+                  "accept": [
+                    "f3",
+                    "Be3",
+                    "Bf4",
+                    "h3"
+                  ]
+                },
+                {
+                  "san": "Be7",
+                  "uci": "f8e7",
+                  "fen": "r3k2r/pppqbppp/3p1n2/6B1/3QP3/2N5/PPP2PPP/R3K2R w KQkq - 3 10"
+                },
+                {
+                  "san": "O-O-O",
+                  "uci": "e1c1",
+                  "fen": "r3k2r/pppqbppp/3p1n2/6B1/3QP3/2N5/PPP2PPP/2KR3R b kq - 4 10",
+                  "comment": "Рокируем в длинную сторону. Ладья сразу смотрит на пешку d6, а пешки королевского фланга свободны для атаки.",
+                  "shapes": [
+                    {
+                      "from": "e1",
+                      "to": "c1",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d1",
+                      "to": "d6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Куда рокировать, если вы хотите атаковать пешками g и h?",
+                  "accept": [
+                    "f3",
+                    "h3"
+                  ]
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e8g8",
+                  "fen": "r4rk1/pppqbppp/3p1n2/6B1/3QP3/2N5/PPP2PPP/2KR3R w - - 5 11"
+                },
+                {
+                  "san": "h4",
+                  "uci": "h2h4",
+                  "fen": "r4rk1/pppqbppp/3p1n2/6B1/3QP2P/2N5/PPP2PP1/2KR3R b - - 0 11",
+                  "comment": "Начинаем атаку. Слон g5 теперь защищён, и прогонять его пешкой h6 опасно: взятие откроет нам линию h.",
+                  "shapes": [
+                    {
+                      "from": "h2",
+                      "to": "h4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "h4",
+                      "to": "h5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какая пешка поддержит слона g5 и пойдёт на короля?",
+                  "accept": [
+                    "Kb1",
+                    "e5",
+                    "f3",
+                    "Rhe1"
+                  ]
+                },
+                {
+                  "san": "Qe6",
+                  "uci": "d7e6",
+                  "fen": "r4rk1/ppp1bppp/3pqn2/6B1/3QP2P/2N5/PPP2PP1/2KR3R w - - 1 12"
+                },
+                {
+                  "san": "Kb1",
+                  "uci": "c1b1",
+                  "fen": "r4rk1/ppp1bppp/3pqn2/6B1/3QP2P/2N5/PPP2PP1/1K1R3R b - - 2 12",
+                  "comment": "Защищаем a2: на неё смотрит ферзь e6. Теперь можно спокойно атаковать.",
+                  "accept": [
+                    "f3"
+                  ]
+                },
+                {
+                  "san": "h6",
+                  "uci": "h7h6",
+                  "fen": "r4rk1/ppp1bpp1/3pqn1p/6B1/3QP2P/2N5/PPP2PP1/1K1R3R w - - 0 13"
+                },
+                {
+                  "san": "Bc1",
+                  "uci": "g5c1",
+                  "fen": "r4rk1/ppp1bpp1/3pqn1p/8/3QP2P/2N5/PPP2PP1/1KBR3R b - - 1 13",
+                  "comment": "Слона бережём для атаки: с c1 он снова смотрит на h6. Дальше пешки f3 и g4."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard-white-puzzles",
+      "title": "Задачи по нарастанию",
+      "kind": "puzzles",
+      "side": "white",
+      "lessons": [
+        {
+          "id": "hard-white-m",
+          "title": "Средний уровень",
+          "summary": "Два или три хода, рейтинг от 1250 до 1550",
+          "steps": [
+            {
+              "id": "ruy-lopez-hw-m1",
+              "type": "puzzle",
+              "fen": "r1bk1b1r/ppp1n3/2p5/3q2Q1/8/3p2P1/PPP2P1P/RNBR2K1 w - - 2 14",
+              "solution": [
+                "Rxd3",
+                "Qxd3",
+                "cxd3"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: связка. По ходу решения вы берёте ферзя и пешку, а отдаёте ладью.",
+              "rating": 1274,
+              "source": "https://lichess.org/training/E9DLq"
+            },
+            {
+              "id": "ruy-lopez-hw-m2",
+              "type": "puzzle",
+              "fen": "r2r2k1/ppp3pp/2n2p2/8/8/2Qq1P2/PB3P1P/R3R1K1 w - - 1 19",
+              "solution": [
+                "Re8+",
+                "Rxe8",
+                "Qxd3"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: отвлечение. По ходу решения вы берёте ферзя, а отдаёте ладью.",
+              "rating": 1324,
+              "source": "https://lichess.org/training/4tI4d"
+            },
+            {
+              "id": "ruy-lopez-hw-m3",
+              "type": "puzzle",
+              "fen": "r3k2r/1pp3p1/p1b2n1p/4p1N1/2Q1P3/q1P5/P1P3PP/R4RK1 w kq - 0 16",
+              "solution": [
+                "Qf7+",
+                "Kd8",
+                "Ne6+",
+                "Kc8",
+                "Qxc7#"
+              ],
+              "hints": [
+                "Король соперника открыт. Начните с самых сильных ходов.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: открытый король и матовая атака. Линия кончается матом.",
+              "rating": 1374,
+              "source": "https://lichess.org/training/25LOO"
+            },
+            {
+              "id": "ruy-lopez-hw-m4",
+              "type": "puzzle",
+              "fen": "r4r2/1pp3kp/p1p5/3nq1B1/6Q1/2N5/PP1K1bPP/R6R w - - 0 20",
+              "solution": [
+                "Bf4+",
+                "Kf7",
+                "Bxe5"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. По ходу решения вы берёте ферзя и ничего не отдаёте.",
+              "rating": 1424,
+              "source": "https://lichess.org/training/f2U8D"
+            },
+            {
+              "id": "ruy-lopez-hw-m5",
+              "type": "puzzle",
+              "fen": "r1b2rk1/ppq1bppp/2pp1n2/6B1/4P2Q/2PB4/P1P2PPP/R4RK1 w - - 2 13",
+              "solution": [
+                "e5",
+                "dxe5",
+                "Bxf6"
+              ],
+              "hints": [
+                "Посчитайте все шахи и взятия.",
+                "Первый ход делайте пешкой."
+              ],
+              "explain": "Идея: точный расчёт разменов. По ходу решения вы берёте коня, а отдаёте пешку.",
+              "rating": 1474,
+              "source": "https://lichess.org/training/alWkA"
+            },
+            {
+              "id": "ruy-lopez-hw-m6",
+              "type": "puzzle",
+              "fen": "r4rk1/2pqbppp/p1NP4/2p4b/Q7/2P1n2P/PP3PP1/RNB3K1 w - - 0 16",
+              "solution": [
+                "Nxe7+",
+                "Qxe7",
+                "dxe7"
+              ],
+              "hints": [
+                "Далёкая пешка сильнее, чем кажется.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: далёкая пешка и атака на короля. По ходу решения вы берёте ферзя и слона, а отдаёте коня.",
+              "rating": 1524,
+              "source": "https://lichess.org/training/VmMYa"
+            }
+          ]
+        },
+        {
+          "id": "hard-white-u",
+          "title": "Выше среднего",
+          "summary": "Три хода, рейтинг от 1550 до 1850",
+          "steps": [
+            {
+              "id": "ruy-lopez-hw-u1",
+              "type": "puzzle",
+              "fen": "3b1rk1/r1p2ppp/p7/1p1Bn3/8/8/PP3PPP/R1B2RK1 w - - 2 20",
+              "solution": [
+                "Be3",
+                "c5",
+                "Bxc5",
+                "Rd7",
+                "Bxf8"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: вилка. По ходу решения вы берёте ладью и пешку и ничего не отдаёте.",
+              "rating": 1575,
+              "source": "https://lichess.org/training/cPlF0"
+            },
+            {
+              "id": "ruy-lopez-hw-u2",
+              "type": "puzzle",
+              "fen": "r4rk1/1bp3pp/p1q2pn1/1p2p3/4P3/1NP1QN1P/PP3PPK/R3R3 w - - 2 20",
+              "solution": [
+                "Na5",
+                "Qxe4",
+                "Qxe4",
+                "Bxe4",
+                "Rxe4"
+              ],
+              "hints": [
+                "Посчитайте все шахи и взятия.",
+                "Первый ход делайте конём."
+              ],
+              "explain": "Идея: точный расчёт разменов. По ходу решения вы берёте ферзя и слона, а отдаёте ферзя и пешку.",
+              "rating": 1625,
+              "source": "https://lichess.org/training/xnXbj"
+            },
+            {
+              "id": "ruy-lopez-hw-u3",
+              "type": "puzzle",
+              "fen": "r3k2r/2p1bppp/pq6/1p2Q3/8/2NP1bN1/PPP3PP/R1B3K1 w kq - 2 19",
+              "solution": [
+                "Be3",
+                "Qf6",
+                "Qxf6",
+                "Bxf6",
+                "gxf3"
+              ],
+              "hints": [
+                "Сначала разберитесь с угрозой соперника.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: точная защита. По ходу решения вы берёте ферзя и слона, а отдаёте ферзя.",
+              "rating": 1675,
+              "source": "https://lichess.org/training/1PA8f"
+            },
+            {
+              "id": "ruy-lopez-hw-u4",
+              "type": "puzzle",
+              "fen": "r3r1k1/2p2ppp/p4n2/2b1p3/2P1b3/PR3N1P/2qN1PP1/2BQR1K1 w - - 2 17",
+              "solution": [
+                "Nxe4",
+                "Qxd1",
+                "Nxf6+",
+                "gxf6",
+                "Rxd1"
+              ],
+              "hints": [
+                "Здесь стоит что-то отдать.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: жертва. По ходу решения вы берёте ферзя, слона и коня, а отдаёте ферзя и коня.",
+              "rating": 1724,
+              "source": "https://lichess.org/training/XaGP2"
+            },
+            {
+              "id": "ruy-lopez-hw-u5",
+              "type": "puzzle",
+              "fen": "r1b1kbnr/1pp3pp/p1N5/1B1p4/3Pp3/8/PPP2PqP/R1BQK2R w KQkq - 0 10",
+              "solution": [
+                "Qh5+",
+                "Qg6",
+                "Ne5+",
+                "axb5",
+                "Nxg6"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. По ходу решения вы берёте ферзя, а отдаёте слона.",
+              "rating": 1774,
+              "source": "https://lichess.org/training/Ctvyb"
+            },
+            {
+              "id": "ruy-lopez-hw-u6",
+              "type": "puzzle",
+              "fen": "r2q4/1bp2ppk/p4b2/8/R2P2Q1/1BP5/1P3PnP/2r2NK1 w - - 0 20",
+              "solution": [
+                "Qh5+",
+                "Kg8",
+                "Qxf7+",
+                "Kh8",
+                "Qh5#"
+              ],
+              "hints": [
+                "Ищите мат.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: матовая атака. Линия кончается матом.",
+              "rating": 1821,
+              "source": "https://lichess.org/training/2CgVb"
+            }
+          ]
+        },
+        {
+          "id": "hard-white-long",
+          "title": "Сложные: от четырёх ходов",
+          "summary": "Посчитайте всю линию до первого хода",
+          "steps": [
+            {
+              "id": "ruy-lopez-hw-p1",
+              "type": "puzzle",
+              "fen": "r1bqkb1r/ppp3pp/2p5/4Np2/4n3/5Q2/PPPP1PPP/RNB1K2R w KQkq - 0 7",
+              "solution": [
+                "Qh5+",
+                "g6",
+                "Nxg6",
+                "hxg6",
+                "Qxh8",
+                "Qe7",
+                "O-O"
+              ],
+              "hints": [
+                "Король e8 открыт с h5. Чем закроются чёрные?",
+                "После пешки g6 жертвуйте конём."
+              ],
+              "explain": "Шах с h5, пешка g6. Конь берёт её с нападением на ладью, пешка отыгрывает, и ферзь снимает ладью h8. На ход ферзём e7 просто рокируем.",
+              "rating": 1601,
+              "source": "https://lichess.org/training/7AiFb"
+            },
+            {
+              "id": "ruy-lopez-hw-p2",
+              "type": "puzzle",
+              "fen": "r1bqr1k1/ppp2ppp/2p5/2b3n1/8/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 2 10",
+              "solution": [
+                "Nxg5",
+                "Qxg5",
+                "d4",
+                "Qg6",
+                "dxc5",
+                "Bxh3",
+                "Qf3"
+              ],
+              "hints": [
+                "Ферзь после взятия окажется на g5. Что откроет на него слона c1?",
+                "Пешка d4 напала и на слона c5."
+              ],
+              "explain": "Берём коня g5, ферзь отыгрывает. Пешка d4 нападает на слона c5 и открывает слона c1 на ферзя. Ферзь уходит, слон наш, а взятие на h3 встречаем ферзём с f3.",
+              "rating": 1777,
+              "source": "https://lichess.org/training/HNvXI"
+            },
+            {
+              "id": "ruy-lopez-hw-p3",
+              "type": "puzzle",
+              "fen": "r2q1rk1/ppp2ppp/2pb1n2/8/3pP1b1/2N2N1P/PPP2PP1/R1BQ1RK1 w - - 0 9",
+              "solution": [
+                "hxg4",
+                "dxc3",
+                "e5",
+                "Nxg4",
+                "exd6",
+                "cxb2",
+                "Bxb2"
+              ],
+              "hints": [
+                "Обе стороны берут фигуры. Кто получит больше?",
+                "Возьмите слона, а потом дайте вилку пешкой e5."
+              ],
+              "explain": "Пешка берёт слона g4, чёрные берут коня c3. Пешка e5 нападает на слона d6 и коня f6 сразу. Одного забираем, пешку b2 отыгрываем слоном.",
+              "rating": 1838,
+              "source": "https://lichess.org/training/scjg3"
+            },
+            {
+              "id": "ruy-lopez-hw-p4",
+              "type": "puzzle",
+              "fen": "r3k2r/ppp2ppp/2p5/3qp3/4n1b1/P1P2N2/1BPPQPPP/R3K2R w KQkq - 4 10",
+              "solution": [
+                "c4",
+                "Bxf3",
+                "gxf3",
+                "Qxd2+",
+                "Qxd2",
+                "Nxd2",
+                "Kxd2"
+              ],
+              "hints": [
+                "Конь e4 держится на ферзе d5. Чем его прогнать?",
+                "Ударьте пешкой c и посчитайте размены."
+              ],
+              "explain": "Пешка c4 гонит ферзя. Чёрные меняются на f3 и берут на d2 с шахом. После размена ферзей король забирает коня: фигура лишняя.",
+              "rating": 1937,
+              "source": "https://lichess.org/training/TRw9a"
+            }
+          ]
+        },
+        {
+          "id": "hard-white-x",
+          "title": "Очень сложные",
+          "summary": "От трёх ходов, рейтинг от 1900 до 2400",
+          "steps": [
+            {
+              "id": "ruy-lopez-hw-x1",
+              "type": "puzzle",
+              "fen": "r1b1kb1r/3pn1p1/p1p3np/q5BQ/1p2PN2/1B6/PPP2PPP/R3K2R w KQkq - 0 14",
+              "solution": [
+                "Nxg6",
+                "Qxg5",
+                "Qxg5",
+                "hxg5",
+                "Nxh8"
+              ],
+              "hints": [
+                "Посчитайте все шахи и взятия.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: точный расчёт разменов. По ходу решения вы берёте ферзя, ладью и коня, а отдаёте ферзя и слона.",
+              "rating": 1950,
+              "source": "https://lichess.org/training/FZVDi"
+            },
+            {
+              "id": "ruy-lopez-hw-x2",
+              "type": "puzzle",
+              "fen": "3r2kr/1bp2ppp/p7/1pB1Q3/4p3/1B6/PPP2PPP/3qR1K1 w - - 2 18",
+              "solution": [
+                "Bxf7+",
+                "Kxf7",
+                "Qf5+",
+                "Kg8",
+                "Qe6#"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: завлечение и атака на короля. Линия кончается матом.",
+              "rating": 2050,
+              "source": "https://lichess.org/training/5jLN0"
+            },
+            {
+              "id": "ruy-lopez-hw-x3",
+              "type": "puzzle",
+              "fen": "r2k3r/ppp1b3/2p3Q1/7q/4P3/6P1/PPP4P/R4R1K w - - 1 19",
+              "solution": [
+                "Rad1+",
+                "Kc8",
+                "Rf8+",
+                "Rxf8",
+                "Qxh5"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: отвлечение. По ходу решения вы берёте ферзя, а отдаёте ладью.",
+              "rating": 2148,
+              "source": "https://lichess.org/training/OHeBi"
+            },
+            {
+              "id": "ruy-lopez-hw-x4",
+              "type": "puzzle",
+              "fen": "r1b2k1r/ppP2p2/2q5/4R1pp/3p4/P2P2B1/P1P2PPP/1n2Q1K1 w - - 0 18",
+              "solution": [
+                "Qb4+",
+                "Kg7",
+                "Rxg5+",
+                "Kh6",
+                "Bf4"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: вилка и точная защита. По ходу решения вы берёте пешку и ничего не отдаёте.",
+              "rating": 2250,
+              "source": "https://lichess.org/training/pD4Sf"
+            },
+            {
+              "id": "ruy-lopez-hw-x5",
+              "type": "puzzle",
+              "fen": "r1b2rk1/pp3p1p/2p2Rn1/3pP3/3b2q1/2N5/PPB3PP/R1B2Q1K w - - 0 18",
+              "solution": [
+                "Bxg6",
+                "hxg6",
+                "Rf4",
+                "Qh5",
+                "Rxd4"
+              ],
+              "hints": [
+                "Перекройте линию, на которой держится защита.",
+                "Начните со взятия слоном."
+              ],
+              "explain": "Идея: перекрытие. По ходу решения вы берёте слона и коня, а отдаёте слона.",
+              "rating": 2353,
+              "source": "https://lichess.org/training/VVpVm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard-black-lines",
+      "title": "Сложные варианты",
+      "kind": "plans",
+      "side": "black",
+      "lessons": [
+        {
+          "id": "hard-black-strong",
+          "title": "Соперник играет сильно",
+          "summary": "Длинные линии, где на каждый ход вы получаете лучший ответ",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-a",
+              "type": "line",
+              "title": "Белые меняются на c6 и берут e5",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "play": "black",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                  "comment": "Занимаем центр и отвечаем белым тем же. Слон с f8 и ферзь получают дорогу.",
+                  "hint": "Каким ходом занять центр симметрично?",
+                  "accept": [
+                    "c5",
+                    "e6",
+                    "c6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+                  "comment": "Защищаем пешку e5 и развиваем коня. С c6 он ещё пригодится в центре, на d4.",
+                  "shapes": [
+                    {
+                      "from": "b8",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c6",
+                      "to": "e5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Как защитить пешку e5 с развитием?",
+                  "accept": [
+                    "Nf6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "f1b5",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+                },
+                {
+                  "san": "f5",
+                  "uci": "f7f5",
+                  "fen": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+                  "comment": "Бьём по e4, пока белые заняты слоном. Это гамбит Яниша: мы ослабляем своего короля и при точной игре белых стоим чуть хуже, зато получаем линию f и свою игру вместо их планов.",
+                  "shapes": [
+                    {
+                      "from": "f7",
+                      "to": "f5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "f5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Белые давят на e5. Каким встречным ударом напасть на e4?",
+                  "risky": true
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bqkbnr/pppp2pp/2B5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+                },
+                {
+                  "san": "dxc6",
+                  "uci": "d7c6",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+                  "comment": "Берём пешкой d, чтобы открыть дорогу ферзю на d4 и слону c8.",
+                  "shapes": [
+                    {
+                      "from": "d7",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какое взятие открывает ферзя?",
+                  "accept": [
+                    "bxc6"
+                  ]
+                },
+                {
+                  "san": "Nxe5",
+                  "uci": "f3e5",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4Np2/4P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5"
+                },
+                {
+                  "san": "Qd4",
+                  "uci": "d8d4",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/4Np2/3qP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 6",
+                  "comment": "Двойной удар: конь e5 и пешка e4. Обе белым не удержать.",
+                  "shapes": [
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "e5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Найдите двойной удар ферзём.",
+                  "accept": [
+                    "Bd6",
+                    "Qh4"
+                  ]
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "e5f3",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/5p2/3qP3/5N2/PPPP1PPP/RNBQK2R b KQkq - 2 6"
+                },
+                {
+                  "san": "Qxe4+",
+                  "uci": "d4e4",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/5p2/4q3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 7",
+                  "comment": "Берём пешку с шахом. Материал равен, а у нас два слона."
+                },
+                {
+                  "san": "Qe2",
+                  "uci": "d1e2",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/5p2/4q3/5N2/PPPPQPPP/RNB1K2R b KQkq - 1 7"
+                },
+                {
+                  "san": "Bd7",
+                  "uci": "c8d7",
+                  "fen": "r3kbnr/pppb2pp/2p5/5p2/4q3/5N2/PPPPQPPP/RNB1K2R w KQkq - 2 8",
+                  "comment": "Не меняемся сами, а готовим длинную рокировку. Ферзя e4 защищает пешка f5, поэтому торопиться с разменом незачем.",
+                  "shapes": [
+                    {
+                      "from": "c8",
+                      "to": "d7",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e8",
+                      "to": "c8",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какой ход готовит быструю рокировку?",
+                  "accept": [
+                    "Bd6",
+                    "Nf6",
+                    "Qxe2+",
+                    "Bb4",
+                    "h6"
+                  ]
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r3kbnr/pppb2pp/2p5/5p2/4q3/2N2N2/PPPPQPPP/R1B1K2R b KQkq - 3 8"
+                },
+                {
+                  "san": "Qxe2+",
+                  "uci": "e4e2",
+                  "fen": "r3kbnr/pppb2pp/2p5/5p2/8/2N2N2/PPPPqPPP/R1B1K2R w KQkq - 0 9",
+                  "comment": "Меняем ферзей: у нас два слона, а в открытой позиции это плюс."
+                },
+                {
+                  "san": "Nxe2",
+                  "uci": "c3e2",
+                  "fen": "r3kbnr/pppb2pp/2p5/5p2/8/5N2/PPPPNPPP/R1B1K2R b KQkq - 0 9"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r3kb1r/pppb2pp/2p2n2/5p2/8/5N2/PPPPNPPP/R1B1K2R w KQkq - 1 10",
+                  "comment": "Развиваем коня и готовим рокировку.",
+                  "accept": [
+                    "Bd6",
+                    "c5",
+                    "O-O-O",
+                    "Be7"
+                  ]
+                },
+                {
+                  "san": "d3",
+                  "uci": "d2d3",
+                  "fen": "r3kb1r/pppb2pp/2p2n2/5p2/8/3P1N2/PPP1NPPP/R1B1K2R b KQkq - 0 10"
+                },
+                {
+                  "san": "O-O-O",
+                  "uci": "e8c8",
+                  "fen": "2kr1b1r/pppb2pp/2p2n2/5p2/8/3P1N2/PPP1NPPP/R1B1K2R w KQ - 1 11",
+                  "comment": "Король уходит, ладья встаёт на открытую линию.",
+                  "accept": [
+                    "Rg8",
+                    "Bd6",
+                    "Bb4+",
+                    "c5"
+                  ]
+                },
+                {
+                  "san": "O-O",
+                  "uci": "e1g1",
+                  "fen": "2kr1b1r/pppb2pp/2p2n2/5p2/8/3P1N2/PPP1NPPP/R1B2RK1 b - - 2 11"
+                },
+                {
+                  "san": "Re8",
+                  "uci": "d8e8",
+                  "fen": "2k1rb1r/pppb2pp/2p2n2/5p2/8/3P1N2/PPP1NPPP/R1B2RK1 w - - 3 12",
+                  "comment": "Занимаем единственную открытую линию и нападаем на коня e2.",
+                  "accept": [
+                    "c5",
+                    "Bd6",
+                    "Rg8",
+                    "Nd5"
+                  ]
+                },
+                {
+                  "san": "Re1",
+                  "uci": "f1e1",
+                  "fen": "2k1rb1r/pppb2pp/2p2n2/5p2/8/3P1N2/PPP1NPPP/R1B1R1K1 b - - 4 12"
+                },
+                {
+                  "san": "Bd6",
+                  "uci": "f8d6",
+                  "fen": "2k1r2r/pppb2pp/2pb1n2/5p2/8/3P1N2/PPP1NPPP/R1B1R1K1 w - - 5 13",
+                  "comment": "Слон смотрит на h2. Все фигуры в игре, позиция равная.",
+                  "accept": [
+                    "Rg8",
+                    "Nd5",
+                    "c5",
+                    "Bc5"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ruy-lopez-hb-b",
+              "type": "line",
+              "title": "Белые не берут e5, а развиваются",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "play": "black",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                  "comment": "Занимаем центр и отвечаем белым тем же. Слон с f8 и ферзь получают дорогу.",
+                  "hint": "Каким ходом занять центр симметрично?",
+                  "accept": [
+                    "c5",
+                    "e6",
+                    "c6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+                  "comment": "Защищаем пешку e5 и развиваем коня. С c6 он ещё пригодится в центре, на d4.",
+                  "shapes": [
+                    {
+                      "from": "b8",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c6",
+                      "to": "e5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Как защитить пешку e5 с развитием?",
+                  "accept": [
+                    "Nf6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "f1b5",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+                },
+                {
+                  "san": "f5",
+                  "uci": "f7f5",
+                  "fen": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+                  "comment": "Бьём по e4, пока белые заняты слоном. Это гамбит Яниша: мы ослабляем своего короля и при точной игре белых стоим чуть хуже, зато получаем линию f и свою игру вместо их планов.",
+                  "shapes": [
+                    {
+                      "from": "f7",
+                      "to": "f5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "f5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Белые давят на e5. Каким встречным ударом напасть на e4?",
+                  "risky": true
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bqkbnr/pppp2pp/2B5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+                },
+                {
+                  "san": "dxc6",
+                  "uci": "d7c6",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+                  "comment": "Берём пешкой d, чтобы открыть дорогу ферзю на d4 и слону c8.",
+                  "shapes": [
+                    {
+                      "from": "d7",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какое взятие открывает ферзя?",
+                  "accept": [
+                    "bxc6"
+                  ]
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pp2/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 1 5"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bqkb1r/ppp3pp/2p2n2/4pp2/4P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 2 6",
+                  "comment": "Нападаем на e4 второй раз и развиваемся. Белым некогда думать о пешке e5: их центр под ударом.",
+                  "accept": [
+                    "fxe4"
+                  ]
+                },
+                {
+                  "san": "Qe2",
+                  "uci": "d1e2",
+                  "fen": "r1bqkb1r/ppp3pp/2p2n2/4pp2/4P3/2N2N2/PPPPQPPP/R1B1K2R b KQkq - 3 6"
+                },
+                {
+                  "san": "fxe4",
+                  "uci": "f5e4",
+                  "fen": "r1bqkb1r/ppp3pp/2p2n2/4p3/4p3/2N2N2/PPPPQPPP/R1B1K2R w KQkq - 0 7",
+                  "comment": "Меняем пешку f: линия f открывается для нашей ладьи.",
+                  "accept": [
+                    "Bd6",
+                    "Bc5"
+                  ]
+                },
+                {
+                  "san": "Nxe4",
+                  "uci": "c3e4",
+                  "fen": "r1bqkb1r/ppp3pp/2p2n2/4p3/4N3/5N2/PPPPQPPP/R1B1K2R b KQkq - 0 7"
+                },
+                {
+                  "san": "Bg4",
+                  "uci": "c8g4",
+                  "fen": "r2qkb1r/ppp3pp/2p2n2/4p3/4N1b1/5N2/PPPPQPPP/R1B1K2R w KQkq - 1 8",
+                  "comment": "Связываем коня f3: он нападает на пешку e5.",
+                  "accept": [
+                    "Nxe4",
+                    "Bf5",
+                    "Be7",
+                    "Bb4"
+                  ]
+                },
+                {
+                  "san": "h3",
+                  "uci": "h2h3",
+                  "fen": "r2qkb1r/ppp3pp/2p2n2/4p3/4N1b1/5N1P/PPPPQPP1/R1B1K2R b KQkq - 0 8"
+                },
+                {
+                  "san": "Bxf3",
+                  "uci": "g4f3",
+                  "fen": "r2qkb1r/ppp3pp/2p2n2/4p3/4N3/5b1P/PPPPQPP1/R1B1K2R w KQkq - 0 9",
+                  "comment": "Меняем коня. Теперь на пешку e5 никто не нападает.",
+                  "accept": [
+                    "Bh5"
+                  ]
+                },
+                {
+                  "san": "Qxf3",
+                  "uci": "e2f3",
+                  "fen": "r2qkb1r/ppp3pp/2p2n2/4p3/4N3/5Q1P/PPPP1PP1/R1B1K2R b KQkq - 0 9"
+                },
+                {
+                  "san": "Nxe4",
+                  "uci": "f6e4",
+                  "fen": "r2qkb1r/ppp3pp/2p5/4p3/4n3/5Q1P/PPPP1PP1/R1B1K2R w KQkq - 0 10",
+                  "comment": "Меняемся дальше: каждый размен снимает давление с e5.",
+                  "accept": [
+                    "Qd5"
+                  ]
+                },
+                {
+                  "san": "Qxe4",
+                  "uci": "f3e4",
+                  "fen": "r2qkb1r/ppp3pp/2p5/4p3/4Q3/7P/PPPP1PP1/R1B1K2R b KQkq - 0 10"
+                },
+                {
+                  "san": "Qd5",
+                  "uci": "d8d5",
+                  "fen": "r3kb1r/ppp3pp/2p5/3qp3/4Q3/7P/PPPP1PP1/R1B1K2R w KQkq - 1 11",
+                  "comment": "Защищаем e5 и предлагаем размен. Ещё ферзь смотрит на a2.",
+                  "accept": [
+                    "Qd4",
+                    "Qf6"
+                  ]
+                },
+                {
+                  "san": "d3",
+                  "uci": "d2d3",
+                  "fen": "r3kb1r/ppp3pp/2p5/3qp3/4Q3/3P3P/PPP2PP1/R1B1K2R b KQkq - 0 11"
+                },
+                {
+                  "san": "Bc5",
+                  "uci": "f8c5",
+                  "fen": "r3k2r/ppp3pp/2p5/2bqp3/4Q3/3P3P/PPP2PP1/R1B1K2R w KQkq - 1 12",
+                  "comment": "Слон занял диагональ на f2 и не даёт рокировать спокойно.",
+                  "accept": [
+                    "a5",
+                    "O-O-O",
+                    "b6",
+                    "Bd6"
+                  ]
+                },
+                {
+                  "san": "Ke2",
+                  "uci": "e1e2",
+                  "fen": "r3k2r/ppp3pp/2p5/2bqp3/4Q3/3P3P/PPP1KPP1/R1B4R b kq - 2 12"
+                },
+                {
+                  "san": "O-O-O",
+                  "uci": "e8c8",
+                  "fen": "2kr3r/ppp3pp/2p5/2bqp3/4Q3/3P3P/PPP1KPP1/R1B4R w - - 3 13",
+                  "comment": "Развитие закончено раньше белых, а их король остался в центре.",
+                  "accept": [
+                    "Rf8",
+                    "a5",
+                    "O-O",
+                    "Bd4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard-black-traps",
+      "title": "Длинные ловушки",
+      "kind": "traps",
+      "side": "black",
+      "lessons": [
+        {
+          "id": "hard-black-late",
+          "title": "Ошибка, которую надо наказать",
+          "summary": "Соперник ошибается поздно, а наказание занимает несколько точных ходов",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-t1",
+              "type": "line",
+              "title": "Белые бьют на g6 и отходят ферзём",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "play": "black",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                  "comment": "Занимаем центр и отвечаем белым тем же. Слон с f8 и ферзь получают дорогу.",
+                  "hint": "Каким ходом занять центр симметрично?",
+                  "accept": [
+                    "c5",
+                    "e6",
+                    "c6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+                  "comment": "Защищаем пешку e5 и развиваем коня. С c6 он ещё пригодится в центре, на d4.",
+                  "shapes": [
+                    {
+                      "from": "b8",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c6",
+                      "to": "e5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Как защитить пешку e5 с развитием?",
+                  "accept": [
+                    "Nf6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "f1b5",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+                },
+                {
+                  "san": "f5",
+                  "uci": "f7f5",
+                  "fen": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+                  "comment": "Бьём по e4, пока белые заняты слоном. Это гамбит Яниша: мы ослабляем своего короля и при точной игре белых стоим чуть хуже, зато получаем линию f и свою игру вместо их планов.",
+                  "shapes": [
+                    {
+                      "from": "f7",
+                      "to": "f5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "f5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Белые давят на e5. Каким встречным ударом напасть на e4?",
+                  "risky": true
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bqkbnr/pppp2pp/2B5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+                },
+                {
+                  "san": "dxc6",
+                  "uci": "d7c6",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+                  "comment": "Берём пешкой d, чтобы открыть дорогу ферзю на d4 и слону c8.",
+                  "shapes": [
+                    {
+                      "from": "d7",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какое взятие открывает ферзя?",
+                  "accept": [
+                    "bxc6"
+                  ]
+                },
+                {
+                  "san": "Nxe5",
+                  "uci": "f3e5",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4Np2/4P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5"
+                },
+                {
+                  "san": "Qd4",
+                  "uci": "d8d4",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/4Np2/3qP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 6",
+                  "comment": "Двойной удар: конь e5 и пешка e4. Обе белым не удержать.",
+                  "shapes": [
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "e5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Найдите двойной удар ферзём.",
+                  "accept": [
+                    "Bd6",
+                    "Qh4"
+                  ]
+                },
+                {
+                  "san": "Qh5+",
+                  "uci": "d1h5",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/4Np1Q/3qP3/8/PPPP1PPP/RNB1K2R b KQkq - 2 6"
+                },
+                {
+                  "san": "g6",
+                  "uci": "g7g6",
+                  "fen": "r1b1kbnr/ppp4p/2p3p1/4Np1Q/3qP3/8/PPPP1PPP/RNB1K2R w KQkq - 0 7",
+                  "comment": "Закрываемся и нападаем на ферзя. Коня белым придётся отдать за две пешки.",
+                  "shapes": [
+                    {
+                      "from": "g7",
+                      "to": "g6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "g6",
+                      "to": "h5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Чем закрыться, чтобы напасть на ферзя?"
+                },
+                {
+                  "san": "Nxg6",
+                  "uci": "e5g6",
+                  "fen": "r1b1kbnr/ppp4p/2p3N1/5p1Q/3qP3/8/PPPP1PPP/RNB1K2R b KQkq - 0 7"
+                },
+                {
+                  "san": "hxg6",
+                  "uci": "h7g6",
+                  "fen": "r1b1kbnr/ppp5/2p3p1/5p1Q/3qP3/8/PPPP1PPP/RNB1K2R w KQkq - 0 8",
+                  "comment": "Берём коня, и ферзь белых под боем сразу пешки и ладьи h8. Ему придётся уходить.",
+                  "shapes": [
+                    {
+                      "from": "h7",
+                      "to": "g6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "h8",
+                      "to": "h5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Возьмите коня так, чтобы открыть линию."
+                },
+                {
+                  "san": "Qxg6+",
+                  "uci": "h5g6",
+                  "fen": "r1b1kbnr/ppp5/2p3Q1/5p2/3qP3/8/PPPP1PPP/RNB1K2R b KQkq - 0 8"
+                },
+                {
+                  "san": "Kd8",
+                  "uci": "e8d8",
+                  "fen": "r1bk1bnr/ppp5/2p3Q1/5p2/3qP3/8/PPPP1PPP/RNB1K2R w KQ - 1 9",
+                  "comment": "Король уходит с линии ферзя. Отсюда он не мешает фигурам, а слон c8 и ладья h8 уже в игре.",
+                  "shapes": [
+                    {
+                      "from": "e8",
+                      "to": "d8",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Куда отойти, чтобы не закрыть своих фигур?"
+                },
+                {
+                  "san": "d3",
+                  "uci": "d2d3",
+                  "fen": "r1bk1bnr/ppp5/2p3Q1/5p2/3qP3/3P4/PPP2PPP/RNB1K2R b KQ - 0 9"
+                },
+                {
+                  "san": "Ne7",
+                  "uci": "g8e7",
+                  "fen": "r1bk1b1r/ppp1n3/2p3Q1/5p2/3qP3/3P4/PPP2PPP/RNB1K2R w KQ - 1 10",
+                  "comment": "Гоним ферзя и развиваем коня. За него белые отдали две пешки, но фигур в игре у нас больше.",
+                  "shapes": [
+                    {
+                      "from": "g8",
+                      "to": "e7",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e7",
+                      "to": "g6",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какой ход развития нападает на ферзя?"
+                },
+                {
+                  "san": "Qg3",
+                  "uci": "g6g3",
+                  "fen": "r1bk1b1r/ppp1n3/2p5/5p2/3qP3/3P2Q1/PPP2PPP/RNB1K2R b KQ - 2 10"
+                },
+                {
+                  "san": "fxe4",
+                  "uci": "f5e4",
+                  "fen": "r1bk1b1r/ppp1n3/2p5/8/3qp3/3P2Q1/PPP2PPP/RNB1K2R w KQ - 0 11",
+                  "comment": "Берём пешку и вскрываем линии. За ладейную пешку и пешку g у нас два слона и открытая игра."
+                }
+              ]
+            },
+            {
+              "id": "ruy-lopez-hb-t2",
+              "type": "line",
+              "title": "Конь попал на d4",
+              "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+              "orientation": "black",
+              "play": "black",
+              "repeat": 2,
+              "moves": [
+                {
+                  "san": "e4",
+                  "uci": "e2e4",
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                  "san": "e5",
+                  "uci": "e7e5",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                  "comment": "Занимаем центр и отвечаем белым тем же. Слон с f8 и ферзь получают дорогу.",
+                  "hint": "Каким ходом занять центр симметрично?",
+                  "accept": [
+                    "c5",
+                    "e6",
+                    "c6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Nf3",
+                  "uci": "g1f3",
+                  "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+                },
+                {
+                  "san": "Nc6",
+                  "uci": "b8c6",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+                  "comment": "Защищаем пешку e5 и развиваем коня. С c6 он ещё пригодится в центре, на d4.",
+                  "shapes": [
+                    {
+                      "from": "b8",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "c6",
+                      "to": "e5",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Как защитить пешку e5 с развитием?",
+                  "accept": [
+                    "Nf6",
+                    "d6"
+                  ]
+                },
+                {
+                  "san": "Bb5",
+                  "uci": "f1b5",
+                  "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+                },
+                {
+                  "san": "f5",
+                  "uci": "f7f5",
+                  "fen": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+                  "comment": "Бьём по e4, пока белые заняты слоном. Это гамбит Яниша: мы ослабляем своего короля и при точной игре белых стоим чуть хуже, зато получаем линию f и свою игру вместо их планов.",
+                  "shapes": [
+                    {
+                      "from": "f7",
+                      "to": "f5",
+                      "color": "good"
+                    },
+                    {
+                      "from": "f5",
+                      "to": "e4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Белые давят на e5. Каким встречным ударом напасть на e4?",
+                  "risky": true
+                },
+                {
+                  "san": "Bxc6",
+                  "uci": "b5c6",
+                  "fen": "r1bqkbnr/pppp2pp/2B5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+                },
+                {
+                  "san": "dxc6",
+                  "uci": "d7c6",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+                  "comment": "Берём пешкой d, чтобы открыть дорогу ферзю на d4 и слону c8.",
+                  "shapes": [
+                    {
+                      "from": "d7",
+                      "to": "c6",
+                      "color": "good"
+                    },
+                    {
+                      "from": "d8",
+                      "to": "d4",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какое взятие открывает ферзя?",
+                  "accept": [
+                    "bxc6"
+                  ]
+                },
+                {
+                  "san": "exf5",
+                  "uci": "e4f5",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/4pP2/8/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 5"
+                },
+                {
+                  "san": "e4",
+                  "uci": "e5e4",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/5P2/4p3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+                  "comment": "Гоним коня. Слон c8 уже видит пешку f5, а ферзь линию d.",
+                  "shapes": [
+                    {
+                      "from": "e5",
+                      "to": "e4",
+                      "color": "good"
+                    },
+                    {
+                      "from": "e4",
+                      "to": "f3",
+                      "color": "good"
+                    }
+                  ],
+                  "hint": "Какой удар получает пешка e5?"
+                },
+                {
+                  "san": "Nd4",
+                  "uci": "f3d4",
+                  "fen": "r1bqkbnr/ppp3pp/2p5/5P2/3Np3/8/PPPP1PPP/RNBQK2R b KQkq - 1 6"
+                },
+                {
+                  "san": "Qxd4",
+                  "uci": "d8d4",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/5P2/3qp3/8/PPPP1PPP/RNBQK2R w KQkq - 0 7",
+                  "comment": "Берём коня. На шах с h5 король уйдёт на d8, и атаки у белых нет."
+                },
+                {
+                  "san": "Qh5+",
+                  "uci": "d1h5",
+                  "fen": "r1b1kbnr/ppp3pp/2p5/5P1Q/3qp3/8/PPPP1PPP/RNB1K2R b KQkq - 1 7"
+                },
+                {
+                  "san": "Kd8",
+                  "uci": "e8d8",
+                  "fen": "r1bk1bnr/ppp3pp/2p5/5P1Q/3qp3/8/PPPP1PPP/RNB1K2R w KQ - 2 8",
+                  "comment": "Король отходит, и у белых кончаются шахи. Коня d4 мы уже взяли.",
+                  "accept": [
+                    "g6"
+                  ]
+                },
+                {
+                  "san": "Nc3",
+                  "uci": "b1c3",
+                  "fen": "r1bk1bnr/ppp3pp/2p5/5P1Q/3qp3/2N5/PPPP1PPP/R1B1K2R b KQ - 3 8"
+                },
+                {
+                  "san": "Nf6",
+                  "uci": "g8f6",
+                  "fen": "r1bk1b1r/ppp3pp/2p2n2/5P1Q/3qp3/2N5/PPPP1PPP/R1B1K2R w KQ - 4 9",
+                  "comment": "Развиваемся с нападением на ферзя.",
+                  "accept": [
+                    "Qe5",
+                    "Be7"
+                  ]
+                },
+                {
+                  "san": "Qh4",
+                  "uci": "h5h4",
+                  "fen": "r1bk1b1r/ppp3pp/2p2n2/5P2/3qp2Q/2N5/PPPP1PPP/R1B1K2R b KQ - 5 9"
+                },
+                {
+                  "san": "c5",
+                  "uci": "c6c5",
+                  "fen": "r1bk1b1r/ppp3pp/5n2/2p2P2/3qp2Q/2N5/PPPP1PPP/R1B1K2R w KQ - 0 10",
+                  "comment": "Укрепляем ферзя на d4 и отнимаем у белых поле b4.",
+                  "accept": [
+                    "Bc5",
+                    "Qd7",
+                    "Qd6",
+                    "Qe5"
+                  ]
+                },
+                {
+                  "san": "Ne2",
+                  "uci": "c3e2",
+                  "fen": "r1bk1b1r/ppp3pp/5n2/2p2P2/3qp2Q/8/PPPPNPPP/R1B1K2R b KQ - 1 10"
+                },
+                {
+                  "san": "Qe5",
+                  "uci": "d4e5",
+                  "fen": "r1bk1b1r/ppp3pp/5n2/2p1qP2/4p2Q/8/PPPPNPPP/R1B1K2R w KQ - 2 11",
+                  "comment": "Уходим с нападением на пешку f5. Лишняя фигура остаётся.",
+                  "accept": [
+                    "Qd7",
+                    "Qd5",
+                    "Qb4",
+                    "Qd6"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hard-black-puzzles",
+      "title": "Задачи по нарастанию",
+      "kind": "puzzles",
+      "side": "black",
+      "lessons": [
+        {
+          "id": "hard-black-m",
+          "title": "Средний уровень",
+          "summary": "Два или три хода, рейтинг от 1250 до 1550",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-m1",
+              "type": "puzzle",
+              "fen": "r4rk1/p1p2pp1/2Qb1q1p/8/4N3/8/PPP2PPP/3R1RK1 b - - 0 16",
+              "solution": [
+                "Bxh2+",
+                "Kxh2",
+                "Qxc6"
+              ],
+              "hints": [
+                "Какой ход откроет удар другой вашей фигуры?",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: вскрытое нападение. По ходу решения вы берёте ферзя и пешку, а отдаёте слона.",
+              "rating": 1275,
+              "source": "https://lichess.org/training/ByBf4"
+            },
+            {
+              "id": "ruy-lopez-hb-m2",
+              "type": "puzzle",
+              "fen": "r2q1rk1/1bp2ppp/p2b4/1p6/3P4/1BP3P1/PP1NRP1K/R1BQ4 b - - 0 16",
+              "solution": [
+                "Qh4+",
+                "Kg1",
+                "Qh1#"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: связка и матовая атака. Линия кончается матом.",
+              "rating": 1325,
+              "source": "https://lichess.org/training/kRWEv"
+            },
+            {
+              "id": "ruy-lopez-hb-m3",
+              "type": "puzzle",
+              "fen": "r2q1rk1/3b1ppn/pp1p3p/2p5/4PQ1b/2N1BP2/PPP1B1PP/3R1RK1 b - - 5 16",
+              "solution": [
+                "Bg5",
+                "Qxd6",
+                "Bxe3+"
+              ],
+              "hints": [
+                "Две фигуры соперника стоят на одной линии.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: линейный удар и атака на короля. По ходу решения вы берёте слона, а отдаёте пешку.",
+              "rating": 1375,
+              "source": "https://lichess.org/training/13t0I"
+            },
+            {
+              "id": "ruy-lopez-hb-m4",
+              "type": "puzzle",
+              "fen": "r3k2r/2p1bp2/p1N1qn1p/1PP4b/1P2P3/2NPBP2/5Rp1/R2Q2K1 b kq - 1 18",
+              "solution": [
+                "Qh3",
+                "Rxg2",
+                "Bxf3",
+                "Qxf3",
+                "Qxf3"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Первый ход делайте ферзём."
+              ],
+              "explain": "Идея: вилка. По ходу решения вы берёте ферзя и пешку, а отдаёте слона и пешку.",
+              "rating": 1425,
+              "source": "https://lichess.org/training/QQQNd"
+            },
+            {
+              "id": "ruy-lopez-hb-m5",
+              "type": "puzzle",
+              "fen": "3r3k/1pp1b3/p4p1p/3Npb2/3n4/1B3N1P/PPP2PP1/2K4R b - - 4 18",
+              "solution": [
+                "Nxb3+",
+                "axb3",
+                "Rxd5"
+              ],
+              "hints": [
+                "Посчитайте все шахи и взятия.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: точный расчёт разменов. По ходу решения вы берёте слона и коня, а отдаёте коня.",
+              "rating": 1475,
+              "source": "https://lichess.org/training/Vrv0f"
+            },
+            {
+              "id": "ruy-lopez-hb-m6",
+              "type": "puzzle",
+              "fen": "r2qr1k1/p1p1Bppp/2Q5/4R3/3p2n1/8/PPPN1PPP/R5K1 b - - 0 16",
+              "solution": [
+                "Nxe5",
+                "Bxd8",
+                "Nxc6"
+              ],
+              "hints": [
+                "Проверьте, все ли фигуры соперника защищены.",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: фигура без защиты. По ходу решения вы берёте ферзя и ладью, а отдаёте ферзя.",
+              "rating": 1525,
+              "source": "https://lichess.org/training/EUB6Q"
+            }
+          ]
+        },
+        {
+          "id": "hard-black-u",
+          "title": "Выше среднего",
+          "summary": "Три хода, рейтинг от 1550 до 1850",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-u1",
+              "type": "puzzle",
+              "fen": "r2k1b1r/4n1pp/2pp1p2/8/P1BpP3/3P1Q2/1q2NPPP/RR4K1 b - - 1 17",
+              "solution": [
+                "Rxa4",
+                "g3",
+                "Rxa1",
+                "Rxa1",
+                "Qxa1+"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: связка. По ходу решения вы берёте две ладьи и пешку, а отдаёте ладью.",
+              "rating": 1573,
+              "source": "https://lichess.org/training/hKbj8"
+            },
+            {
+              "id": "ruy-lopez-hb-u2",
+              "type": "puzzle",
+              "fen": "r7/b1p1kpp1/p2p1B1p/4p3/B3P3/2P2N1q/PP3P2/RN1Q1RK1 b - - 0 15",
+              "solution": [
+                "gxf6",
+                "Nh2",
+                "Rg8+",
+                "Qg4",
+                "Rxg4+"
+              ],
+              "hints": [
+                "Посчитайте все шахи и взятия.",
+                "Начните со взятия пешкой."
+              ],
+              "explain": "Идея: точный расчёт разменов. По ходу решения вы берёте ферзя и слона и ничего не отдаёте.",
+              "rating": 1627,
+              "source": "https://lichess.org/training/KsH3Y"
+            },
+            {
+              "id": "ruy-lopez-hb-u3",
+              "type": "puzzle",
+              "fen": "r1b1k2r/pppp1pp1/8/1Bb4p/4P1nq/5N2/PP3PPP/RNBQR1K1 b kq - 2 10",
+              "solution": [
+                "Qxf2+",
+                "Kh1",
+                "Qg1+",
+                "Nxg1",
+                "Nf2#"
+              ],
+              "hints": [
+                "Король заперт своими фигурами.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: спёртый мат и атака на короля. Линия кончается матом.",
+              "rating": 1675,
+              "source": "https://lichess.org/training/QknSn"
+            },
+            {
+              "id": "ruy-lopez-hb-u4",
+              "type": "puzzle",
+              "fen": "r3k1r1/p1p2p1p/2pqbQ2/3p4/4PP2/2P4P/PP1N2PK/R4R2 b q - 0 16",
+              "solution": [
+                "Rxg2+",
+                "Kxg2",
+                "Bxh3+",
+                "Kxh3",
+                "Qxf6"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: завлечение и вскрытое нападение. По ходу решения вы берёте ферзя и две пешки, а отдаёте ладью и слона.",
+              "rating": 1726,
+              "source": "https://lichess.org/training/Zmw6r"
+            },
+            {
+              "id": "ruy-lopez-hb-u5",
+              "type": "puzzle",
+              "fen": "r1b1r1k1/1p1p1ppp/1Np5/p3b3/4Pq2/6QP/PPP1BPP1/R4RK1 b - - 1 17",
+              "solution": [
+                "Qxg3",
+                "fxg3",
+                "Bd4+",
+                "Kh1",
+                "Bxb6"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните со взятия ферзём."
+              ],
+              "explain": "Идея: вилка. По ходу решения вы берёте ферзя и коня, а отдаёте ферзя.",
+              "rating": 1777,
+              "source": "https://lichess.org/training/QMe3q"
+            },
+            {
+              "id": "ruy-lopez-hb-u6",
+              "type": "puzzle",
+              "fen": "r1b2rk1/p4pbp/1ppp2p1/8/3P4/1Bq1BN1P/P1PQKPP1/R6R b - - 1 16",
+              "solution": [
+                "Ba6+",
+                "Kd1",
+                "Qxa1+",
+                "Qc1",
+                "Qxc1+"
+              ],
+              "hints": [
+                "Перекройте линию, на которой держится защита.",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: перекрытие. По ходу решения вы берёте ферзя и ладью и ничего не отдаёте.",
+              "rating": 1819,
+              "source": "https://lichess.org/training/OKmmY"
+            }
+          ]
+        },
+        {
+          "id": "hard-black-long",
+          "title": "Сложные: от четырёх ходов",
+          "summary": "Посчитайте всю линию до первого хода",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-p1",
+              "type": "puzzle",
+              "fen": "r2q1rk1/pppbbppp/2np1n2/1B2p3/4P3/2NP1N2/PPPBQPPP/R4RK1 b - - 6 8",
+              "solution": [
+                "Nd4",
+                "Nxd4",
+                "exd4",
+                "Bxd7",
+                "dxc3",
+                "Bh3",
+                "cxd2"
+              ],
+              "hints": [
+                "Слон d7 смотрит на b5. Что ему мешает?",
+                "Прыгните на d4 и берите пешкой."
+              ],
+              "explain": "Конь с d4 нападает на ферзя и открывает слона d7. Белые меняются, пешка берёт на d4 и нападает на коня c3. Дальше она берёт коня и слона d2 подряд.",
+              "rating": 1636,
+              "source": "https://lichess.org/training/nJs2S"
+            },
+            {
+              "id": "ruy-lopez-hb-p2",
+              "type": "puzzle",
+              "fen": "r1b1kbnr/ppp2ppp/2n2q2/1B1PN3/8/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+              "solution": [
+                "Qxe5+",
+                "Qe2",
+                "Qxe2+",
+                "Kxe2",
+                "a6",
+                "Bxc6+",
+                "bxc6"
+              ],
+              "hints": [
+                "Конь e5 никем не защищён. А как быть со слоном b5 и конём c6?",
+                "Возьмите с шахом, поменяйте ферзей, гоните слона."
+              ],
+              "explain": "Ферзь берёт коня с шахом, белые закрываются ферзём. После размена пешка a6 нападает на слона. Он меняется на c6: одна фигура лишняя.",
+              "rating": 1749,
+              "source": "https://lichess.org/training/or4KF"
+            },
+            {
+              "id": "ruy-lopez-hb-p4",
+              "type": "puzzle",
+              "fen": "r1b1kbnr/ppp2ppp/2n2q2/1B1pN2Q/4P3/8/PPPP1PPP/RNB1K2R b KQkq - 2 5",
+              "solution": [
+                "g6",
+                "Qe2",
+                "Qxe5",
+                "exd5",
+                "Qxe2+",
+                "Kxe2",
+                "a6",
+                "Bxc6+",
+                "bxc6"
+              ],
+              "hints": [
+                "Ферзь h5 и конь e5 напали на f7. Какой пешкой закрыться с выгодой?",
+                "Пешка g6 нападает на ферзя."
+              ],
+              "explain": "После пешки g6 ферзь уходит на e2, и мы берём коня e5. Белые берут на d5, но мы меняем ферзей и гоним слона пешкой a6. Фигура лишняя.",
+              "rating": 1913,
+              "source": "https://lichess.org/training/VDT9O"
+            }
+          ]
+        },
+        {
+          "id": "hard-black-x",
+          "title": "Очень сложные",
+          "summary": "От трёх ходов, рейтинг от 1900 до 2400",
+          "steps": [
+            {
+              "id": "ruy-lopez-hb-x1",
+              "type": "puzzle",
+              "fen": "r3r1k1/1bp2ppp/p1q5/1p6/4P3/2P3P1/PPBP3P/RNB2QK1 b - - 0 19",
+              "solution": [
+                "Rxe4",
+                "Bxe4",
+                "Qxe4",
+                "d3",
+                "Qh1+"
+              ],
+              "hints": [
+                "Посмотрите на короля соперника и пешки перед ним.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: атака на короля. По ходу решения вы берёте слона и пешку, а отдаёте ладью.",
+              "rating": 1950,
+              "source": "https://lichess.org/training/ruMWZ"
+            },
+            {
+              "id": "ruy-lopez-hb-x2",
+              "type": "puzzle",
+              "fen": "r4b1r/p1pbk1p1/2pq1n1p/5P2/3Pp3/2P1Q3/PP1N2PP/RNB2RK1 b - - 1 14",
+              "solution": [
+                "Qxh2+",
+                "Kxh2",
+                "Ng4+",
+                "Kg1",
+                "Nxe3"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: завлечение и вилка. По ходу решения вы берёте ферзя и пешку, а отдаёте ферзя.",
+              "rating": 2050,
+              "source": "https://lichess.org/training/I4HVT"
+            },
+            {
+              "id": "ruy-lopez-hb-x3",
+              "type": "puzzle",
+              "fen": "r3k2r/qb3ppp/pbpp1n2/1p1Pp3/1Pn1P3/2P2N2/P1BN1PPP/R1BQ1RK1 b kq - 2 15",
+              "solution": [
+                "Bxf2+",
+                "Rxf2",
+                "Ne3",
+                "Qe2",
+                "Nxc2"
+              ],
+              "hints": [
+                "Здесь стоит что-то отдать.",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: жертва. По ходу решения вы берёте слона и пешку, а отдаёте слона.",
+              "rating": 2148,
+              "source": "https://lichess.org/training/Ab1SA"
+            },
+            {
+              "id": "ruy-lopez-hb-x4",
+              "type": "puzzle",
+              "fen": "1r1qkr2/2p1n2Q/p1pb2p1/4B3/8/8/PPP2PPP/RN1R2K1 b - - 0 16",
+              "solution": [
+                "Bxe5",
+                "Rxd8+",
+                "Rxd8",
+                "Na3",
+                "Rh8",
+                "Qxh8+",
+                "Bxh8"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Начните со взятия слоном."
+              ],
+              "explain": "Идея: поимка фигуры. По ходу решения вы берёте ферзя, ладью и слона, а отдаёте ферзя и ладью.",
+              "rating": 2252,
+              "source": "https://lichess.org/training/RVgdL"
+            },
+            {
+              "id": "ruy-lopez-hb-x5",
+              "type": "puzzle",
+              "fen": "2krr3/1pp3p1/p1p1bn1p/2b5/4P3/1P3N1P/PBPNKPP1/3R3R b - - 4 14",
+              "solution": [
+                "Nxe4",
+                "Nxe4",
+                "Bc4+",
+                "Rd3",
+                "Rxe4+",
+                "Kd1",
+                "Bxd3"
+              ],
+              "hints": [
+                "Какой ход откроет удар другой вашей фигуры?",
+                "Начните со взятия конём."
+              ],
+              "explain": "Идея: вскрытое нападение и связка. По ходу решения вы берёте ладью, коня и пешку, а отдаёте коня.",
+              "rating": 2352,
+              "source": "https://lichess.org/training/NV269"
+            }
+          ]
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-27T19:26:38.528Z"
