@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Course, PuzzleStep, StepProgress } from '../../lib/course';
 import { comeBack, GAMES, itemOf, keyOf, repeatOf, type MixItem, type Pick } from '../../lib/mix';
 import { expand } from '../../lib/module';
-import { figurine } from '../../lib/uci';
+import { figurine, numbered } from '../../lib/uci';
 import { advice } from '../advice';
 import { api, type TrainingMove } from '../api';
 import { StepBookmark } from '../BookmarkButtons';
@@ -50,16 +50,18 @@ const games = { id: GAMES, title: 'Ошибка из вашей партии', s
 /** A mistake from a game as a puzzle: find a better move than the one played. */
 function puzzleOf(move: TrainingMove): MixItem {
   const { san } = new Chess(move.fen).move({ from: move.best!.slice(0, 2), to: move.best!.slice(2, 4), promotion: move.best![4] });
+  // With its number a pawn move is read as a move and not as a square.
+  const inGame = numbered(move.fen, [move.san]);
   const step: PuzzleStep = {
     id: String(move.id),
     type: 'puzzle',
     title: 'Найдите ход сильнее',
-    text: `В партии вы сыграли ${figurine(move.san)}.`,
+    text: `В партии вы сыграли ${inGame}.`,
     fen: move.fen,
     solution: [san],
     hints: move.kind ? [advice[move.kind].tip] : [],
     wrong: { [move.san]: 'так было в партии. Поищите другой ход.' },
-    explain: `Сильнее ${move.bestLine}.${move.replyLine ? ` На ${move.san} соперник ответил бы ${move.replyLine}.` : ''}`,
+    explain: `Сильнее ${move.bestLine}.${move.replyLine ? ` На ${inGame} соперник ответил бы ${move.replyLine}.` : ''}`,
   };
   return { course: games, lesson: { id: GAMES, title: games.title, steps: [step] }, step };
 }
@@ -171,7 +173,7 @@ export function Mix({ title, place, draw, learn = false, course: here, save, set
                 key={key}
                 href={own ? undefined : href('lessons', from.id, lesson.id)}
                 media={mistakes ? <X className="bad" size={20} aria-label="С ошибками" /> : <Check className="good" size={20} aria-label="Без ошибок" />}
-                title={own ? step.text : figurine(step.title ?? lesson.title)}
+                title={own ? figurine(step.text!) : figurine(step.title ?? lesson.title)}
                 text={own ? from.title : `${nameOf(from)}: ${lesson.title}`}
               />
             );

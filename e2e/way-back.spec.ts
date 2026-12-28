@@ -18,8 +18,7 @@ test('a game from the list opens once, the way back leads to the list, and the g
   await page.getByRole('link', { name: /guest/ }).first().click();
   // It opens at the player's last move.
   await expect(moves(page)).toHaveCount(3);
-  await expect(page.getByText('Прежняя партия убрана с доски')).toBeVisible();
-  await page.getByRole('button', { name: 'Вернуть', exact: true }).click();
+  await page.getByRole('button', { name: 'К прежней партии' }).click();
   await expect(moves(page)).toHaveCount(before + 1);
   await page.goBack();
   await expect(page).toHaveURL(/#\/games$/);
@@ -97,4 +96,20 @@ test('a solved puzzle is still there after a look at another screen', async ({ p
   await page.goBack();
   await expect(page.getByText('Решение показано.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Откуда позиция' })).toHaveAttribute('href', source!);
+});
+
+test('the moves of a shown solution are live', async ({ page }) => {
+  await page.goto('/#/puzzle');
+  await page.getByRole('button', { name: 'Показать решение' }).click();
+  await expect(page.getByRole('link', { name: 'Откуда позиция' })).toBeVisible({ timeout: 20_000 });
+  const moves = page.locator('.panel-body .move-link');
+  const arrow = page.locator('.arrows .text');
+  await expect(arrow).toHaveCount(0);
+  await moves.first().hover();
+  await expect(arrow).not.toHaveCount(0);
+  await moves.first().click();
+  const back = page.getByRole('button', { name: 'К задаче' });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(back).toBeHidden();
 });

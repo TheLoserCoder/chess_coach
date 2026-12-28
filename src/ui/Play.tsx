@@ -53,16 +53,27 @@ export function Play({ settings, change, fen: startFen, review: reviewAtOnce = f
 
   useEffect(() => save('tree', tree), [tree]);
 
+  /** The game that has just left the board. The offer stands in the footer: a message over the panel would hide the review. */
+  const [replaced, setReplaced] = useState<{ back: () => void } | null>(null);
+  useEffect(() => {
+    if (!replaced) return;
+    const timer = setTimeout(() => setReplaced(null), 10_000);
+    return () => clearTimeout(timer);
+  }, [replaced]);
+
   /** After another game has taken the board. */
   const offerBack = () => {
     const old = takeReplaced();
     if (!old) return;
-    setNotice('Прежняя партия убрана с доски', () => {
-      gameId.current = old.game;
-      save('game', old.game);
-      setTree(old.tree);
-      change(old.settings);
-    }, 10_000);
+    setReplaced({
+      back: () => {
+        gameId.current = old.game;
+        save('game', old.game);
+        setTree(old.tree);
+        change(old.settings);
+        setReplaced(null);
+      },
+    });
   };
   // A game opened from another screen is on the board already.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -402,9 +413,10 @@ export function Play({ settings, change, fen: startFen, review: reviewAtOnce = f
       }
       footer={
         <>
+          {replaced && <button onClick={replaced.back}><Undo2 size={18} strokeWidth={1.75} />К прежней партии</button>}
           <span className="gap" />
-          <button onClick={() => { setTab('review'); whole.run(tree); }} disabled={whole.busy || whole.done || !tree.nodes[tree.root].children.length}>
-            <Search size={18} strokeWidth={1.75} />Разобрать партию
+          <button aria-label="Разобрать партию" onClick={() => { setTab('review'); whole.run(tree); }} disabled={whole.busy || whole.done || !tree.nodes[tree.root].children.length}>
+            <Search size={18} strokeWidth={1.75} /><span>Разобрать<span className={replaced ? 'wide-only' : undefined}> партию</span></span>
           </button>
         </>
       }

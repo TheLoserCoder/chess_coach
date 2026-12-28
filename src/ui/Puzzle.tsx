@@ -1,11 +1,12 @@
 import { Chess } from 'chess.js';
-import { ArrowRight, Check, Eye, Lightbulb, Swords } from 'lucide-react';
+import { ArrowRight, Check, Eye, Lightbulb, Swords, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { puzzleStep, type DayState, type PartState } from '../lib/day';
 import type { PuzzleStep, Side } from '../lib/course';
 import { puzzleMoves, type ProgressMap } from '../lib/lesson';
+import { createReader } from '../lib/notation';
 import { createTree, currentNode, playMove, type MoveInput } from '../lib/tree';
-import { figurine, numbered } from '../lib/uci';
+import { numbered } from '../lib/uci';
 import { api, type LibraryPuzzle, type PuzzleRuns } from './api';
 import { Board } from './Board';
 import { BoardScreen } from './BoardScreen';
@@ -13,10 +14,12 @@ import { BoneBoard } from './bones';
 import { DaySide, useDayPart } from './days';
 import { Empty } from './kit';
 import { sound, squares } from './lesson/frame';
+import { MoveText, PointerContext } from './lesson/MoveText';
 import { learntSides, saveDay, useCourses } from './lesson/useCourse';
 import { recordAttempt } from './record';
 import { ANSWER_AFTER, play } from './sound';
 import { useScreen } from './tutor/store';
+import { useTextMoves } from './useTextMoves';
 import { recall, remember } from './visits';
 
 const REPLY_AFTER = 400;
@@ -129,6 +132,8 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
   const extra = wrong ?? mate;
   const made = [...moves.slice(0, mate?.at ?? at).map((move) => move.uci), ...(extra ? [extra.uci] : [])];
   const line = numbered(puzzle.fen, puzzle.solution);
+  const { pointer, visit, leave, arrows, marks } = useTextMoves();
+  const reader = useMemo(() => createReader([puzzle.fen, ...moves.map((move) => move.fen)], puzzle.fen), [puzzle, moves]);
 
   useScreen({ title: 'Задача из библиотеки', note: done ? undefined : `Ученик решает задачу, ответ ему не говорить. Решение: ${line}.` });
 
@@ -175,13 +180,14 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
     setClean(false);
     play('wrong', ANSWER_AFTER);
     setWrong({ fen: node.fen, uci, san });
-    setMessage(`${san} не решает. Ищите дальше.`);
+    setMessage(`${numbered(fen, [san])} не решает. Ищите дальше.`);
   };
   const help = () => {
     setHint(true);
     setClean(false);
   };
   const show = () => {
+    leave();
     setShown(true);
     setClean(false);
     setWrong(null);
@@ -192,23 +198,29 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
   const enough = !!lead && lead.part.have >= lead.part.need;
   return (
     <BoardScreen
-      game={() => ({ start: puzzle.fen, moves: made, at: made.length })}
+      game={() => {
+        if (!visit) return { start: puzzle.fen, moves: made, at: made.length };
+        const at = moves.findIndex((move) => move.fen === visit.fen) + 1;
+        return at ? { start: puzzle.fen, moves: moves.slice(0, at).map((move) => move.uci), at } : { start: visit.before, moves: [visit.uci], at: 1 };
+      }}
       orientation={puzzle.side}
       board={
         <Board
-          fen={board.fen}
-          lastMove={squares(board.uci)}
-          check={new Chess(board.fen).isCheck()}
+          fen={(visit ?? board).fen}
+          lastMove={squares((visit ?? board).uci)}
+          check={new Chess((visit ?? board).fen).isCheck()}
+          arrows={arrows}
+          marks={marks}
           orientation={puzzle.side}
-          marked={hint && mine && !wrong ? expected.uci.slice(0, 2) : undefined}
+          marked={hint && mine && !wrong && !visit ? expected.uci.slice(0, 2) : undefined}
           onMove={answer}
-          locked={!mine || !!wrong}
+          locked={!mine || !!wrong || !!visit}
         />
       }
       tools={[
         null,
         <>
-          <button onClick={help} disabled={!mine || hint}><Lightbulb size={18} strokeWidth={1.75} />Подсказка</button>
+          <button onClick={help} disabled={!mine || hint || !!visit}><Lightbulb size={18} strokeWidth={1.75} />Подсказка</button>
           <button onClick={show} disabled={done || shown}><Eye size={18} strokeWidth={1.75} />Показать решение</button>
         </>,
         null,
@@ -218,6 +230,7 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
         <>
           <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><Swords size={18} strokeWidth={1.75} />Играть отсюда</a>
           <span className="gap" />
+          {visit && <button className={done ? '' : 'primary'} onClick={leave}><Undo2 size={18} />К задаче</button>}
           {done && enough && <button onClick={next}>Ещё задача</button>}
           {done && enough && <a className="button primary" href={lead.onward}>{lead.last ? 'Готово' : 'Дальше по плану'}{lead.last ? <Check size={18} /> : <ArrowRight size={18} />}</a>}
           {done && !enough && <button className="primary" onClick={next}>Дальше<ArrowRight size={18} /></button>}
@@ -225,8 +238,10 @@ function Solve({ task: { puzzle, course, opening, level }, before, keep, next, l
       }
     >
       <p>{puzzle.side === 'white' ? 'Ход белых' : 'Ход чёрных'}. Найдите лучший ход.</p>
-      <div className="task" role="status"><p className={done ? (clean ? 'good' : 'muted') : wrong || message ? 'bad' : 'muted'}>{verdict ? figurine(verdict) : 'Сделайте ход на доске.'}</p></div>
-      {done && <p>{figurine(line)}</p>}
+      <PointerContext value={pointer}>
+        <div className="task" role="status"><p className={done ? (clean ? 'good' : 'muted') : wrong || message ? 'bad' : 'muted'}>{verdict ? <MoveText text={verdict} reader={reader} /> : 'Сделайте ход на доске.'}</p></div>
+        {done && <p><MoveText text={line} reader={reader} /></p>}
+      </PointerContext>
       {runs && <p className="muted">Ваш рейтинг в задачах: {runs.rating}. Решено {runs.solved} из {runs.total}.</p>}
       {done && <p><a className="muted" href={puzzle.url} target="_blank" rel="noreferrer">Откуда позиция</a></p>}
       {lead && <DaySide state={lead.state} current={lead.part.key} />}
