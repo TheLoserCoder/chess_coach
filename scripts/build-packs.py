@@ -62,6 +62,8 @@ PACKS = {
     "budapest": (r"d4 Nf6 c4 e5", "Budapest"),
     "stafford": (r"e4 e5 Nf3 Nf6 Nxe5 Nc6", "Stafford"),
     "evans": (r"e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Evans_Gambit"),
+    "nimzowitsch": (r"e4 Nc6", "^Nimzowitsch_Defense"),
+    "english": (r"c4", "^English_Opening"),
 }
 
 
