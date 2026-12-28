@@ -9505,6 +9505,635 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hard-puzzles",
+      "title": "Задачи по нарастанию: жертвы",
+      "kind": "puzzles",
+      "lessons": [
+        {
+          "id": "hard-m",
+          "title": "Средний уровень",
+          "summary": "Рейтинг от 1300 до 1550",
+          "steps": [
+            {
+              "id": "sacrifice-h-m1",
+              "type": "puzzle",
+              "fen": "2r1k2r/1p1npp2/p2p2pp/7n/4PP2/1Nq1Q3/P1P2BPP/R4RK1 w k - 0 17",
+              "solution": [
+                "Qxc3",
+                "Rxc3",
+                "Bd4"
+              ],
+              "hints": [
+                "Освободите поле или линию для другой фигуры.",
+                "Начните со взятия ферзём."
+              ],
+              "explain": "Идея: освобождение линии. По ходу решения вы берёте ферзя, а отдаёте ферзя.",
+              "rating": 1316,
+              "source": "https://lichess.org/training/4QSCg"
+            },
+            {
+              "id": "sacrifice-h-m2",
+              "type": "puzzle",
+              "fen": "5rk1/1p3Nbp/8/r2Q4/2p5/4q1n1/P1P2RPN/6K1 w - - 0 30",
+              "solution": [
+                "Nh6+",
+                "Kh8",
+                "Qg8+",
+                "Rxg8",
+                "Nf7#"
+              ],
+              "hints": [
+                "Король заперт своими фигурами.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: спёртый мат и открытый шах. Линия кончается матом.",
+              "rating": 1347,
+              "source": "https://lichess.org/training/0A8Ka"
+            },
+            {
+              "id": "sacrifice-h-m3",
+              "type": "puzzle",
+              "fen": "6rk/3n1p1p/p3pPpQ/3p4/2pq2P1/5R2/Pr5P/5R1K w - - 6 28",
+              "solution": [
+                "Qxh7+",
+                "Kxh7",
+                "Rh3#"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: завлечение и атака на короля. Линия кончается матом.",
+              "rating": 1378,
+              "source": "https://lichess.org/training/EPXva"
+            },
+            {
+              "id": "sacrifice-h-m4",
+              "type": "puzzle",
+              "fen": "5rk1/1p3ppp/p3p3/8/3n4/1P3Q1P/q5P1/2R2R1K w - - 2 29",
+              "solution": [
+                "Qxf7+",
+                "Rxf7",
+                "Rc8+",
+                "Rf8",
+                "Rfxf8#"
+              ],
+              "hints": [
+                "Здесь стоит что-то отдать.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: жертва и матовая атака. Линия кончается матом.",
+              "rating": 1409,
+              "source": "https://lichess.org/training/QzHao"
+            },
+            {
+              "id": "sacrifice-h-m5",
+              "type": "puzzle",
+              "fen": "5rk1/pppq1r1p/3p2p1/3Nn3/2P4Q/1P5P/P2R2P1/4R1K1 w - - 1 27",
+              "solution": [
+                "Rxe5",
+                "dxe5",
+                "Nf6+",
+                "Rxf6",
+                "Rxd7"
+              ],
+              "hints": [
+                "Какой ход откроет удар другой вашей фигуры?",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: вскрытое нападение и вилка. По ходу решения вы берёте ферзя и коня, а отдаёте ладью и коня.",
+              "rating": 1441,
+              "source": "https://lichess.org/training/0a7O0"
+            },
+            {
+              "id": "sacrifice-h-m6",
+              "type": "puzzle",
+              "fen": "r2q1r1k/pb3ppB/1p2p3/3n2b1/2p4R/2N1P3/PPQ2P1P/4K1R1 w - - 0 18",
+              "solution": [
+                "Bg8+",
+                "Bxh4",
+                "Qh7#"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. Линия кончается матом.",
+              "rating": 1472,
+              "source": "https://lichess.org/training/MJfzz"
+            },
+            {
+              "id": "sacrifice-h-m7",
+              "type": "puzzle",
+              "fen": "r2q1r2/ppp1npkp/3p2p1/3P1b2/2P1n3/3BPN2/PP1Q1PPP/R3K2R w KQ - 0 13",
+              "solution": [
+                "Bxe4",
+                "Bxe4",
+                "Qd4+",
+                "Kg8",
+                "Qxe4"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните со взятия слоном."
+              ],
+              "explain": "Идея: вилка и освобождение линии. По ходу решения вы берёте слона и коня, а отдаёте слона.",
+              "rating": 1503,
+              "source": "https://lichess.org/training/ElIed"
+            },
+            {
+              "id": "sacrifice-h-m8",
+              "type": "puzzle",
+              "fen": "r4rk1/pR2ppbp/6p1/q2Pn3/4P3/4BP2/P2QBP1P/4K2R b K - 2 15",
+              "solution": [
+                "Nxf3+",
+                "Bxf3",
+                "Bc3"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: связка и освобождение линии. По ходу решения вы берёте пешку, а отдаёте коня.",
+              "rating": 1534,
+              "source": "https://lichess.org/training/bKhYb"
+            }
+          ]
+        },
+        {
+          "id": "hard-u",
+          "title": "Выше среднего",
+          "summary": "Рейтинг от 1550 до 1800",
+          "steps": [
+            {
+              "id": "sacrifice-h-u1",
+              "type": "puzzle",
+              "fen": "rn1qr1k1/4b1pp/p2p1n2/1ppN1P2/8/8/PPP2PPP/R1BQ1RK1 w - - 3 13",
+              "solution": [
+                "Nxf6+",
+                "Bxf6",
+                "Qd5+",
+                "Kf8",
+                "Qxa8"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: вилка и освобождение линии. По ходу решения вы берёте ладью и коня, а отдаёте коня.",
+              "rating": 1566,
+              "source": "https://lichess.org/training/1mrT3"
+            },
+            {
+              "id": "sacrifice-h-u2",
+              "type": "puzzle",
+              "fen": "2r3k1/1p3ppn/p3p3/4P2Q/P3q3/4r2R/1P4PP/5RK1 w - - 0 27",
+              "solution": [
+                "Qxf7+",
+                "Kh8",
+                "Qf8+",
+                "Rxf8",
+                "Rxf8#"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: связка и жертва. Линия кончается матом.",
+              "rating": 1597,
+              "source": "https://lichess.org/training/A5K3A"
+            },
+            {
+              "id": "sacrifice-h-u3",
+              "type": "puzzle",
+              "fen": "8/6k1/p3pp2/qb1p1p1p/2rP3P/2R2NP1/1P1Q1P2/6K1 w - - 1 32",
+              "solution": [
+                "Rxc4",
+                "Qxd2",
+                "Rc7+",
+                "Kg6",
+                "Nxd2"
+              ],
+              "hints": [
+                "Не спешите брать обратно: есть ход сильнее.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: промежуточный ход и жертва. По ходу решения вы берёте ферзя и ладью, а отдаёте ферзя.",
+              "rating": 1628,
+              "source": "https://lichess.org/training/L7Hl1"
+            },
+            {
+              "id": "sacrifice-h-u4",
+              "type": "puzzle",
+              "fen": "r1b1r1kb/pp3p1p/6pB/3Nn3/4P3/8/PPPR2PP/R5K1 w - - 0 19",
+              "solution": [
+                "Ne7+",
+                "Rxe7",
+                "Rd8+",
+                "Re8",
+                "Rxe8#"
+              ],
+              "hints": [
+                "Освободите поле или линию для другой фигуры.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: освобождение линии и атака на короля. Линия кончается матом.",
+              "rating": 1658,
+              "source": "https://lichess.org/training/GyG41"
+            },
+            {
+              "id": "sacrifice-h-u5",
+              "type": "puzzle",
+              "fen": "r2q1rk1/4bppp/p2Np3/1p2n3/8/3BPR2/PP4PP/2RQ2K1 w - - 0 17",
+              "solution": [
+                "Bxh7+",
+                "Kxh7",
+                "Rh3+",
+                "Bh4",
+                "Qh5+"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните с шаха слоном."
+              ],
+              "explain": "Идея: завлечение и освобождение линии. По ходу решения вы берёте пешку, а отдаёте слона.",
+              "rating": 1690,
+              "source": "https://lichess.org/training/YZVDs"
+            },
+            {
+              "id": "sacrifice-h-u6",
+              "type": "puzzle",
+              "fen": "1r6/5pkp/5p2/4p3/2Q1P3/2P2N1P/1r1N1qP1/1RK5 b - - 6 35",
+              "solution": [
+                "Rxb1+",
+                "Nxb1",
+                "Qb2+",
+                "Kd1",
+                "Qxb1+"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: отвлечение и освобождение линии. По ходу решения вы берёте ладью и коня, а отдаёте ладью.",
+              "rating": 1722,
+              "source": "https://lichess.org/training/hNewg"
+            },
+            {
+              "id": "sacrifice-h-u7",
+              "type": "puzzle",
+              "fen": "r4rk1/ppp1n1pp/1b2P1n1/2qp2N1/Q7/2P2N2/PP3PPP/R1B1R1K1 b - - 0 17",
+              "solution": [
+                "Qxf2+",
+                "Kh1",
+                "Qxe1+",
+                "Nxe1",
+                "Rf1#"
+              ],
+              "hints": [
+                "Посмотрите на последнюю горизонталь соперника.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: слабость последней горизонтали и освобождение линии. Линия кончается матом.",
+              "rating": 1752,
+              "source": "https://lichess.org/training/7QBtl"
+            },
+            {
+              "id": "sacrifice-h-u8",
+              "type": "puzzle",
+              "fen": "r4rk1/pp3ppp/2pb1n2/3p4/3P4/3B1Q1P/q1P1NPP1/1R2R1K1 w - - 0 15",
+              "solution": [
+                "Ra1",
+                "Qb2",
+                "Reb1",
+                "Qxb1+",
+                "Rxb1"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Первый ход делайте ладьёй."
+              ],
+              "explain": "Идея: поимка фигуры и освобождение линии. По ходу решения вы берёте ферзя, а отдаёте ладью.",
+              "rating": 1785,
+              "source": "https://lichess.org/training/tDU5t"
+            }
+          ]
+        },
+        {
+          "id": "hard-h",
+          "title": "Сложные",
+          "summary": "От четырёх ходов, рейтинг от 1700 до 2000",
+          "steps": [
+            {
+              "id": "sacrifice-h-h1",
+              "type": "puzzle",
+              "fen": "3r1rk1/pp1q1ppp/3p4/2pNn3/2P5/5Q2/PP3PPP/3RR1K1 w - - 4 19",
+              "solution": [
+                "Rxe5",
+                "dxe5",
+                "Nf6+",
+                "gxf6",
+                "Rxd7",
+                "Rxd7",
+                "Qg4+",
+                "Kh8",
+                "Qxd7"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: завлечение и вскрытое нападение. По ходу решения вы берёте ферзя, ладью и коня, а отдаёте две ладьи и коня.",
+              "rating": 1719,
+              "source": "https://lichess.org/training/GWiy8"
+            },
+            {
+              "id": "sacrifice-h-h2",
+              "type": "puzzle",
+              "fen": "6k1/p2R4/4pr2/2P3r1/4Bp1q/1Q3PpP/P4bP1/5R1K b - - 2 33",
+              "solution": [
+                "Qxh3+",
+                "gxh3",
+                "g2+",
+                "Kh2",
+                "gxf1=N+",
+                "Kh1",
+                "Rg1#"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Начните с шаха ферзём."
+              ],
+              "explain": "Идея: вилка и проходная пешка. Линия кончается матом. Главную роль играет пешка, которая дошла до последней горизонтали.",
+              "rating": 1756,
+              "source": "https://lichess.org/training/0Xyxz"
+            },
+            {
+              "id": "sacrifice-h-h3",
+              "type": "puzzle",
+              "fen": "1kr5/3Q1PNp/p2p4/8/1P1q2n1/8/P5PP/5R1K b - - 6 32",
+              "solution": [
+                "Nf2+",
+                "Kg1",
+                "Nh3+",
+                "Kh1",
+                "Qg1+",
+                "Rxg1",
+                "Nf2#"
+              ],
+              "hints": [
+                "Король заперт своими фигурами.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: спёртый мат и открытый шах. Линия кончается матом.",
+              "rating": 1794,
+              "source": "https://lichess.org/training/9cMaA"
+            },
+            {
+              "id": "sacrifice-h-h4",
+              "type": "puzzle",
+              "fen": "4r1k1/1p3ppp/8/4q3/2pB4/P2b1P1P/1P3QP1/2R3K1 b - - 2 28",
+              "solution": [
+                "Qf4",
+                "Rd1",
+                "Re2",
+                "Re1",
+                "Rxe1+",
+                "Qxe1",
+                "Qxd4+"
+              ],
+              "hints": [
+                "Освободите поле или линию для другой фигуры.",
+                "Первый ход делайте ферзём."
+              ],
+              "explain": "Идея: освобождение линии. По ходу решения вы берёте ладью и слона, а отдаёте ладью.",
+              "rating": 1830,
+              "source": "https://lichess.org/training/txEmL"
+            },
+            {
+              "id": "sacrifice-h-h5",
+              "type": "puzzle",
+              "fen": "3r1rk1/5p2/p4p2/2p4p/2P1Q3/2N1P2q/P2PBP2/3R2K1 b - - 1 20",
+              "solution": [
+                "Kh8",
+                "Bf3",
+                "Rg8+",
+                "Bg2",
+                "Rxg2+",
+                "Qxg2",
+                "Rg8"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Первый ход делайте королём."
+              ],
+              "explain": "Идея: связка и освобождение линии. По ходу решения вы берёте слона, а отдаёте ладью.",
+              "rating": 1864,
+              "source": "https://lichess.org/training/FsncO"
+            },
+            {
+              "id": "sacrifice-h-h6",
+              "type": "puzzle",
+              "fen": "r4rk1/ppp2ppp/2n5/2P1P3/5B2/2P2NPb/P1P1Q2P/R3KB1q w Q - 3 13",
+              "solution": [
+                "O-O-O",
+                "Bg4",
+                "Bg2",
+                "Qxh2",
+                "Rh1",
+                "Qxh1+",
+                "Bxh1"
+              ],
+              "hints": [
+                "У одной из фигур соперника почти нет полей для отхода.",
+                "Первый ход делайте королём."
+              ],
+              "explain": "Идея: поимка фигуры и освобождение линии. По ходу решения вы берёте ферзя, а отдаёте ладью и пешку.",
+              "rating": 1911,
+              "source": "https://lichess.org/training/Raapv"
+            },
+            {
+              "id": "sacrifice-h-h7",
+              "type": "puzzle",
+              "fen": "r4Bk1/ppp2ppp/3p4/3Pp2q/4P1b1/2PB1NPn/PP3PKP/R2Q1R2 b - - 0 18",
+              "solution": [
+                "Nf4+",
+                "gxf4",
+                "Qh3+",
+                "Kg1",
+                "Bxf3",
+                "Qxf3",
+                "Qxf3"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните с шаха конём."
+              ],
+              "explain": "Идея: отвлечение и освобождение линии. По ходу решения вы берёте ферзя и коня, а отдаёте слона и коня.",
+              "rating": 1945,
+              "source": "https://lichess.org/training/OTLQx"
+            },
+            {
+              "id": "sacrifice-h-h8",
+              "type": "puzzle",
+              "fen": "r4rk1/5pp1/p1Q4p/1p2p3/4P1q1/PBN3Pb/1PP2P1K/R4R2 b - - 2 19",
+              "solution": [
+                "Qh5",
+                "Rh1",
+                "Bd7+",
+                "Kg2",
+                "Qxh1+",
+                "Rxh1",
+                "Bxc6"
+              ],
+              "hints": [
+                "Какой ход откроет шах от другой вашей фигуры?",
+                "Первый ход делайте ферзём."
+              ],
+              "explain": "Идея: открытый шах и вскрытое нападение. По ходу решения вы берёте ферзя и ладью, а отдаёте ферзя.",
+              "rating": 1984,
+              "source": "https://lichess.org/training/tvaTD"
+            }
+          ]
+        },
+        {
+          "id": "hard-x",
+          "title": "Очень сложные",
+          "summary": "От четырёх ходов, рейтинг от 2000 до 2400",
+          "steps": [
+            {
+              "id": "sacrifice-h-x1",
+              "type": "puzzle",
+              "fen": "rnb1kb1r/pp1q1pp1/4p2p/3p4/2pP4/2PB1NB1/P1P2PPP/R2Q1RK1 w kq - 2 11",
+              "solution": [
+                "Ne5",
+                "Qe7",
+                "Bg6",
+                "fxg6",
+                "Nxg6",
+                "Qf6",
+                "Nxh8"
+              ],
+              "hints": [
+                "Ищите ход, который нападает сразу на две цели.",
+                "Первый ход делайте конём."
+              ],
+              "explain": "Идея: вилка и жертва. По ходу решения вы берёте ладью и пешку, а отдаёте слона.",
+              "rating": 2033,
+              "source": "https://lichess.org/training/J7dwk"
+            },
+            {
+              "id": "sacrifice-h-x2",
+              "type": "puzzle",
+              "fen": "r2q2k1/2pb3p/p2p2p1/3P4/1pPQ2P1/5P2/PP2r3/2KR3R w - - 0 20",
+              "solution": [
+                "Rxh7",
+                "Re5",
+                "Rdh1",
+                "Qf6",
+                "Rh8+",
+                "Qxh8",
+                "Rxh8+",
+                "Kxh8",
+                "f4"
+              ],
+              "hints": [
+                "Освободите поле или линию для другой фигуры.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: освобождение линии и тихий ход. По ходу решения вы берёте ферзя и пешку, а отдаёте две ладьи.",
+              "rating": 2099,
+              "source": "https://lichess.org/training/bsVpe"
+            },
+            {
+              "id": "sacrifice-h-x3",
+              "type": "puzzle",
+              "fen": "r1bq1k2/pppn3p/3p1r2/8/2Q5/1P6/P1PP2PP/R1B2RK1 w - - 3 18",
+              "solution": [
+                "Bb2",
+                "Ne5",
+                "Bxe5",
+                "dxe5",
+                "Rxf6+",
+                "Qxf6",
+                "Rf1"
+              ],
+              "hints": [
+                "Одна из фигур соперника не может свободно двигаться.",
+                "Первый ход делайте слоном."
+              ],
+              "explain": "Идея: связка и освобождение линии. По ходу решения вы берёте ладью и коня, а отдаёте ладью и слона.",
+              "rating": 2166,
+              "source": "https://lichess.org/training/HmNuq"
+            },
+            {
+              "id": "sacrifice-h-x4",
+              "type": "puzzle",
+              "fen": "Qn2k2r/1pq2ppp/2bb1n2/4p3/2p1P3/2N1B3/PP3PPP/R2R2K1 w k - 8 14",
+              "solution": [
+                "Rxd6",
+                "Qxd6",
+                "Rd1",
+                "Qc7",
+                "Bb6",
+                "Qxb6",
+                "Qxb8+"
+              ],
+              "hints": [
+                "Одна фигура соперника защищает сразу слишком много. Отвлеките её.",
+                "Начните со взятия ладьёй."
+              ],
+              "explain": "Идея: отвлечение и освобождение линии. По ходу решения вы берёте слона и коня, а отдаёте ладью и слона.",
+              "rating": 2233,
+              "source": "https://lichess.org/training/WD1hi"
+            },
+            {
+              "id": "sacrifice-h-x5",
+              "type": "puzzle",
+              "fen": "rnQ5/ppp1kp1p/8/4p3/2K1Pp1q/8/PPPP4/RNB5 b - - 2 16",
+              "solution": [
+                "Nd7",
+                "Qxc7",
+                "Rc8",
+                "Qxc8",
+                "Nb6+",
+                "Kb3",
+                "Nxc8"
+              ],
+              "hints": [
+                "Заманите фигуру соперника на неудобное поле.",
+                "Первый ход делайте конём."
+              ],
+              "explain": "Идея: завлечение и связка. По ходу решения вы берёте ферзя, а отдаёте ладью и пешку.",
+              "rating": 2297,
+              "source": "https://lichess.org/training/MIKbM"
+            },
+            {
+              "id": "sacrifice-h-x6",
+              "type": "puzzle",
+              "fen": "4r1k1/1Q3R1p/p2pr1p1/2p2n2/PpP1p3/4q2P/6P1/1N3R1K w - - 4 41",
+              "solution": [
+                "Rg7+",
+                "Nxg7",
+                "Qf7+",
+                "Kh8",
+                "Qf8+",
+                "Rxf8",
+                "Rxf8#"
+              ],
+              "hints": [
+                "Посмотрите на последнюю горизонталь соперника.",
+                "Начните с шаха ладьёй."
+              ],
+              "explain": "Идея: слабость последней горизонтали и освобождение линии. Линия кончается матом.",
+              "rating": 2363,
+              "source": "https://lichess.org/training/i7Syt"
+            }
+          ]
+        }
+      ]
     }
   ],
   "updatedAt": "2026-12-27T19:40:42.831Z"
