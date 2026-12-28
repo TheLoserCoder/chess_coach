@@ -62,7 +62,7 @@ test('gives a random puzzle, and one from an opening once its main part is done'
 
   await page.goto('/#/');
   // Until then the tile leads to the module that is closest to the end of its main part.
-  await expect(page.getByRole('link', { name: /Пройденный дебют/ })).toHaveAttribute('href', /^#\/lessons\//);
+  await expect(page.getByRole('link', { name: /По дебюту/ })).toHaveAttribute('href', /^#\/lessons\//);
   // Tests share one player, and no other test learns the basics of this course for Black.
   const course = await (await page.request.get('/api/courses/scholars-mate')).json();
   for (const section of course.sections.filter((s: { kind: string; side?: string }) => s.side !== 'white' && ['article', 'opening'].includes(s.kind))) {
@@ -73,7 +73,7 @@ test('gives a random puzzle, and one from an opening once its main part is done'
     }
   }
   await page.reload();
-  await page.getByRole('link', { name: /Пройденный дебют/ }).click();
+  await page.getByRole('link', { name: /По дебюту/ }).click();
   await expect(page.getByRole('heading', { name: course.title })).toBeVisible();
   await expect(page.getByText('Ход чёрных. Найдите лучший ход.')).toBeVisible();
 });

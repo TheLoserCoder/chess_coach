@@ -1,5 +1,5 @@
 import type { Course, Lesson, PlayStep, Removed, Section, Side } from './course';
-import { isDrill, partsOf, shareDone, type Item, type ProgressMap } from './lesson';
+import { isDrill, isHard, partsOf, shareDone, type Item, type ProgressMap } from './lesson';
 
 /** A course is a module: for each side its lessons are sorted into categories. */
 export type CategoryId = 'basics' | 'traps' | 'puzzles' | 'deeper' | 'games' | 'exam' | 'rivals' | 'awards';
@@ -91,6 +91,7 @@ function examsOf(side: Course['side'], categories: Category[]): Exam[] {
     exam('basics', 'Основы', 5, drills(['basics'])),
     exam('traps', 'Ловушки', 5, drills(['traps'])),
     exam('all', 'Весь модуль', 10, drills(ORDER)),
+    exam('hard', 'Сложные варианты', 5, drills(ORDER).filter(({ step }) => isHard(step))),
   ].filter(({ pool, size }) => pool.length >= size);
 }
 
