@@ -24,8 +24,14 @@ export interface Frame {
   exam?: boolean;
   /** Help the player has turned on in an exam. A line passed with a shown piece or move is not a clean one. */
   aids?: Aids & { toggle: (key: keyof Aids) => void };
-  /** Repeating what is due: a learnt line starts from memory. */
-  review?: boolean;
+  /** A random repetition: a line starts from memory, has one run at a time and comes back later after a mistake. */
+  mixed?: boolean;
+  /** The lesson has several lines: the clean runs a line still needs come after the lesson, in random order. */
+  spread?: boolean;
+  /** Where a task of a repetition is from. */
+  from?: string;
+  /** Any move that is good enough solves the puzzle: it is a mistake from a game and not a studied position. */
+  anyGood?: boolean;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
   /** The header of the panel. It shows the name of the step when it is `titled`. */

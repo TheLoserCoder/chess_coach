@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, Mountain, RotateCw } from 'lucide-react';
+import { BookOpen, Check, ChessKnight, ChevronRight, Dices, GraduationCap, Lock, Mountain, RotateCw, Shuffle, TrendingUp } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Lesson } from '../lib/course';
 import { lessonKey, partAfter, partDone, stepsOf, type DayState } from '../lib/day';
@@ -16,6 +16,7 @@ import { Ring } from './Lessons';
 import { Cover } from './lesson/Cover';
 import { learntSides, saveDay, summaryOf, type OpenCourse } from './lesson/useCourse';
 import type { SettingsProps } from './Play';
+import { kindNames, offered } from './Repetition';
 import { go, href } from './router';
 import { loadMatch, loadPlaces, makeId, openGame, save } from './storage';
 import { useLoaded, useShape } from './useLoaded';
@@ -108,12 +109,14 @@ function Due({ courses, mistakes, plan }: { courses?: OpenCourse[]; mistakes?: n
     const open = courses?.map((item) => ({ ...item, ...summaryOf(item) })).find((item) => item.started && item.next);
     return open && !own?.includes(lessonKey(open.course.id, open.next!.id)) ? open : undefined;
   }, [courses, plan]);
+  const random = useMemo(() => (courses && mistakes !== undefined ? offered(courses, mistakes) : undefined), [courses, mistakes]);
   const rows = useMemo(() => courses && plan && mistakes !== undefined ? [
     ...(left ? [{ key: 'match', to: '#/match', title: 'Партия не закончена', unit: `${left.control ? nameOf(left.control) : 'без часов'}, ход ${currentNode(left.tree).fen.split(' ')[5]}` }] : []),
     ...(lesson ? [{ key: 'lesson', to: href('lessons', lesson.course.id, lesson.next!.id), title: lesson.next!.title, unit: 'урок' }] : []),
+    ...(random ? [{ key: 'random', to: random.to, title: kindNames[random.kind], unit: count(random.count, 'задание', 'задания', 'заданий') }] : []),
     ...(mistakes ? [{ key: 'mistakes', to: '#/train', title: 'Мои ошибки', count: mistakes, unit: count(mistakes, 'позиция', 'позиции', 'позиций') }] : []),
     ...courses.map((open) => ({ key: open.course.id, to: href('lessons', open.course.id, '~review'), title: open.course.title, count: summaryOf(open).due })).filter((row) => row.count).map((row) => ({ ...row, unit: count(row.count, 'линия', 'линии', 'линий') })),
-  ] : undefined, [courses, plan, mistakes, left, lesson]);
+  ] : undefined, [courses, plan, mistakes, left, lesson, random]);
   const next = useMemo(() => nextDue(courses), [courses]);
   const shape = useShape('home-due', rows && Math.min(rows.length, DUE), 0);
   const words = useShape('home-due-next', courses && (next ? `Следующее повторение ${next}.` : 'Пройденные линии появятся здесь в свой срок.'), 'Следующее повторение завтра.');
@@ -127,7 +130,7 @@ function Due({ courses, mistakes, plan }: { courses?: OpenCourse[]; mistakes?: n
       {!!rows?.length && (
         <ul className="rows small">
           {rows.slice(0, DUE).map((row) => (
-            <Row key={row.key} href={row.to} media={row.key === 'match' ? <ChessKnight size={20} strokeWidth={1.75} /> : row.key === 'lesson' ? <BookOpen size={20} strokeWidth={1.75} /> : <RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
+            <Row key={row.key} href={row.to} media={row.key === 'match' ? <ChessKnight size={20} strokeWidth={1.75} /> : row.key === 'lesson' ? <BookOpen size={20} strokeWidth={1.75} /> : row.key === 'random' ? <Shuffle size={20} strokeWidth={1.75} /> : <RotateCw size={20} strokeWidth={1.75} />} title={row.title} aside={<><span className="muted num">{row.unit}</span><ChevronRight className="muted" size={16} /></>} />
           ))}
         </ul>
       )}
@@ -251,14 +254,18 @@ function Tasks({ courses }: { courses?: OpenCourse[] }) {
           <Dices size={24} strokeWidth={1.75} />
           <span><strong>Случайная</strong><span className="muted crop">По рейтингу</span></span>
         </a>
+        <a className="tile" href="#/puzzle?climb">
+          <TrendingUp size={24} strokeWidth={1.75} />
+          <span><strong>Лестница</strong><span className="muted crop">Всё труднее</span></span>
+        </a>
         <a className="tile" href="#/puzzle?hard">
           <Mountain size={24} strokeWidth={1.75} />
           <span><strong>Сложная</strong><span className="muted crop">От 4 ходов</span></span>
         </a>
-        <a className="tile wide" href={learnt.length || !nearest ? '#/puzzle/openings' : href('lessons', nearest.id)}>
+        <a className="tile" href={learnt.length || !nearest ? '#/puzzle/openings' : href('lessons', nearest.id)}>
           {!courses || learnt.length ? <GraduationCap size={24} strokeWidth={1.75} /> : <Lock size={24} strokeWidth={1.75} />}
           <span>
-            <strong>Пройденный дебют</strong>
+            <strong>По дебюту</strong>
             <span className="muted crop">{!courses ? <Bone text="Ещё 3 урока: название" /> : learnt.length ? learnt.join(', ') : nearest ? `Ещё ${count(nearest.left, 'урок', 'урока', 'уроков')}: ${nearest.title}` : 'После основы модуля'}</span>
           </span>
         </a>

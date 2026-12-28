@@ -110,6 +110,9 @@ export async function renewLibrary(folder, source) {
 
 /** How much harder than the player's rating the long puzzles are. */
 const HARDER = 250;
+/** The climb starts a little above the rating, and each step adds some more. */
+const START = 100;
+const STEP = 50;
 const limited = (value, high, otherwise) => Math.min(high, Math.max(1, Math.trunc(Number(value)) || otherwise));
 const offsetOf = (value) => Math.max(0, Math.trunc(Number(value)) || 0);
 const like = (text) => text.replace(/[\\%_]/g, '\\$&');
@@ -253,10 +256,15 @@ function createLibrary(db) {
       });
     },
 
-    /** One puzzle at random, a new one if there is any. In an opening the solver takes `side` when it is given. */
-    /** `hard`: four moves of the player or more, above the rating. */
-    randomPuzzle({ opening: name, theme, side, hard, rating, known = new Set() }) {
-      const around = (Number(rating) || 1100) + (hard ? HARDER : 0);
+    /**
+     * One puzzle at random, a new one if there is any. In an opening the solver takes `side` when it is given.
+     * `hard`: four moves of the player or more, above the rating. `level` is a step of the climb from middling to hard
+     * puzzles, starting with 0.
+     */
+    randomPuzzle({ opening: name, theme, side, hard, level, rating, known = new Set() }) {
+      const step = Math.min(12, Math.max(0, Math.trunc(Number(level)) || 0));
+      const length = hard ? 'veryLong' : level === undefined ? '' : step < 3 ? 'short' : step < 8 ? 'long' : 'veryLong';
+      const around = (Number(rating) || 1100) + (hard ? HARDER : length ? START + STEP * step : 0);
       const pick = (span) => {
         const where = [name ? '(+rating = 0 OR +rating BETWEEN ? AND ?)' : 'rating BETWEEN ? AND ?'];
         const args = [around - span, around + span];
@@ -264,7 +272,7 @@ function createLibrary(db) {
           where.push(`openings LIKE ? ESCAPE '\\'`);
           args.push(tagOf(name));
         }
-        for (const tag of [theme, hard && 'veryLong'].filter(Boolean)) {
+        for (const tag of [theme, length].filter(Boolean)) {
           where.push(`' ' || themes || ' ' LIKE ? ESCAPE '\\'`);
           args.push(`% ${like(tag)} %`);
         }
@@ -281,10 +289,11 @@ function createLibrary(db) {
       }
       if (old) return this.puzzles({ id: old.id })[0];
       // Long puzzles are rare: a variation without any takes those of its opening.
-      const cut = hard && name ? Math.max(name.lastIndexOf(','), name.lastIndexOf(':')) : -1;
-      if (cut > 0) return this.randomPuzzle({ opening: name.slice(0, cut), theme, side, hard, rating, known });
+      const cut = length && name ? Math.max(name.lastIndexOf(','), name.lastIndexOf(':')) : -1;
+      if (cut > 0) return this.randomPuzzle({ opening: name.slice(0, cut), theme, side, hard, level, rating, known });
       // Some openings have puzzles for one side only.
-      return side ? this.randomPuzzle({ opening: name, theme, hard, rating, known }) : null;
+      if (side) return this.randomPuzzle({ opening: name, theme, hard, level, rating, known });
+      return length && !hard ? this.randomPuzzle({ opening: name, theme, rating: around, known }) : null;
     },
 
     /** Looks for tactics in the library games themselves, for openings without ready puzzles. */

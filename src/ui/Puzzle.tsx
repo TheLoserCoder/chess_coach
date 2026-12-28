@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { ArrowRight, Check, Eye, Lightbulb, Swords } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { puzzleStep, type DayState, type PartState } from '../lib/day';
 import type { PuzzleStep, Side } from '../lib/course';
 import { puzzleMoves, type ProgressMap } from '../lib/lesson';
@@ -28,7 +28,13 @@ interface Task {
   /** The course whose opening it is from. */
   course?: string;
   opening?: string;
+  /** The step of the climb it was given at. */
+  level?: number;
 }
+
+/** The last step of the climb; the server knows how hard each of them is. */
+const TOP = 12;
+const stepOf = (ladder: string) => Number(localStorage.getItem(ladder)) || 0;
 
 /** How a puzzle was finished. */
 interface Solved { clean: boolean; shown: boolean }
@@ -43,8 +49,8 @@ interface Lead {
   last: boolean;
 }
 
-/** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. `hard` ones are long and above the player's rating. */
-export function Puzzle({ visit, from, side, day, theme = '', hard = false }: { visit: string; from?: string; side?: string; day: string | null; theme?: string; hard?: boolean }) {
+/** Puzzles from the library one after another: any, only from the openings already learnt, from those of one module, or on the theme of a day. `hard` ones are long and above the player's rating, `climb` goes from middling to hard ones step by step. */
+export function Puzzle({ visit, from, side, day, theme = '', hard = false, climb = false }: { visit: string; from?: string; side?: string; day: string | null; theme?: string; hard?: boolean; climb?: boolean }) {
   const [rows, setRows] = useState<ProgressMap>();
   const plan = useDayPart(day, theme, { rows });
   const lead = plan.state && plan.part && { state: plan.state, part: plan.part, onward: plan.next ?? '#/', last: !plan.next };
@@ -60,30 +66,37 @@ export function Puzzle({ visit, from, side, day, theme = '', hard = false }: { v
     [learnt, from, side, courses],
   );
 
+  const ladder = `climb-${from ?? 'any'}`;
   const next = useCallback(async () => {
-    const level: Record<string, string> = hard ? { hard: '1' } : {};
+    const at = climb ? stepOf(ladder) : undefined;
+    const level: Record<string, string> = hard ? { hard: '1' } : at !== undefined ? { level: String(at) } : {};
     try {
       const show = (next: Task) => {
         remember(visit, 'puzzle', { task: next } satisfies Kept);
         setTask(next);
       };
-      if (!learnt) return show({ puzzle: await api.puzzle({ ...(theme && { theme }), ...level }) });
+      if (!learnt) return show({ puzzle: await api.puzzle({ ...(theme && { theme }), ...level }), level: at });
       if (!openings) return;
       const one = openings[Math.floor(Math.random() * openings.length)];
       if (!one) return setProblem('Здесь будут задачи на дебюты, в которых вы прошли основы модуля.');
       const { side, title } = one;
       const puzzle = await api.puzzle({ opening: one.opening, ...(side !== 'both' && { side }), ...level });
-      show({ puzzle, course: title, opening: one.opening });
+      show({ puzzle, course: title, opening: one.opening, level: at });
     } catch (reason) {
       setProblem((reason as Error).message);
     }
-  }, [visit, learnt, openings, theme, hard]);
+  }, [visit, learnt, openings, theme, hard, climb, ladder]);
+  // Only once: the courses may arrive again, and the puzzle on the board must stay.
+  const begun = useRef(!!kept);
   useEffect(() => {
-    if (!kept) void next();
-  }, [kept, next]);
+    if (begun.current || (learnt && !openings)) return;
+    begun.current = true;
+    void next();
+  }, [learnt, openings, next]);
 
   /** One more puzzle of the day, however it was solved. */
   const count = async (clean: boolean) => {
+    if (climb) localStorage.setItem(ladder, String(Math.min(TOP, Math.max(0, stepOf(ladder) + (clean ? 1 : -1)))));
     if (!day || !plan.part) return;
     const { have, need } = plan.part;
     if (have < need) setRows(await saveDay(day, puzzleStep(day, theme), have + 1 >= need, clean));
@@ -95,7 +108,7 @@ export function Puzzle({ visit, from, side, day, theme = '', hard = false }: { v
   return task && (!day || plan.state) ? <Solve key={task.puzzle.id} task={task} before={task === kept?.task ? kept.solved : undefined} keep={(solved) => remember(visit, 'puzzle', { task, solved } satisfies Kept)} next={next} lead={lead} count={count} /> : <BoneBoard />;
 }
 
-function Solve({ task: { puzzle, course, opening }, before, keep, next, lead, count }: { task: Task; before?: Solved; keep: (solved: Solved) => void; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
+function Solve({ task: { puzzle, course, opening, level }, before, keep, next, lead, count }: { task: Task; before?: Solved; keep: (solved: Solved) => void; next: () => void; lead?: Lead; count: (clean: boolean) => Promise<void> }) {
   const moves = useMemo(() => puzzleMoves(puzzle as unknown as PuzzleStep), [puzzle]);
   const [at, setAt] = useState(before ? moves.length : 0);
   const [wrong, setWrong] = useState<{ fen: string; uci: string; san: string } | null>(null);
@@ -200,7 +213,7 @@ function Solve({ task: { puzzle, course, opening }, before, keep, next, lead, co
         </>,
         null,
       ]}
-      header={<><h2 className="crop">{lead?.part.title ?? course ?? 'Случайная задача'}</h2>{lead ? <span className="muted count-text">{lead.part.have} / {lead.part.need}</span> : done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
+      header={<><h2 className="crop">{lead?.part.title ?? course ?? (level === undefined ? 'Случайная задача' : 'Задачи по нарастанию')}</h2>{lead ? <span className="muted count-text">{lead.part.have} / {lead.part.need}</span> : level !== undefined ? <span className="muted count-text">Ступень {level + 1} из {TOP + 1}</span> : done && puzzle.rating && <span className="muted count-text">{puzzle.rating}</span>}</>}
       footer={
         <>
           <a className="button" href={`#/play?fen=${encodeURIComponent(puzzle.fen)}`}><Swords size={18} strokeWidth={1.75} />Играть отсюда</a>

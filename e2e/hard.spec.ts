@@ -12,3 +12,13 @@ test('hard puzzles open from the start screen and from a module', async ({ page 
   await expect(page.getByText('Ход чёрных. Найдите лучший ход.')).toBeVisible();
   expect(asked.map((search) => new URLSearchParams(search).get('hard'))).toEqual(['1', '1']);
 });
+
+test('the climb gets harder after a clean solution and easier after a shown one', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('climb-any', '4'));
+  await page.getByRole('link', { name: /Лестница/ }).click();
+  await expect(page.getByText('Ступень 5 из 13')).toBeVisible();
+  await page.getByRole('button', { name: 'Показать решение' }).click();
+  await page.getByRole('button', { name: 'Дальше' }).click({ timeout: 20_000 });
+  await expect(page.getByText('Ступень 4 из 13')).toBeVisible();
+});
