@@ -4,7 +4,7 @@ import { exec, execFileSync, execSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildStamp, port, root, sourceId } from './app.mjs';
+import { buildStamp, installed, port, root, sourceId } from './app.mjs';
 import { ensureMaia, maiaDir } from './maia.mjs';
 import { ensureWindow, openWindow } from './window.mjs';
 
@@ -25,6 +25,7 @@ async function running() {
 }
 
 function prepare(id) {
+  if (installed) return;
   const stamp = path.join(root, 'node_modules', '.chess-coach-lock');
   const lock = createHash('sha256').update(readFileSync(path.join(root, 'package-lock.json'))).digest('hex');
   if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== lock) {
