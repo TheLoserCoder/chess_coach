@@ -714,6 +714,19 @@
       ]
     },
     {
+      "id": "larsen-trap",
+      "title": "Ловушки слона b2",
+      "text": "Слон с b2 смотрит на g7 и на ладью. Ставим три ловушки, а в конце Ларсен жертвует ладью.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-what"},
+        {"kind": "tactics", "course": "larsen", "lesson": "lrw-traps-1"},
+        {"kind": "tactics", "course": "larsen", "lesson": "lrw-traps-2"},
+        {"kind": "game", "course": "larsen", "lesson": "lrw-game-lar"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1720,6 +1733,70 @@
         {"kind": "game", "course": "bird", "lesson": "bdw-game-bird"},
         {"kind": "tactics", "course": "bird", "lesson": "bdw-puz"},
         {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "larsen-black",
+      "title": "Как громить 1.b3",
+      "text": "Две пешки в центре, стена на f6 и конь на g6. Спасский показывает, как закончить атаку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "larsen", "lesson": "lrb-what"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrb-line"},
+        {"kind": "strategy", "course": "larsen", "lesson": "lrb-plan-1"},
+        {"kind": "game", "course": "larsen", "lesson": "lrb-game-spa"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "larsen-black-other",
+      "title": "Пешка h против 1.b3",
+      "text": "Белые ставят коня на f3, слона на g2 или пешку на c4: у нас готов ответ на всё.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "larsen", "lesson": "lrb-nf3"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrb-g3"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrb-c4"},
+        {"kind": "tactics", "course": "larsen", "lesson": "lrb-traps-1"},
+        {"kind": "game", "course": "larsen", "lesson": "lrb-game-por"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "larsen-white",
+      "title": "Дебют Ларсена за белых",
+      "text": "Удар f4 по пешке e5: половина обычных ответов чёрных сразу проигрывает.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-line"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-nf6"},
+        {"kind": "strategy", "course": "larsen", "lesson": "lrw-plan-1"},
+        {"kind": "game", "course": "larsen", "lesson": "lrw-game-nak"},
+        {"kind": "puzzles", "title": "Вскрытый удар", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "larsen-white-e5",
+      "title": "Конь на e5 и пешка g",
+      "text": "Чёрные не ставят пешку на e5, значит, туда встанет наш конь.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-d5"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-other"},
+        {"kind": "tactics", "course": "larsen", "lesson": "lrw-puz"},
+        {"kind": "opening", "course": "larsen", "lesson": "lrw-g4"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 3}
+      ]
+    },
+    {
+      "id": "larsen-check",
+      "title": "Повторяем 1.b3 задачами",
+      "text": "Чего нельзя чёрным и какие удары прячет слон b2.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "larsen", "lesson": "lrb-traps-2"},
+        {"kind": "tactics", "course": "larsen", "lesson": "lrb-puz"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
       ]
     },
     {
