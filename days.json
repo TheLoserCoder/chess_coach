@@ -727,6 +727,18 @@
       ]
     },
     {
+      "id": "trompowsky-trap",
+      "title": "Ловушки ферзя на b6",
+      "text": "Одна пешка b2, и сразу четыре способа выиграть ладью или слона. Учимся видеть двойные удары ферзём.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trb-traps-1"},
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trb-traps-2"},
+        {"kind": "game", "course": "trompowsky", "lesson": "trb-game-svi"},
+        {"kind": "puzzles", "title": "Двойной удар", "theme": "fork", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1796,6 +1808,70 @@
       "parts": [
         {"kind": "tactics", "course": "larsen", "lesson": "lrb-traps-2"},
         {"kind": "tactics", "course": "larsen", "lesson": "lrb-puz"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "trompowsky-black",
+      "title": "Как громить атаку Тромповского",
+      "text": "Конь на e4, пешка c5, ферзь b6. Слон белых бегает, а мы развиваемся.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "trompowsky", "lesson": "trb-what"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trb-line"},
+        {"kind": "strategy", "course": "trompowsky", "lesson": "trb-plan-1"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "trompowsky-black-other",
+      "title": "Слон на h4 и слон под боем",
+      "text": "Пешка g ловит слона, а если белые его бросили, мы просто берём.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "trompowsky", "lesson": "trb-bh4"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trb-other"},
+        {"kind": "game", "course": "trompowsky", "lesson": "trb-game-kas"},
+        {"kind": "puzzles", "title": "Открытый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "trompowsky-white",
+      "title": "Атака Тромповского за белых",
+      "text": "Гамбит Каспарова: пешка за линию f и быстрое развитие.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-what"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-ne4"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-e6"},
+        {"kind": "game", "course": "trompowsky", "lesson": "trw-game-kas"},
+        {"kind": "puzzles", "title": "Вскрытый удар", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "trompowsky-white-other",
+      "title": "Сдвоенные пешки и отданная b2",
+      "text": "Портим чёрным пешки, а против ...c5 жертвуем свою ради скорости.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-d5"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-g6"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-c5"},
+        {"kind": "game", "course": "trompowsky", "lesson": "trw-game-mam"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "trompowsky-check",
+      "title": "Повторяем 2.Bg5 задачами",
+      "text": "Связки, вилки и линия h: проверяем, что запомнилось.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trw-traps-1"},
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trw-traps-2"},
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trb-puz"},
+        {"kind": "tactics", "course": "trompowsky", "lesson": "trw-puz"},
+        {"kind": "opening", "course": "trompowsky", "lesson": "trw-h4"},
         {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
       ]
     },
