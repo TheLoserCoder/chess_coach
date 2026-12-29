@@ -663,6 +663,18 @@
       ]
     },
     {
+      "id": "benoni-traps",
+      "title": "Ловушки против Бенони",
+      "text": "Чёрные бьют пешкой c5 по центру. Учимся наказывать обычные ходы: мат конём на d6, клин пешкой d и прорыв e5.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "benoni", "lesson": "bnw-what"},
+        {"kind": "tactics", "course": "benoni", "lesson": "bnw-t-win"},
+        {"kind": "tactics", "course": "benoni", "lesson": "bnw-puz"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1449,6 +1461,58 @@
         {"kind": "game", "course": "alekhine", "lesson": "alb-game-mamed"},
         {"kind": "tactics", "course": "alekhine", "lesson": "alb-puz"},
         {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "benoni-crush",
+      "title": "Громим Бенони",
+      "text": "Ставим пешки на e4 и f4, даём шах слоном с b5 и готовим прорыв. В конце Каспаров побеждает за двадцать один ход.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "benoni", "lesson": "bnw-line"},
+        {"kind": "strategy", "course": "benoni", "lesson": "bnw-plan"},
+        {"kind": "game", "course": "benoni", "lesson": "bnw-game-kasp"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "benoni-white-other",
+      "title": "Отвечаем на Волжский гамбит",
+      "text": "Чёрные отдают пешку слева, а мы строим центр. В конце партия, где Соколов отдал ладью за атаку.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "benoni", "lesson": "bnw-other"},
+        {"kind": "opening", "course": "benoni", "lesson": "bnw-benko"},
+        {"kind": "game", "course": "benoni", "lesson": "bnw-game-sok"},
+        {"kind": "puzzles", "title": "Открытый удар", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "benoni-black",
+      "title": "Бенони за чёрных",
+      "text": "Неравная борьба с третьего хода: давим на пешку e4 и продвигаем пешки слева.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "benoni", "lesson": "bnb-what"},
+        {"kind": "opening", "course": "benoni", "lesson": "bnb-line"},
+        {"kind": "tactics", "course": "benoni", "lesson": "bnb-t-win"},
+        {"kind": "strategy", "course": "benoni", "lesson": "bnb-plan"},
+        {"kind": "game", "course": "benoni", "lesson": "bnb-game-ljub"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 3}
+      ]
+    },
+    {
+      "id": "benoni-volga",
+      "title": "Пешка за две линии",
+      "text": "Волжский гамбит за чёрных: отдаём пешку и давим ладьями по открытым линиям. В конце ловушка Карлсена.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "benoni", "lesson": "bnb-other"},
+        {"kind": "opening", "course": "benoni", "lesson": "bnb-volga"},
+        {"kind": "tactics", "course": "benoni", "lesson": "bnb-anti"},
+        {"kind": "game", "course": "benoni", "lesson": "bnb-game-carl"},
+        {"kind": "tactics", "course": "benoni", "lesson": "bnb-puz"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
       ]
     },
     {
