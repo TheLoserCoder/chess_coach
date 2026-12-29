@@ -62,6 +62,10 @@ PACKS = {
     "budapest": (r"d4 Nf6 c4 e5", "Budapest"),
     "stafford": (r"e4 e5 Nf3 Nf6 Nxe5 Nc6", "Stafford"),
     "evans": (r"e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Evans_Gambit"),
+    "blumenfeld": (r"d4 Nf6 (c4 e6 Nf3|Nf3 e6 c4) c5", "Blumenfeld_Countergambit"),
+    "chigorin": (r"d4 d5 c4 Nc6", "Chigorin"),
+    "englund": (r"d4 e5", "Englund"),
+    "fajarowicz": (r"d4 Nf6 c4 e5 dxe5 Ne4", "Fajarowicz"),
 }
 
 
