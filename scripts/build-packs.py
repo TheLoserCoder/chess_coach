@@ -62,6 +62,12 @@ PACKS = {
     "budapest": (r"d4 Nf6 c4 e5", "Budapest"),
     "stafford": (r"e4 e5 Nf3 Nf6 Nxe5 Nc6", "Stafford"),
     "evans": (r"e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Evans_Gambit"),
+    "benoni": (r"d4 (Nf6 c4 c5|c5)", "^(Benoni|Benko)"),
+    "reti": (r"Nf3 d5 (c4|g3|b3)", "^(Reti|Kings_Indian_Attack)"),
+    "polish": (r"b4", "^Polish_Opening"),
+    "bird": (r"f4", "^Bird"),
+    "larsen": (r"b3", "^Nimzo-Larsen"),
+    "trompowsky": (r"d4 Nf6 Bg5", "^Trompowsky"),
 }
 
 
