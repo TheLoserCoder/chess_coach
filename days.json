@@ -701,6 +701,19 @@
       ]
     },
     {
+      "id": "bird-trap",
+      "title": "Мат на седьмом ходу",
+      "text": "Пешка f ушла, и диагональ к королю белых открыта. Учимся наказывать за это гамбитом Фрома.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdb-what"},
+        {"kind": "tactics", "course": "bird", "lesson": "bdb-traps-1"},
+        {"kind": "tactics", "course": "bird", "lesson": "bdb-traps-2"},
+        {"kind": "game", "course": "bird", "lesson": "bdb-game-ste"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1644,6 +1657,69 @@
         {"kind": "opening", "course": "polish", "lesson": "plw-d5"},
         {"kind": "tactics", "course": "polish", "lesson": "plw-puz"},
         {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "bird-black",
+      "title": "Как громить дебют Берда",
+      "text": "Отдаём пешку на первом ходу, выводим слона на d6 и гоним коня пешкой g.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdb-line"},
+        {"kind": "opening", "course": "bird", "lesson": "bdb-back"},
+        {"kind": "strategy", "course": "bird", "lesson": "bdb-plan-1"},
+        {"kind": "game", "course": "bird", "lesson": "bdb-game-spi"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "bird-black-solid",
+      "title": "Берд без гамбита",
+      "text": "Белые отказались от пешки или вам хочется играть спокойно: два простых плана.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdb-decline"},
+        {"kind": "opening", "course": "bird", "lesson": "bdb-solid"},
+        {"kind": "tactics", "course": "bird", "lesson": "bdb-puz"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "bird-white",
+      "title": "Дебют Берда за белых",
+      "text": "Конь на e5, ладья через f3 на h3 и слон на b2: атака по готовому плану.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdw-what"},
+        {"kind": "opening", "course": "bird", "lesson": "bdw-line"},
+        {"kind": "opening", "course": "bird", "lesson": "bdw-e6"},
+        {"kind": "strategy", "course": "bird", "lesson": "bdw-plan-1"},
+        {"kind": "game", "course": "bird", "lesson": "bdw-game-ljub"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "bird-from",
+      "title": "Белые против гамбита Фрома",
+      "text": "Берём пешку, держим коня на f3 и не попадаем в ловушку с ферзём на h4.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdw-from"},
+        {"kind": "tactics", "course": "bird", "lesson": "bdw-traps-1"},
+        {"kind": "opening", "course": "bird", "lesson": "bdw-center"},
+        {"kind": "puzzles", "title": "Защита", "theme": "defensiveMove", "count": 3}
+      ]
+    },
+    {
+      "id": "bird-gambit",
+      "title": "Гамбит Берда",
+      "text": "Чёрные повторили ход f, и мы отдаём пешку ради шаха с h5.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "bird", "lesson": "bdw-gambit"},
+        {"kind": "game", "course": "bird", "lesson": "bdw-game-bird"},
+        {"kind": "tactics", "course": "bird", "lesson": "bdw-puz"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
       ]
     },
     {
