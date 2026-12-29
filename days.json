@@ -688,6 +688,19 @@
       ]
     },
     {
+      "id": "polish-traps",
+      "title": "Ловушки на g7 и c6",
+      "text": "Белый слон с b2 бьёт по e5 и g7. Ловим коня и ладью, а в конце Фишер выигрывает за семнадцать ходов.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "polish", "lesson": "plw-what"},
+        {"kind": "tactics", "course": "polish", "lesson": "plw-traps-1"},
+        {"kind": "tactics", "course": "polish", "lesson": "plw-traps-2"},
+        {"kind": "game", "course": "polish", "lesson": "plw-game-fischer"},
+        {"kind": "puzzles", "title": "Ладья в углу", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1578,6 +1591,59 @@
         {"kind": "game", "course": "reti", "lesson": "rtw-game-bro"},
         {"kind": "tactics", "course": "reti", "lesson": "rtw-puz"},
         {"kind": "puzzles", "title": "Слабая пешка f7", "theme": "attackingF2F7", "count": 3}
+      ]
+    },
+    {
+      "id": "polish-black",
+      "title": "Как громить 1.b4",
+      "text": "Меняем пешку b4 на e5, рокируем первыми и занимаем весь центр.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "polish", "lesson": "plb-what"},
+        {"kind": "opening", "course": "polish", "lesson": "plb-line"},
+        {"kind": "strategy", "course": "polish", "lesson": "plb-plan-1"},
+        {"kind": "game", "course": "polish", "lesson": "plb-game-nunn"},
+        {"kind": "tactics", "course": "polish", "lesson": "plb-puz"},
+        {"kind": "puzzles", "title": "Двойной удар", "theme": "fork", "count": 3}
+      ]
+    },
+    {
+      "id": "polish-black-other",
+      "title": "Белые гонят слона или бегут на b5",
+      "text": "Слон a5 связывает пешку d2, а далёкую пешку b5 подрываем сразу.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "polish", "lesson": "plb-kick"},
+        {"kind": "opening", "course": "polish", "lesson": "plb-c4"},
+        {"kind": "opening", "course": "polish", "lesson": "plb-b5"},
+        {"kind": "tactics", "course": "polish", "lesson": "plb-traps-1"},
+        {"kind": "game", "course": "polish", "lesson": "plb-game-naka"},
+        {"kind": "puzzles", "title": "Вскрытый удар", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "polish-white",
+      "title": "Польское начало за белых",
+      "text": "Слон на b2, пешки b4 и c4 и удар d4. Чёрные сами решают, где ошибиться.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "polish", "lesson": "plw-line"},
+        {"kind": "opening", "course": "polish", "lesson": "plw-bxb4"},
+        {"kind": "strategy", "course": "polish", "lesson": "plw-plan-1"},
+        {"kind": "game", "course": "polish", "lesson": "plw-game-grischuk"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "polish-gambit",
+      "title": "Гамбит Фишера в польском начале",
+      "text": "Отдаём пешку b4 и не даём чёрным рокировать. Потом закрепляем ответы на ход d5.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "polish", "lesson": "plw-gambit"},
+        {"kind": "opening", "course": "polish", "lesson": "plw-d5"},
+        {"kind": "tactics", "course": "polish", "lesson": "plw-puz"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
       ]
     },
     {
