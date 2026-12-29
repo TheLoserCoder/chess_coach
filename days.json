@@ -675,6 +675,19 @@
       ]
     },
     {
+      "id": "reti-storm",
+      "title": "Пешка h против рокировки",
+      "text": "Белые спрятали короля за слоном g2, а мы штурмуем его пешкой h. В конце Морозевич выигрывает за двадцать один ход.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "opening", "course": "reti", "lesson": "rtb-what"},
+        {"kind": "opening", "course": "reti", "lesson": "rtb-storm"},
+        {"kind": "tactics", "course": "reti", "lesson": "rtb-t-win"},
+        {"kind": "game", "course": "reti", "lesson": "rtb-game-gar"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1513,6 +1526,58 @@
         {"kind": "game", "course": "benoni", "lesson": "bnb-game-carl"},
         {"kind": "tactics", "course": "benoni", "lesson": "bnb-puz"},
         {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "reti-black",
+      "title": "Против «атаки Фишера»",
+      "text": "Забираем центр, рокируем влево и меняем слона g2. План работает почти против любых ходов белых.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "reti", "lesson": "rtb-line"},
+        {"kind": "strategy", "course": "reti", "lesson": "rtb-plan"},
+        {"kind": "game", "course": "reti", "lesson": "rtb-game-obr"},
+        {"kind": "tactics", "course": "reti", "lesson": "rtb-puz"},
+        {"kind": "puzzles", "title": "Незащищённый король", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "reti-black-c4",
+      "title": "Дебют Рети за чёрных",
+      "text": "Белые бьют по центру сбоку или играют d4. Проходим пешкой вперёд и меняем главного защитника короля.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "reti", "lesson": "rtb-reti"},
+        {"kind": "opening", "course": "reti", "lesson": "rtb-d4"},
+        {"kind": "opening", "course": "reti", "lesson": "rtb-e4"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "reti-fischer",
+      "title": "Атака Фишера",
+      "text": "Пешка e5 прогоняет защитника, и все фигуры идут на короля. В конце Фишер отдаёт ферзя и ставит мат.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "reti", "lesson": "rtw-what"},
+        {"kind": "opening", "course": "reti", "lesson": "rtw-line"},
+        {"kind": "strategy", "course": "reti", "lesson": "rtw-plan"},
+        {"kind": "game", "course": "reti", "lesson": "rtw-game-fis"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "reti-white",
+      "title": "Удары по f7 и e6",
+      "text": "Дебют Рети за белых: чёрные берут пешку, и слон с c4 наказывает за каждую неточность.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "reti", "lesson": "rtw-reti"},
+        {"kind": "opening", "course": "reti", "lesson": "rtw-dxe4"},
+        {"kind": "tactics", "course": "reti", "lesson": "rtw-t-win"},
+        {"kind": "game", "course": "reti", "lesson": "rtw-game-bro"},
+        {"kind": "tactics", "course": "reti", "lesson": "rtw-puz"},
+        {"kind": "puzzles", "title": "Слабая пешка f7", "theme": "attackingF2F7", "count": 3}
       ]
     },
     {
