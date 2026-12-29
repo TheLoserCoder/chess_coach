@@ -739,6 +739,61 @@
       ]
     },
     {
+      "id": "englund-trap",
+      "title": "Две стороны ловушек Энглунда",
+      "text": "Одна и та же охота чёрного ферзя: сначала ставим мат на c1 сами, потом ловим ферзя за белых.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "englund", "lesson": "enb-t-win"},
+        {"kind": "tactics", "course": "englund", "lesson": "enb-anti"},
+        {"kind": "tactics", "course": "englund", "lesson": "enw-t-win"},
+        {"kind": "tactics", "course": "englund", "lesson": "enw-anti"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "blumenfeld-trap",
+      "title": "Ловушки гамбита Блюменфельда",
+      "text": "Вскрытый центр наказывает того, кто торопится. Разбираем ошибки белых и чёрных.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blb-t-win"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blb-t-late"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blb-anti"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blw-t-win"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blw-anti"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "chigorin-trap",
+      "title": "Ловушки защиты Чигорина",
+      "text": "Конь на c6 охотится за полем c2, а белые ловят его пешками. Обе стороны в одном дне.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "chigorin", "lesson": "chb-t-win"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chb-t-legal"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chb-anti"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chw-t-win"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chw-anti"},
+        {"kind": "puzzles", "title": "Мат в два хода", "theme": "mateIn2", "count": 3}
+      ]
+    },
+    {
+      "id": "fajarowicz-trap",
+      "title": "Конь на e4: удары и ответы",
+      "text": "Удар на f2 решает несколько партий за десять ходов. Учимся наносить его и не попадаться.",
+      "stage": "Матовые схемы и первая атака",
+      "parts": [
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "fab-t-win"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "fab-t-late"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "fab-anti"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "faw-t-win"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "faw-anti"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 3}
+      ]
+    },
+    {
       "id": "plan-questions",
       "title": "Три вопроса после дебюта",
       "text": "Выученные ходы кончились. Задаём три вопроса: чей король в опасности, где мой рычаг, какая фигура стоит хуже всех. Первый ответ проверяем на гамбите Эванса: пешка отдана, значит нужно успеть к королю.",
@@ -1873,6 +1928,218 @@
         {"kind": "tactics", "course": "trompowsky", "lesson": "trw-puz"},
         {"kind": "opening", "course": "trompowsky", "lesson": "trw-h4"},
         {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "englund-black",
+      "title": "1.d4 e5: гамбит за чёрных",
+      "text": "Рискованный гамбит для быстрых партий: ферзь даёт шах с b4 и берёт пешку b2.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "englund", "lesson": "enb-what"},
+        {"kind": "opening", "course": "englund", "lesson": "enb-line"},
+        {"kind": "opening", "course": "englund", "lesson": "enb-fourth"},
+        {"kind": "game", "course": "englund", "lesson": "enb-game-1"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 4}
+      ]
+    },
+    {
+      "id": "englund-white",
+      "title": "Как наказать за 1...e5",
+      "text": "Берём пешку, отдаём b2 и гоним чёрного ферзя, пока развиваются наши фигуры.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "englund", "lesson": "enw-what"},
+        {"kind": "opening", "course": "englund", "lesson": "enw-line"},
+        {"kind": "opening", "course": "englund", "lesson": "enw-other"},
+        {"kind": "strategy", "course": "englund", "lesson": "enw-plan"},
+        {"kind": "game", "course": "englund", "lesson": "enw-game-ale"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "englund-black-other",
+      "title": "Белые не поддаются на гамбит",
+      "text": "Что делать, если белые не берут пешку или вывели не коня. И что остаётся чёрным после дебюта.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "englund", "lesson": "enb-third"},
+        {"kind": "opening", "course": "englund", "lesson": "enb-decl"},
+        {"kind": "opening", "course": "englund", "lesson": "enb-hart"},
+        {"kind": "strategy", "course": "englund", "lesson": "enb-plan"},
+        {"kind": "game", "course": "englund", "lesson": "enb-game-2"},
+        {"kind": "puzzles", "title": "Жертва", "theme": "sacrifice", "count": 3}
+      ]
+    },
+    {
+      "id": "englund-check",
+      "title": "Повторяем гамбит Энглунда задачами",
+      "text": "Задачи из этого гамбита за обе стороны и короткая победа Бакро.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "englund", "lesson": "enb-puz"},
+        {"kind": "tactics", "course": "englund", "lesson": "enw-puz"},
+        {"kind": "game", "course": "englund", "lesson": "enw-game-bac"},
+        {"kind": "puzzles", "title": "Незащищённая фигура", "theme": "hangingPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "blumenfeld-black",
+      "title": "Гамбит Блюменфельда за чёрных",
+      "text": "Отдаём пешку b5 и получаем две пешки в центре. Белый король чувствует это первым.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blb-what"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blb-line"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blb-declined"},
+        {"kind": "game", "course": "blumenfeld", "lesson": "blb-game-li"},
+        {"kind": "puzzles", "title": "Король без защиты", "theme": "exposedKing", "count": 3}
+      ]
+    },
+    {
+      "id": "blumenfeld-white",
+      "title": "Против гамбита Блюменфельда",
+      "text": "Берём пешку и ломаем чёрный центр ударом e4. А ещё связка слоном на g5.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blw-what"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blw-line"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "blw-bg5"},
+        {"kind": "strategy", "course": "blumenfeld", "lesson": "blw-plan"},
+        {"kind": "game", "course": "blumenfeld", "lesson": "blw-game-nav"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "blumenfeld-plan",
+      "title": "Центр Алехина",
+      "text": "Как две пешки в центре превращаются в атаку на короля: план, партия Алехина и задачи.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "strategy", "course": "blumenfeld", "lesson": "blb-plan"},
+        {"kind": "game", "course": "blumenfeld", "lesson": "blb-game-ale"},
+        {"kind": "game", "course": "blumenfeld", "lesson": "blw-game-gru"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blb-puz"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "blumenfeld-check",
+      "title": "Длинные варианты Блюменфельда",
+      "text": "Задачи за белых, а потом длинные линии за обе стороны, где соперник отвечает сильно.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "blw-puz"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "hard-black-strong"},
+        {"kind": "opening", "course": "blumenfeld", "lesson": "hard-white-strong"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "hard-black-late"},
+        {"kind": "tactics", "course": "blumenfeld", "lesson": "hard-white-late"},
+        {"kind": "puzzles", "title": "Тихий ход", "theme": "quietMove", "count": 3}
+      ]
+    },
+    {
+      "id": "chigorin-black",
+      "title": "Защита Чигорина за чёрных",
+      "text": "Конь на c6 вместо пешки: фигуры выходят быстро и готовят прорыв ...e5.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "chigorin", "lesson": "chb-what"},
+        {"kind": "opening", "course": "chigorin", "lesson": "chb-line"},
+        {"kind": "strategy", "course": "chigorin", "lesson": "chb-plan"},
+        {"kind": "game", "course": "chigorin", "lesson": "chb-game-tei"},
+        {"kind": "puzzles", "title": "Вилка", "theme": "fork", "count": 3}
+      ]
+    },
+    {
+      "id": "chigorin-black-third",
+      "title": "Чигорин: другие ответы белых",
+      "text": "Белые меняются на d5 или защищают d4. Каждый раз ищем свой удар по центру.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "chigorin", "lesson": "chb-third"},
+        {"kind": "opening", "course": "chigorin", "lesson": "chb-dxc4"},
+        {"kind": "game", "course": "chigorin", "lesson": "chb-game-iva"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chb-puz"},
+        {"kind": "puzzles", "title": "Связка", "theme": "pin", "count": 3}
+      ]
+    },
+    {
+      "id": "chigorin-white",
+      "title": "Против защиты Чигорина",
+      "text": "Пешка d5 гонит коня, а белые занимают центр и ловят фигуры на краю доски.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "chigorin", "lesson": "chw-what"},
+        {"kind": "opening", "course": "chigorin", "lesson": "chw-line"},
+        {"kind": "opening", "course": "chigorin", "lesson": "chw-nf6"},
+        {"kind": "game", "course": "chigorin", "lesson": "chw-game-mar"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "chigorin-white-plan",
+      "title": "Чигорин: пешки в центре за белых",
+      "text": "Размен на d5, два слона и пешки, которые идут вперёд. Закрепляем задачами.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "chigorin", "lesson": "chw-cxd5"},
+        {"kind": "strategy", "course": "chigorin", "lesson": "chw-plan"},
+        {"kind": "game", "course": "chigorin", "lesson": "chw-game-bar"},
+        {"kind": "tactics", "course": "chigorin", "lesson": "chw-puz"},
+        {"kind": "puzzles", "title": "Продвинутая пешка", "theme": "advancedPawn", "count": 3}
+      ]
+    },
+    {
+      "id": "fajarowicz-black",
+      "title": "Гамбит Фаяровича за чёрных",
+      "text": "Конь прыгает на e4, слон даёт шах с b4, и белым нужно вспоминать точные ходы.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "fajarowicz", "lesson": "fab-what"},
+        {"kind": "opening", "course": "fajarowicz", "lesson": "fab-line"},
+        {"kind": "opening", "course": "fajarowicz", "lesson": "fab-second"},
+        {"kind": "strategy", "course": "fajarowicz", "lesson": "fab-plan"},
+        {"kind": "game", "course": "fajarowicz", "lesson": "fab-game-mate"},
+        {"kind": "puzzles", "title": "Вскрытое нападение", "theme": "discoveredAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "fajarowicz-black-other",
+      "title": "Фаярович: редкие ответы белых",
+      "text": "Белые нападают на коня ферзём или пешкой. Отвечаем развитием и ударами по королю.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "fajarowicz", "lesson": "fab-other"},
+        {"kind": "opening", "course": "fajarowicz", "lesson": "fab-d6"},
+        {"kind": "game", "course": "fajarowicz", "lesson": "fab-game-knight"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "fab-puz"},
+        {"kind": "puzzles", "title": "Атака на короля", "theme": "kingsideAttack", "count": 3}
+      ]
+    },
+    {
+      "id": "fajarowicz-white",
+      "title": "Против гамбита Фаяровича",
+      "text": "Ход 4.a3 отнимает у чёрных шах с b4, а Qc2 лишает коня опоры. Пешка остаётся у нас.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "fajarowicz", "lesson": "faw-what"},
+        {"kind": "opening", "course": "fajarowicz", "lesson": "faw-line"},
+        {"kind": "opening", "course": "fajarowicz", "lesson": "faw-other"},
+        {"kind": "strategy", "course": "fajarowicz", "lesson": "faw-plan"},
+        {"kind": "game", "course": "fajarowicz", "lesson": "faw-game-res"},
+        {"kind": "puzzles", "title": "Пойманная фигура", "theme": "trappedPiece", "count": 3}
+      ]
+    },
+    {
+      "id": "fajarowicz-white-check",
+      "title": "Фаярович: путь Смыслова",
+      "text": "Спокойный выход коня на f3, партия Смыслова и задачи за белых.",
+      "stage": "План после дебюта",
+      "parts": [
+        {"kind": "opening", "course": "fajarowicz", "lesson": "faw-nf3"},
+        {"kind": "game", "course": "fajarowicz", "lesson": "faw-game-smy"},
+        {"kind": "tactics", "course": "fajarowicz", "lesson": "faw-puz"},
+        {"kind": "puzzles", "title": "Удар по f7", "theme": "attackingF2F7", "count": 3}
       ]
     },
     {
