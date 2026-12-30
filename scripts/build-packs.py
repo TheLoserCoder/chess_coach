@@ -66,6 +66,12 @@ PACKS = {
     "chigorin": (r"d4 d5 c4 Nc6", "Chigorin"),
     "englund": (r"d4 e5", "Englund"),
     "fajarowicz": (r"d4 Nf6 c4 e5 dxe5 Ne4", "Fajarowicz"),
+    "benoni": (r"d4 (Nf6 c4 c5|c5)", "^(Benoni|Benko)"),
+    "reti": (r"Nf3 d5 (c4|g3|b3)", "^(Reti|Kings_Indian_Attack)"),
+    "polish": (r"b4", "^Polish_Opening"),
+    "bird": (r"f4", "^Bird"),
+    "larsen": (r"b3", "^Nimzo-Larsen"),
+    "trompowsky": (r"d4 Nf6 Bg5", "^Trompowsky"),
 }
 
 
