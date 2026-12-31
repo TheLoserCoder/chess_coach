@@ -44,12 +44,12 @@ export function matching(moves: CourseMove[], played: string[] = []): number {
 export const wayOf = (ways: CourseMove[][], played: string[] = []): CourseMove[] | undefined =>
   played.length ? ways.find((way) => way.length === played.length && matching(way, played) === played.length) : undefined;
 
-/** The way in a line and the move on it that a spot means today. */
-export function readingAt(main: CourseMove[], spot?: ReadingSpot): { path: CourseMove[]; at: number } {
+/** The way in a line, or in the tree `next` after it, and the move on it that a spot means today. */
+export function readingAt(main: CourseMove[], spot?: ReadingSpot, next: CourseMove[] = []): { path: CourseMove[]; at: number } {
   if (!spot) return { path: main, at: 0 };
   const same = matching(main, spot.path);
   if (same === spot.path.length) return { path: main, at: Math.min(spot.at, main.length) };
-  const way = wayOf(pathsOf(main), spot.path);
+  const way = same === main.length ? wayOf(pathsOf(next, main), spot.path) : wayOf(pathsOf(main), spot.path);
   return way ? { path: way, at: Math.min(spot.at, way.length) } : { path: main, at: Math.min(spot.at, same) };
 }
 

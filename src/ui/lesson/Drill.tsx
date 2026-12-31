@@ -14,6 +14,7 @@ import { recordAttempt } from '../record';
 import { ANSWER_AFTER, play } from '../sound';
 import { AsidePanel, AsideTitle, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
+import { Outcome } from './Outcome';
 import { inline, Prose } from './Prose';
 import { StageBoard, useWalking } from './Stage';
 import { StepTitle } from './StepTitle';
@@ -300,6 +301,7 @@ export function Drill({ step, frame, onShow }: { step: LineStep | PuzzleStep; fr
         {step.text && !exam && at === 0 && <Prose text={step.text} reader={story.reader()} />}
         {line && at > 0 && <Transcript start={step.fen} moves={moves.slice(0, at)} current={idea ? undefined : last} readerAt={(path) => story.reader(path, path.length)} />}
         {done && step.type === 'puzzle' && step.explain && <Prose text={step.explain} reader={story.reader()} />}
+        {done && step.type === 'line' && <Outcome text={step.outcome} reader={story.reader(moves, moves.length)} />}
         {done && !exam && step.next && (
           <section className="ahead">
             <h3>Что дальше</h3>

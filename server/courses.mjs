@@ -15,7 +15,7 @@ export const GROUPS = ['defences', 'gambits', 'ideas', 'players', 'endgame'];
 /** Fields of each step type besides the common ones. */
 export const FIELDS = {
   text: ['fen', 'orientation', 'shapes'],
-  line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves', 'next'],
+  line: ['fen', 'orientation', 'play', 'repeat', 'game', 'shapes', 'moves', 'next', 'outcome'],
   puzzle: ['puzzle', 'fen', 'solution', 'hints', 'wrong', 'explain', 'next', 'rating', 'source'],
   play: ['fen', 'side', 'rating', 'goal'],
 };
@@ -211,7 +211,7 @@ class Reader {
         game.year = this.number(input.game, 'year', at, 1000, 3000);
         if (game.url && !/^https:\/\//.test(game.url)) this.fail(`${at}.url`, 'Нужна ссылка https://');
       }
-      return { ...base, fen: start, orientation: orientation ?? play ?? 'white', play, repeat, game, shapes: this.shapes(input, where), moves, next };
+      return { ...base, fen: start, orientation: orientation ?? play ?? 'white', play, repeat, game, shapes: this.shapes(input, where), moves, next, outcome: this.text(input, 'outcome', where) };
     }
     if (type === 'puzzle') {
       const ready = input.puzzle === undefined ? null : puzzles(input.puzzle);

@@ -123,7 +123,8 @@ export function readDraft({ title, summary, steps }, at) {
     const fen = story.fens.at(-1);
     if (Array.isArray(step.shapes)) pictures.push({ at: `${where}.shapes`, fen, shapes: step.shapes });
     return {
-      ...without(step, 'claims', 'opinion', 'back', 'lead', 'id'),
+      // The ending of a line is not checked against the board here, so it does not come through.
+      ...without(step, 'claims', 'opinion', 'back', 'lead', 'id', 'outcome'),
       fen,
       text: marked(step.text, step.opinion),
       ...(step.explain && { explain: marked(step.explain, step.opinion) }),
