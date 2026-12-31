@@ -1,12 +1,14 @@
 import { ArrowUpDown, RotateCcw, Undo2, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CourseMove, LineStep, TextStep } from '../../lib/course';
+import { pathsOf } from '../../lib/lesson';
 import { readingAt, ucis, type ReadingSpot } from '../../lib/place';
 import { START_FEN, type MoveInput } from '../../lib/tree';
 import { BoardScreen } from '../BoardScreen';
 import { IconButton } from '../kit';
 import { AsidePanel, AsideTitle, HelpButton } from './AsidePanel';
 import { drawing, sound, squares, type Frame } from './frame';
+import { Outcome } from './Outcome';
 import { Prose } from './Prose';
 import { StageBoard } from './Stage';
 import { Transcript } from './Transcript';
@@ -20,10 +22,13 @@ const noMoves: CourseMove[] = [];
 export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; frame: Frame; onRepeat?: () => void }) {
   const start = step.fen ?? START_FEN;
   const main = step.type === 'line' ? step.moves : noMoves;
-  const [left] = useState(() => readingAt(main, frame.spot as ReadingSpot | undefined));
+  /** The tree of ideas after the last move. */
+  const next = (step.type === 'line' && step.next) || noMoves;
+  const ways = useMemo(() => pathsOf(next, main), [next, main]);
+  const [left] = useState(() => readingAt(main, frame.spot as ReadingSpot | undefined, next));
   const [path, setPath] = useState(left.path);
   const [at, setAt] = useState(left.at);
-  const [seen, setSeen] = useState(left.at);
+  const [seen, setSeen] = useState(Math.min(left.at, main.length));
   const [orientation, setOrientation] = useState((step.type === 'line' && step.play) || step.orientation || 'white');
   useKeep(frame, { path: ucis(path), at } satisfies ReadingSpot);
   const move = path[at - 1];
@@ -31,16 +36,25 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
   const story = useStory(frame, start, main);
   const { arrows, marks } = useMemo(() => drawing(move ? move.shapes : step.shapes), [move, step.shapes]);
 
-  const show = (next: number, line = path) => {
-    if (next < 0 || next > line.length) return;
-    if (next === at + 1) sound(line[next - 1]);
-    setPath(line);
-    setAt(next);
-    setSeen(Math.max(seen, next));
+  /** The path goes on after the end of the line. */
+  const further = path.length > main.length && main.every((item, i) => path[i] === item);
+  const show = (target: number, line = path) => {
+    if (target < 0 || target > line.length) return;
+    if (target === at + 1) sound(line[target - 1]);
+    // Back from the tree to the line itself.
+    setPath(target <= main.length && main.every((item, i) => line[i] === item) ? main : line);
+    setAt(target);
+    setSeen(Math.max(seen, Math.min(target, main.length)));
   };
+  /** At the end of a line comes the tree of ideas, if there is one. */
+  const onward = at === path.length && path === main && ways.length ? [...main, ...next] : path;
   const aside = useAside(frame, fen, (target) => {
     const index = [start, ...main.map((item) => item.fen)].findIndex((item) => same(item, target));
-    if (index < 0) return false;
+    if (index < 0) {
+      const way = read ? ways.find((moves) => same(moves[moves.length - 1].fen, target)) : undefined;
+      if (way) show(way.length, way);
+      return !!way;
+    }
     setPath(main);
     setAt(index);
     setSeen(Math.max(seen, index));
@@ -48,15 +62,17 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
   });
   const { away } = aside;
   const onMove = (input: MoveInput) => {
-    const next = path[at];
+    const made = (item?: CourseMove) => item?.uci.slice(0, 4) === input.from + input.to;
+    const way = read ? ways.find((moves) => moves.length === at + 1 && made(moves[at]) && path.slice(0, at).every((item, i) => item === moves[i])) : undefined;
     // The next move of the line carries on with the lesson.
-    if (!away && next && next.uci.slice(0, 4) === input.from + input.to) show(at + 1);
+    if (!away && made(path[at])) show(at + 1);
+    else if (!away && way) show(at + 1, way);
     else aside.onMove(input);
   };
   const forward = () => (at === path.length && path !== main ? show(0, main) : show(at + 1));
 
   // An article counts as read when opened, a line when its last move has been seen.
-  const read = at === main.length && path === main;
+  const read = (at === main.length && path === main) || further;
   const { save, progress } = frame;
   useEffect(() => {
     if (read && !onRepeat && !progress?.done) void save(0);
@@ -69,7 +85,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
       if (event.ctrlKey || event.metaKey || event.altKey || (!main.length && !away)) return;
       const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (by && away) aside.step(by);
-      else if (by) show(at + by);
+      else if (by) show(at + by, by > 0 ? onward : path);
       else return;
       event.preventDefault();
     };
@@ -80,7 +96,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
   const repeat = step.type === 'line' ? step.repeat ?? 3 : 0;
   const game = step.type === 'line' ? step.game : undefined;
   const players = game && [game.white, game.black].filter(Boolean).join(' – ');
-  const more = main.length > 0 && !(at === path.length && path === main);
+  const more = main.length > 0 && !read;
   const learning = !!onRepeat && step.type === 'line';
   const name = (step.title || learning) && (
     <StepTitle title={step.title ?? 'Линия'} reader={story.reader()} runs={learning ? { clean: Math.min(repeat, progress?.streak ?? 0), of: repeat } : undefined} />
@@ -113,7 +129,7 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
             <>
               <IconButton icon={ChevronFirst} label="В начало" onClick={() => show(0, main)} disabled={!at} />
               <IconButton icon={ChevronLeft} label="Назад по ходам" onClick={() => show(at - 1)} disabled={!at} />
-              <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => show(at + 1)} disabled={at === path.length} />
+              <IconButton icon={ChevronRight} label="Вперёд по ходам" onClick={() => show(at + 1, onward)} disabled={at === onward.length} />
               <IconButton icon={ChevronLast} label="В конец" onClick={() => show(path.length)} disabled={at === path.length} />
             </>
         ),
@@ -154,7 +170,20 @@ export function Reading({ step, frame, onRepeat }: { step: TextStep | LineStep; 
         <StoryLine story={story} />
         {step.text && <Prose text={step.text} reader={story.reader()} />}
         {main.length > 0 && (
-          <Transcript start={start} moves={onRepeat ? main.slice(0, seen) : main} current={away ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
+          <Transcript start={start} moves={onRepeat ? main.slice(0, seen) : main} current={away || (further && at > main.length) ? undefined : move} readerAt={(line) => story.reader(line, line.length)} onSelect={(line) => show(line.length, line.every((m, i) => m === main[i]) ? main : line)} />
+        )}
+        {read && step.type === 'line' && <Outcome text={step.outcome} reader={story.reader(main, main.length)} />}
+        {read && next.length > 0 && (
+          <section className="ahead">
+            <h3>Что дальше</h3>
+            <Transcript
+              start={main[main.length - 1].fen}
+              moves={next}
+              current={away || at <= main.length ? undefined : move}
+              readerAt={(way) => story.reader([...main, ...way], main.length + way.length)}
+              onSelect={(way) => show(main.length + way.length, [...main, ...way])}
+            />
+          </section>
         )}
       </AsidePanel>
     </BoardScreen>

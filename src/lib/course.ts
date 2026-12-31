@@ -61,6 +61,8 @@ export interface LineStep extends StepBase {
   moves: CourseMove[];
   /** How the game goes on after the last move, with ideas: a tree to walk through once the line has been played. */
   next?: CourseMove[];
+  /** How the line ends: who stands better, why and what to do next. */
+  outcome?: string;
 }
 
 export interface PuzzleStep extends StepBase {

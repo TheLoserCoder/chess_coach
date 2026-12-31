@@ -34,7 +34,7 @@ export function positionBookmark(title: string, fen: string, side: Side, at: num
 export function stepBookmark(course: Course, lesson: Lesson, step: Step, spot: unknown, at: number): Bookmark {
   const reading = spot && typeof spot === 'object' && 'path' in spot ? (spot as ReadingSpot) : undefined;
   const start = step.fen ?? START_FEN;
-  const { path, at: move } = readingAt(step.type === 'line' ? step.moves : [], reading);
+  const { path, at: move } = readingAt(step.type === 'line' ? step.moves : [], reading, step.type === 'line' ? step.next : undefined);
   const side = step.type === 'play' ? step.side
     : step.type === 'puzzle' ? (start.split(' ')[1] === 'b' ? 'black' : 'white')
     : (step.type === 'line' && step.play) || step.orientation || 'white';

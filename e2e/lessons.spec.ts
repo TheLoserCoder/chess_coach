@@ -98,6 +98,25 @@ test('a finished line goes on as a tree of ideas', async ({ page }) => {
   await expect(ahead.locator('.current')).toContainText('Король прячется');
 });
 
+test('a shown line ends with its outcome and the tree of ideas', async ({ page }) => {
+  await page.goto('/#/lessons/traxler/king-e3');
+  await page.getByRole('button', { name: 'Разделы урока' }).or(page.locator('.step-list')).first().waitFor();
+  if (!(await page.locator('.step-list').isVisible())) await page.getByRole('button', { name: 'Разделы урока' }).click();
+  await page.locator('.step-list').getByRole('button').nth(3).click();
+  await expect(page.locator('.task')).toContainText('Сначала посмотрите');
+  const next = page.getByRole('button', { name: 'Следующий ход' });
+  const outcome = page.locator('.outcome');
+  await next.click();
+  await expect(outcome).toHaveCount(0);
+  while (await next.isVisible()) await next.click();
+  await expect(outcome).toContainText('План:');
+  const ahead = page.locator('.ahead:not(.outcome)');
+  await expect(ahead.getByRole('heading', { name: 'Что дальше' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(ahead.locator('.current')).toHaveCount(1);
+  await expect(outcome).toBeVisible();
+});
+
 test('walks through an annotated game and solves a puzzle', async ({ page }) => {
   await page.goto('/#/lessons/traxler/game-queen');
   for (let i = 0; i < 20; i++) await page.getByRole('button', { name: 'Следующий ход' }).click();

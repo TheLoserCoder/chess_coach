@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { CourseMove, Step } from '../src/lib/course';
-import { endOfStep, lastPlace, matching, wayOf, withoutPlace, withPlace, type Places, teaches } from '../src/lib/place';
+import { endOfStep, lastPlace, matching, readingAt, wayOf, withoutPlace, withPlace, type Places, teaches } from '../src/lib/place';
 
 const move = (uci: string): CourseMove => ({ uci, san: uci, fen: uci });
 
@@ -39,4 +39,11 @@ test('a line left while it was shown goes on being shown, a repeated one does no
   expect(teaches(run)).toBeUndefined();
   expect(teaches({ ...run, guided: true })).toEqual({ path: run.moves, at: 2 });
   expect(teaches(undefined)).toBeUndefined();
+});
+
+test('a place in the tree after a shown line is found again', () => {
+  const line = ['e2e4', 'e7e5'].map(move);
+  const next = ['g1f3', 'b8c6'].map(move);
+  expect(readingAt(line, { path: ['e2e4', 'e7e5', 'g1f3', 'b8c6'], at: 3 }, next)).toEqual({ path: [...line, ...next], at: 3 });
+  expect(readingAt(line, { path: ['e2e4', 'e7e5', 'd2d4'], at: 3 }, next)).toEqual({ path: line, at: 2 });
 });

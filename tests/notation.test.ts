@@ -70,6 +70,7 @@ test.each(courses.map((course) => [course.title, course] as const))('every move 
     if (step.type === 'line') {
       read(step.id, [...before, ...step.moves.map((move) => move.fen)], fen, step.text);
       readLine(step.id, before, [...step.moves, ...(step.next ?? [])]);
+      read(step.id, [...before, ...step.moves.map((move) => move.fen)], step.moves[step.moves.length - 1].fen, step.outcome);
     } else if (step.type === 'puzzle') {
       const solved = [fen, ...puzzleMoves(step).map((move) => move.fen)];
       read(step.id, solved, fen, step.explain);
